@@ -22,7 +22,7 @@ Tell us which products you sell or services you offer.|Quels produits vendez-vou
 For example, I sell home accessories online.|Par exemple, je vends des accessoires de maison en ligne.|Por ejemplo, vendo accesorios para el hogar por internet.|例如，我在网上销售家居用品。
 Continue →|Continuer →|Continuar →|继续 →
 What’s your email address?|Quelle est votre adresse e-mail ?|¿Cuál es su correo electrónico?|您的电子邮箱是什么？
-Use the email you want associated with your application.|Indiquez l’adresse à associer à votre dossier.|Indique el correo que desea asociar a su solicitud.|请输入用于此申请的电子邮箱。
+👉 We need your email address to save your answers and complete your application. You can edit your answers later.|👉 Nous avons besoin de votre adresse mail pour sauvegarder vos réponses et finaliser votre dossier. Vous pourrez modifier vos réponses plus tard.|👉 Necesitamos su dirección de correo electrónico para guardar sus respuestas y completar su solicitud. Podrá modificar sus respuestas más adelante.|👉 我们需要您的电子邮箱来保存您的回答并完成您的申请。您可以稍后修改答案。
 Back|Retour|Volver|返回
 ← Back|← Retour|← Volver|← 返回
 How can we help?|Quel est votre projet ?|¿Cómo podemos ayudarle?|您需要哪项服务？
