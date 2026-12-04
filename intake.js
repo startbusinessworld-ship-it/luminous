@@ -6,6 +6,8 @@
   if (forms[0]) {
     const activity = document.getElementById('activity'), email = document.getElementById('email');
     activity.value = draft.activity || ''; email.value = draft.email || '';
+    const reminder = document.getElementById('reminder');
+    reminder.checked = draft.reminder === true;
     let current = 0;
     function show(index) {
       current = index;
@@ -16,7 +18,7 @@
     forms.slice(0,2).forEach((form,index) => form.addEventListener('submit', async event => {
       event.preventDefault();
       if (!activity.value.trim()) { activity.value=''; show(0); activity.reportValidity(); return; }
-      draft = {activity:activity.value.trim(),email:email.value.trim()};
+      draft = {activity:activity.value.trim(),email:email.value.trim(),reminder:reminder.checked};
       try { sessionStorage.setItem(key,JSON.stringify(draft)); } catch { document.getElementById('progress').textContent='Please allow session storage to continue.'; return; }
       if (index === 1 && !['localhost','127.0.0.1'].includes(location.hostname)) {
         const submit = form.querySelector('button'), back = form.querySelector('.back');
@@ -26,7 +28,7 @@
         const progress = document.getElementById('progress');
         progress.textContent = 'Saving your email…';
         try {
-          const response = await fetch('/api/project-lead', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:draft.email})});
+          const response = await fetch('/api/project-lead', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:draft.email,activity:draft.activity,reminder:draft.reminder})});
           if (!response.ok || (await response.json()).saved !== true) throw Error();
         } catch {
           progress.textContent = 'Your email could not be saved. Please try again.';
@@ -38,6 +40,14 @@
       show(index+1);
     }));
     document.querySelectorAll('.back').forEach(button => button.onclick = () => show(current-1));
+    const resumeKey = new URLSearchParams(location.hash.slice(1)).get('resume');
+    if (resumeKey) {
+      history.replaceState(null,'',location.pathname);
+      fetch('/api/project-lead?action=resume',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:resumeKey})})
+        .then(response=>{if(!response.ok) throw Error();return response.json();})
+        .then(saved=>{draft={...saved,reminder:true};sessionStorage.setItem(key,JSON.stringify(draft));activity.value=draft.activity;email.value=draft.email;reminder.checked=true;show(2);})
+        .catch(()=>{document.getElementById('progress').textContent='Enter your details to continue.';});
+    }
     if (location.hash === '#choice' && draft.email && draft.activity) show(2);
     return;
   }

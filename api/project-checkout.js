@@ -37,6 +37,10 @@ module.exports = async function handler(req,res) {
       metadata:{product_type:type,plan,years:String(years),activity:activity.trim(),bookkeeping,...(type==='creation'?{registered_office:office}:{})},
       success_url:base+'/api/project-confirm?session_id={CHECKOUT_SESSION_ID}',cancel_url:base+cancelPath
     });
+    if (session.livemode) {
+      try { await require('../lib/application-reminders').checkoutStarted(email,session); }
+      catch { console.error('Checkout reminder update failed'); }
+    }
     return res.status(200).json({url:session.url});
   } catch {return res.status(502).json({error:'Checkout unavailable'});}
 };

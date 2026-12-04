@@ -10,7 +10,8 @@
     option.lang = languages[i];
     picker.add(option);
   });
-  const dictionary = new Map(`Renew for one year|Renouveler pour un an|Renovar por un año|续期一年
+  const dictionary = new Map(`Email me one reminder if I don’t finish.|Envoyez-moi un rappel si je ne termine pas.|Envíenme un recordatorio si no termino.|如果我未完成，请发送一次邮件提醒。
+Renew for one year|Renouveler pour un an|Renovar por un año|续期一年
 Includes your annual return filing, business registration renewal, registered address and company secretary for one year.|Comprend le dépôt de la déclaration annuelle, le renouvellement de l’enregistrement commercial, le siège social et le secrétaire de société pour un an.|Incluye la declaración anual, la renovación del registro comercial, el domicilio social y la secretaría societaria durante un año.|包括提交周年申报表、续办商业登记，以及一年的注册地址及公司秘书服务。
 Guides|Guides|Guías|指南
 Sign in|Se connecter|Iniciar sesión|登录
