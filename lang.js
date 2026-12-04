@@ -10,6 +10,19 @@ const LANG = {
 //  ENGLISH
 // ══════════════════════════════════════════════
 en: {
+  'login.area': "Client account",
+  'login.signin': "Sign in",
+  'login.signinSub': "Enter your email and password to open your dashboard.",
+  'login.forgot': "Forgot your password?",
+  'login.resetSub': "Enter your account email to receive a reset link.",
+  'login.sendLink': "Send reset link",
+  'login.sent': "If an account exists, check your inbox for the reset link.",
+  'login.newPwd': "Set a new password",
+  'login.newSub': "Use at least eight characters.",
+  'login.save': "Save password",
+  'login.retry': "Please try again in a few minutes.",
+  'login.expired': "This link has expired or is invalid. Request a new one.",
+
   // NAV
   'nav.back':            'Back to site',
   'nav.logout':          'Logout',
@@ -190,6 +203,19 @@ en: {
 //  FRANÇAIS
 // ══════════════════════════════════════════════
 fr: {
+  'login.area': "Espace client",
+  'login.signin': "Se connecter",
+  'login.signinSub': "Entrez votre adresse e-mail et votre mot de passe pour accéder à votre dossier.",
+  'login.forgot': "Mot de passe oublié ?",
+  'login.resetSub': "Indiquez l’adresse e-mail de votre compte pour recevoir un lien de réinitialisation.",
+  'login.sendLink': "Envoyer le lien",
+  'login.sent': "Si un compte existe, vous recevrez un lien de réinitialisation par e-mail.",
+  'login.newPwd': "Choisir un nouveau mot de passe",
+  'login.newSub': "Utilisez au moins huit caractères.",
+  'login.save': "Enregistrer le mot de passe",
+  'login.retry': "Réessayez dans quelques minutes.",
+  'login.expired': "Ce lien a expiré ou est invalide. Demandez un nouveau lien.",
+
   // NAV
   'nav.back':            'Retour au site',
   'nav.logout':          'Déconnexion',
@@ -370,6 +396,19 @@ fr: {
 //  ESPAÑOL
 // ══════════════════════════════════════════════
 es: {
+  'login.area': "Área de cliente",
+  'login.signin': "Iniciar sesión",
+  'login.signinSub': "Introduzca su correo y contraseña para acceder a su panel.",
+  'login.forgot': "¿Olvidó su contraseña?",
+  'login.resetSub': "Introduzca el correo de su cuenta para recibir un enlace de recuperación.",
+  'login.sendLink': "Enviar enlace",
+  'login.sent': "Si existe una cuenta, recibirá un enlace por correo.",
+  'login.newPwd': "Elegir una contraseña nueva",
+  'login.newSub': "Utilice al menos ocho caracteres.",
+  'login.save': "Guardar contraseña",
+  'login.retry': "Inténtelo de nuevo en unos minutos.",
+  'login.expired': "El enlace ha caducado o no es válido. Solicite otro.",
+
   // NAV
   'nav.back':            'Volver al sitio',
   'nav.logout':          'Cerrar sesión',
@@ -550,6 +589,19 @@ es: {
 //  中文
 // ══════════════════════════════════════════════
 zh: {
+  'login.area': "客户账户",
+  'login.signin': "登录",
+  'login.signinSub': "输入邮箱和密码即可进入客户中心。",
+  'login.forgot': "忘记密码？",
+  'login.resetSub': "请输入账户邮箱以接收重置链接。",
+  'login.sendLink': "发送重置链接",
+  'login.sent': "如果该账户存在，您将收到重置邮件。",
+  'login.newPwd': "设置新密码",
+  'login.newSub': "请至少输入八个字符。",
+  'login.save': "保存密码",
+  'login.retry': "请稍后再试。",
+  'login.expired': "链接已失效，请重新申请。",
+
   // NAV
   'nav.back':            '返回网站',
   'nav.logout':          '退出登录',

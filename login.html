@@ -52,7 +52,7 @@ footer{padding:18px 40px;text-align:center;font-size:.64rem;color:var(--g2);bord
 @media(max-width:480px){nav{padding:14px 16px;}.card-top{padding:24px 20px 20px;}.card-body{padding:20px;}.row2{grid-template-columns:1fr;}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-</style>
+.account-link{display:block;margin:14px 0;background:none;border:0;padding:4px 0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}.tabs[hidden]{display:none}</style>
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-design.css?v=1"><script src="/site-design.js?v=1" defer></script>
@@ -125,17 +125,31 @@ footer{padding:18px 40px;text-align:center;font-size:.64rem;color:var(--g2);bord
           <label class="flbl" data-lk="login.password">Password</label>
           <input class="finp" id="login-password" type="password" placeholder="••••••••" autocomplete="current-password">
         </div>
+        <button type="button" class="account-link" onclick="openForgot()" data-lk="login.forgot">Forgot your password?</button>
         <button class="btn" id="login-btn" onclick="login()">
           <span class="btn-txt" data-lk="login.btn.login">Sign in →</span>
           <div class="spinner"></div>
         </button>
       </div>
+      <form class="tab-panel" id="tab-forgot" onsubmit="recover(event)">
+        <label class="flbl" for="forgot-email" data-lk="login.email">Email address</label>
+        <input class="finp" id="forgot-email" type="email" autocomplete="email" required>
+        <p role="status" id="forgot-status"></p>
+        <button class="btn" data-lk="login.sendLink">Send reset link</button>
+        <button type="button" class="account-link" onclick="switchTab('login')" data-lk="login.signin">Sign in</button>
+      </form>
+      <form class="tab-panel" id="tab-reset" onsubmit="savePassword(event)">
+        <label class="flbl" for="new-password" data-lk="login.password">Password</label>
+        <input class="finp" id="new-password" type="password" autocomplete="new-password" minlength="8" required>
+        <p role="status" id="reset-status"></p>
+        <button class="btn" data-lk="login.save">Save password</button>
+      </form>
     </div>
   </div>
 </main>
 <footer>© 2025 Luminos · 徕米诺 · Hong Kong Corporate Services</footer>
 
-<script src="lang.js"></script>
+<script src="/lang.js?v=account-2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SB=supabase.createClient(
@@ -143,21 +157,63 @@ const SB=supabase.createClient(
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im55cW1oaHR4cXN6bGZmcXdqdW13Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQyNjExMjMsImV4cCI6MjA4OTgzNzEyM30.ukSPu2axVpGkJ_op42qdROwjmvo0ml83QStPwixU7ls'
 );
 
-SB.auth.getSession().then(({data:{session}})=>{if(session)window.location.href='dashboard.html';});
-
-if(new URLSearchParams(window.location.search).get('mode')==='login'){
-  document.getElementById('tab-btn-register').classList.remove('active');
-  document.getElementById('tab-register').classList.remove('active');
-  document.getElementById('tab-btn-login').classList.add('active');
-  document.getElementById('tab-login').classList.add('active');
+const mode=new URLSearchParams(location.search).get('mode');
+const recoveryReturn=mode==='reset' || new URLSearchParams(location.hash.slice(1)).get('type')==='recovery';
+let verifiedRecovery=false;
+function label(element,key){
+  element.dataset.lk=key;
+  element.textContent=(LANG[getLang()]||LANG.en)[key];
 }
-
 function switchTab(tab){
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
-  document.getElementById('tab-btn-'+tab).classList.add('active');
-  document.getElementById('tab-'+tab).classList.add('active');
+  const headings={
+    register:['login.eyebrow','login.title','login.sub'],
+    login:['login.area','login.signin','login.signinSub'],
+    forgot:['login.area','login.forgot','login.resetSub'],
+    reset:['login.area','login.newPwd','login.newSub']
+  };
+  document.querySelectorAll('.card-top [data-lk]').forEach((el,i)=>label(el,headings[tab][i]));
+  document.querySelector('.tabs').hidden=tab==='forgot'||tab==='reset';
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.id==='tab-btn-'+tab));
+  document.querySelectorAll('.tab-panel').forEach(el=>el.classList.toggle('active',el.id==='tab-'+tab));
 }
+function openForgot(){
+  document.getElementById('forgot-email').value=document.getElementById('login-email').value;
+  const status=document.getElementById('forgot-status');
+  status.textContent='';delete status.dataset.lk;
+  switchTab('forgot');
+  document.getElementById('forgot-email').focus();
+}
+async function recover(event){
+  event.preventDefault();
+  const btn=event.target.querySelector('.btn');
+  btn.disabled=true;
+  const status=document.getElementById('forgot-status');
+  try{
+    const email=document.getElementById('forgot-email').value.trim();
+    const result=await SB.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/login?mode=reset'});
+    label(status,result.error?'login.retry':'login.sent');
+  }catch{label(status,'login.retry')}finally{btn.disabled=false}
+}
+async function savePassword(event){
+  event.preventDefault();
+  if(!verifiedRecovery)return;
+  const btn=event.target.querySelector('.btn');
+  btn.disabled=true;
+  try{
+    const result=await SB.auth.updateUser({password:document.getElementById('new-password').value});
+    if(result.error)throw result.error;
+    location.replace('/dashboard');
+  }catch{label(document.getElementById('reset-status'),'login.retry');btn.disabled=false}
+}
+switchTab(recoveryReturn?'forgot':mode==='login'?'login':'register');
+SB.auth.onAuthStateChange((event,session)=>{
+  if(event==='PASSWORD_RECOVERY' && session){verifiedRecovery=true;switchTab('reset')}
+});
+SB.auth.getSession().then(({data:{session}})=>{
+  if(recoveryReturn){
+    if(!verifiedRecovery)label(document.getElementById('forgot-status'),'login.expired');
+  }else if(session){location.replace('/dashboard')}
+});
 
 function setLoading(btn,loading){
   if(loading){btn.classList.add('loading');btn.disabled=true;}
@@ -215,7 +271,8 @@ async function login(){
 }
 
 document.addEventListener('keydown',e=>{
-  if(e.key==='Enter'){
+  if(e.key==='Enter' && e.target.matches('#tab-register input,#tab-login input')){
+    e.preventDefault();
     if(document.getElementById('tab-register').classList.contains('active'))register();
     else login();
   }
