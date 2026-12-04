@@ -1,4 +1,16 @@
 window.luminosHomeTranslations = [
+  ["Company formation in China", "Création de société en Chine", "Constitución de empresas en China", "在中国注册公司"],
+  ["Visa support for China", "Accompagnement visa en Chine", "Asistencia para visados de China", "中国签证申请协助"],
+  ["Plan your setup", "Définir votre implantation", "Planificar su implantación", "规划落地方案"],
+  ["Where will you operate, who will own the company and what will you sell? We review these points together to scope your registration.", "Dans quelle ville allez-vous exercer ? Qui seront les associés et que vendrez-vous ? Nous partons de ces réponses pour définir votre projet d’immatriculation.", "¿En qué ciudad operará, quiénes serán los socios y qué venderá? Con estas respuestas definimos el alcance de la constitución.", "您准备在哪座城市经营、有哪些股东、销售什么产品或服务？我们据此梳理注册需求。"],
+  ["Prepare your registration file", "Préparer votre dossier", "Preparar el expediente", "准备注册材料"],
+  ["Before you commit, we outline the documents to gather, the steps we can handle and the fees for your project.", "Avant de vous engager, vous savez quelles pièces réunir, quelles démarches nous pouvons prendre en charge et à quel coût.", "Antes de decidir, sabrá qué documentos reunir, qué trámites podemos gestionar y cuánto costarán.", "您可先了解所需文件、我们可以协助办理的事项及费用，再决定下一步。"],
+  ["Tourism · L", "Tourisme · L", "Turismo · L", "旅游 · L"],
+  ["Business · M", "Affaires · M", "Negocios · M", "商务 · M"],
+  ["Visiting family · Q or S", "Visite familiale · Q ou S", "Visita familiar · Q o S", "探亲 · Q 或 S"],
+  ["Who are you visiting, what is their status in China and how long will you stay? These details help us identify which family route to review.", "Qui allez-vous rejoindre, quel est son statut en Chine et combien de temps resterez-vous ? Ces précisions nous aident à identifier la catégorie familiale à examiner.", "¿A quién visitará, cuál es su situación en China y cuánto durará la estancia? Así podemos estudiar la categoría familiar adecuada.", "您将探望谁？亲属在华身份是什么？预计停留多久？这些信息有助于判断适用的探亲类别。"],
+  ["We review the purpose of your trip, the dates and each traveller’s nationality, then help you identify the formalities and documents to prepare.", "Nous étudions le motif du séjour, les dates et la nationalité de chaque voyageur pour vous aider à identifier les formalités et les justificatifs à préparer.", "Revisamos el motivo, las fechas y la nacionalidad de cada viajero para orientarle sobre los trámites y documentos.", "我们会了解每位旅客的出行目的、日期和国籍，协助梳理手续及所需材料。"],
+
   ["Tell us about your project", "Parlez-nous de votre projet", "Háblenos de su proyecto", "与我们讨论您的项目"],
   ["From a supplier visit in Yiwu to opening a company in Guangzhou, tell us what brings you to China.", "D’une visite chez un fournisseur à Yiwu à la création d’une société à Guangzhou, parlez-nous de ce qui vous amène en Chine.", "Desde visitar a un proveedor en Yiwu hasta abrir una empresa en Guangzhou, cuéntenos qué le trae a China.", "无论是前往义乌拜访供应商，还是在广州成立公司，都欢迎与我们聊聊您的计划。"],
   ["Your plans in China", "Votre projet en Chine", "Sus planes en China", "您的赴华计划"],
