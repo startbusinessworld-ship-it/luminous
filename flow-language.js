@@ -1,0 +1,117 @@
+(() => {
+  const picker = document.querySelector('.locale-picker select');
+  if (!picker) return;
+  const languages = ['en','fr','es','zh'];
+  const flags = ['🇬🇧','🇫🇷','🇪🇸','🇨🇳'];
+  const names = ['English','Français','Español','中文'];
+  flags.forEach((flag, i) => {
+    const option = new Option(flag, languages[i]);
+    option.setAttribute('aria-label', names[i]);
+    option.lang = languages[i];
+    picker.add(option);
+  });
+  const dictionary = new Map(`Renew for one year|Renouveler pour un an|Renovar por un año|续期一年
+Includes your annual return filing, business registration renewal, registered address and company secretary for one year.|Comprend le dépôt de la déclaration annuelle, le renouvellement de l’enregistrement commercial, le siège social et le secrétaire de société pour un an.|Incluye la declaración anual, la renovación del registro comercial, el domicilio social y la secretaría societaria durante un año.|包括提交周年申报表、续办商业登记，以及一年的注册地址及公司秘书服务。
+Guides|Guides|Guías|指南
+Sign in|Se connecter|Iniciar sesión|登录
+← Back to site|← Retour au site|← Volver al sitio|← 返回网站
+Start your project|Démarrez votre projet|Inicie su proyecto|开始您的项目
+What does your business do?|Quelle est votre activité ?|¿A qué se dedica su empresa?|您的公司从事什么业务？
+Tell us which products you sell or services you offer.|Quels produits vendez-vous ou quels services proposez-vous ?|¿Qué productos vende o qué servicios ofrece?|请介绍您销售的产品或提供的服务。
+For example, I sell home accessories online.|Par exemple, je vends des accessoires de maison en ligne.|Por ejemplo, vendo accesorios para el hogar por internet.|例如，我在网上销售家居用品。
+Continue →|Continuer →|Continuar →|继续 →
+What’s your email address?|Quelle est votre adresse e-mail ?|¿Cuál es su correo electrónico?|您的电子邮箱是什么？
+Use the email you want associated with your application.|Indiquez l’adresse à associer à votre dossier.|Indique el correo que desea asociar a su solicitud.|请输入用于此申请的电子邮箱。
+Back|Retour|Volver|返回
+← Back|← Retour|← Volver|← 返回
+How can we help?|Quel est votre projet ?|¿Cómo podemos ayudarle?|您需要哪项服务？
+Choose your project to see what’s included.|Choisissez votre projet pour découvrir les prestations.|Elija su proyecto para ver qué incluye.|请选择项目以查看所含服务。
+Create a company|Créer une société|Crear una sociedad|成立公司
+Renew my company|Renouveler ma société|Renovar mi sociedad|公司年审
+Hong Kong company formation|Création de société à Hong Kong|Constitución de sociedad en Hong Kong|成立香港公司
+Choose your registered address|Choisissez votre siège social|Elija su domicilio social|选择公司注册地址
+Registered office|Siège social|Domicilio social|注册地址
+Use the Luminos address|Utiliser l’adresse de Luminos|Usar la dirección de Luminos|使用 Luminos 地址
+Offered|Offert|Gratis|免费
+Use my own Hong Kong address|Utiliser ma propre adresse à Hong Kong|Usar mi dirección en Hong Kong|使用我自己的香港地址
+Your registered office must be in Hong Kong and able to receive official mail.|Votre siège doit être situé à Hong Kong et pouvoir recevoir le courrier officiel.|El domicilio debe estar en Hong Kong y poder recibir correo oficial.|注册地址必须位于香港，并可接收官方信件。
+Continue to plans →|Choisir ma formule →|Elegir mi plan →|选择方案 →
+Choose your plan|Choisissez votre formule|Elija su plan|选择您的方案
+Choose a duration|Choisissez une durée|Elija una duración|选择期限
+1 year|1 an|1 año|1 年
+2 years|2 ans|2 años|2 年
+Save $490|Économisez 490 $|Ahorre 490 $|立省 490 美元
+What’s included?|Qu’est-ce qui est inclus ?|¿Qué incluye?|包含哪些服务？
+Luminos registered address for year one.|Siège social chez Luminos pour la première année.|Domicilio social en Luminos durante el primer año.|首年 Luminos 注册地址。
+Your Luminos registered address is renewed for year two.|Votre siège social chez Luminos est renouvelé pour la deuxième année.|Su domicilio social en Luminos se renueva para el segundo año.|第二年续用 Luminos 注册地址。
+Year 1 · Company formation|Année 1 · Création de la société|Año 1 · Constitución de la sociedad|第一年 · 公司成立
+Company registration, government incorporation fees, Business Registration, a company secretary and help applying for a business account.|Immatriculation, frais officiels de constitution, enregistrement commercial, secrétaire de société et aide à la demande de compte professionnel.|Inscripción de la sociedad, tasas oficiales de constitución, registro comercial, secretaría societaria y ayuda para solicitar una cuenta empresarial.|公司注册、政府注册费用、商业登记、公司秘书服务及商业账户申请协助。
+Year 2 · Annual renewal|Année 2 · Renouvellement annuel|Año 2 · Renovación anual|第二年 · 年度续期
+Annual return filing, government renewal fees, Business Registration renewal and a company secretary for the second year.|Dépôt de la déclaration annuelle, frais officiels de renouvellement, renouvellement de l’enregistrement commercial et secrétaire de société pour la deuxième année.|Presentación de la declaración anual, tasas oficiales de renovación, renovación del registro comercial y secretaría societaria durante el segundo año.|提交周年申报表、政府续期费用、续办商业登记及第二年公司秘书服务。
+Your company services, in one place|Vos services au même endroit|Los servicios de su empresa en un solo lugar|一站式公司服务
+Monthly accounting|Comptabilité mensuelle|Contabilidad mensual|月度会计服务
+Cancel anytime|Sans engagement|Cancele cuando quiera|可随时取消
+Add to plan|Ajouter à ma formule|Añadir al plan|添加到方案
+Registered address|Domiciliation|Domicilio social|注册地址
+Included|Inclus|Incluido|已包含
+Your own address|Votre propre adresse|Su propia dirección|您自己的地址
+Business account application|Demande de compte professionnel|Solicitud de cuenta de empresa|商业账户申请
+Free assistance|Accompagnement offert|Asistencia gratuita|免费协助
+Up to 30 bank or payment statement entries per month. Includes transaction recording, bank reconciliation and a monthly profit and loss report. Audit and tax filing are quoted separately.|Jusqu’à 30 opérations par mois. Saisie, rapprochement bancaire et compte de résultat mensuel inclus. Audit et déclaration fiscale sur devis.|Hasta 30 movimientos al mes. Incluye registro, conciliación bancaria y cuenta de resultados mensual. Auditoría y declaración fiscal bajo presupuesto.|每月最多 30 笔银行或支付流水，含记账、银行对账及月度损益表。审计与报税另行报价。
+Continue to checkout →|Continuer vers le paiement →|Continuar al pago →|继续付款 →
+Contact the team ↗|Contacter l’équipe ↗|Contactar al equipo ↗|联系团队 ↗
+Opening secure checkout…|Ouverture du paiement sécurisé…|Abriendo el pago seguro…|正在打开安全付款页面…
+Checkout could not open. Please try again.|Le paiement n’a pas pu s’ouvrir. Réessayez.|No se pudo abrir el pago. Inténtelo de nuevo.|无法打开付款页面，请重试。
+Saving your email…|Enregistrement de votre e-mail…|Guardando su correo…|正在保存您的邮箱…
+Your email could not be saved. Please try again.|Impossible d’enregistrer votre e-mail. Réessayez.|No se pudo guardar su correo. Inténtelo de nuevo.|无法保存您的邮箱，请重试。
+Please allow session storage to continue.|Autorisez le stockage de session pour continuer.|Permita el almacenamiento de sesión para continuar.|请启用会话存储以继续。
+Renew your Hong Kong company|Renouvelez votre société à Hong Kong|Renueve su sociedad en Hong Kong|办理香港公司年审
+Keep your existing company’s registration and records up to date. Luminos handles the annual filing and renews your registered address and company secretary for the year.|Gardez votre société à jour. Luminos dépose la déclaration annuelle et renouvelle votre domiciliation et votre secrétariat de société pour un an.|Mantenga sus registros al día. Luminos presenta la declaración anual y renueva el domicilio y el secretario de su sociedad por un año.|保持公司登记及记录有效。Luminos 负责递交周年申报表，并续办一年的注册地址和公司秘书服务。
+Renew for one year · USD 990 →|Renouveler pour un an · 990 USD →|Renovar por un año · 990 USD →|续期一年 · 990 美元 →
+What your USD 990 covers|Ce que couvrent vos 990 USD|Qué incluyen los 990 USD|990 美元包含的服务
+Filing the annual return and covering government renewal fees.|Dépôt de la déclaration annuelle et frais officiels de renouvellement.|Presentación de la declaración anual y tasas oficiales de renovación.|递交周年申报表及政府续期费用。
+Renewing the Business Registration, registered address and company secretary.|Renouvellement du registre commercial, du siège et du secrétaire de société.|Renovación del registro comercial, el domicilio y el secretario societario.|续办商业登记、注册地址及公司秘书服务。
+Updating your company documents, with progress updates in your client portal.|Mise à jour des documents et suivi dans votre espace client.|Actualización de documentos y seguimiento en su portal de cliente.|更新公司文件，并在客户门户查看进度。
+What we need from you|Ce que vous devez préparer|Qué debe preparar|您需要准备的资料
+Have your company name, incorporation date and latest records ready. Tell us about any changes to directors, shareholders or addresses so we can prepare the filing. Accounting, audit and tax work are quoted separately.|Préparez le nom de votre société, sa date de création et ses derniers documents. Signalez les changements de dirigeants, d’actionnaires ou d’adresse. Comptabilité, audit et fiscalité sur devis.|Prepare el nombre, la fecha de constitución y los últimos documentos. Indique cambios de administradores, accionistas o dirección. Los servicios contables, fiscales y de auditoría se cotizan aparte.|请准备公司名称、成立日期及最新文件，并告知董事、股东或地址变更情况。会计、审计和税务服务另行报价。
+Create your Hong Kong company|Créez votre société à Hong Kong|Cree su sociedad en Hong Kong|成立您的香港公司
+Start my application →|Démarrer ma demande →|Iniciar mi solicitud →|开始申请 →
+Set up a Hong Kong limited company to sign contracts and invoice customers in its own name. Luminos prepares the paperwork and files your application.|Créez une société à Hong Kong pour signer vos contrats et facturer au nom de l’entreprise. Luminos prépare et dépose votre dossier.|Constituya una sociedad en Hong Kong para firmar contratos y facturar a su nombre. Luminos prepara y presenta la solicitud.|成立香港有限公司，以公司名义签约及开具发票。Luminos 为您准备文件并提交申请。
+What the formation package covers|Ce que comprend la création|Qué incluye la constitución|成立方案包含的服务
+Company registration, government incorporation fees and first-year Business Registration.|Immatriculation, frais officiels de constitution et enregistrement commercial de la première année.|Constitución, tasas oficiales y registro comercial del primer año.|公司注册、政府注册费用及首年商业登记。
+A registered office address and a company secretary for the first year.|Un siège social et un secrétaire de société pendant un an.|Domicilio social y secretario societario durante el primer año.|首年注册地址与公司秘书服务。
+Help preparing your business account application. The bank reviews and approves it.|Aide à la préparation de votre demande de compte professionnel. La banque décide de son acceptation.|Ayuda para preparar la solicitud de cuenta empresarial. El banco decide su aprobación.|协助准备商业账户申请，由银行审核决定。
+From application to registration|De la demande à l’immatriculation|De la solicitud al registro|从申请到注册
+Prepare your ID, proof of address and a short description of your business. We review your file, prepare the forms and submit them. Once your company is registered, you receive its Certificate of Incorporation and Articles of Association.|Préparez votre pièce d’identité, un justificatif de domicile et une description de votre activité. Nous vérifions votre dossier, préparons et déposons les formulaires. Une fois la société immatriculée, vous recevez son certificat de constitution et ses statuts.|Prepare su identificación, justificante de domicilio y una descripción de su actividad. Revisamos su expediente, preparamos y presentamos los formularios. Tras el registro recibe el certificado de constitución y los estatutos.|请准备身份证明、地址证明及业务简介。我们审核资料、准备并递交表格。注册完成后，您将收到公司注册证书及组织章程。`.split('\n').map(row=>{const cells=row.split('|');return [cells[0],cells]}));
+  for (const row of window.luminosHomeTranslations || []) dictionary.set(row[0], row);
+  let lang;
+  try {lang=localStorage.getItem('lum_lang')} catch {}
+  if(!languages.includes(lang)) lang=languages.includes(navigator.language.slice(0,2))?navigator.language.slice(0,2):'en';
+  picker.value=lang;
+  const originals=new WeakMap();
+  function translate(source) {
+    const index=languages.indexOf(lang);
+    if(dictionary.has(source))return dictionary.get(source)[index];
+    const step=source.match(/^Step (\d+)$/);
+    if(step)return [source,'Étape '+step[1],'Paso '+step[1],'第 '+step[1]+' 步'][index];
+    const due=source.match(/^Due today: USD ([\d,]+)(.*)$/);
+    if(due){const amount=Number(due[1].replaceAll(',','')).toLocaleString(lang);
+      return [source,'À payer aujourd’hui : '+amount+' USD'+(due[2]?' (premier mois inclus), puis 99 USD/mois jusqu’à résiliation.':''),'Total hoy: '+amount+' USD'+(due[2]?' (primer mes incluido), después 99 USD/mes hasta cancelar.':''),'今日应付：'+amount+' 美元'+(due[2]?'（含首月），之后每月 99 美元，直至取消。':'')][index]}
+    return source;
+  }
+  function render(){
+    observer.disconnect();document.documentElement.lang=lang;
+    picker.setAttribute('aria-label', ['Choose language','Choisir la langue','Elegir idioma','选择语言'][languages.indexOf(lang)] + ' · ' + names[languages.indexOf(lang)]);
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    for(let node;node=walker.nextNode();){
+      if(node.parentElement.closest('script,style,.locale-picker,noscript'))continue;
+      const source=originals.get(node)??node.nodeValue;originals.set(node,source);
+      const next=source.replace(source.trim(),()=>translate(source.trim()));if(node.nodeValue!==next)node.nodeValue=next;
+    }
+    const field=document.querySelector('#activity');if(field)field.placeholder=translate('For example, I sell home accessories online.');
+    observer.observe(document.body,{subtree:true,childList:true});
+  }
+  const observer=new MutationObserver(render);
+  picker.onchange=()=>{lang=picker.value;try{localStorage.setItem('lum_lang',lang)}catch{}render()};
+  render();
+})();

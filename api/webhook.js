@@ -1,4 +1,7 @@
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+import Stripe from 'stripe';
+import { createClient } from '@supabase/supabase-js';
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export const config = { api: { bodyParser: false } };
 
@@ -24,24 +27,32 @@ export default async function handler(req, res) {
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
 
-  if (event.type === 'checkout.session.completed') {
-    const session = event.data.object;
-
-    // ── Here you would:
-    // 1. Save the client to your database (Supabase, PlanetScale, etc.)
-    // 2. Send a confirmation email (via Resend / SendGrid)
-    // 3. Create their dashboard account
-    // 4. Notify your team on WhatsApp / Slack
-
-    console.log('✅ Payment received:', {
-      customer_email: session.customer_details?.email,
-      product_type: session.metadata?.product_type,
-      amount: session.amount_total,
-      company_name: session.custom_fields?.[0]?.text?.value,
-    });
-
-    // Example: send WhatsApp notification via Twilio
-    // await notifyTeamWhatsApp(session);
+  const session = event.data.object;
+  const checkoutPaid = ['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type)
+    && session.payment_status === 'paid';
+  if (checkoutPaid && ['formation-1', 'formation-2', 'renewal'].includes(session.metadata?.plan)) {
+    const meta = session.metadata;
+    try {
+      const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+      const {error} = await db.from('project_payments').upsert({
+        stripe_session_id: session.id,
+        stripe_subscription_id: session.subscription || null,
+        email: session.customer_details?.email || session.customer_email,
+        plan: meta.plan,
+        activity: meta.activity,
+        registered_office: meta.registered_office || null,
+        company_name: session.custom_fields?.find(field => field.key === 'company_name')?.text?.value || null,
+        accounting: meta.bookkeeping,
+        amount_paid: session.amount_total,
+        currency: session.currency,
+        live_mode: event.livemode
+      }, {onConflict: 'stripe_session_id', ignoreDuplicates: true});
+      if (error) throw error;
+    } catch {
+      return res.status(503).json({received: false});
+    }
+  } else if (checkoutPaid) {
+    console.info('Stripe checkout paid', session.id);
   }
 
   res.status(200).json({ received: true });

@@ -10,27 +10,94 @@
     function show(index) {
       current = index;
       forms.forEach((form, i) => form.hidden = i !== index);
-      document.getElementById('progress').textContent = 'Step ' + (index + 1) + ' of 3';
+      document.getElementById('progress').textContent = 'Step ' + (index + 1);
       forms[index].querySelector('textarea,input,a').focus();
     }
-    forms.slice(0,2).forEach((form,index) => form.addEventListener('submit', event => {
+    forms.slice(0,2).forEach((form,index) => form.addEventListener('submit', async event => {
       event.preventDefault();
       if (!activity.value.trim()) { activity.value=''; show(0); activity.reportValidity(); return; }
       draft = {activity:activity.value.trim(),email:email.value.trim()};
       try { sessionStorage.setItem(key,JSON.stringify(draft)); } catch { document.getElementById('progress').textContent='Please allow session storage to continue.'; return; }
+      if (index === 1 && !['localhost','127.0.0.1'].includes(location.hostname)) {
+        const submit = form.querySelector('button'), back = form.querySelector('.back');
+        if (submit.disabled) return;
+        submit.disabled = back.disabled = true;
+        email.readOnly = true;
+        const progress = document.getElementById('progress');
+        progress.textContent = 'Saving your email…';
+        try {
+          const response = await fetch('/api/project-lead', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:draft.email})});
+          if (!response.ok || (await response.json()).saved !== true) throw Error();
+        } catch {
+          progress.textContent = 'Your email could not be saved. Please try again.';
+          return;
+        } finally {
+          submit.disabled = back.disabled = email.readOnly = false;
+        }
+      }
       show(index+1);
     }));
     document.querySelectorAll('.back').forEach(button => button.onclick = () => show(current-1));
+    if (location.hash === '#choice' && draft.email && draft.activity) show(2);
     return;
   }
   const box = document.querySelector('.offer-box');
   if (!box) return;
-  const buttons = [...box.querySelectorAll('button')], status = box.querySelector('[role=status]');
+  const duration = box.querySelector('fieldset');
+  if (duration) {
+    const books = document.getElementById('books');
+    const addressStep = document.getElementById('address-step');
+    const setStep = plan => {
+      addressStep.hidden = plan;
+      box.hidden = !plan;
+      const heading = document.getElementById(plan ? 'plan-title' : 'address-title');
+      heading.tabIndex = -1;
+      heading.focus();
+    };
+    const offices = [...addressStep.querySelectorAll('[name="office"]')];
+    offices.forEach(input => {
+      if (input.value === draft.office) input.checked = true;
+    });
+    document.getElementById('choose-plan').onclick = () => {
+      draft.office = offices.find(input=>input.checked).value;
+      try { sessionStorage.setItem(key,JSON.stringify(draft)); } catch {}
+      box.querySelector('.service-grid > div:nth-child(2) p').textContent = draft.office === 'own' ? 'Your own address' : 'Included';
+      box.querySelectorAll('.luminos-office-benefit').forEach(note => {
+        note.hidden = draft.office === 'own';
+      });
+      setStep(true);
+    };
+    document.getElementById('change-address').onclick = () => setStep(false);
+    const syncPlan = () => {
+      const plan = duration.querySelector(':checked').value;
+      document.getElementById('second-year-included').hidden = plan !== 'formation-2';
+      box.querySelector('.next-plan').dataset.plan = plan;
+      const monthly = books.checked ? 99 : 0;
+      const total = (plan === 'formation-2' ? 2490 : 1490) + monthly;
+      document.getElementById('books-scope').hidden = monthly === 0;
+      document.getElementById('plan-total').textContent = 'Due today: USD ' + total.toLocaleString('en-US') + (monthly ? ' (includes month 1). Then USD ' + monthly + '/month until cancelled.' : '');
+    };
+    books.addEventListener('change', syncPlan);
+    duration.addEventListener('change', syncPlan);
+    if (location.hash === '#plans' && draft.office) {
+      const previous = [...duration.querySelectorAll('input')].find(input => input.value === draft.plan);
+      if (previous) previous.checked = true;
+      books.checked = draft.accounting === true;
+      document.getElementById('choose-plan').click();
+    }
+    syncPlan();
+  }
+  const buttons = [...box.querySelectorAll('button[data-plan]')], status = box.querySelector('[role=status]');
   buttons.forEach(button => button.onclick = async () => {
     if (!draft.activity || !draft.email) { location.assign('/start'); return; }
+    if (duration) {
+      draft.plan = button.dataset.plan;
+      draft.accounting = document.getElementById('books').checked;
+      try { sessionStorage.setItem(key, JSON.stringify(draft)); } catch {}
+    }
     buttons.forEach(b => b.disabled=true); status.textContent='Opening secure checkout…';
     try {
-      const response = await fetch('/api/project-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:button.dataset.plan,email:draft.email,activity:draft.activity})});
+      const response = await fetch('/api/project-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:button.dataset.plan,email:draft.email,activity:draft.activity,office:draft.office,bookkeeping:document.getElementById('books')?.checked ? 'monthly' : 'none'})});
       if (!response.ok) throw Error();
       const {url}=await response.json();
       if (new URL(url).origin !== 'https://checkout.stripe.com') throw Error();
