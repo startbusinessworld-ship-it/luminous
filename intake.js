@@ -47,6 +47,11 @@
           submit.disabled = back.disabled = email.readOnly = false;
         }
       }
+      if(index===1 && new URLSearchParams(location.search).get('service')==='formation'){
+        remember('formation');
+        location.assign('/formation');
+        return;
+      }
       show(index+1);
     }));
     document.querySelectorAll('.back').forEach(button => button.onclick = () => show(current-1));

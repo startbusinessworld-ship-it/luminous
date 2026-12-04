@@ -1,4 +1,10 @@
 window.luminosHomeTranslations = [
+  ["Home", "Accueil", "Inicio", "首页"],
+  ["Get a company formation quote", "Devis création de société", "Presupuesto de constitución", "咨询公司注册报价"],
+  ["Discuss my visa", "Parler de mon visa", "Consultar sobre mi visado", "咨询签证"],
+  ["Your quote", "Votre devis", "Su presupuesto", "您的报价"],
+  ["Send a short message on WhatsApp. We’ll confirm which services you need and outline the work and fees before you decide.", "Envoyez-nous un message sur WhatsApp. Nous préciserons ensemble vos besoins, les démarches et leur coût avant que vous décidiez.", "Escríbanos por WhatsApp. Aclararemos los servicios, los pasos y el coste antes de que tome una decisión.", "通过 WhatsApp 简要介绍您的需求。我们会说明服务内容、办理步骤和费用，供您决定。"],
+
   ["China Mainland", "Chine continentale", "China continental", "中国内地"],
   ["Company formation and visas in mainland China", "Créer une société et demander un visa en Chine continentale", "Constituir una empresa y solicitar un visado en China continental", "在中国内地注册公司及申请签证"],
   ["Tell us where you plan to operate and what you want to do. Our team will prepare a quote for your project.", "Indiquez-nous la ville et l’activité envisagées. Notre équipe préparera un devis pour votre projet.", "Cuéntenos en qué ciudad y con qué actividad quiere operar. Nuestro equipo preparará un presupuesto para su proyecto.", "请告诉我们您计划开展业务的城市和业务内容。我们的团队将为您的项目准备报价。"],
