@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Continue your application | Luminos</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/site-design.css?v=1"><link rel="stylesheet" href="/intake.css?v=2"><link rel="stylesheet" href="/flow-language.css"><script defer src="/flow-language.js"></script></head>
+<body data-page="login" class="intake"><nav class="auth-header" aria-label="Main navigation"><a class="flow-brand" href="/" aria-label="Luminos, home"><svg viewBox="0 0 60 50" aria-hidden="true"><ellipse cx="30" cy="28" rx="27" ry="9" transform="rotate(-25 30 28)" fill="none" stroke="currentColor" stroke-width="2"/><path d="M31 24V4a20 20 0 0 1 20 20ZM27 28v20A20 20 0 0 1 7 28Z" fill="currentColor"/></svg><span>Luminos<small>徕米诺</small></span></a><a class="nav-back" href="/">← Back to site</a><a href="/login?mode=login">Sign in</a><span class="locale-picker"><select aria-label="Language"></select></span></nav>
+<main><section class="card"><div class="card-top"><h1 id="heading">Continue your application</h1></div>
+<div class="card-body">
+<p id="note" role="status" aria-live="polite"></p>
+<form id="access" hidden>
+<label class="question" for="email">Payment email</label>
+<input class="finp" type="email" id="email" maxlength="254" autocomplete="email" required>
+<label class="question" for="otp">Code from your email</label>
+<input class="finp" type="text" id="otp" inputmode="numeric" autocomplete="one-time-code">
+<button type="button" class="btn" id="verify-code">Continue with code</button>
+<button type="button" class="back" id="send">Email me a secure link</button>
+<details class="included-details"><summary>Sign in with my password</summary>
+<label for="password">Password</label><input class="finp" type="password" id="password" autocomplete="current-password">
+<button class="btn">Sign in</button></details>
+</form>
+<button class="btn" type="button" id="continue" hidden>Continue to my dashboard</button>
+<form id="create-password" hidden>
+<label class="question" for="new-email">Email</label>
+<input class="finp" id="new-email" type="email" autocomplete="username" readonly>
+<label class="question" for="new-password">Create your password</label>
+<input class="finp" id="new-password" type="password" minlength="8" autocomplete="new-password" required>
+<button class="btn" type="submit">Continue to my dashboard</button>
+</form>
+</div></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/resume.js"></script></body></html>
