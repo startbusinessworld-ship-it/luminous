@@ -143,7 +143,7 @@ option{background:var(--d3);}
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-design.css?v=1"><script src="/site-design.js?v=1" defer></script>
-</head>
+<style>.trends{margin-bottom:20px}.trends .scard-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.trend-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:18px}.trend-grid h3{font-size:1rem;margin:0 0 8px}.trend-grid strong{font-size:2rem}.trend-grid svg{display:block;width:100%;margin:8px 0;color:#ac193b}.trend-grid small,.trend-grid summary{display:block;font-size:.78rem;margin:8px 0}.trend-grid details{max-height:160px;overflow:auto}.trend-grid summary{cursor:pointer;text-decoration:underline}.trend-grid li{font-size:.8rem}.trends button{padding:6px 9px;color:inherit;border:1px solid #8b8890;background:transparent;cursor:pointer}.trends button[aria-pressed=true]{background:#99233e;color:white}@media(max-width:700px){.trend-grid{grid-template-columns:1fr}}</style><script defer src="/admin-charts.js"></script></head>
 <body data-page="admin">
 
 <!-- ADMIN LOGIN -->
@@ -217,6 +217,7 @@ option{background:var(--d3);}
         <div class="ptitle">Notifications</div>
         <div class="psub">New registrations, documents and affiliates</div>
       </div>
+      <section aria-label="Tendances" class="scard trends"><div class="scard-hd"><strong>Activité du site</strong><div id="stats-period" aria-label="Période"><button data-unit="day" aria-pressed="true">Jour</button><button data-unit="week" aria-pressed="false">Semaine</button><button data-unit="month" aria-pressed="false">Mois</button></div></div><div class="trend-grid"><article><h3>Visites du site</h3><div id="visit-series"></div><small>Visites mesurées par Cloudflare. Une personne peut revenir plusieurs fois.</small></article><article><h3>Nouveaux clients payants</h3><div id="customer-series"></div><small>Chaque client compte à son premier paiement identifié.</small></article></div></section>
       <div class="stats-row" id="admin-stats" style="grid-template-columns:repeat(3,1fr);">
         <div class="stat" onclick="showFiltered('all')" title="Voir tous les inscrits" style="cursor:pointer;"><div class="stat-num" id="s-registered">—</div><div class="stat-lbl">Inscrits</div></div>
         <div class="stat" onclick="showFiltered('paying')" title="Voir clients payants" style="cursor:pointer;"><div class="stat-num r" id="s-paying">—</div><div class="stat-lbl">Clients payants</div></div>
@@ -388,6 +389,7 @@ let adminSignedIn = false;
 async function openAdmin() {
   adminSignedIn = true;
   document.getElementById('login-screen').style.display = 'none';
+  window.adminTraffic();
   await loadAll();
 }
 async function checkAdmin() {
@@ -534,7 +536,9 @@ async function loadClients() {
     const response = await fetch('/api/admin-payments');
     if (!response.ok) throw new Error();
     paymentList = (await response.json()).payments;
-    document.getElementById('s-paying').textContent = paidClientRows().length;
+    const clients = paidClientRows();
+    document.getElementById('s-paying').textContent = clients.length;
+    window.adminCustomerHistory(clients.map(client=>Date.parse(client.date)).filter(Number.isFinite));
   } catch {
     paymentList = null;
     document.getElementById('s-paying').textContent = '—';
@@ -551,11 +555,13 @@ function paidClientRows(){
   for(const pay of paymentList){
     const profile = byId.get(pay.claimed_by) || byEmail.get(normalize(pay.email));
     const key = profile?.id || normalize(pay.email);
-    if(!rows.has(key)) rows.set(key,{name:profile?.full_name,email:pay.email,phone:profile?.whatsapp,company:pay.company_name,status:pay.claimed_by||profile||pay.historical?'Paiement confirmé':'Payé · dossier à activer',date:pay.recorded_at,id:profile?.id});
+    const previous=rows.get(key);
+    if(previous && Date.parse(previous.date)<=Date.parse(pay.recorded_at))continue;
+    rows.set(key,{name:profile?.full_name,email:pay.email,phone:profile?.whatsapp,company:pay.company_name,status:pay.claimed_by||profile||pay.historical?'Paiement confirmé':'Payé · dossier à activer',date:pay.recorded_at,id:profile?.id});
   }
   for (const dossier of legacyDossiers){
     const profile = byId.get(dossier.user_id);
-    if(profile && (dossier.status==='payment_confirmed' || (dossier.amount_paid>0 && dossier.stripe_session_id?.startsWith('cs_live_'))) && !rows.has(profile.id)) rows.set(profile.id,{name:profile.full_name,email:profile.email,phone:profile.whatsapp,company:dossier.company_name,status:dossier.status,date:profile.created_at,id:profile.id});
+    if(profile && (dossier.status==='payment_confirmed' || (dossier.amount_paid>0 && dossier.stripe_session_id?.startsWith('cs_live_'))) && !rows.has(profile.id)) rows.set(profile.id,{name:profile.full_name,email:profile.email,phone:profile.whatsapp,company:dossier.company_name,status:dossier.status,date:dossier.order_date || dossier.updated_at,id:profile.id});
   }
   return [...rows.values()];
 }
