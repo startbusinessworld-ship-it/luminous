@@ -1,4 +1,13 @@
 window.luminosHomeTranslations = [
+  ["China Mainland", "Chine continentale", "China continental", "中国内地"],
+  ["Company formation and visas in mainland China", "Créer une société et demander un visa en Chine continentale", "Constituir una empresa y solicitar un visado en China continental", "在中国内地注册公司及申请签证"],
+  ["Tell us where you plan to operate and what you want to do. Our team will prepare a quote for your project.", "Indiquez-nous la ville et l’activité envisagées. Notre équipe préparera un devis pour votre projet.", "Cuéntenos en qué ciudad y con qué actividad quiere operar. Nuestro equipo preparará un presupuesto para su proyecto.", "请告诉我们您计划开展业务的城市和业务内容。我们的团队将为您的项目准备报价。"],
+  ["Request a quote", "Demander un devis", "Solicitar presupuesto", "索取报价"],
+  ["Company formation", "Création de société", "Constitución de empresa", "公司注册"],
+  ["What will your company sell, where will it operate and who will own it? These details help us scope the registration steps, documents and fees in your quote.", "Quels produits ou services allez-vous vendre, dans quelle ville et avec quels associés ? Ces précisions nous permettent de détailler les démarches, les documents et les frais dans votre devis.", "¿Qué venderá la empresa, en qué ciudad operará y quiénes serán los socios? Con estos datos detallamos los trámites, documentos y costes en su presupuesto.", "公司将销售什么、在哪座城市经营、股东有哪些？我们将据此在报价中列明注册步骤、所需文件和费用。"],
+  ["Visa support", "Accompagnement visa", "Asistencia con visados", "签证申请协助"],
+  ["Planning a business visit or moving to China for work? Share your nationality, reason for travel and planned dates so we can review your situation and quote for the support you need.", "Vous prévoyez un déplacement professionnel ou une installation en Chine pour travailler ? Indiquez votre nationalité, le motif du séjour et vos dates pour recevoir un devis adapté.", "¿Viaja por negocios o se traslada a China para trabajar? Indíquenos su nacionalidad, el motivo del viaje y las fechas previstas para recibir un presupuesto personalizado.", "您计划赴华商务考察还是来华工作？请告知国籍、出行目的及预计日期，以便我们了解您的情况并提供相应报价。"],
+
   ["Welcome back!", "Heureux de vous revoir !", "¡Qué bueno verte de nuevo!", "欢迎回来！"],
   ["Your application is saved.", "Votre dossier est enregistré.", "Su solicitud está guardada.", "您的申请已保存。"],
   ["Resume my application", "Reprendre mon dossier", "Retomar mi solicitud", "继续填写申请"],
