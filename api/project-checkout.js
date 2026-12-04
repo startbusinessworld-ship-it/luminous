@@ -34,7 +34,7 @@ module.exports = async function handler(req,res) {
       ...(monthly ? {subscription_data:{metadata:{bookkeeping,formation_plan:plan}}} : {}),
       custom_fields:[{key:'company_name',label:{type:'custom',custom:type==='renewal'?'Registered company name':'Preferred company name'},type:'text'}],
       metadata:{product_type:type,plan,years:String(years),activity:activity.trim(),bookkeeping,...(type==='creation'?{registered_office:office}:{})},
-      success_url:base+'/login',cancel_url:base+cancelPath
+      success_url:base+'/api/project-confirm?session_id={CHECKOUT_SESSION_ID}',cancel_url:base+cancelPath
     });
     return res.status(200).json({url:session.url});
   } catch {return res.status(502).json({error:'Checkout unavailable'});}

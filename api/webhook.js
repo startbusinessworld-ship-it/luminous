@@ -1,5 +1,5 @@
 import Stripe from 'stripe';
-import { createClient } from '@supabase/supabase-js';
+import recordPayment from '../lib/project-payment.js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
@@ -31,23 +31,8 @@ export default async function handler(req, res) {
   const checkoutPaid = ['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type)
     && session.payment_status === 'paid';
   if (checkoutPaid && ['formation-1', 'formation-2', 'renewal'].includes(session.metadata?.plan)) {
-    const meta = session.metadata;
     try {
-      const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
-      const {error} = await db.from('project_payments').upsert({
-        stripe_session_id: session.id,
-        stripe_subscription_id: session.subscription || null,
-        email: session.customer_details?.email || session.customer_email,
-        plan: meta.plan,
-        activity: meta.activity,
-        registered_office: meta.registered_office || null,
-        company_name: session.custom_fields?.find(field => field.key === 'company_name')?.text?.value || null,
-        accounting: meta.bookkeeping,
-        amount_paid: session.amount_total,
-        currency: session.currency,
-        live_mode: event.livemode
-      }, {onConflict: 'stripe_session_id', ignoreDuplicates: true});
-      if (error) throw error;
+      await recordPayment(session);
     } catch {
       return res.status(503).json({received: false});
     }
