@@ -226,8 +226,9 @@ option{background:var(--d3);}
         <div class="stat" onclick="show('affiliates')" title="Voir les affiliés" style="cursor:pointer;"><div class="stat-num" id="s-aff">—</div><div class="stat-lbl">Affiliés</div></div>
         <div class="stat" style="cursor:default;"><div class="stat-num r" id="s-notif">—</div><div class="stat-lbl">Non lus</div></div>
       </div>
+      <section class="scard trends"><div class="trend-grid"><article><h3>Derniers contacts</h3><ul id="latest-leads"></ul></article><article><h3>Paiements confirmés</h3><ul id="latest-paid"></ul></article><article><h3>Dossiers payés et validés</h3><ul id="verified-files"></ul></article></div></section>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <div style="font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--sv);">Recent activity</div>
+        <div style="font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--sv);">Autres notifications</div>
         <button onclick="markAllRead()" style="font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--sv);background:none;border:1px solid var(--gr);padding:4px 10px;border-radius:2px;cursor:pointer;font-family:inherit;transition:all .2s;" onmouseover="this.style.borderColor='var(--red)';this.style.color='var(--red)'" onmouseout="this.style.borderColor='var(--gr)';this.style.color='var(--sv)'">Mark all read</button>
       </div>
       <div class="notif-list" id="notif-list">
@@ -433,7 +434,7 @@ async function loadStats() {
 }
 
 async function loadNotifications() {
-  const {data} = await SB.from('notifications').select('*').order('created_at', {ascending:false}).limit(50);
+  const {data} = await SB.from('notifications').select('*').not('type','in','(new_lead,new_client,new_payment)').order('created_at', {ascending:false}).limit(50);
   const el = document.getElementById('notif-list');
   if (!data?.length) { el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--sv);font-size:.8rem;">No notifications yet</div>'; return; }
 
@@ -535,9 +536,16 @@ async function loadClients() {
   try {
     const response = await fetch('/api/admin-payments');
     if (!response.ok) throw new Error();
-    paymentList = (await response.json()).payments;
+    const result=await response.json();
+    paymentList=result.payments;
     const clients = paidClientRows();
     document.getElementById('s-paying').textContent = clients.length;
+    renderActivityList('latest-leads',result.leads?.map(row=>[row.email,row.created_at]));
+    renderActivityList('latest-paid',paymentList.slice().sort((a,b)=>Date.parse(b.recorded_at)-Date.parse(a.recorded_at)).slice(0,8).map(row=>[row.email,row.recorded_at]));
+    const profiles=new Map(_allProfiles.map(profile=>[profile.id,profile]));
+    const paidIds=new Set(clients.map(client=>client.id).filter(Boolean));
+    const finished=legacyDossiers.filter(d=>paidIds.has(d.user_id)&&['docs_verified','filing','certificate_issued','completed'].includes(d.status));
+    renderActivityList('verified-files',finished.sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at)).slice(0,8).map(d=>[profiles.get(d.user_id)?.email,d.updated_at]));
     window.adminCustomerHistory(clients.map(client=>Date.parse(client.date)).filter(Number.isFinite));
   } catch {
     paymentList = null;
@@ -546,6 +554,16 @@ async function loadClients() {
   renderClients(selectedClientFilter);
 }
 
+function renderActivityList(id,rows){
+  const list=document.getElementById(id);
+  list.replaceChildren();
+  if(!rows?.length){list.textContent=rows?'Aucun enregistrement.':'Données indisponibles.';return;}
+  for(const [email,date] of rows){
+    const item=document.createElement('li');
+    item.textContent=[email,date?new Date(date).toLocaleDateString('fr-FR'):null].filter(Boolean).join(' · ');
+    list.append(item);
+  }
+}
 function paidClientRows(){
 
   const normalize = email => (email || '').trim().toLowerCase();
