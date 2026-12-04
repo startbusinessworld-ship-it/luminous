@@ -4,6 +4,7 @@
   const token = params.get('token');
   if (token) history.replaceState(null, '', location.pathname);
   if (emailHint) {
+    window.luminosProgress?.clear(emailHint);
     sessionStorage.setItem('luminos-payment-email', emailHint);
     history.replaceState(null, '', location.pathname + location.search);
   }
@@ -34,6 +35,7 @@
         form.hidden = false;
         return;
       }
+      window.luminosProgress?.clear(session.user.email);
       if (needsPassword) {
         next.hidden = true;
         form.hidden = true;

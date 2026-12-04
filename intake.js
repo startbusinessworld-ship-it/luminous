@@ -2,6 +2,15 @@
   const key = 'luminos-project-v1';
   let draft = {};
   try { draft = JSON.parse(sessionStorage.getItem(key)) || {}; } catch {}
+  const saved = window.luminosProgress.read();
+  if (saved) {
+    const {route,updated,dismissed,...answers} = saved;
+    draft = answers;
+  }
+  function remember(route) {
+    try { sessionStorage.setItem(key,JSON.stringify(draft)); } catch {}
+    window.luminosProgress.save(draft,route);
+  }
   const forms = ['activity-step', 'email-step', 'choice-step'].map(id => document.getElementById(id));
   if (forms[0]) {
     const activity = document.getElementById('activity'), email = document.getElementById('email');
@@ -11,6 +20,7 @@
     let current = 0;
     function show(index) {
       current = index;
+      remember(['start','start#email','start#choice'][index]);
       forms.forEach((form, i) => form.hidden = i !== index);
       document.getElementById('progress').textContent = 'Step ' + (index + 1);
       forms[index].querySelector('textarea,input,a').focus();
@@ -48,16 +58,20 @@
         .then(saved=>{draft={...saved,reminder:true};sessionStorage.setItem(key,JSON.stringify(draft));activity.value=draft.activity;email.value=draft.email;reminder.checked=true;show(2);})
         .catch(()=>{document.getElementById('progress').textContent='Enter your details to continue.';});
     }
+    activity.addEventListener('input',()=>{draft.activity=activity.value.trim();remember('start');});
+    if (location.hash === '#email' && draft.activity) show(1);
     if (location.hash === '#choice' && draft.email && draft.activity) show(2);
     return;
   }
   const box = document.querySelector('.offer-box');
   if (!box) return;
   const duration = box.querySelector('fieldset');
+  if (draft.email && draft.activity) remember(duration ? 'formation' : 'renewal');
   if (duration) {
     const books = document.getElementById('books');
     const addressStep = document.getElementById('address-step');
     const setStep = plan => {
+      if (draft.email) remember(plan ? 'formation#plans' : 'formation');
       addressStep.hidden = plan;
       box.hidden = !plan;
       const heading = document.getElementById(plan ? 'plan-title' : 'address-title');
@@ -66,6 +80,7 @@
     };
     const offices = [...addressStep.querySelectorAll('[name="office"]')];
     offices.forEach(input => {
+      input.addEventListener('change',()=>{draft.office=input.value;remember('formation');});
       if (input.value === draft.office) input.checked = true;
     });
     document.getElementById('choose-plan').onclick = () => {
@@ -82,6 +97,10 @@
       const plan = duration.querySelector(':checked').value;
       document.getElementById('second-year-included').hidden = plan !== 'formation-2';
       box.querySelector('.next-plan').dataset.plan = plan;
+      if (!box.hidden) {
+        draft.plan = plan; draft.accounting = books.checked;
+        if (draft.email) remember('formation#plans');
+      }
       const monthly = books.checked ? 99 : 0;
       const total = (plan === 'formation-2' ? 2490 : 1490) + monthly;
       document.getElementById('books-scope').hidden = monthly === 0;

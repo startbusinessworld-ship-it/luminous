@@ -1,4 +1,8 @@
 window.luminosHomeTranslations = [
+  ["Welcome back!", "Heureux de vous revoir !", "¡Qué bueno verte de nuevo!", "欢迎回来！"],
+  ["Your application is saved.", "Votre dossier est enregistré.", "Su solicitud está guardada.", "您的申请已保存。"],
+  ["Resume my application", "Reprendre mon dossier", "Retomar mi solicitud", "继续填写申请"],
+  ["Dismiss", "Fermer", "Cerrar", "关闭"],
   ["Skip to content", "Aller au contenu", "Ir al contenido", "跳至正文"],
   ["Why Hong Kong", "Pourquoi Hong Kong", "Por qué Hong Kong", "为何选择香港"],
   ["Our solutions", "Nos solutions", "Nuestras soluciones", "我们的服务"],
