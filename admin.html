@@ -384,29 +384,29 @@ const SB = supabase.createClient(
   'https://nyqmhhtxqszlffqwjumw.supabase.co',
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im55cW1oaHR4cXN6bGZmcXdqdW13Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQyNjExMjMsImV4cCI6MjA4OTgzNzEyM30.ukSPu2axVpGkJ_op42qdROwjmvo0ml83QStPwixU7ls'
 );
-const ADMIN_PWD = 'Luminos@!';
-
-// ── AUTH ──
-function checkAdmin() {
-  const pwd = document.getElementById('admin-pwd').value;
-  if (pwd === ADMIN_PWD) {
-    document.getElementById('login-screen').style.display = 'none';
-    sessionStorage.setItem('lum_admin', '1');
-    loadAll();
-  } else {
-    document.getElementById('admin-err').classList.add('show');
-  }
-}
-function adminLogout() {
-  sessionStorage.removeItem('lum_admin');
-  document.getElementById('login-screen').style.display = 'flex';
-  document.getElementById('admin-pwd').value = '';
-  document.getElementById('admin-err').classList.remove('show');
-}
-if (sessionStorage.getItem('lum_admin') === '1') {
+let adminSignedIn = false;
+async function openAdmin() {
+  adminSignedIn = true;
   document.getElementById('login-screen').style.display = 'none';
-  document.addEventListener('DOMContentLoaded', loadAll);
+  await loadAll();
 }
+async function checkAdmin() {
+  const field = document.getElementById('admin-pwd');
+  const err = document.getElementById('admin-err');
+  try {
+    const result = await fetch('/api/admin-payments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:field.value})});
+    if(result.ok){field.value='';err.classList.remove('show');await openAdmin();return;}
+    err.textContent=result.status===401?'Incorrect password':'Connexion administrateur indisponible';
+  } catch {err.textContent='Connexion administrateur indisponible';}
+  err.classList.add('show');
+}
+async function adminLogout(){
+  await fetch('/api/admin-payments',{method:'DELETE'});
+  location.reload();
+}
+document.addEventListener('DOMContentLoaded',async()=>{
+  try {if((await fetch('/api/admin-payments?session=1')).ok)await openAdmin();} catch {}
+});
 
 // ── LOAD ALL ──
 async function loadAll() {
@@ -414,20 +414,19 @@ async function loadAll() {
 }
 
 async function loadStats() {
-  const [registered, paying, active, docs, aff, notif] = await Promise.all([
+  const [registered, active, docs, aff, notif] = await Promise.all([
     SB.from('profiles').select('id', {count:'exact', head:true}),
-    SB.from('dossiers').select('id', {count:'exact', head:true}).in('status', ['payment_confirmed','documents_received','under_review','completed']),
-    SB.from('dossiers').select('id', {count:'exact', head:true}).in('status', ['payment_confirmed','documents_received','under_review']),
+    SB.from('dossiers').select('id', {count:'exact', head:true}).in('status', ['payment_confirmed','documents_received','under_review','docs_submitted','docs_verified','filing']),
     SB.from('documents').select('id', {count:'exact', head:true}),
     SB.from('affiliates').select('id', {count:'exact', head:true}),
     SB.from('notifications').select('id', {count:'exact', head:true}).eq('read', false)
   ]);
-  document.getElementById('s-registered').textContent = registered.count ?? 0;
-  document.getElementById('s-paying').textContent     = paying.count ?? 0;
-  document.getElementById('s-active').textContent     = active.count ?? 0;
-  document.getElementById('s-docs').textContent       = docs.count ?? 0;
-  document.getElementById('s-aff').textContent        = aff.count ?? 0;
-  document.getElementById('s-notif').textContent      = notif.count ?? 0;
+  document.getElementById('s-registered').textContent = registered.count ?? '—';
+  // The paying-client total is populated after verified payment records load.
+  document.getElementById('s-active').textContent     = active.count ?? '—';
+  document.getElementById('s-docs').textContent       = docs.count ?? '—';
+  document.getElementById('s-aff').textContent        = aff.count ?? '—';
+  document.getElementById('s-notif').textContent      = notif.count ?? '—';
   document.getElementById('nb-dot').style.display = (notif.count||0) > 0 ? 'block' : 'none';
 }
 
@@ -516,27 +515,72 @@ async function markAllRead() {
 }
 
 // Auto-refresh notifications every 30 seconds
-setInterval(() => { loadStats(); loadNotifications(); }, 30000);
+setInterval(() => { if(adminSignedIn){loadStats();loadClients();loadNotifications();} }, 30000);
 
 // ── CLIENTS DATA CACHE ──
 let _allProfiles = [];
 let _allDossiers = {};
 
+let legacyDossiers = [];
+let paymentList = null;
+let selectedClientFilter = 'all';
 async function loadClients() {
   const {data:profiles} = await SB.from('profiles').select('*').order('created_at',{ascending:false});
   const {data:dossiers} = await SB.from('dossiers').select('*');
   _allProfiles = profiles || [];
+  legacyDossiers = dossiers || [];
   _allDossiers = Object.fromEntries((dossiers||[]).map(d=>[d.user_id,d]));
-  renderClients('all');
+  try {
+    const response = await fetch('/api/admin-payments');
+    if (!response.ok) throw new Error();
+    paymentList = (await response.json()).payments;
+    document.getElementById('s-paying').textContent = paidClientRows().length;
+  } catch {
+    paymentList = null;
+    document.getElementById('s-paying').textContent = '—';
+  }
+  renderClients(selectedClientFilter);
+}
+
+function paidClientRows(){
+
+  const normalize = email => (email || '').trim().toLowerCase();
+  const byEmail = new Map(_allProfiles.map(profile => [normalize(profile.email),profile]));
+  const byId = new Map(_allProfiles.map(profile => [profile.id,profile]));
+  const rows = new Map();
+  for(const pay of paymentList){
+    const profile = byId.get(pay.claimed_by) || byEmail.get(normalize(pay.email));
+    const key = profile?.id || normalize(pay.email);
+    if(!rows.has(key)) rows.set(key,{name:profile?.full_name,email:pay.email,phone:profile?.whatsapp,company:pay.company_name,status:pay.claimed_by?'Paiement confirmé':'Payé · dossier à activer',date:pay.recorded_at,id:profile?.id});
+  }
+  for (const dossier of legacyDossiers){
+    const profile = byId.get(dossier.user_id);
+    if(profile && (dossier.status==='payment_confirmed' || (dossier.amount_paid>0 && dossier.stripe_session_id?.startsWith('cs_live_'))) && !rows.has(profile.id)) rows.set(profile.id,{name:profile.full_name,email:profile.email,phone:profile.whatsapp,company:dossier.company_name,status:dossier.status,date:profile.created_at,id:profile.id});
+  }
+  return [...rows.values()];
+}
+
+function showPayingClients(tb){
+  tb.replaceChildren();
+  function note(text){const cell=tb.insertRow().insertCell();cell.colSpan=7;cell.textContent=text;return cell;}
+  if(!paymentList){note('Lecture des paiements indisponible. Une session administrateur vérifiée est nécessaire.');return;}
+  const clients=paidClientRows();
+  if(!clients.length){note('Aucun paiement enregistré.');return;}
+  for(const client of clients){
+    const row=tb.insertRow();
+    for(const value of [client.name,client.email,client.phone,client.company,client.status,new Date(client.date).toLocaleDateString()])row.insertCell().textContent=value||'—';
+    const cell=row.insertCell();
+    if(client.id){const btn=document.createElement('button');btn.textContent='Ouvrir';btn.onclick=()=>openClientModal(client.id);cell.append(btn);}
+  }
 }
 
 function renderClients(filter) {
   const tb = document.getElementById('clients-table');
-  const payingStatuses = ['payment_confirmed','documents_received','under_review','completed','docs_submitted','docs_verified','filing','certificate_issued'];
+  selectedClientFilter=filter;
+  if(filter==='paying'){showPayingClients(tb);return;}
   const activeStatuses = ['payment_confirmed','documents_received','under_review','docs_submitted','docs_verified','filing'];
 
   let list = _allProfiles;
-  if (filter === 'paying') list = list.filter(p => { const d = _allDossiers[p.id]; return d && payingStatuses.includes(d.status); });
   if (filter === 'active') list = list.filter(p => { const d = _allDossiers[p.id]; return d && activeStatuses.includes(d.status); });
 
   if (!list.length) { tb.innerHTML = '<tr><td colspan="7" class="empty">Aucun client</td></tr>'; return; }
