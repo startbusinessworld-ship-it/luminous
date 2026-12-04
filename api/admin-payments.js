@@ -1,3 +1,4 @@
+const stripeHistory = require('../lib/admin-stripe-history');
 const authorize = require('../lib/admin-session');
 const {createClient} = require('@supabase/supabase-js');
 
@@ -10,14 +11,17 @@ module.exports = async function adminPayments(req, res) {
     const payments = [];
     for (let offset = 0; ; offset += 500) {
       const page = await db.from('project_payments')
-        .select('email,company_name,claimed_by,recorded_at')
+        .select('stripe_session_id,email,company_name,claimed_by,recorded_at')
         .eq('live_mode',true).order('recorded_at',{ascending:false}).order('stripe_session_id')
         .range(offset,offset+499);
       if (page.error) return res.status(503).end();
       payments.push(...page.data);
       if (page.data.length < 500) break;
     }
-    return res.json({payments});
+    const history = await stripeHistory();
+    const recorded = new Set(payments.map(p => p.stripe_session_id));
+    for (const order of history.payments) if (!recorded.has(order.stripe_session_id)) payments.push(order);
+    return res.json({payments, audit:history.audit});
   } catch {
     return res.status(503).end();
   }

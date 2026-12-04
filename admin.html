@@ -551,7 +551,7 @@ function paidClientRows(){
   for(const pay of paymentList){
     const profile = byId.get(pay.claimed_by) || byEmail.get(normalize(pay.email));
     const key = profile?.id || normalize(pay.email);
-    if(!rows.has(key)) rows.set(key,{name:profile?.full_name,email:pay.email,phone:profile?.whatsapp,company:pay.company_name,status:pay.claimed_by?'Paiement confirmé':'Payé · dossier à activer',date:pay.recorded_at,id:profile?.id});
+    if(!rows.has(key)) rows.set(key,{name:profile?.full_name,email:pay.email,phone:profile?.whatsapp,company:pay.company_name,status:pay.claimed_by||profile||pay.historical?'Paiement confirmé':'Payé · dossier à activer',date:pay.recorded_at,id:profile?.id});
   }
   for (const dossier of legacyDossiers){
     const profile = byId.get(dossier.user_id);
