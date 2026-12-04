@@ -31,6 +31,7 @@ module.exports = async function handler(req,res) {
     const session=await stripe.checkout.sessions.create({
       mode:monthly?'subscription':'payment', customer_email:email, billing_address_collection:'required',
       line_items:items,
+      adaptive_pricing:{enabled:false},
       ...(monthly ? {subscription_data:{metadata:{bookkeeping,formation_plan:plan}}} : {}),
       custom_fields:[{key:'company_name',label:{type:'custom',custom:type==='renewal'?'Registered company name':'Preferred company name'},type:'text'}],
       metadata:{product_type:type,plan,years:String(years),activity:activity.trim(),bookkeeping,...(type==='creation'?{registered_office:office}:{})},
