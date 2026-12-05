@@ -190,8 +190,6 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
   .pi-stat{font-size:.6rem;}
   .scard-body[style*="grid-template-columns:1fr 1fr"]{display:flex!important;flex-direction:column!important;}
   /* Pricing cards in dashboard */
-  #p-payment div[style*="display:flex"]{flex-direction:column!important;}
-  #p-payment a{width:100%!important;text-align:center!important;box-sizing:border-box;}
   /* Upload section */
   .up-list .ui{flex-wrap:wrap;gap:8px;}
   .up-btn{width:100%;}
@@ -307,20 +305,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 
     <!-- UPLOADS -->
     <div class="panel act" id="panel-uploads">
-      <!-- PAYMENT ACTIONS -->
-      <div id="p-payment" style="display:none;margin-bottom:24px;">
-        <div style="background:var(--d2);border:1px solid rgba(200,16,46,0.25);border-radius:4px;padding:24px 28px;">
-          <div style="font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:10px;"><span data-t="dash.payment.ready">Ready to proceed</span></div>
-          <div style="font-size:1.1rem;color:var(--wh);margin-bottom:6px;"><span data-t="dash.payment.choose">Choose your service</span></div>
-          <div style="font-size:.76rem;color:var(--sv);margin-bottom:20px;"><span data-t="dash.payment.sub">Secure payment via Stripe — card or SEPA bank transfer</span></div>
-          <div style="display:flex;gap:12px;flex-wrap:wrap;">
-            <a id="btn-create" href="/formation" style="background:var(--red);color:#fff;padding:12px 24px;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border-radius:2px;transition:background .3s;white-space:nowrap;" onmouseover="this.style.background='#9B0B22'" onmouseout="this.style.background='#C8102E'"><span data-t="dash.create.btn">Create my company — $1,490 →</span></a>
-            <a id="btn-renew" href="/renewal" style="background:transparent;color:var(--lt);padding:12px 24px;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border-radius:2px;border:1px solid var(--gr);transition:all .3s;white-space:nowrap;" onmouseover="this.style.borderColor='#C8102E';this.style.color='#C8102E'" onmouseout="this.style.borderColor='var(--gr)';this.style.color='var(--lt)'"><span data-t="dash.renew.btn">Renew my company — $990 →</span></a>
-          </div>
-        </div>
-      </div>
-
-<div id="file-form" hidden>
+      <div id="file-form" hidden>
       <div class="ph">
         <div class="pey"><span data-t="dash.upload">My files</span></div>
         <div class="ptitle"><span data-t="dash.upload.title">Submit your documents</span></div>
@@ -1415,6 +1400,7 @@ async function init() {
   // Load dossier
   const {data:d} = await SB.from('dossiers').select('*').eq('user_id', currentUser.id).maybeSingle();
   dossier = d;
+  document.getElementById('file-form').hidden = false;
   renderProcess();
 
   // Load affiliate — create if doesn't exist
@@ -1452,10 +1438,8 @@ async function init() {
 }
 
 function renderProcess() {
-  const {hasPaid,hasSubmittedDocs} = getProgressState(dossier?.status || 'pending');
+  const {hasSubmittedDocs} = getProgressState(dossier?.status || 'pending');
   document.getElementById('p-processing-banner').style.display = hasSubmittedDocs ? 'block' : 'none';
-  document.getElementById('p-payment').style.display = hasPaid ? 'none' : 'block';
-  document.getElementById('file-form').hidden = !hasPaid;
   if (document.getElementById('panel-documents').classList.contains('act')) loadOfficialDocs();
 }
 
@@ -1530,7 +1514,9 @@ function triggerUpload(type, name) {
 async function handleUpload(input) {
   if (!input.files.length) return;
   const file = input.files[0];
-  const btnId = uploadType === 'passport' ? 'btn-passport' : uploadType === 'selfie' ? 'btn-selfie' : 'btn-address';
+  const documentType = uploadType;
+  const documentName = uploadName;
+  const btnId = documentType === 'passport' ? 'btn-passport' : documentType === 'selfie' ? 'btn-selfie' : 'btn-address';
   const btn = document.getElementById(btnId);
 
   btn.textContent = 'Uploading...';
@@ -1542,8 +1528,8 @@ async function handleUpload(input) {
     const {error} = await SB.from('documents').insert({
       user_id: currentUser.id,
       dossier_id: dossier?.id,
-      name: uploadName,
-      type: uploadType,
+      name: documentName,
+      type: documentType,
       file_name: file.name,
       file_size: file.size,
       file_data: base64,
@@ -1554,7 +1540,7 @@ async function handleUpload(input) {
         type: 'new_document',
         user_id: currentUser.id,
         title: 'New document uploaded',
-        message: (profile?.full_name||'A client') + ' uploaded: ' + uploadName + ' (' + file.name + ')'
+        message: (profile?.full_name||'A client') + ' uploaded: ' + documentName + ' (' + file.name + ')'
       });
       btn.textContent = 'Received ✓';
       btn.classList.add('done-btn');
