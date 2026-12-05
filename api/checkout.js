@@ -55,6 +55,7 @@ export default async function handler(req, res) {
         },
       ],
       metadata: {
+        luminos_invoice: "v1",
         product_type: type,
       },
     });

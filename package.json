@@ -4,8 +4,9 @@
   "description": "Luminous — Hong Kong Company Formation",
   "private": true,
   "dependencies": {
-    "stripe": "^14.0.0",
-    "@supabase/supabase-js": "^2.39.0"
+    "@supabase/supabase-js": "^2.39.0",
+    "pdfmake": "^0.2.23",
+    "stripe": "^14.0.0"
   },
   "engines": {
     "node": ">=18.x"

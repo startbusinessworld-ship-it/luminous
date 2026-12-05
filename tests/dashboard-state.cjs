@@ -27,12 +27,12 @@ assert.equal(context.progress('bank_opened').stepClass('completed'), 'wait');
 const classes = new Set(['panel', 'act']);
 const panel = {classList:{contains:k=>classes.has(k),add:k=>classes.add(k),remove:k=>classes.delete(k)}};
 let mobile;
-context.document = {getElementById:id=>id==='panel-process'?panel:null,querySelectorAll:q=>q==='.panel'?[panel]:[]};
+context.document = {getElementById:id=>id==='panel-uploads'?panel:null,querySelectorAll:q=>q==='.panel'?[panel]:[]};
 context.window = {scrollTo(){}};
 context.setMobileNav = name=>{mobile=name;};
 vm.runInContext(html.slice(html.indexOf('function show(name)'), html.indexOf('//  STRIPE CONNECT PAYOUT')), context);
 context.show('invalid');assert.ok(classes.has('act'));
-context.show('process');assert.equal(mobile,'progress');assert.ok(classes.has('act'));
+context.show('process');assert.equal(mobile,'uploads');assert.ok(classes.has('act'));
 // A successful submission must refresh the in-memory dossier before rendering.
 const nodes = Object.fromEntries(['name1','name2','name3','activity','submit-msg','submit-error','button'].map(id=>[id,{value:id,style:{},textContent:''}]));
 let rendered;

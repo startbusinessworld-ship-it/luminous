@@ -1,4 +1,5 @@
 import Stripe from 'stripe';
+import sendAccountingInvoice from '../lib/accounting-invoice-email.js';
 import recordPayment from '../lib/project-payment.js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -27,6 +28,11 @@ export default async function handler(req, res) {
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
 
+  if (event.type === 'invoice.paid') {
+    try { await sendAccountingInvoice(stripe,event.data.object); }
+    catch { return res.status(503).json({received:false}); }
+    return res.json({received:true});
+  }
   const session = event.data.object;
   const checkoutPaid = ['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type)
     && session.payment_status === 'paid';

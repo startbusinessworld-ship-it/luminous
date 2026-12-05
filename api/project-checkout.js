@@ -34,7 +34,7 @@ module.exports = async function handler(req,res) {
       adaptive_pricing:{enabled:false},
       ...(monthly ? {subscription_data:{metadata:{bookkeeping,formation_plan:plan}}} : {}),
       custom_fields:[{key:'company_name',label:{type:'custom',custom:type==='renewal'?'Registered company name':'Preferred company name'},type:'text'}],
-      metadata:{product_type:type,plan,years:String(years),activity:activity.trim(),bookkeeping,...(type==='creation'?{registered_office:office}:{})},
+      metadata:{luminos_invoice:"v1",product_type:type,plan,years:String(years),activity:activity.trim(),bookkeeping,...(type==='creation'?{registered_office:office}:{})},
       success_url:base+'/api/project-confirm?session_id={CHECKOUT_SESSION_ID}',cancel_url:base+cancelPath
     });
     if (session.livemode) {

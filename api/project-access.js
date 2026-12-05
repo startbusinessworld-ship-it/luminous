@@ -2,6 +2,8 @@ const {createClient} = require('@supabase/supabase-js');
 
 module.exports = async function projectAccess(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'GET' && req.query?.invoice) return require('../lib/luminos-invoice').download(req,res);
+  if (req.method === 'GET' && req.query?.invoices === '1') return require('../lib/client-invoices')(req,res);
   if (req.method !== 'POST') return res.status(405).end();
   const token = req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];
   if (!token) return res.status(401).end();
