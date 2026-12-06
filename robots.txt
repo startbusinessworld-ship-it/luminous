@@ -12,3 +12,4 @@ Disallow: /api/
 
 Sitemap: https://www.luminoscorp.com/sitemap.xml
 Sitemap: https://www.luminoscorp.com/video-sitemap.xml
+Sitemap: https://www.luminoscorp.com/image-sitemap.xml
