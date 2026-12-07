@@ -1,0 +1,15 @@
+.practical-guide{padding-top:32px}
+.practical-guide h1{font-size:clamp(34px,5vw,54px);line-height:1.09;letter-spacing:-.035em;margin:20px 0}
+.practical-guide .reel-breadcrumb{margin-bottom:16px}
+.practical-guide figcaption{font-size:14px}
+.practical-guide details{margin-top:5px}
+.practical-guide summary{cursor:pointer}
+.practical-guide video{display:block;width:min(100%,310px);height:auto;max-height:460px;border-radius:14px;background:#172034}
+.practical-guide .reel-related .reel-button{color:#fff}
+.practical-lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+.practical-library h3{color:#172c40;font-size:1.2rem;margin:24px 0 8px}
+.practical-lists ul{margin:0;padding:0;list-style:none}
+.practical-lists li{border-top:1px solid #d7dce2;padding:12px 0;line-height:1.5}
+.practical-library a{color:#9c1837;text-underline-offset:.16em}
+.practical-lists a[lang=en]{color:#48576a;font-size:.94rem}
+@media(max-width:800px){.practical-lists{grid-template-columns:1fr;gap:8px}}
