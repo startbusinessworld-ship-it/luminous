@@ -1,0 +1,4 @@
+﻿Item,Example,My case
+Reservation,Hold amount and status,
+Checkout,Receipt amount and settled debit,
+Follow-up,"Reversal, refund or dispute",

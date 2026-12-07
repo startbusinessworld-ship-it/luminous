@@ -1,0 +1,4 @@
+﻿Item,Example,My case
+Expected,"USD 3,000",
+Three confirmed rows,"USD 2,100",
+Unresolved row,USD 900,

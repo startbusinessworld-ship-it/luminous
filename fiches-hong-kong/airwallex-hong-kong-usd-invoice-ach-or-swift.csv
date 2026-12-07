@@ -1,0 +1,4 @@
+﻿Item,Example,My case
+Buyer,Sending bank location,
+Network,"ACH, Fedwire or SWIFT if supported",
+Beneficiary,Name and route-specific details,
