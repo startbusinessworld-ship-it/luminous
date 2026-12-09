@@ -107,7 +107,7 @@ window.luminosHomeTranslations = [
   ["Business accounts, currencies and transfers: we help you prepare an application that reflects your transactions.", "Comptes, devises et virements : nous vous aidons à préparer un dossier adapté à vos transactions.", "Cuentas, divisas y transferencias: le ayudamos a preparar una solicitud acorde con sus operaciones.", "从账户、外汇到转账，我们协助您按交易需求准备申请。"],
   ["A clear structure from day one", "Une structure claire dès le départ", "Una estructura clara desde el principio", "从一开始就明确架构"],
   ["Business activity, documents and annual obligations: understand what to prepare and what comes next.", "Activité, documents, obligations annuelles : découvrez quoi préparer et les étapes à suivre.", "Actividad, documentos y obligaciones anuales: conozca los preparativos y los próximos pasos.", "了解业务、文件和年度义务方面的准备事项及后续步骤。"],
-  ["Explore why hong kong", "Découvrir Hong Kong", "Descubrir Hong Kong", "了解香港"],
+  ["Explore why Hong Kong", "Découvrir Hong Kong", "Descubrir Hong Kong", "了解香港"],
   ["AT THE LUMINOS OFFICE", "DANS LES BUREAUX LUMINOS", "EN LA OFICINA DE LUMINOS", "在 Luminos 办公室"],
   ["Your project.", "Votre projet.", "Su proyecto.", "您的项目。"],
   ["Our team, by your side.", "Notre équipe à vos côtés.", "Nuestro equipo a su lado.", "我们的团队与您同行。"],
@@ -365,5 +365,10 @@ window.luminosHomeTranslations = [
   ["Become a partner", "Devenir partenaire", "Ser socio", "成为合作伙伴"],
   ["Here to help", "À votre écoute", "Estamos para ayudarle", "我们愿意协助"],
   ["© 2026 Luminos. All rights reserved.", "© 2026 Luminos. Tous droits réservés.", "© 2026 Luminos. Todos los derechos reservados.", "© 2026 Luminos。保留所有权利。"],
-  ["Company formation · Banking assistance", "Création de société · Assistance bancaire", "Constitución de empresas · Asistencia bancaria", "公司注册 · 银行申请协助"]
+  ["Company formation · Banking assistance", "Création de société · Assistance bancaire", "Constitución de empresas · Asistencia bancaria", "公司注册 · 银行申请协助"],
+  ["Set up your Hong Kong company", "Créez votre société à Hong Kong", "Cree su empresa en Hong Kong", "注册您的香港公司"],
+  ["100% remotely.", "100 % à distance.", "100 % a distancia.", "全程远程办理。"],
+  ["✓ 0% tax on profits earned abroad:", "✓ 0 % d’impôt sur les bénéfices réalisés à l’étranger :", "✓ 0 % de impuestos sobre los beneficios obtenidos en el extranjero:", "✓ 境外利润 0% 税："],
+  ["check if you qualify", "vérifiez si vous êtes éligible", "compruebe si cumple los requisitos", "查看您是否符合条件"],
+  ["Privacy Policy", "Politique de confidentialité", "Política de privacidad", "隐私政策"]
 ];
