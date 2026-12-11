@@ -1,0 +1,68 @@
+/* Shared reading styles for long-form resources in both languages. */
+details.guide-contents {
+  margin: 1.2rem 0 2rem;
+  padding: 0;
+  border: 1px solid #cbd6df;
+  border-radius: 12px;
+  background: #f5f8fa;
+  color: #21374c;
+  text-align: start;
+}
+details.guide-contents > summary {
+  cursor: pointer;
+  padding: .95rem 1.15rem;
+  font: 650 1rem/1.4 system-ui, sans-serif;
+  color: #21374c;
+}
+details.guide-contents > ol { margin: 0; padding: 0 1.1rem .9rem 2.55rem; list-style: decimal; }
+details.guide-contents > ol > li { display: list-item; padding: .26rem 0; border: 0; font: 400 .98rem/1.5 system-ui, sans-serif; color: #314459; }
+details.guide-contents > ol > li::before { content: none; }
+details.guide-contents > ol > li::marker { color: #7b3850; }
+details.guide-contents > ol > li > a { color: #75304b; text-decoration: underline; text-underline-offset: .16em; border: none; }
+.guide-contents :focus-visible { outline: 3px solid #386d9c; outline-offset: 2px; }
+:where(main,article) :is(h2,section)[id] { scroll-margin-top: 6.5rem; }
+figure.case-visual {
+  width: 100%;
+  max-width: 48rem;
+  margin: 1.35rem auto 1.75rem;
+  border: 1px solid #d1dce4;
+  border-radius: 14px;
+  background: #f4f7f9;
+  color: #172c40;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+figure.case-visual > img {
+  display: block;
+  width: 100%;
+  height: clamp(14rem, 37vw, 23rem);
+  max-height: none;
+  object-fit: cover;
+  border-radius: 0;
+}
+figure.case-visual > figcaption { display: block; padding: 0; margin: 0; opacity: 1; color: #263c4e; text-align: start; }
+.case-visual .case-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; }
+.case-facts > div { min-width: 0; margin: 0; padding: 1.05rem clamp(.65rem, 2vw, 1.2rem) .65rem; }
+.case-facts > div + div { border-inline-start: 1px solid #cfdae2; }
+.case-visual .case-facts dt { margin: 0 0 .32rem; color: #87334d; font: 650 .83rem/1.35 system-ui, sans-serif; }
+.case-visual .case-facts dd { margin: 0; color: #182f44; font: 550 clamp(.97rem, 1.6vw, 1.13rem)/1.34 system-ui, sans-serif; overflow-wrap: anywhere; }
+.case-visual .case-credit { display: block; padding: .3rem 1rem .65rem; color: #566576; font: 400 .73rem/1.4 system-ui, sans-serif; }
+.case-visual + p { margin-top: 1rem; }
+main.wrap { max-width: 940px; }
+body:has(main.wrap .body) { color-scheme: light; --bg: #fff; --ink: #1a2d41; --paper: #f4f7f9; --muted: #516172; }
+main.wrap .lead { color: #3b4c5f; }
+main.wrap .eyebrow, main.wrap a:hover { color: #8c2b48; }
+main.wrap .worksheet dt { color: #1a2d41; }
+main.wrap :is(.worksheet,.article-cta), main.wrap .faq details { border-color: #d0dae2; }
+body:has(main.wrap .body) > :is(header,footer) { background: #172337; color: #fff; }
+main.wrap article, main.wrap .body { max-width: 760px; margin-inline: auto; }
+main.wrap .body a:not([class]), .editorial-references a { text-underline-offset: .17em; }
+main.wrap .body a:not([class]) { color: #882d47; }
+@media (max-width: 600px) {
+  .case-visual .case-facts { grid-template-columns: 1fr; padding: .18rem .9rem; }
+  .case-facts > div { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr); gap: .7rem; align-items: baseline; padding: .65rem 0; }
+  .case-facts > div + div { border-inline-start: 0; border-top: 1px solid #cfdae2; }
+  .case-visual .case-facts dt { margin: 0; }
+  figure.case-visual > img { height: auto; max-height: 18rem; }
+  .case-visual .case-credit { padding-inline: .9rem; }
+}

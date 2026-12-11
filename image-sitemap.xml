@@ -14,10 +14,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/after-incorporation-ongoing-hong-kong-company-support</loc>
     <image:image>
@@ -33,12 +30,9 @@
       <image:loc>https://www.luminoscorp.com/media/social/after-incorporation-ongoing-hong-kong-company-support-04.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/media/social/after-incorporation-ongoing-hong-kong-company-support-05.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-business-account-hong-kong-guide</loc>
     <image:image>
@@ -54,37 +48,28 @@
       <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/product-launch.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-business-account-vs-payments</loc>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-compte-pro-paiement-en-ligne</loc>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
@@ -92,31 +77,25 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-hong-kong-business-account-fees</loc>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/currency-settlement.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-hong-kong-frais-compte-pro</loc>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/currency-settlement.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-invoices-payment-records-workflow</loc>
     <image:image>
@@ -131,10 +110,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-overseas-supplier-payment-preparation</loc>
     <image:image>
@@ -149,10 +125,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-payments-invoices-overseas-suppliers</loc>
     <image:image>
@@ -167,10 +140,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/annual-return-versus-profits-tax-return</loc>
     <image:image>
@@ -185,10 +155,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/asia-facing-business-operations-hong-kong</loc>
     <image:image>
@@ -204,12 +171,9 @@
       <image:loc>https://www.luminoscorp.com/media/social/asia-facing-business-operations-hong-kong-04.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/media/social/asia-facing-business-operations-hong-kong-05.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/warehouse-stock.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/asking-company-support-next-action</loc>
     <image:image>
@@ -221,10 +185,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/bank-account-guide</loc>
     <image:image>
@@ -232,9 +193,6 @@
     </image:image>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
@@ -245,7 +203,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/currency-settlement.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/before-hong-kong-company-setup-readiness-check</loc>
     <image:image>
@@ -260,10 +218,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/warehouse-stock.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/before-talking-luminos-activity-customers-payments</loc>
     <image:image>
@@ -311,10 +266,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/build-hong-kong-company-compliance-calendar</loc>
     <image:image>
@@ -329,10 +281,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/business-account-document-request-response-bundle</loc>
     <image:image>
@@ -344,10 +293,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/business-account-documents-beyond-passport</loc>
     <image:image>
@@ -362,10 +308,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/agency-delivery.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/business-contracts-accessible-connected-payments</loc>
     <image:image>
@@ -377,10 +320,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/business-registration-certificate-business-licence</loc>
     <image:image>
@@ -405,9 +345,6 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
     <image:image>
@@ -416,7 +353,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/business-vision-workable-company-setup-brief</loc>
     <image:image>
@@ -431,10 +368,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/product-launch.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/can-a-foreigner-set-up-a-company-in-hong-kong</loc>
     <image:image>
@@ -464,10 +398,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/china-company-registration-documents-licence-application</loc>
     <image:image>
@@ -482,10 +413,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/choose-contact-for-hong-kong-company-support</loc>
     <image:image>
@@ -533,10 +461,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/choosing-support-international-company-project</loc>
     <image:image>
@@ -551,10 +476,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/clear-business-enquiry-luminos-first-call</loc>
     <image:image>
@@ -569,10 +491,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/currency-settlement.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/clearer-business-records-invoices-statements-contracts</loc>
     <image:image>
@@ -587,10 +506,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/company-administration-everyday-business</loc>
     <image:image>
@@ -602,10 +518,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/agency-delivery.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/company-certificate-cannot-guarantee-account-approval</loc>
     <image:image>
@@ -617,10 +530,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/company-document-file-purpose-folder-questions</loc>
     <image:image>
@@ -632,10 +542,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/company-formation-business-account-two-files</loc>
     <image:image>
@@ -647,10 +554,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/company-idea-registration-founder-preparation-sequence</loc>
     <image:image>
@@ -665,10 +569,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/product-launch.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/company-paperwork-desk-document-review-routine</loc>
     <image:image>
@@ -680,10 +581,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/company-registration-versus-trademark-protection</loc>
     <image:image>
@@ -698,10 +596,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/product-launch.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/company-setup-assistance-accurate-inputs</loc>
     <image:image>
@@ -713,10 +608,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/company-setup-support-scope-before-beginning</loc>
     <image:image>
@@ -731,10 +623,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/compte-airwallex-hong-kong-depuis-etranger</loc>
     <image:image>
@@ -753,9 +642,6 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
     </image:image>
     <image:image>
@@ -764,7 +650,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/currency-settlement.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/connecting-customers-suppliers-hong-kong-company</loc>
     <image:image>
@@ -779,10 +665,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-hong-kong-port-skyline.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/ceramic-samples.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/consistent-company-details-business-records</loc>
     <image:image>
@@ -794,10 +677,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/contracts-invoices-statements-transaction-story</loc>
     <image:image>
@@ -809,19 +689,13 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/create-company-hong-kong</loc>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/article-covers/create-company-hong-kong.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/creer-societe-hong-kong-compte-airwallex</loc>
     <image:image>
@@ -843,9 +717,6 @@
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
     </image:image>
     <image:image>
@@ -854,7 +725,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/describe-business-activity-company-preparation</loc>
     <image:image>
@@ -884,17 +755,11 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/domiciliation-entreprise-hong-kong</loc>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
@@ -902,7 +767,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/ecommerce-import-export-company-structure</loc>
     <image:image>
@@ -917,10 +782,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/product-launch.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/ecommerce-sales-peak-payment-planning-hong-kong</loc>
     <image:image>
@@ -935,10 +797,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/warehouse-stock.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/english-chinese-hong-kong-company-name</loc>
     <image:image>
@@ -953,10 +812,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/etranger-creer-societe-hong-kong</loc>
     <image:image>
@@ -983,10 +839,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/explaining-import-export-products-partners-markets</loc>
     <image:image>
@@ -998,10 +851,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-hong-kong-port-skyline.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/warehouse-stock.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/explaining-international-business-commercial-model</loc>
     <image:image>
@@ -1013,10 +863,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/explaining-new-business-genuine-evidence</loc>
     <image:image>
@@ -1028,10 +875,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/product-launch.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/first-business-bank-review-after-incorporation</loc>
     <image:image>
@@ -1046,10 +890,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/first-company-consultation-focused-agenda</loc>
     <image:image>
@@ -1061,10 +902,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/first-hong-kong-company-discussion-meeting-checklist</loc>
     <image:image>
@@ -1079,10 +917,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/first-international-business-plan-activity-customers-markets</loc>
     <image:image>
@@ -1094,10 +929,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/product-launch.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/fiscalite-offshore-hong-kong</loc>
     <image:image>
@@ -1148,17 +980,11 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hk-vs-singapore</loc>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
@@ -1169,7 +995,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-business-account-application-preparation-after-incorporation</loc>
     <image:image>
@@ -1202,17 +1028,11 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-business-registration-guide</loc>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
@@ -1223,7 +1043,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-company-address-business-presence</loc>
     <image:image>
@@ -1235,10 +1055,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-company-consultants-digital-services</loc>
     <image:image>
@@ -1253,17 +1070,11 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/agency-delivery.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-company-cost</loc>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
@@ -1280,7 +1091,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-company-documents-ci-br-nnc1-articles</loc>
     <image:image>
@@ -1295,10 +1106,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-company-first-conversation</loc>
     <image:image>
@@ -1325,10 +1133,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/agency-delivery.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-company-formation-airwallex-account</loc>
     <image:image>
@@ -1376,10 +1181,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/return-parcel.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-company-overseas-service-clients</loc>
     <image:image>
@@ -1394,10 +1196,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/agency-delivery.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-company-ownership-records-shareholders</loc>
     <image:image>
@@ -1412,10 +1211,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-company-planning-consultants-service-businesses</loc>
     <image:image>
@@ -1431,12 +1227,9 @@
       <image:loc>https://www.luminoscorp.com/media/social/hong-kong-company-planning-consultants-service-businesses-04.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/media/social/hong-kong-company-planning-consultants-service-businesses-05.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/agency-delivery.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-company-project-three-stages</loc>
     <image:image>
@@ -1451,17 +1244,11 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-company-registered-office-address</loc>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
@@ -1469,16 +1256,13 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-company-renewal</loc>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/article-covers/hong-kong-company-renewal.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-company-setup-time-offshore-conditions</loc>
     <image:image>
@@ -1493,10 +1277,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-corporate-tax-rates</loc>
     <image:image>
@@ -1526,17 +1307,11 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-formation-amount-due-at-checkout</loc>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
@@ -1547,7 +1322,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-international-business-payment-planning</loc>
     <image:image>
@@ -1562,10 +1337,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/currency-settlement.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-offshore-tax</loc>
     <image:image>
@@ -1637,10 +1409,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-trade-company-contracts-documents</loc>
     <image:image>
@@ -1655,17 +1424,11 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-vs-singapour</loc>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
@@ -1676,7 +1439,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/import-export-business-account-currency-flows</loc>
     <image:image>
@@ -1691,10 +1454,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/currency-settlement.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/import-export-orders-invoices-payment-evidence</loc>
     <image:image>
@@ -1709,10 +1469,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-hong-kong-port-skyline.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/partial-shipment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/import-export-paperwork-order-shipment-payment</loc>
     <image:image>
@@ -1727,10 +1484,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-hong-kong-port-skyline.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/carton-manifest.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/impot-societe-hong-kong-taux</loc>
     <image:image>
@@ -1760,10 +1514,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/international-business-footprint-five-questions</loc>
     <image:image>
@@ -1796,10 +1547,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/agency-delivery.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/is-hong-kong-tax-free</loc>
     <image:image>
@@ -1844,10 +1592,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/mainland-china-business-licence-fields-guide</loc>
     <image:image>
@@ -1859,10 +1604,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/mapping-business-payment-flows-customers-suppliers</loc>
     <image:image>
@@ -1874,10 +1616,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/currency-settlement.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/meet-luminos-team-organise-company-project</loc>
     <image:image>
@@ -1892,10 +1631,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/moving-existing-business-internationally-hong-kong</loc>
     <image:image>
@@ -1910,10 +1646,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/new-year-operating-review-hong-kong-company</loc>
     <image:image>
@@ -1929,12 +1662,9 @@
       <image:loc>https://www.luminoscorp.com/media/social/new-year-operating-review-hong-kong-company-04.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/media/social/new-year-operating-review-hong-kong-company-05.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/next-step-formation-account-administration-support</loc>
     <image:image>
@@ -1961,10 +1691,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/notify-company-address-director-detail-changes</loc>
     <image:image>
@@ -1979,10 +1706,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/online-seller-overseas-supplier-payment-setup</loc>
     <image:image>
@@ -1997,10 +1721,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/online-seller-product-payment-briefing</loc>
     <image:image>
@@ -2012,10 +1733,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/product-launch.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/online-sellers-company-storefront-payment-story</loc>
     <image:image>
@@ -2045,10 +1763,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/warehouse-stock.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/open-airwallex-hong-kong-account-from-abroad</loc>
     <image:image>
@@ -2075,10 +1790,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/organise-hong-kong-company-application-file</loc>
     <image:image>
@@ -2093,10 +1805,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/organising-hong-kong-company-file-certificates-access</loc>
     <image:image>
@@ -2111,10 +1820,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/organising-invoices-statements-throughout-year</loc>
     <image:image>
@@ -2126,10 +1832,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/ouvrir-compte-airwallex-hong-kong</loc>
     <image:image>
@@ -2145,12 +1848,9 @@
       <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/product-launch.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/overseas-customers-hong-kong-home-base</loc>
     <image:image>
@@ -2183,10 +1883,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/overseas-founder-local-hong-kong-support</loc>
     <image:image>
@@ -2201,10 +1898,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/ownership-activity-expected-payments-bank-file</loc>
     <image:image>
@@ -2234,10 +1928,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/personal-company-support-useful-conversation</loc>
     <image:image>
@@ -2252,10 +1943,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/planning-administration-support-after-formation</loc>
     <image:image>
@@ -2267,10 +1955,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/planning-hong-kong-business-next-chapter</loc>
     <image:image>
@@ -2285,10 +1970,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/warehouse-stock.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/practical-business-objective-new-operating-year</loc>
     <image:image>
@@ -2300,10 +1982,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/prepare-airwallex-business-account-application</loc>
     <image:image>
@@ -2318,10 +1997,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/visite-airwallex/accueil-airwallex-enseigne-murale.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/currency-settlement.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/prepare-before-applying-business-payment-service</loc>
     <image:image>
@@ -2343,9 +2019,6 @@
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
     <image:image>
@@ -2360,7 +2033,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/reading-hong-kong-certificate-incorporation</loc>
     <image:image>
@@ -2372,10 +2045,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/real-people-company-support-expectations</loc>
     <image:image>
@@ -2415,9 +2085,6 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
     <image:image>
@@ -2429,7 +2096,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/running-hong-kong-company-living-abroad-operating-plan</loc>
     <image:image>
@@ -2444,10 +2111,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/same-person-shareholder-director-hong-kong</loc>
     <image:image>
@@ -2462,10 +2126,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/secure-access-company-documents-founder-checklist</loc>
     <image:image>
@@ -2477,10 +2138,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/separating-formation-banking-administration-plan</loc>
     <image:image>
@@ -2492,10 +2150,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/sequence-hong-kong-incorporation-business-banking</loc>
     <image:image>
@@ -2510,10 +2165,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/share-capital-operating-budget-hong-kong</loc>
     <image:image>
@@ -2576,10 +2228,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/solo-founder-hong-kong-company-roles</loc>
     <image:image>
@@ -2594,10 +2243,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/starting-business-conversation-project-introduction</loc>
     <image:image>
@@ -2609,10 +2255,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/ceramic-samples.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/starting-hong-kong-company-luminos-first-brief</loc>
     <image:image>
@@ -2627,10 +2270,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/agency-delivery.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/stay-overseas-after-hong-kong-incorporation</loc>
     <image:image>
@@ -2645,10 +2285,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/supplier-customer-map-import-export-founders</loc>
     <image:image>
@@ -2660,10 +2297,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/carton-manifest.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/support-beyond-setup-company-administration-handover</loc>
     <image:image>
@@ -2678,10 +2312,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/support-team-after-business-starts-trading</loc>
     <image:image>
@@ -2693,10 +2324,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/return-parcel.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/trading-partners-supplier-customer-relationships</loc>
     <image:image>
@@ -2708,10 +2336,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/warehouse-stock.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/turn-business-idea-into-hong-kong-company</loc>
     <image:image>
@@ -2726,10 +2351,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/product-launch.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/understanding-hong-kong-business-registration-certificate</loc>
     <image:image>
@@ -2741,10 +2363,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/what-happens-after-hong-kong-company-formation</loc>
     <image:image>
@@ -2759,10 +2378,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/what-who-where-business-description</loc>
     <image:image>
@@ -2774,10 +2390,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/agency-delivery.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/where-hong-kong-registered-office-must-be</loc>
     <image:image>
@@ -2792,10 +2405,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/why-hong-kong</loc>
     <image:image>
@@ -2829,12 +2439,9 @@
       <image:loc>https://www.luminoscorp.com/media/social/working-company-support-team-contacts-follow-up-04.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/media/social/working-company-support-team-contacts-follow-up-05.webp</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/worldwide-customers-actual-delivery-model</loc>
     <image:image>
@@ -2846,10 +2453,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/agency-delivery.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/filiale-ou-succursale-hong-kong</loc>
     <image:image>
@@ -2867,10 +2471,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/implantation/filiale-ou-succursale-hong-kong.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-subsidiary-or-branch-contracts</loc>
     <image:image>
@@ -2888,10 +2489,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/implantation/hong-kong-subsidiary-or-branch-contracts.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/licence-activite-societe-hong-kong</loc>
     <image:image>
@@ -2951,10 +2549,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hire-first-employee-hong-kong-company</loc>
     <image:image>
@@ -2972,10 +2567,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/creer-societe-hong-kong-deux-associes-dossier</loc>
     <image:image>
@@ -2987,10 +2579,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/creer-societe-hong-kong-deux-associes-dossier.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-company-two-founders-application</loc>
     <image:image>
@@ -3002,10 +2591,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/hong-kong-company-two-founders-application.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/frais-creation-avances-fondateur-hong-kong</loc>
     <image:image>
@@ -3017,10 +2603,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/frais-creation-avances-fondateur-hong-kong.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-founder-paid-setup-expenses</loc>
     <image:image>
@@ -3032,10 +2615,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/hong-kong-founder-paid-setup-expenses.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/nouvel-associe-hong-kong-emission-ou-cession</loc>
     <image:image>
@@ -3047,10 +2627,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/nouvel-associe-hong-kong-emission-ou-cession.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-investor-new-shares-or-transfer</loc>
     <image:image>
@@ -3062,10 +2639,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/hong-kong-investor-new-shares-or-transfer.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/changer-company-secretary-hong-kong-passation</loc>
     <image:image>
@@ -3077,10 +2651,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/changer-company-secretary-hong-kong-passation.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/change-hong-kong-company-secretary-handover</loc>
     <image:image>
@@ -3092,10 +2663,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/change-hong-kong-company-secretary-handover.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/registre-controleurs-significatifs-hong-kong</loc>
     <image:image>
@@ -3107,10 +2675,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/registre-controleurs-significatifs-hong-kong.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-significant-controllers-register-who</loc>
     <image:image>
@@ -3122,10 +2687,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/hong-kong-significant-controllers-register-who.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/certificat-immatriculation-continue-hong-kong</loc>
     <image:image>
@@ -3137,10 +2699,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/certificat-immatriculation-continue-hong-kong.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-certificate-continuing-registration-proof</loc>
     <image:image>
@@ -3152,10 +2711,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/hong-kong-certificate-continuing-registration-proof.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/numero-brn-hong-kong-ancien-numero-societe</loc>
     <image:image>
@@ -3167,10 +2723,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/numero-brn-hong-kong-ancien-numero-societe.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-brn-former-company-number-client</loc>
     <image:image>
@@ -3182,10 +2735,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/hong-kong-brn-former-company-number-client.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/changer-nom-societe-hong-kong-factures</loc>
     <image:image>
@@ -3197,10 +2747,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/changer-nom-societe-hong-kong-factures.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/rename-hong-kong-company-invoices-date</loc>
     <image:image>
@@ -3212,10 +2759,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/rename-hong-kong-company-invoices-date.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/visa-entrepreneur-hong-kong-previsions-business-plan</loc>
     <image:image>
@@ -3257,10 +2801,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/facture-pro-forma-commerciale-export-hong-kong.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-export-pro-forma-commercial-invoice</loc>
     <image:image>
@@ -3272,10 +2813,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/hong-kong-export-pro-forma-commercial-invoice.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/compte-airwallex-hong-kong-site-en-construction</loc>
     <image:image>
@@ -3287,10 +2825,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/compte-airwallex-hong-kong-site-en-construction.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/product-launch.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-airwallex-account-website-under-construction</loc>
     <image:image>
@@ -3302,10 +2837,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/hong-kong-airwallex-account-website-under-construction.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/product-launch.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-hong-kong-holding-beneficiaires-effectifs</loc>
     <image:image>
@@ -3317,10 +2849,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/airwallex-hong-kong-holding-beneficiaires-effectifs.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-hong-kong-holding-company-beneficial-owners</loc>
     <image:image>
@@ -3332,10 +2861,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/airwallex-hong-kong-holding-company-beneficial-owners.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-hong-kong-frais-swift-sha-our</loc>
     <image:image>
@@ -3347,10 +2873,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/airwallex-hong-kong-frais-swift-sha-our.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/currency-settlement.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-hong-kong-swift-sha-our-fees</loc>
     <image:image>
@@ -3362,10 +2885,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/guides-pratiques/airwallex-hong-kong-swift-sha-our-fees.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/currency-settlement.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-ou-wise-hong-kong-comparatif</loc>
     <image:image>
@@ -3383,10 +2903,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/airwallex-ou-wise-hong-kong-comparatif-fiche.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/currency-settlement.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-vs-wise-business-hong-kong</loc>
     <image:image>
@@ -3404,10 +2921,7 @@
     <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/airwallex-vs-wise-business-hong-kong-fiche.svg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
-    </image:image>
-  </url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/currency-settlement.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-hong-kong-facture-usd-ach-ou-swift</loc>
     <image:image>
@@ -3420,12 +2934,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/airwallex-hong-kong-facture-usd-ach-ou-swift-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-hong-kong-usd-invoice-ach-or-swift</loc>
     <image:image>
@@ -3438,12 +2949,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/airwallex-hong-kong-usd-invoice-ach-or-swift-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-virement-swift-introuvable-preuve</loc>
     <image:image>
@@ -3456,12 +2964,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/airwallex-virement-swift-introuvable-preuve-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/missing-airwallex-swift-transfer-payment-proof</loc>
     <image:image>
@@ -3474,12 +2979,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/missing-airwallex-swift-transfer-payment-proof-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-virement-retourne-payer-fournisseur</loc>
     <image:image>
@@ -3492,12 +2994,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/visite-airwallex/accueil-airwallex-enseigne-murale.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/airwallex-virement-retourne-payer-fournisseur-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-returned-supplier-transfer-retry</loc>
     <image:image>
@@ -3510,12 +3009,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/airwallex-returned-supplier-transfer-retry-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-virement-bloque-approbation</loc>
     <image:image>
@@ -3528,12 +3024,9 @@
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/airwallex-virement-bloque-approbation-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-transfer-blocked-approval-workflow</loc>
     <image:image>
@@ -3546,12 +3039,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/airwallex-transfer-blocked-approval-workflow-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-carte-deux-debits-autorisation</loc>
     <image:image>
@@ -3564,12 +3054,9 @@
       <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/airwallex-carte-deux-debits-autorisation-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/hotel-card-hold.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-card-charged-twice-pending</loc>
     <image:image>
@@ -3582,12 +3069,9 @@
       <image:loc>https://www.luminoscorp.com/photos/visite-airwallex/accueil-airwallex-enseigne-murale.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/airwallex-card-charged-twice-pending-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/hotel-card-hold.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-releve-mensuel-rapport-activite</loc>
     <image:image>
@@ -3600,12 +3084,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/airwallex-releve-mensuel-rapport-activite-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-month-end-statement-balance-activity</loc>
     <image:image>
@@ -3618,12 +3099,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/airwallex-month-end-statement-balance-activity-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-taux-change-effectif-hkd-eur</loc>
     <image:image>
@@ -3636,12 +3114,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/airwallex-taux-change-effectif-hkd-eur-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/currency-settlement.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-effective-fx-rate-hkd-eur</loc>
     <image:image>
@@ -3654,12 +3129,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/airwallex-effective-fx-rate-hkd-eur-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/currency-settlement.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-virement-groupe-ligne-echec</loc>
     <image:image>
@@ -3672,12 +3144,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/airwallex-virement-groupe-ligne-echec-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-batch-transfer-one-payment-failed</loc>
     <image:image>
@@ -3690,12 +3159,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/airwallex-batch-transfer-one-payment-failed-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-lien-paiement-acompte-solde</loc>
     <image:image>
@@ -3708,12 +3174,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/airwallex-lien-paiement-acompte-solde-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-payment-links-deposit-and-balance</loc>
     <image:image>
@@ -3726,12 +3189,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/airwallex-payment-links-deposit-and-balance-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/versement-stripe-inferieur-ventes-societe-hong-kong</loc>
     <image:image>
@@ -3744,12 +3204,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/versement-stripe-inferieur-ventes-societe-hong-kong-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/stripe-payout-less-than-sales-hong-kong</loc>
     <image:image>
@@ -3762,12 +3219,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/stripe-payout-less-than-sales-hong-kong-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/remboursement-partiel-stripe-retour-commande</loc>
     <image:image>
@@ -3780,12 +3234,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/fiscalite-offshore.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/remboursement-partiel-stripe-retour-commande-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/return-parcel.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/stripe-partial-refund-one-item-returned</loc>
     <image:image>
@@ -3798,12 +3249,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/stripe-partial-refund-one-item-returned-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/return-parcel.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/stripe-litige-colis-non-recu-preuve-livraison</loc>
     <image:image>
@@ -3816,12 +3264,9 @@
       <image:loc>https://www.luminoscorp.com/photos/luminos-hong-kong-port-skyline.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/stripe-litige-colis-non-recu-preuve-livraison-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/carton-manifest.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/stripe-dispute-goods-not-received-two-parcels</loc>
     <image:image>
@@ -3834,12 +3279,9 @@
       <image:loc>https://www.luminoscorp.com/photos/luminos-hong-kong-port-skyline.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/stripe-dispute-goods-not-received-two-parcels-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/carton-manifest.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/precommandes-tresorerie-acompte-usine-hong-kong</loc>
     <image:image>
@@ -3852,12 +3294,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-hong-kong-port-skyline.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/precommandes-tresorerie-acompte-usine-hong-kong-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/warehouse-stock.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-preorders-factory-deposit-cash-gap</loc>
     <image:image>
@@ -3870,12 +3309,9 @@
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-hong-kong-port-skyline.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/hong-kong-preorders-factory-deposit-cash-gap-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/warehouse-stock.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/cout-rendu-import-lot-unites-vendables</loc>
     <image:image>
@@ -3888,12 +3324,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/cout-rendu-import-lot-unites-vendables-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/warehouse-stock.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/landed-cost-import-shipment-sellable-units</loc>
     <image:image>
@@ -3906,12 +3339,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-hong-kong-port-skyline.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/landed-cost-import-shipment-sellable-units-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/warehouse-stock.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/nom-societe-hong-kong-trop-proche-nom-existant</loc>
     <image:image>
@@ -3924,12 +3354,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/nom-societe-hong-kong-trop-proche-nom-existant-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-company-name-too-similar-backup</loc>
     <image:image>
@@ -3942,12 +3369,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/hong-kong-company-name-too-similar-backup-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/apostille-document-societe-hong-kong-etranger</loc>
     <image:image>
@@ -3960,12 +3384,9 @@
       <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/apostille-document-societe-hong-kong-etranger-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/apostille-hong-kong-company-document-overseas</loc>
     <image:image>
@@ -3978,12 +3399,9 @@
       <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/apostille-hong-kong-company-document-overseas-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-copie-certifiee-statuts-registre</loc>
     <image:image>
@@ -3996,12 +3414,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/hong-kong-copie-certifiee-statuts-registre-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-certified-copy-articles-company-register</loc>
     <image:image>
@@ -4014,12 +3429,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/hong-kong-certified-copy-articles-company-register-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/inventaire-stock-entrepot-tiers-hong-kong</loc>
     <image:image>
@@ -4032,12 +3444,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-hong-kong-port-skyline.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/inventaire-stock-entrepot-tiers-hong-kong-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/warehouse-stock.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-stocktake-third-party-warehouse</loc>
     <image:image>
@@ -4050,12 +3459,9 @@
       <image:loc>https://www.luminoscorp.com/photos/luminos-hong-kong-port-skyline.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/hong-kong-stocktake-third-party-warehouse-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/warehouse-stock.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/creer-societe-hong-kong-comparer-devis-deux-ans</loc>
     <image:image>
@@ -4068,12 +3474,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/creer-societe-hong-kong-comparer-devis-deux-ans-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-formation-quotes-two-year-comparison</loc>
     <image:image>
@@ -4086,12 +3489,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/hong-kong-formation-quotes-two-year-comparison-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-commission-agent-source-benefice-offshore</loc>
     <image:image>
@@ -4104,12 +3504,9 @@
       <image:loc>https://www.luminoscorp.com/photos/luminos-hong-kong-port-skyline.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/hong-kong-commission-agent-source-benefice-offshore-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-agent-commission-offshore-profit-source</loc>
     <image:image>
@@ -4122,12 +3519,9 @@
       <image:loc>https://www.luminoscorp.com/photos/luminos-hong-kong-port-skyline.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/hong-kong-agent-commission-offshore-profit-source-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-prestation-conseil-deux-pays-source-revenus</loc>
     <image:image>
@@ -4140,12 +3534,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-drapeau.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/hong-kong-prestation-conseil-deux-pays-source-revenus-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/agency-delivery.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-consulting-contract-work-in-two-countries</loc>
     <image:image>
@@ -4158,12 +3549,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/workspace.jpg</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/hong-kong-consulting-contract-work-in-two-countries-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/agency-delivery.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-livraison-directe-chine-europe-source-benefices</loc>
     <image:image>
@@ -4248,12 +3636,9 @@
       <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-hong-kong-port-skyline.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/packing-list-hong-kong-cartons-palettes-poids-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/carton-manifest.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-export-packing-list-cartons-pallets-weights</loc>
     <image:image>
@@ -4266,12 +3651,9 @@
       <image:loc>https://www.luminoscorp.com/photos/luminos-hong-kong-port-skyline.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://www.luminoscorp.com/photos/dossiers-hong-kong/hong-kong-export-packing-list-cartons-pallets-weights-fiche.svg</image:loc>
     </image:image>
-  </url>
+  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/carton-manifest.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-tax-return-when-no-tax-is-due</loc>
     <image:image>
@@ -4287,4 +3669,4 @@
       <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
     </image:image>
   </url>
-</urlset>
+<url><loc>https://www.luminoscorp.com/guides-fr/actionnaire-directeur-hong-kong</loc><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/13.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/14.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/15.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/photos/editorial/proof-of-signature.webp</image:loc></image:image></url><url><loc>https://www.luminoscorp.com/guides-fr/choisir-nom-societe-hong-kong</loc><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/10.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/11.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/12.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url><url><loc>https://www.luminoscorp.com/guides-fr/compte-bancaire-hong-kong</loc><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/25.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/26.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/27.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/photos/editorial/currency-settlement.webp</image:loc></image:image></url><url><loc>https://www.luminoscorp.com/guides-fr/creer-societe-hong-kong</loc><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/01.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/02.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/03.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/photos/editorial/ceramic-samples.webp</image:loc></image:image></url><url><loc>https://www.luminoscorp.com/guides-fr/documents-creation-societe-hong-kong</loc><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/16.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/17.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/18.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image></url><url><loc>https://www.luminoscorp.com/guides-fr/etranger-creer-societe-hong-kong</loc><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/04.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/05.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/06.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url><url><loc>https://www.luminoscorp.com/guides-fr/fiscalite-offshore-hong-kong</loc><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/22.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/23.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/24.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/photos/editorial/lamps-factory-quote-600.webp</image:loc></image:image></url><url><loc>https://www.luminoscorp.com/guides-fr/impot-societe-hong-kong-taux</loc><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/19.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/20.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/21.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url><url><loc>https://www.luminoscorp.com/guides-fr/prix-societe-hong-kong</loc><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/07.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/08.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/09.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url><url><loc>https://www.luminoscorp.com/guides-fr/renouvellement-societe-hong-kong</loc><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/28.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/29.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/guides-fr/photos/30.webp</image:loc></image:image><image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url></urlset>

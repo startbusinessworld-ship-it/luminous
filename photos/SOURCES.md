@@ -19,3 +19,86 @@ Use case: photorealistic-natural. Landscape 16:9 premium editorial photograph fo
 
 </details>
 - Guangzhou et Hong Kong : sources et licences indiquées ci-dessus ; chaque photo apparaît une seule fois sur l’accueil.
+
+
+## Illustrations des cas pratiques
+
+Images éditoriales générées avec l’outil ImageGen intégré. Chaque légende chiffrée provient du cas pratique de la page.
+
+### partial-shipment
+
+Fichier : `editorial/partial-shipment.webp`
+
+Photorealistic-natural. Single landscape 3:2 premium documentary photograph for Luminos Corp editorial guides. Soft daylight, realistic hands, neutral cream and navy palette, subjects in the middle two thirds of the frame, realistic proportions. No montage, typography, logos, watermark or added graphic overlays. A Hong Kong trade editorial photograph of a shipment inspection: unbranded clear reusable bottles with matte steel caps in an open brown corrugated carton, one inspector wearing a navy overshirt checking the rows against a modest packing sheet, second carton pending beside them. Close focus on bottles and hands at the packing table, warehouse softly out of focus behind.
+
+### supplier-payment
+
+Fichier : `editorial/supplier-payment.webp`
+
+Photorealistic-natural. Single landscape 3:2 premium documentary photograph for Luminos Corp editorial guides. Soft daylight, realistic hands, neutral cream and navy palette, subjects in the middle two thirds of the frame, realistic proportions. No montage, typography, logos, watermark or added graphic overlays. A business editorial photograph of a small retail business owner reconciling a supplier payment, over-the-shoulder close-up of a paper purchase invoice, separate bank transaction printout, understated calculator and a laptop with a softly out of focus row-based interface. Warm Hong Kong office window light; composition centers the human hand lining up entries on the two documents. No legible words or numbers.
+
+### ceramic-samples
+
+Fichier : `editorial/ceramic-samples.webp`
+
+Photorealistic-natural. Single landscape 3:2 premium documentary photograph for Luminos Corp editorial guides. Soft daylight, realistic hands, neutral cream and navy palette, subjects in the middle two thirds of the frame, realistic proportions. No montage, typography, logos, watermark or added graphic overlays. A trade editorial photograph in a ceramics sample studio. A buyer holding a slightly translucent blue glazed coffee mug checks it against two blue glaze swatches and one plain white mug. Foreground a small set of identical blue ceramic mugs intended for a cafe and a blank purchase order. Background wood shelving with boxed ceramics. Main action at center.
+
+### incorporation-records
+
+Fichier : `editorial/incorporation-records.webp`
+
+Photorealistic-natural. Single landscape 3:2 premium documentary photograph for Luminos Corp editorial guides. Soft daylight, realistic hands, neutral cream and navy palette, subjects in the middle two thirds of the frame, realistic proportions. No montage, typography, logos, watermark or added graphic overlays. Photorealistic documentary image, Hong Kong office. A company secretary in a light shirt and a founder review separate company records at a sunlit desk. Close up on hands sorting an unbranded registry extract, a formal certificate in a clear sleeve and a burgundy folder with tab dividers. Distant Hong Kong buildings visible muted through the window. No legible text or official logos.
+
+### return-parcel
+
+Fichier : `editorial/return-parcel.webp`
+
+Photorealistic-natural. Single landscape 3:2 premium documentary photograph for Luminos Corp editorial guides. Soft daylight, realistic hands, neutral cream and navy palette, subjects in the middle two thirds of the frame, realistic proportions. No montage, typography, logos, watermark or added graphic overlays. Photorealistic editorial picture of an independent e-commerce seller in a small warm studio opening a customer return containing an ochre fabric tote bag. Another sealed parcel beside it and a laptop in the background. Center the seller's hands and the open parcel. Natural unposed scene. No readable labels.
+
+### carton-manifest
+
+Fichier : `editorial/carton-manifest.webp`
+
+Photorealistic-natural. Single landscape 3:2 documentary photograph for an illustrated Luminos guide. Real proportions, softly lit, unobstructed central subject, navy and warm neutral tones. No graphic overlays, logos, watermark or collage. Independent editorial photography of a freight inspector counting brown cartons stacked on two wrapped wooden pallets beside an open loading bay, comparing a numbered packing list with a large plain white carton sticker reading exactly 'B4'. Main action carton and list, no customer logos.
+
+### registered-mail
+
+Fichier : `editorial/registered-mail.webp`
+
+Photorealistic-natural. Single landscape 3:2 documentary photograph for an illustrated Luminos guide. Real proportions, softly lit, unobstructed central subject, navy and warm neutral tones. No graphic overlays, logos, watermark or collage. At a compact Hong Kong office an office coordinator opens a just-delivered plain paper envelope beside a simple desktop date stamp, a paper calendar and a phone ready to take a scan. Hands and correspondence in focus, restrained natural daylight, no readable confidential details or lettering.
+
+### agency-delivery
+
+Fichier : `editorial/agency-delivery.webp`
+
+Photorealistic-natural. Single landscape 3:2 documentary photograph for an illustrated Luminos guide. Real proportions, softly lit, unobstructed central subject, navy and warm neutral tones. No graphic overlays, logos, watermark or collage. Two graphic designers in a small international branding studio review print-ready layouts for a restaurant menu on a large monitor with elegant food images and on a matching printed proof. A client joins by video in the far background. Focus on the tangible design deliverable. No legible words or logos.
+
+### currency-settlement
+
+Fichier : `editorial/currency-settlement.webp`
+
+Photorealistic-natural. Single landscape 3:2 documentary photograph for an illustrated Luminos guide. Real proportions, softly lit, unobstructed central subject, navy and warm neutral tones. No graphic overlays, logos, watermark or collage. Overhead tabletop, a small business finance manager checks a printed supplier quote and compares three neatly separated sample banknotes representing euros, US dollars and Hong Kong dollars beside a calculator. Focus on visual distinction between three currencies, avoid readable numbers beyond naturally plausible currency styling. No brand overlays.
+
+### product-launch
+
+Fichier : `editorial/product-launch.webp`
+
+Photorealistic-natural. Single landscape 3:2 documentary photograph for an illustrated Luminos guide. Real proportions, softly lit, unobstructed central subject, navy and warm neutral tones. No graphic overlays, logos, watermark or collage. An independent founder packs an unbranded sand-coloured travel bag sample on a small e-commerce studio desk beside a digital camera and a laptop showing a simple grid of product photos of the same bag. Clearly an early-stage catalogue photoshoot, candid detail, no logos, no readable text.
+
+### proof-of-signature
+
+Fichier : `editorial/proof-of-signature.webp`
+
+Photorealistic-natural. Single landscape 3:2 documentary photograph for an illustrated Luminos guide. Real proportions, softly lit, unobstructed central subject, navy and warm neutral tones. No graphic overlays, logos, watermark or collage. A realistic shoulder-level closeup at a small company meeting: two co-founders calmly review a proposed agreement with a colleague. On the table one signer points at a signature line while the other holds a pen; neat, ordinary offices, natural candid attention. Composition emphasizes the actual signing decision, no readable names or logos.
+
+### hotel-card-hold
+
+Fichier : `editorial/hotel-card-hold.webp`
+
+Photorealistic-natural. Single landscape 3:2 documentary photograph for an illustrated Luminos guide. Real proportions, softly lit, unobstructed central subject, navy and warm neutral tones. No graphic overlays, logos, watermark or collage. Hotel reception, a guest with a small suitcase taps a bank card on a hand-held payment terminal as the receptionist sets the itemised hotel receipt beside it on a stone counter. Soft daylight, close focus on counter and transaction, no readable identifiers, figures or bank logos.
+
+### warehouse-stock
+
+Fichier : `editorial/warehouse-stock.webp`
+
+Photorealistic-natural. Single landscape 3:2 documentary photograph for an illustrated Luminos guide. Real proportions, softly lit, unobstructed central subject, navy and warm neutral tones. No graphic overlays, logos, watermark or collage. Editorial photograph of an inventory clerk walking along a bright warehouse shelf containing open bin boxes of identical small retail goods, counting shelf stock against a handheld barcode scanner, another person checking the last carton. Natural, honest setting, visually distinct from a shipping dock. No legible writing.
