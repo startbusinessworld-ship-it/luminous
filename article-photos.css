@@ -13,3 +13,33 @@ figure.reading-photo figcaption { margin-top: .5rem; font-size: .82rem; line-hei
 .reading-contents summary { cursor: pointer; font-weight: 600; }
 .art-content .reading-contents ol { margin: .6rem 0 0; }
 .art-content h2[id] { scroll-margin-top: 6.5rem; }
+
+.article-quotation {
+  margin: clamp(20px, 3vw, 32px) 0;
+  padding: 4px 0 4px clamp(16px, 3vw, 26px);
+  border-inline-start: 3px solid #b11f47;
+}
+.article-quotation blockquote, .art-content .article-quotation blockquote {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+}
+.article-quotation .article-quotation__words {
+  margin: 0;
+  color: inherit;
+  font: 400 clamp(20px, 2.65vw, 27px)/1.4 Georgia, "Times New Roman", serif;
+  letter-spacing: -.014em;
+}
+.article-quotation .article-quotation__credit {
+  display: block;
+  margin-top: 9px;
+  font: 500 13px/1.45 "DM Sans", system-ui, sans-serif;
+  letter-spacing: .01em;
+}
+.article-quotation .article-quotation__credit a { text-underline-offset: .18em; }
+.art-content .editorial-key { font-weight: 700; color: #1b3046; }
+.editorial-key { font-weight: 700; }
+.editorial-voice { font-style: italic; }
+figure.reading-photo.lamp-order-photo img { height: auto; object-fit: contain; }
+.art-content .article-quotation__credit a { color: #861c3a; }

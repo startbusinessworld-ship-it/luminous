@@ -1,1 +1,74 @@
 .luminos-action{margin:1.25rem 0;display:block}.luminos-action a{display:inline-block;background:#ad1734;color:#fff!important;border-radius:.55rem;padding:.7rem 1.1rem;font:600 1rem/1.35 system-ui,sans-serif;text-decoration:none!important}.luminos-action a:hover,.luminos-action a:focus-visible{background:#81112a}.luminos-action a:focus-visible{outline:3px solid #4789c7;outline-offset:3px}
+
+.formation-invite {
+  box-sizing: border-box;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: block;
+  margin: clamp(22px, 4vw, 38px) 0;
+  padding: clamp(22px, 3.4vw, 38px);
+  border-radius: 16px;
+  background-color: #15243a;
+  color: #fff;
+  text-align: left;
+}
+.formation-invite::before,
+.formation-invite::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+.formation-invite::before {
+  background: url("/photos/hong-kong.jpg") right 47% / cover no-repeat;
+  z-index: -2;
+}
+.formation-invite::after {
+  background: linear-gradient(90deg, #101d32 4%, rgba(16,29,50,.97) 26%, rgba(16,29,50,.9) 49%, rgba(16,29,50,.3) 75%, rgba(16,29,50,.08) 100%);
+  z-index: -1;
+}
+.formation-invite .formation-invite__title {
+  display: block;
+  max-width: 19ch;
+  margin: 0;
+  color: #fff;
+  font: 650 clamp(23px, 3.4vw, 32px)/1.12 "DM Sans", system-ui, sans-serif;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.formation-invite .formation-invite__copy {
+  display: block;
+  max-width: min(43ch, 64%);
+  margin: 12px 0 19px;
+  color: #eef3fa;
+  font: 400 15px/1.55 "DM Sans", system-ui, sans-serif;
+  text-wrap: pretty;
+}
+.formation-invite a.formation-invite__button {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 11px 17px;
+  border: 1px solid #fff;
+  border-radius: 8px;
+  background: #fff;
+  color: #16253a;
+  font: 700 15px/1.35 "DM Sans", system-ui, sans-serif;
+  text-decoration: none;
+}
+.formation-invite a.formation-invite__button:hover { background: #f4eef0; color: #8c1735; }
+.formation-invite a.formation-invite__button:focus-visible { outline: 3px solid #ffda78; outline-offset: 4px; }
+.formation-invite__arrow { color: #a41639; font-size: 19px; line-height: 1; }
+@media (max-width: 650px) {
+  .formation-invite::before { background-position: 68% center; }
+  .formation-invite::after { background: linear-gradient(95deg, rgba(16,29,50,.97) 1%, rgba(16,29,50,.89) 57%, rgba(16,29,50,.52)); }
+  .formation-invite .formation-invite__copy { max-width: 35ch; }
+}
+@media print {
+  .formation-invite { display: none; }
+}
