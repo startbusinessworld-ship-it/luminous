@@ -23,5 +23,10 @@ for i in idx:
   if u.startswith('/articles/'):assert (R/(u.lstrip('/')+'.html')).exists(),u
 blog=(R/'blog.html').read_text();assert blog.count('data-reel-card')==49;assert blog.count('id="reel-search"')==1;assert blog.count('In-depth company guides')==1
 assert len(ET.parse(R/'video-sitemap.xml').getroot())==49
-assert len(list((R/'articles').glob('*.html')))==61
-print('PASS: 49 unique articles and videos; canonical/meta/Article/VideoObject/Breadcrumb data, posters, internal links, sitemaps, existing 12 guides and searchable library.')
+article_paths = sorted((R / 'articles').glob('*.html'))
+article_urls = {'https://www.luminoscorp.com/articles/' + page.stem for page in article_paths}
+assert article_urls == {url for url in urls if '/articles/' in url}, 'Article sitemap and files disagree'
+for path in article_paths:
+    source = path.read_text()
+    assert not re.search(r'</figure>\s*<figure\b[^>]*>\s*(?:<a\b[^>]*>\s*)?<img\b', source, re.I), path.stem
+print(f'PASS: 49 video guides and {len(article_paths)} article URLs with matching sitemap entries and separated illustrations.')

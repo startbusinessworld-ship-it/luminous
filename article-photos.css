@@ -1,1 +1,15 @@
 .luminos-editorial{margin:30px 0 38px;max-width:100%;}.luminos-editorial img{display:block;width:100%;height:auto;border-radius:14px}.luminos-editorial figcaption{font-size:13px;line-height:1.5;color:inherit;opacity:.75;margin:8px 0}.luminos-editorial.cover{margin:20px 0 32px}.luminos-editorial:not(.cover){max-width:780px;margin-left:auto;margin-right:auto}
+/* Reading photographs sit after the passage they illustrate. Diagrams keep their full dimensions. */
+figure.reading-photo { margin: 1.35rem auto 2.4rem; max-width: 48rem; }
+figure.reading-photo img { display: block; width: 100%; height: clamp(10rem, 31vw, 19rem); object-fit: cover; border-radius: 12px; }
+figure.reading-photo figcaption { margin-top: .5rem; font-size: .82rem; line-height: 1.5; }
+.reading-detail { margin: .9em 0; }
+.editorial-references { font-size: .9em; line-height: 1.55; overflow-wrap: anywhere; }
+.art-meta { flex-wrap: wrap; }
+.art-content .editorial-case { margin: 2rem 0; }
+
+.article-wrap .art-content p a, .article-wrap .art-content li a, .article-wrap .art-meta a { color: #981d39; text-decoration: underline; text-underline-offset: .16em; }
+.reading-contents { margin: 1.5rem 0; padding: 1rem 1.25rem; border: 1px solid #d3dce3; border-radius: .7rem; }
+.reading-contents summary { cursor: pointer; font-weight: 600; }
+.art-content .reading-contents ol { margin: .6rem 0 0; }
+.art-content h2[id] { scroll-margin-top: 6.5rem; }
