@@ -2,11 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.luminoscorp.com/</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://www.luminoscorp.com/blog</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://www.luminoscorp.com/articles/bank-account-guide</loc>
@@ -811,4 +811,40 @@
   <url><loc>https://www.luminoscorp.com/guides-fr/prix-societe-hong-kong</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://www.luminoscorp.com/guides-fr/renouvellement-societe-hong-kong</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://www.luminoscorp.com/guides-fr/sommaire</loc><lastmod>2026-12-07</lastmod></url>
+  <url>
+    <loc>https://www.luminoscorp.com/affiliate</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://www.luminoscorp.com/terms</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://www.luminoscorp.com/privacy</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://www.luminoscorp.com/articles/hong-kong-limited-vs-us-llc</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://www.luminoscorp.com/articles/hong-kong-vs-dubai-company-setup</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://www.luminoscorp.com/articles/hong-kong-company-accounting-audit-requirements</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://www.luminoscorp.com/articles/hong-kong-company-for-amazon-sellers</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://www.luminoscorp.com/articles/close-hong-kong-company-deregistration-dormant</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://www.luminoscorp.com/articles/hong-kong-company-for-freelancers-remote-workers</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
 </urlset>
