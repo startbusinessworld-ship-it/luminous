@@ -2,13 +2,20 @@
 (function(){
  const section=document.querySelector('#services'),list=section&&section.querySelector('.solution-grid');
  if(!list||section.querySelector('.approach-motion-viewport'))return;
+ const labels={
+   en:['Swipe or drag to explore','Previous service','Next service','Luminos services. Swipe or use the arrow keys to explore the four cards.'],
+   fr:['Faites défiler les services','Service précédent','Service suivant','Services Luminos. Faites défiler les quatre cartes avec le doigt ou les flèches du clavier.'],
+   es:['Deslice para explorar los servicios','Servicio anterior','Servicio siguiente','Servicios de Luminos. Deslice o use las flechas del teclado para explorar las cuatro tarjetas.'],
+   zh:['滑动查看服务','上一项服务','下一项服务','Luminos 服务。滑动或使用键盘方向键浏览四项服务。']
+ };
+ const [hintText,previousLabel,nextLabel,regionLabel]=labels[document.documentElement.lang] || labels.en;
  const viewport=document.createElement('div');viewport.className='approach-motion-viewport';viewport.id='luminos-service-cards';viewport.tabIndex=0;
- viewport.setAttribute('role','region');viewport.setAttribute('aria-label','Luminos services. Swipe or use the arrow keys to explore the four cards.');
+ viewport.setAttribute('role','region');viewport.setAttribute('aria-label',regionLabel);
  const controls=document.createElement('div');controls.className='approach-motion-controls';
- const hint=document.createElement('span');hint.className='approach-motion-hint';hint.textContent='Swipe or drag to explore';
+ const hint=document.createElement('span');hint.className='approach-motion-hint';hint.textContent=hintText;
  const buttons=document.createElement('div');buttons.className='approach-motion-buttons';
  function button(label,text){const b=document.createElement('button');b.type='button';b.className='approach-motion-arrow';b.setAttribute('aria-label',label);b.setAttribute('aria-controls',viewport.id);b.textContent=text;buttons.append(b);return b;}
- const previous=button('Previous service','←'),next=button('Next service','→');
+ const previous=button(previousLabel,'←'),next=button(nextLabel,'→');
  controls.append(hint,buttons);list.before(controls,viewport);viewport.append(list);section.classList.add('approach-motion-ready');
  list.querySelectorAll('img').forEach(img=>img.draggable=false);
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
