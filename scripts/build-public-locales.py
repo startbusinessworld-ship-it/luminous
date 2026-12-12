@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HOST = 'https://www.luminoscorp.com'
 LANGS = ['en', 'fr', 'es', 'zh']
 NAMES = {'en':'English','fr':'Français','es':'Español','zh':'中文'}
+FLAGS = {'en':'gb','fr':'fr','es':'es','zh':'cn'}
 LABELS = {'en':'Language','fr':'Langue','es':'Idioma','zh':'语言'}
 PAGES = ['/', '/why-hong-kong', '/solutions', '/how-it-works', '/pricing', '/our-team',
          '/china-mainland','/hong-kong-business-accounts','/blog','/articles/create-company-hong-kong','/articles/hong-kong-company-renewal']
@@ -40,13 +41,16 @@ def alternates(routes):
     full = {**routes, 'x-default':routes['en']}
     return ''.join(f'<link rel="alternate" hreflang="{lg}" href="{HOST}{path}">' for lg,path in full.items())
 
+def flag(lang):
+    return f'<img class="locale-flag" src="/flags/{FLAGS[lang]}.png" width="24" height="16" alt="">'
+
 def selector(routes, lang, shared=True):
     links = []
     for lg,url in routes.items():
-        curr = ' aria-current="page"' if lg == lang else ''
-        links.append(f'<a href="{url}" hreflang="{lg}" lang="{lg}"{curr}>{NAMES[lg]}</a>')
+        current = ' aria-current="page"' if lg == lang else ''
+        links.append(f'<a href="{url}" hreflang="{lg}" lang="{lg}"{current}>{flag(lg)}<span>{NAMES[lg]}</span></a>')
     return (f'<details class="public-locales" data-shared-anchors="{str(shared).lower()}">'
-            f'<summary aria-label="{LABELS[lang]} · {NAMES[lang]}">{lang.upper() if lang!="zh" else "中文"}</summary>'
+            f'<summary aria-label="{LABELS[lang]} · {NAMES[lang]}">{flag(lang)}</summary>'
             '<div class="locale-list">'+''.join(links)+'</div></details>')
 
 def build_base(path):

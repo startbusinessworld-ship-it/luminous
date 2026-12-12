@@ -1,9 +1,12 @@
 .public-locales{position:relative;display:inline-block;flex:0 0 auto;font:600 .82rem/1.4 system-ui,sans-serif;color:#243447;text-align:start;z-index:15}
-.public-locales summary{display:flex;align-items:center;gap:.28rem;min-height:36px;padding:.3rem .55rem;cursor:pointer;background:#fff;color:#25384a;border:1px solid #cfd9e0;border-radius:7px;list-style:none}
+.public-locales summary{display:flex;align-items:center;gap:.35rem;min-height:40px;min-width:44px;justify-content:center;padding:.3rem .55rem;cursor:pointer;background:#fff;color:#25384a;border:1px solid #cfd9e0;border-radius:7px;list-style:none}
+.public-locales .locale-flag{display:block;width:24px;height:16px;flex:none;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px #16233324}
+.public-locales summary:focus-visible,.public-locales a:focus-visible{outline:2px solid #315382;outline-offset:2px}
 .public-locales summary::-webkit-details-marker{display:none}.public-locales summary::after{content:"▾";font-size:.7rem}
-.public-locales .locale-list{display:grid;position:absolute;inset-inline-end:0;top:calc(100% + 4px);min-width:116px;z-index:101;background:white;border:1px solid #cfd9e0;border-radius:8px;box-shadow:0 8px 18px #20354b1a;padding:4px}
+.public-locales[open]>summary::after{content:"▾";transform:rotate(180deg)}
+.public-locales .locale-list{display:grid;position:absolute;inset-inline-end:0;top:calc(100% + 4px);min-width:144px;z-index:101;background:white;border:1px solid #cfd9e0;border-radius:8px;box-shadow:0 8px 18px #20354b1a;padding:4px}
 .public-locales:not([open]) .locale-list{display:none}
-.public-locales .locale-list a{padding:.5rem .7rem;display:block;color:#243447;background:white;font:500 .88rem/1.35 system-ui,sans-serif;text-decoration:none}
+.public-locales .locale-list a{padding:.5rem .7rem;display:flex;align-items:center;gap:.6rem;color:#243447;background:white;font:500 .88rem/1.35 system-ui,sans-serif;text-decoration:none}
 .public-locales .locale-list a:hover,.public-locales .locale-list a[aria-current]{background:#eef3f6}
 .locale-catalog{max-width:990px;margin:0 auto;padding:clamp(32px,6vw,72px) 22px;color:#213548}
 .locale-catalog h1{max-width:21ch}.locale-catalog>p{max-width:64ch}.locale-catalog ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}

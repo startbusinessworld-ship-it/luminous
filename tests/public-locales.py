@@ -31,6 +31,13 @@ for original in config['PAGES']:
         menu = doc.xpath('//details[@class="public-locales"]//a')
         assert {a.get('hreflang'):a.get('href') for a in menu} == routes, route
         assert [a.get('href') for a in menu if a.get('aria-current') == 'page'] == [route], route
+        picker = doc.xpath('//details[@class="public-locales"]')[0]
+        assert picker.xpath('summary/img/@src') == ['/flags/'+config['FLAGS'][lang]+'.png'], route
+        assert picker.xpath('summary/@aria-label') and not picker.find('summary').text_content().strip(), route
+        for option in menu:
+            lg = option.get('hreflang')
+            assert option.xpath('img/@src') == ['/flags/'+config['FLAGS'][lg]+'.png'], route
+            assert option.text_content().strip() == config['NAMES'][lg], route
         for ref in doc.xpath('//@href | //@src | //@poster'):
             url = urlsplit(urljoin(host+route,ref))
             if url.netloc != urlsplit(host).netloc or not url.path or url.scheme not in ('https','http'):
