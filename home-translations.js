@@ -217,7 +217,6 @@ window.luminosHomeTranslations = [
   ["Your customers", "Vos clients", "Sus clientes", "您的客户"],
   ["Your suppliers", "Vos fournisseurs", "Sus proveedores", "您的供应商"],
   ["One company. International transactions.", "Une société. Des transactions internationales.", "Una empresa. Operaciones internacionales.", "一家公司，全球交易。"],
-  ["OUR BANKING PARTNER", "NOTRE PARTENAIRE BANCAIRE", "NUESTRO SOCIO FINANCIERO", "我们的金融合作伙伴"],
   ["Your next step:", "Votre prochaine étape :", "Su próximo paso:", "您的下一步："],
   ["an Airwallex account.", "un compte Airwallex.", "una cuenta Airwallex.", "Airwallex 账户。"],
   ["Company incorporated? Visit our partner Airwallex to start your business account application online.", "Votre société est créée ? Rendez-vous chez notre partenaire Airwallex pour commencer votre demande de compte en ligne.", "¿Ya ha constituido su empresa? Visite a nuestro socio Airwallex para iniciar la solicitud de cuenta en línea.", "公司已成立？前往合作伙伴 Airwallex 在线申请商业账户。"],
@@ -415,5 +414,14 @@ window.luminosHomeTranslations = [
   ["Compare formation and renewal over two years","Comparer les coûts de création et de renouvellement sur deux ans","Comparar constitución y renovación en dos años","比较两年的成立和续期费用"],
   ["What your Business Registration Certificate is for","À quoi sert le Business Registration Certificate ?","Para qué sirve el Business Registration Certificate","商业登记证有何用途？"],
   ["Starting a company as a non-resident","Créer sa société quand on vit à l’étranger","Crear una sociedad viviendo en el extranjero","境外居民如何成立公司"],
-  ["Using company documents overseas","Utiliser ses documents de société à l’étranger","Usar los documentos de empresa en el extranjero","在海外使用公司文件"]
+  ["Using company documents overseas","Utiliser ses documents de société à l’étranger","Usar los documentos de empresa en el extranjero","在海外使用公司文件"],
+  ["Airwallex, PayPal and Wise for your Hong Kong company","Airwallex, PayPal et Wise pour votre société à Hong Kong","Airwallex, PayPal y Wise para su empresa en Hong Kong","香港公司如何使用 Airwallex、PayPal 和 Wise"],
+  ["Receive an overseas client’s bank transfer","Recevez le virement d’un client étranger","Reciba la transferencia de un cliente extranjero","收取海外客户的银行转账"],
+  ["Invoice a UK client in pounds. With local GBP details enabled in Wise Business, they can pay by UK bank transfer. Convert the amount you need to pay your next invoice.","Facturez un client britannique en livres sterling. Avec des coordonnées GBP locales activées dans Wise Business, il peut vous payer par virement britannique. Convertissez ensuite le montant de votre prochaine facture.","Facture en libras a un cliente del Reino Unido. Con datos locales en GBP habilitados en Wise Business, puede cobrar por transferencia británica y convertir lo que necesite para su próxima factura.","向英国客户开具英镑账单。开通 Wise Business 本地英镑收款信息后，客户可以通过英国本地转账付款。随后按需兑换货币，支付下一张账单。"],
+  ["Explore Wise Business","Découvrir Wise Business","Descubrir Wise Business","了解 Wise Business"],
+  ["Wise referral link. Luminos may receive a benefit.","Lien de parrainage Wise. Luminos peut recevoir un avantage.","Enlace de recomendación de Wise. Luminos puede recibir un beneficio.","Wise 推荐链接。Luminos 可能获得推荐奖励。"],
+  ["Read our Wise and Airwallex comparison","Lire notre comparatif Wise et Airwallex","Leer nuestra comparativa de Wise y Airwallex","阅读 Wise 与 Airwallex 对比指南"],
+  ["Incoming transfer","Virement reçu","Transferencia recibida","已收到转账"],
+  ["Client invoice","Facture client","Factura del cliente","客户账单"],
+  ["2,000 GBP","2 000 GBP","2.000 GBP","2,000 GBP"]
 ];

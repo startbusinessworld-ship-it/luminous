@@ -1,16 +1,40 @@
-.bank-partner { margin: 2.5rem 0; color: #1c2839; }
-.bank-partner .partner-panel { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,.8fr); overflow: hidden; border: 1px solid #dae0e8; border-radius: 18px; background: #fff; box-shadow: 0 14px 32px #1424400c; }
-.bank-partner .partner-copy { padding: clamp(22px,3.3vw,44px); }
-.bank-partner .partner-copy .eyebrow { margin: 0 0 12px; font-weight: 700; font-size: .72rem; letter-spacing: .12em; color: #9d361b; }
-.bank-partner .partner-copy h2 { margin: 0 0 16px; font-size: clamp(1.65rem,3vw,2.5rem); line-height: 1.1; color: #1c2839; }
-.bank-partner .partner-copy > p { margin: 0; color: #465266; line-height: 1.65; }
-.bank-partner .partner-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; }
-.bank-partner .partner-tags span { padding: 4px 9px; border-radius: 5px; background: #f1f3f7; font-size: .76rem; }
-.bank-partner a.partner-cta { display: inline-flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 7px; color: white; background: #ae3718; border: 0; text-decoration: none; font-weight: 650; min-height: 44px; }
-.bank-partner a.partner-cta:hover { background: #84290e; }
-.bank-partner .partner-copy .partner-note { margin: 10px 0 0; font-size: .82rem; }
-.bank-partner .partner-brand { display: grid; align-content: center; justify-items: center; padding: 18px; background: linear-gradient(150deg,#fff2e4,#fee1db 70%,#eddfed); text-align: center; }
-.bank-partner .partner-brand img { width: min(100%,190px); height: auto; aspect-ratio: 1; object-fit: contain; mix-blend-mode: multiply; }
-.bank-partner .partner-caption span { font-size: .72rem; letter-spacing: .1em; color: #794333; }
-.bank-partner .partner-caption p { margin: 5px 0; font-size: 1.03rem; line-height: 1.4; color: #50382e; }
-@media(max-width:680px){ .bank-partner .partner-panel { grid-template-columns: 1fr; } .bank-partner .partner-brand { grid-template-columns: 100px minmax(0,1fr); align-items: center; gap: 14px; text-align: left; } .bank-partner .partner-brand img { width: 100px; } }
+.aw-invite {
+  box-sizing: border-box;
+  padding: clamp(20px, 3.2vw, 34px);
+  border: 1px solid #f2cfb6;
+  border-radius: 16px;
+  background: #fff3e9;
+  color: #282623;
+  scroll-margin-top: 100px;
+}
+.airwallex-guide.article-wrap { padding-top: clamp(24px, 3vw, 42px); }
+.airwallex-guide .art-title { font-size: clamp(2rem, 4.3vw, 3.15rem); line-height: 1.1; text-wrap: balance; }
+.airwallex-guide .art-meta { margin-bottom: 1rem; }
+.airwallex-guide .aw-invite { margin: 0 0 1.6rem; }
+.aw-invite .aw-logo, .bank-hub .bh-hero .aw-invite .aw-logo {
+  display: block; width: 100px; height: auto; aspect-ratio: auto; margin: 0 0 .55rem; border-radius: 0; object-fit: contain;
+}
+.aw-invite h2#bank-partner-heading {
+  color: #282623; font-size: clamp(1.55rem, 3vw, 2.3rem); line-height: 1.1;
+  letter-spacing: -.025em; margin: 0 0 .65rem; padding: 0; border: 0;
+}
+.aw-invite p.aw-value, .bank-hub .bh-hero .aw-invite p.aw-value {
+  margin: 0 0 .95rem; max-width: 62ch; color: #413a34; line-height: 1.48; font-size: 1rem;
+}
+.aw-invite a.aw-apply {
+  display: inline-flex; gap: .65em; align-items: center; padding: 11px 17px; min-height: 44px;
+  background: #963912; color: #fff; border: 0; border-radius: 7px; text-decoration: none; font-weight: 700; line-height: 1.35;
+}
+.aw-invite a.aw-apply:hover { background: #732b0e; color: white; }
+.aw-invite p.aw-review, .bank-hub .bh-hero .aw-invite p.aw-review {
+  margin: 1.05rem 0 .35rem; max-width: 66ch; color: #504238; line-height: 1.52; font-size: .9rem;
+}
+.aw-invite .aw-review a, .aw-invite a.aw-read { color: #723318; text-decoration: underline; text-underline-offset: 3px; }
+.aw-invite small { display: block; font-size: .78rem; color: #66564a; }
+.aw-invite a.aw-read { display: inline-block; margin-top: .85rem; font-weight: 650; }
+.aw-invite a:focus-visible { outline: 3px solid #174f72; outline-offset: 3px; }
+@media (max-width: 550px) {
+  .airwallex-guide.article-wrap { padding-top: 22px; }
+  .aw-invite { padding: 18px; }
+  .aw-invite .aw-logo, .bank-hub .bh-hero .aw-invite .aw-logo { width: 85px; }
+}

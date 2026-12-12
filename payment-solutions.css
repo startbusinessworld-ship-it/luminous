@@ -62,3 +62,27 @@
 .payment-guide .pay-guide-example { margin: 1rem 0; padding: .7rem 1rem 1rem; background: #dceaf9; border-radius: 14px; }
 .payment-guide .pay-guide-example figcaption { text-align: center; }
 .payment-guide .pay-guide-example .pay-visual { max-width: 420px; }
+
+.pay-panel--wise { background:#e1f0d4; color:#172b19; }
+.pay-panel--wise .pay-guide-link { background:#244a28; }
+.pay-brand--wise img { width:100px; height:auto; }
+.pay-copy .wise-ref-note { margin:7px 0; font-size:.76rem; line-height:1.4; color:#3a503a; }
+.wise-reading { color:#1c4a30; font-size:.89rem; font-weight:650; text-underline-offset:3px; }
+.wise-slip { position:absolute; left:10%; top:6%; width:80%; padding:4cqw; border:1px solid #bad1b2; background:white; border-radius:3cqw; transform:rotate(-3deg); box-shadow:0 3cqw 6cqw #193d2422; }
+.wise-slip-head,.wise-invoice { display:flex; align-items:center; justify-content:space-between; }
+.wise-slip-head img { width:17cqw; height:auto; }
+.wise-slip-head span { color:#2a512e; background:#e7f5df; border-radius:2em; padding:.8cqw 1.8cqw; font-size:2.5cqw; }
+.wise-slip small { display:block; margin-top:2cqw; font-size:3cqw; }
+.wise-slip>b { font:700 6cqw/1.4 Arial,sans-serif; color:#17331b; }
+.wise-invoice { margin-top:1.9cqw; padding-top:1.5cqw; border-top:1px solid #deead9; font-size:2.85cqw; }
+@media(min-width:1051px){
+ .payment-solutions .pay-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(15px,1.7vw,24px); }
+ .payment-solutions .pay-copy { padding:clamp(21px,2.1vw,32px) clamp(19px,1.9vw,30px) 15px; }
+ .payment-solutions .pay-copy h3 { font-size:clamp(1.5rem,2.1vw,1.95rem); }
+ .payment-solutions .pay-example { padding-inline:14px; }
+}
+@media(min-width:761px) and (max-width:1050px){
+ .pay-panel--wise { grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.85fr); align-items:center; }
+ .pay-panel--wise .pay-copy { padding-bottom:25px; }
+ .pay-panel--wise .pay-example { margin:0; }
+}

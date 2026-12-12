@@ -35,25 +35,11 @@
   <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/registered-mail.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-business-account-hong-kong-guide</loc>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-business-planning.webp</image:loc>
-    </image:image>
-  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/product-launch.webp</image:loc></image:image></url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/visite-airwallex/accueil-airwallex-enseigne-murale.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/lamps-factory-quote-600.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc></image:image>
+  </url>
   <url>
     <loc>https://www.luminoscorp.com/articles/airwallex-business-account-vs-payments</loc>
     <image:image>
@@ -1835,22 +1821,11 @@
     <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/supplier-payment.webp</image:loc></image:image></url>
   <url>
     <loc>https://www.luminoscorp.com/articles/ouvrir-compte-airwallex-hong-kong</loc>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/luminos-guide-company-documents.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.luminoscorp.com/photos/editorial/documents-creation-societe.webp</image:loc>
-    </image:image>
-  <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/product-launch.webp</image:loc></image:image></url>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/visite-airwallex/accueil-airwallex-enseigne-murale.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/lamps-factory-quote-600.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/hong-kong-business-account-card-app.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc></image:image>
+  </url>
   <url>
     <loc>https://www.luminoscorp.com/articles/overseas-customers-hong-kong-home-base</loc>
     <image:image>
