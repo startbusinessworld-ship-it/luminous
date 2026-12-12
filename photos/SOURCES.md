@@ -102,3 +102,15 @@ Photorealistic-natural. Single landscape 3:2 documentary photograph for an illus
 Fichier : `editorial/warehouse-stock.webp`
 
 Photorealistic-natural. Single landscape 3:2 documentary photograph for an illustrated Luminos guide. Real proportions, softly lit, unobstructed central subject, navy and warm neutral tones. No graphic overlays, logos, watermark or collage. Editorial photograph of an inventory clerk walking along a bright warehouse shelf containing open bin boxes of identical small retail goods, counting shelf stock against a handheld barcode scanner, another person checking the last carton. Natural, honest setting, visually distinct from a shipping dock. No legible writing.
+
+## Boutique Shopify à Hong Kong
+
+Image éditoriale générée avec ImageGen intégré : `photos/editorial/shopify-luminos-societe-hong-kong.webp`. Le dossier utilise le logo du site Luminos comme référence ; la mention Shopify identifie la plateforme utilisée par le marchand.
+
+<details><summary>Consigne de génération</summary>
+
+Generate a polished, photorealistic 16:9 wide editorial cover photograph for a French-language business guide about an independent e-commerce merchant setting up a Hong Kong company with Luminos and operating their online store on Shopify. The attached asset is exclusively the identity reference for the Luminos dossier; reproduce its white orbit emblem, word 'Luminos' and Chinese line 徕米诺 faithfully on the cover of an elegant dark navy document folio. Put the folio in the center-left foreground on a light oak packing desk tilted naturally toward the viewer and large enough to be readable. On the right a realistic open laptop shows a clean, restrained French merchant dashboard with the precise heading 'Ma boutique Shopify' in ordinary dark sans-serif type, one product photo of a sand-coloured city backpack, and an order line. Shopify is the name inside that heading only. No Shopify logo or green bag icon in this version, no paired-logo lockup, no x sign, endorsements or partnership slogans. In the middle background a merchant's hands wrap a second sand-coloured backpack in tissue in an open cardboard parcel. Hint of Hong Kong harbour beyond a studio window, natural soft daytime light; the desk, bag, laptop screen and folio in crisp visual hierarchy. Frame both brand touchpoints and product within central 76 percent so they survive mobile crop. Premium editorial photography, real materials, natural hands, minimal text, no watermark, no banner, no additional words superimposed on the photo. One single coherent camera shot.
+
+</details>
+
+Logo Shopify de l’encart : `photos/brands/shopify-primary.svg`, original non modifié du [kit principal Shopify](https://shopify-assets.shopifycdn.com/static/brand-assets/shopify-primary-logo.zip).
