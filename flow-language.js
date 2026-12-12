@@ -1,10 +1,11 @@
 (() => {
   const picker = document.querySelector('.locale-picker select');
-  if (!picker) return;
+  const publicLang = document.documentElement.dataset.publicLang;
+  if (!picker && !publicLang) return;
   const languages = ['en','fr','es','zh'];
   const flags = ['🇬🇧','🇫🇷','🇪🇸','🇨🇳'];
   const names = ['English','Français','Español','中文'];
-  flags.forEach((flag, i) => {
+  if (picker) flags.forEach((flag, i) => {
     const option = new Option(flag, languages[i]);
     option.setAttribute('aria-label', names[i]);
     option.lang = languages[i];
@@ -88,7 +89,8 @@ Prepare your ID, proof of address and a short description of your business. We r
   let lang;
   try {lang=localStorage.getItem('lum_lang')} catch {}
   if(!languages.includes(lang)) lang=languages.includes(navigator.language.slice(0,2))?navigator.language.slice(0,2):'en';
-  picker.value=lang;
+  if (publicLang && languages.includes(publicLang)) lang = publicLang;
+  if (picker) picker.value=lang;
   const originals=new WeakMap();
   function translate(source) {
     const index=languages.indexOf(lang);
@@ -102,14 +104,15 @@ Prepare your ID, proof of address and a short description of your business. We r
   }
   function render(){
     observer.disconnect();document.documentElement.lang=lang;
-    picker.setAttribute('aria-label', ['Choose language','Choisir la langue','Elegir idioma','选择语言'][languages.indexOf(lang)] + ' · ' + names[languages.indexOf(lang)]);
+    if (picker) picker.setAttribute('aria-label', ['Choose language','Choisir la langue','Elegir idioma','选择语言'][languages.indexOf(lang)] + ' · ' + names[languages.indexOf(lang)]);
     for (const link of document.querySelectorAll('a[data-guide-en][data-guide-fr]')) {
+      if (publicLang) continue;
       link.href = lang === 'fr' ? link.dataset.guideFr : link.dataset.guideEn;
       link.hreflang = lang === 'fr' ? 'fr' : 'en';
     }
     const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
     for(let node;node=walker.nextNode();){
-      if(node.parentElement.closest('script,style,.locale-picker,noscript'))continue;
+      if(node.parentElement.closest('script,style,.locale-picker,.public-locales,noscript'))continue;
       const source=originals.get(node)??node.nodeValue;originals.set(node,source);
       const next=source.replace(source.trim(),()=>translate(source.trim()));if(node.nodeValue!==next)node.nodeValue=next;
     }
@@ -117,6 +120,6 @@ Prepare your ID, proof of address and a short description of your business. We r
     observer.observe(document.body,{subtree:true,childList:true});
   }
   const observer=new MutationObserver(render);
-  picker.onchange=()=>{lang=picker.value;try{localStorage.setItem('lum_lang',lang)}catch{}render()};
+  if (picker) picker.onchange=()=>{lang=picker.value;try{localStorage.setItem('lum_lang',lang)}catch{}render()};
   render();
 })();

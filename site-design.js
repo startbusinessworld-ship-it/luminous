@@ -2,18 +2,19 @@
 document.querySelectorAll('.unified-header .menu-toggle').forEach(button => {
  const menu = document.getElementById(button.getAttribute('aria-controls'));
  if (!menu.querySelector('.bank-nav')) {
-   const french = document.documentElement.lang.startsWith('fr');
+   const lang = document.documentElement.lang.slice(0,2);
    const banking = document.createElement('a');
    banking.className = 'bank-nav';
-   banking.href = french ? '/comptes-bancaires-hong-kong' : '/hong-kong-business-accounts';
-   banking.textContent = french ? 'Comptes bancaires' : 'Business accounts';
-   const solutions = menu.querySelector('a[href="/solutions"], a[href="/#services"]');
+   const bankPage = {fr:'/comptes-bancaires-hong-kong',es:'/es/hong-kong-business-accounts',zh:'/zh/hong-kong-business-accounts'};
+   banking.href = bankPage[lang] || '/hong-kong-business-accounts';
+   banking.textContent = ({fr:'Comptes bancaires',es:'Cuentas de empresa',zh:'商业账户'})[lang] || 'Business accounts';
+   const solutions = menu.querySelector('a[href$="/solutions"], a[href$="#services"]');
    if (solutions) solutions.after(banking);
    else menu.append(banking);
  }
  const loginLink=document.createElement('a');
  loginLink.href='/login?mode=login';
- loginLink.textContent=document.documentElement.lang.startsWith('fr')?'Se connecter':'Sign in';
+ loginLink.textContent=({fr:'Se connecter',es:'Iniciar sesión',zh:'登录'})[document.documentElement.lang] || 'Sign in';
  menu.append(loginLink);
  button.addEventListener('click', () => {
   const open = button.getAttribute('aria-expanded') !== 'true';

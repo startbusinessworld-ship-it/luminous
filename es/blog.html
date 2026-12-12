@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es" data-public-lang="es">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guías para crear y gestionar una empresa en Hong Kong · Luminos</title>
+<meta name="description" content="Consulte los pasos de constitución y renovación en español. También encontrará guías en inglés sobre los cobros con Wise y PayPal y la fiscalidad de Hong Kong.">
+
+<style>
+:root{--red:#C8102E;--rd:#9B0B22;--blk:#0A0A0A;--drk:#111;--d2:#181818;--d3:#222;--gr:#2E2E2E;--g2:#3A3A3A;--sv:#8A8A8A;--lt:#D4D4D4;--wh:#F5F5F5;}
+[data-theme="light"]{--blk:#FFFFFF;--drk:#F5F5F7;--d2:#EBEBED;--d3:#E3E3E5;--gr:#D2D2D7;--g2:#C7C7CC;--sv:#6E6E73;--lt:#3A3A3C;--wh:#1D1D1F;}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--blk:#FFFFFF;--drk:#F5F5F7;--d2:#EBEBED;--d3:#E3E3E5;--gr:#D2D2D7;--g2:#C7C7CC;--sv:#6E6E73;--lt:#3A3A3C;--wh:#1D1D1F;}}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--blk);color:var(--wh);font-family:'DM Sans',sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(200,16,46,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(200,16,46,0.03) 1px,transparent 1px);background-size:70px 70px;pointer-events:none;z-index:0;}
+nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 60px;background:rgba(var(--black-rgb,10,10,10),0.97);border-bottom:1px solid var(--gr);backdrop-filter:blur(4px);}
+.nav-left{display:flex;align-items:center;gap:20px;}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.nav-logo svg text{fill:var(--wh);}
+.nav-logo svg ellipse{stroke:var(--wh);}
+.nav-logo svg path{fill:var(--wh);}
+.nav-logo svg line{stroke:var(--blk);}
+.nav-back{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--sv);text-decoration:none;display:flex;align-items:center;gap:7px;transition:color .3s;}
+.nav-back:hover{color:var(--wh);}
+.nav-right{display:flex;align-items:center;gap:12px;}
+.nav-cta{background:var(--red);color:#fff;padding:8px 18px;border-radius:2px;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;transition:background .3s;}
+.nav-cta:hover{background:var(--rd);}
+.theme-toggle{background:none;border:1px solid var(--gr);color:var(--sv);width:32px;height:32px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.9rem;padding:0;flex-shrink:0;transition:all .3s;}
+.theme-toggle:hover{border-color:var(--red);color:var(--red);}
+.blog-hero{position:relative;padding:100px 60px 70px;border-bottom:1px solid var(--gr);overflow:hidden;}
+.blog-hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 50% 80% at 0% 50%,rgba(200,16,46,0.06),transparent 60%);z-index:0;}
+.blog-hero-inner{max-width:1100px;margin:0 auto;position:relative;z-index:1;}
+.eyebrow{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.eyebrow::before{content:'';width:22px;height:1px;background:var(--red);}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,4vw,3.6rem);font-weight:300;line-height:1.1;color:var(--wh);margin-bottom:16px;white-space:pre-line;}
+.hero-sub{font-size:.88rem;color:var(--sv);font-weight:300;line-height:1.7;max-width:480px;}
+.blog-inner{max-width:1100px;margin:0 auto;padding:70px 60px;}
+.blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+.article-card{background:var(--d2);border:1px solid var(--gr);border-radius:4px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;transition:all .35s;position:relative;}
+.article-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .4s;}
+.article-card:hover{border-color:rgba(200,16,46,0.35);transform:translateY(-4px);box-shadow:0 16px 48px rgba(0,0,0,0.3);}
+.article-card:hover::before{transform:scaleX(1);}
+.card-img{width:100%;height:180px;object-fit:cover;display:block;filter:brightness(0.75) saturate(0.7);}
+.card-body{padding:28px 24px;display:flex;flex-direction:column;flex:1;}
+.card-category{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:12px;}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;color:var(--wh);line-height:1.3;margin-bottom:12px;}
+.card-excerpt{font-size:.8rem;color:var(--sv);line-height:1.7;font-weight:300;flex:1;margin-bottom:20px;}
+.card-meta{display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid rgba(255,255,255,0.06);}
+.card-date{font-size:.68rem;color:var(--g2);letter-spacing:.06em;}
+.card-read{font-size:.68rem;color:var(--red);letter-spacing:.08em;text-transform:uppercase;}
+.article-card.featured{grid-column:1/span 2;}
+.article-card.featured .card-title{font-size:1.65rem;}
+.article-card.featured .card-body{padding:36px 32px;}
+footer{border-top:1px solid var(--gr);padding:32px 60px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;}
+.footer-logo{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;color:var(--wh);}
+.footer-copy{font-size:.65rem;color:var(--g2);}
+.footer-link{font-size:.65rem;color:var(--sv);text-decoration:none;letter-spacing:.08em;text-transform:uppercase;transition:color .3s;}
+.footer-link:hover{color:var(--red);}
+@media(max-width:900px){nav,.blog-hero,.blog-inner,footer{padding-left:24px;padding-right:24px;}.blog-grid{grid-template-columns:1fr;}.article-card.featured{grid-column:auto;}}
+</style>
+<link rel="canonical" href="https://www.luminoscorp.com/es/blog">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site-design.css?v=bank-hub"><script src="/site-design.js?v=bank-hub" defer></script>
+<link rel="stylesheet" href="/reel-guides.css?v=1"><script src="/reel-guides.js?v=1" defer></script><link rel="stylesheet" href="/social-library.css?v=2"><script src="/social-library.js?v=1" defer></script><link rel="icon" type="image/png" sizes="96x96" href="https://luminoscorp.com/favicon-96.png"><link rel="icon" type="image/x-icon" href="https://luminoscorp.com/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="https://luminoscorp.com/apple-touch-icon.png"><link rel="stylesheet" href="/guides-pratiques.css"><link rel="stylesheet" href="/dossiers-hk.css"><link rel="stylesheet" href="/public-locales.css"><script src="/public-locales.js" defer></script><link rel="alternate" hreflang="en" href="https://www.luminoscorp.com/blog"><link rel="alternate" hreflang="fr" href="https://www.luminoscorp.com/fr/blog"><link rel="alternate" hreflang="es" href="https://www.luminoscorp.com/es/blog"><link rel="alternate" hreflang="zh" href="https://www.luminoscorp.com/zh/blog"><link rel="alternate" hreflang="x-default" href="https://www.luminoscorp.com/blog"></head>
+<body data-page="blog">
+
+<header class="unified-header"><a class="brand" href="/es" aria-label="Luminos, inicio" hreflang="es"><svg viewBox="0 0 60 50" aria-hidden="true"><ellipse cx="30" cy="28" rx="27" ry="9" transform="rotate(-25 30 28)" fill="none" stroke="currentColor" stroke-width="2"/><path d="M31 24V4a20 20 0 0 1 20 20ZM27 28v20A20 20 0 0 1 7 28Z" fill="currentColor"/></svg><span>Luminos<small>徕米诺</small></span></a><button class="menu-toggle" aria-expanded="false" aria-controls="unified-navigation" aria-label="Abrir el menú">☰</button><nav id="unified-navigation" aria-label="Navegación principal"><a href="/es/why-hong-kong" hreflang="es">Por qué Hong Kong</a><a href="/es/solutions" hreflang="es">Nuestras soluciones</a><a class="bank-nav" href="/es/hong-kong-business-accounts" data-guide-en="/hong-kong-business-accounts" data-guide-fr="/comptes-bancaires-hong-kong" hreflang="es">Cuentas de empresa</a><a href="/es/how-it-works" hreflang="es">Cómo funciona</a><a href="/es/pricing" hreflang="es">Precios</a><a href="/es/our-team" hreflang="es">Nuestro equipo</a><a href="/es/blog" hreflang="es">Guías</a></nav><div class="nav-actions"><details class="public-locales" data-shared-anchors="false"><summary aria-label="Idioma · Español">ES</summary><div class="locale-list"><a href="/blog" hreflang="en" lang="en">English</a><a href="/fr/blog" hreflang="fr" lang="fr">Français</a><a href="/es/blog" hreflang="es" lang="es" aria-current="page">Español</a><a href="/zh/blog" hreflang="zh" lang="zh">中文</a></div></details><a href="/login?mode=login" class="unified-cta">Empezar</a></div></header>
+
+<main class="locale-catalog"><h1>Guías para crear y gestionar una empresa en Hong Kong</h1><p>Consulte los pasos de constitución y renovación en español. También encontrará guías en inglés sobre los cobros con Wise y PayPal y la fiscalidad de Hong Kong.</p><ul><li><a href="/es/articles/create-company-hong-kong" hreflang="es"><img src="/photos/luminos-hong-kong-port-skyline.webp" alt="" width="480" height="270" loading="lazy" decoding="async">Constituir su empresa en Hong Kong</a><p>Prepare el nombre de la empresa, la información de los fundadores y los documentos para el registro.</p></li><li><a href="/es/articles/hong-kong-company-renewal" hreflang="es"><img src="/photos/luminos-guide-company-documents.webp" alt="" width="480" height="270" loading="lazy" decoding="async">Organizar la renovación anual</a><p>Organice las fechas, documentos y cambios societarios de cada año.</p></li><li><a href="/es/hong-kong-business-accounts" hreflang="es"><img src="/photos/hong-kong-business-account-card-app.webp" alt="" width="480" height="270" loading="lazy" decoding="async">Elegir una cuenta para la empresa</a><p>Compare bancos, cuentas multidivisa y soluciones de cobro según su actividad.</p></li><li><a href="/articles/wise-business-hong-kong-company" hreflang="en"><img src="/photos/editorial/incorporation-records.webp" alt="" width="480" height="270" loading="lazy" decoding="async">Recibir una transferencia con Wise Business</a><p>Siga una factura en libras hasta el pago de un anticipo al fabricante.</p><small>Guía en inglés</small></li><li><a href="/articles/paypal-business-hong-kong-receive-payments" hreflang="en"><img src="/photos/editorial/ecommerce-international.webp" alt="" width="480" height="270" loading="lazy" decoding="async">Cobrar una venta con PayPal Business</a><p>Revise el pedido, los gastos de cobro y el importe liquidado.</p><small>Guía en inglés</small></li><li><a href="/articles/airwallex-business-account-hong-kong-guide" hreflang="en"><img src="/photos/visite-airwallex/accueil-airwallex-enseigne-murale.webp" alt="" width="480" height="270" loading="lazy" decoding="async">Solicitar una cuenta Airwallex</a><p>Prepare una solicitud en línea y planifique sus primeros pagos internacionales.</p><small>Guía en inglés</small></li><li><a href="/articles/hong-kong-offshore-tax" hreflang="en"><img src="/photos/editorial/plan-business-fournisseurs.webp" alt="" width="480" height="270" loading="lazy" decoding="async">Entender la fuente de los beneficios</a><p>Vea cómo documentar las operaciones que generan los beneficios de una venta.</p><small>Guía en inglés</small></li></ul><p><a href="/blog" hreflang="en" data-keep-language="true">Ver el catálogo completo en inglés</a></p></main><footer class="unified-footer"><a class="brand" href="/es" aria-label="Luminos, inicio" hreflang="es"><svg viewBox="0 0 60 50" aria-hidden="true"><ellipse cx="30" cy="28" rx="27" ry="9" transform="rotate(-25 30 28)" fill="none" stroke="currentColor" stroke-width="2"/><path d="M31 24V4a20 20 0 0 1 20 20ZM27 28v20A20 20 0 0 1 7 28Z" fill="currentColor"/></svg><span>Luminos<small>徕米诺</small></span></a><p>Constitución de empresas · Asistencia bancaria · Seguimiento anual</p><div><a href="/es/blog" hreflang="es">Guías</a><a href="/affiliate">Colaboradores</a><a href="/login?mode=login">Portal de cliente</a><a href="/es#contact" hreflang="es">Contacto</a></div><small>© 2026 Luminos</small></footer>
+
+
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"405e7a50c48740ff94e74d1f76deb676"}'></script>
+</body>
+</html>

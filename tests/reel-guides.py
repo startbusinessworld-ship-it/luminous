@@ -24,7 +24,9 @@ for i in idx:
 blog=(R/'blog.html').read_text();assert blog.count('data-reel-card')==49;assert blog.count('id="reel-search"')==1;assert blog.count('In-depth company guides')==1
 assert len(ET.parse(R/'video-sitemap.xml').getroot())==49
 article_paths = sorted((R / 'articles').glob('*.html'))
-article_urls = {'https://www.luminoscorp.com/articles/' + page.stem for page in article_paths}
+for locale in ('fr', 'es', 'zh'):
+    article_paths.extend(sorted((R / locale / 'articles').glob('*.html')))
+article_urls = {'https://www.luminoscorp.com/' + page.relative_to(R).with_suffix('').as_posix() for page in article_paths}
 assert article_urls == {url for url in urls if '/articles/' in url}, 'Article sitemap and files disagree'
 for path in article_paths:
     source = path.read_text()
