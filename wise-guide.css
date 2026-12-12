@@ -1,0 +1,43 @@
+.wise-guide {
+  box-sizing: border-box;
+  width: 100%;
+  margin-inline: auto;
+  padding-block: clamp(28px, 5vw, 66px);
+}
+.wise-guide .art-title { margin: 0; text-wrap: balance; }
+.wise-guide .art-meta { margin: .8rem 0 1.3rem; font-size: .94rem; }
+.wise-guide .art-content p { margin: .8rem 0; }
+.wise-guide .wise-intro { margin: 1.1rem 0 1.4rem; font-size: 1.12rem; line-height: 1.65; }
+.wise-guide .art-content a { text-underline-offset: .17em; }
+.wise-guide .art-content h2 { margin: 2.05rem 0 .6rem; line-height: 1.22; }
+.wise-guide .art-content ul { padding-inline-start: 1.3rem; }
+.wise-guide .wise-invite {
+  padding: clamp(20px, 4vw, 34px);
+  margin: 1.4rem 0;
+  background: #e1f0d4;
+  color: #19351f;
+  border: 1px solid #c6dcb7;
+  border-radius: 16px;
+}
+.wise-invite--receipt { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+.wise-invite .wise-logo { display: block; width: 92px; height: auto; margin: 0 0 13px; }
+.wise-guide .wise-invite h2 { margin: 0 0 .45rem; font-size: clamp(1.5rem, 2.7vw, 2rem); color: #16331b; }
+.wise-guide .wise-invite p { color: #314b34; margin: 0 0 .85rem; line-height: 1.5; }
+.wise-guide .wise-invite a.wise-apply {
+  display: inline-flex; gap: .6em; justify-content: center; align-items: center; min-height: 44px;
+  padding: 8px 17px; border-radius: 7px; color: white; background: #244a28; font-weight: 700; text-decoration: none;
+}
+.wise-guide .wise-invite a.wise-apply:hover { background: #15351c; }
+.wise-invite a:focus-visible { outline: 3px solid #173a6b; outline-offset: 3px; }
+.wise-invite small { display: block; margin-top: .55rem; max-width: 57ch; color: #415b43; font-size: .78rem; line-height: 1.45; }
+.wise-invite .wise-receipt { margin: 0; width: 100%; max-width: 295px; color: #16331b; }
+.wise-receipt > div { padding: clamp(15px, 2.5vw, 25px); border: 1px solid #c2d3ba; border-radius: 12px; background: #fff; box-shadow: 0 7px 18px #17351b12; }
+.wise-receipt span, .wise-receipt b, .wise-receipt figcaption { font-size: .86rem; line-height: 1.45; }
+.wise-receipt strong { display: block; color: #17341b; font-size: clamp(1.55rem, 3vw, 2.25rem); line-height: 1.35; }
+.wise-slip-line { border-top: 1px solid #d4dfce; margin-top: .75rem; padding-top: .65rem; display: flex; gap: .5rem; flex-wrap: wrap; justify-content: space-between; }
+.wise-receipt figcaption { color: #425b44; text-align: center; margin: .45rem 0 0; }
+.wise-guide .wise-formation { font-size: .94rem; }
+@media (max-width: 640px) {
+  .wise-invite--receipt { grid-template-columns: 1fr; gap: 18px; }
+  .wise-invite .wise-receipt { max-width: 100%; }
+}
