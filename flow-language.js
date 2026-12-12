@@ -103,6 +103,10 @@ Prepare your ID, proof of address and a short description of your business. We r
   function render(){
     observer.disconnect();document.documentElement.lang=lang;
     picker.setAttribute('aria-label', ['Choose language','Choisir la langue','Elegir idioma','选择语言'][languages.indexOf(lang)] + ' · ' + names[languages.indexOf(lang)]);
+    for (const link of document.querySelectorAll('a[data-guide-en][data-guide-fr]')) {
+      link.href = lang === 'fr' ? link.dataset.guideFr : link.dataset.guideEn;
+      link.hreflang = lang === 'fr' ? 'fr' : 'en';
+    }
     const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
     for(let node;node=walker.nextNode();){
       if(node.parentElement.closest('script,style,.locale-picker,noscript'))continue;

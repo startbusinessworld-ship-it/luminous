@@ -3679,4 +3679,16 @@
     <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/shopify-luminos-societe-hong-kong.webp</image:loc></image:image>
     <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/warehouse-stock.webp</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://www.luminoscorp.com/articles/paypal-business-hong-kong-encaisser-paiement</loc>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/currency-settlement.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.luminoscorp.com/articles/paypal-business-hong-kong-receive-payments</loc>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/ecommerce-international.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/incorporation-records.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/currency-settlement.webp</image:loc></image:image>
+  </url>
 </urlset>

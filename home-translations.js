@@ -365,5 +365,21 @@ window.luminosHomeTranslations = [
   ["Become a partner", "Devenir partenaire", "Ser socio", "成为合作伙伴"],
   ["Here to help", "À votre écoute", "Estamos para ayudarle", "我们愿意协助"],
   ["© 2026 Luminos. All rights reserved.", "© 2026 Luminos. Tous droits réservés.", "© 2026 Luminos. Todos los derechos reservados.", "© 2026 Luminos。保留所有权利。"],
-  ["Company formation · Banking assistance", "Création de société · Assistance bancaire", "Constitución de empresas · Asistencia bancaria", "公司注册 · 银行申请协助"]
+  ["Company formation · Banking assistance", "Création de société · Assistance bancaire", "Constitución de empresas · Asistencia bancaria", "公司注册 · 银行申请协助"],
+  ["Airwallex and PayPal for your Hong Kong company","Airwallex et PayPal pour votre société à Hong Kong","Airwallex y PayPal para su empresa en Hong Kong","香港公司如何使用 Airwallex 和 PayPal"],
+  ["Pay suppliers in their currency","Payez vos fournisseurs dans leur devise","Pague a sus proveedores en su moneda","以供应商的币种付款"],
+  ["Use an Airwallex multi-currency account to pay a supplier invoice. Give your team physical or virtual Visa cards and set a limit for each card.","Avec un compte multidevise Airwallex, réglez la facture d’un fournisseur dans sa devise. Pour les dépenses de votre équipe, choisissez des cartes Visa physiques ou virtuelles et fixez un plafond par carte.","Con una cuenta multidivisa Airwallex, pague la factura de un proveedor en su moneda. Elija tarjetas Visa físicas o virtuales para su equipo y asigne un límite a cada tarjeta.","使用 Airwallex 多币种账户以供应商的币种支付发票。为团队选择实体或虚拟 Visa 卡，并设置每张卡的消费限额。"],
+  ["Get paid by your customers online","Encaissez les commandes de vos clients","Cobre los pedidos de sus clientes en línea","在线收取客户订单款项"],
+  ["Add PayPal to your online checkout or email a PayPal Business invoice. Find the order, the fee and the payment status together in your account.","Ajoutez PayPal au paiement de votre boutique ou envoyez une facture par e-mail avec PayPal Business. Retrouvez la commande, les frais et le statut du paiement dans votre compte.","Añada PayPal a su tienda o envíe una factura por correo con PayPal Business. Consulte el pedido, la comisión y el estado del pago en su cuenta.","在网店结账页面添加 PayPal，或通过 PayPal 商业账户发送电子账单。在账户内查看订单、手续费和收款状态。"],
+  ["Learn more","En savoir plus","Más información","了解更多"],
+  ["Example dashboard","Exemple de tableau de bord","Ejemplo de panel","仪表板示例"],
+  ["Recent activity","Activité récente","Actividad reciente","近期交易"],
+  ["Supplier transfer","Virement fournisseur","Pago a proveedor","供应商转账"],
+  ["Software subscription","Abonnement logiciel","Suscripción de software","软件订阅"],
+  ["Money received","Paiement reçu","Pago recibido","已收款"],
+  ["Invoice #1042","Facture nº 1042","Factura n.º 1042","账单 #1042"],
+  ["Paid","Payée","Pagada","已支付"],
+  ["Invoice total","Total facturé","Total facturado","账单总额"],
+  ["2,400","2 400","2.400","2,400"],
+  ["+2,400 HKD","+2 400 HKD","+2.400 HKD","+2,400 HKD"]
 ];
