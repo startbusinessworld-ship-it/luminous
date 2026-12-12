@@ -1,6 +1,16 @@
 // Presentation only: business flows remain in their existing page scripts.
 document.querySelectorAll('.unified-header .menu-toggle').forEach(button => {
  const menu = document.getElementById(button.getAttribute('aria-controls'));
+ if (!menu.querySelector('.bank-nav')) {
+   const french = document.documentElement.lang.startsWith('fr');
+   const banking = document.createElement('a');
+   banking.className = 'bank-nav';
+   banking.href = french ? '/comptes-bancaires-hong-kong' : '/hong-kong-business-accounts';
+   banking.textContent = french ? 'Comptes bancaires' : 'Business accounts';
+   const solutions = menu.querySelector('a[href="/solutions"], a[href="/#services"]');
+   if (solutions) solutions.after(banking);
+   else menu.append(banking);
+ }
  const loginLink=document.createElement('a');
  loginLink.href='/login?mode=login';
  loginLink.textContent=document.documentElement.lang.startsWith('fr')?'Se connecter':'Sign in';

@@ -1,0 +1,11 @@
+.benefit-guide { display:inline-flex; align-items:baseline; gap:.5em; font-size:.92rem; line-height:1.45; font-weight:650; color:inherit; text-underline-offset:.19em; text-decoration:underline; }
+.benefit-guide:hover { text-decoration-thickness:2px; }
+.benefit-guide span { flex:none; }
+.benefits .benefit-guide,.activity-reading,.offshore-explanation .benefit-guide { margin-top:10px; }
+.section-page-link:has(.benefit-guide),.bank-benefit-links { display:flex; align-items:center; flex-wrap:wrap; gap:12px 24px; }
+.bank-benefit-links { margin:18px 0; }
+.kit-copy>.benefit-guide,.office-feedback-copy>.benefit-guide,.china-grid .benefit-guide,#contact .benefit-guide { display:flex; width:fit-content; margin-top:14px; }
+.pricing-note>.benefit-guide,.bank-strip-note>.benefit-guide { margin-left:.25em; }
+#activities .activity-reading .benefit-guide { display:none; }
+#activities:has(#tab-commerce[aria-selected=true]) .for-commerce,#activities:has(#tab-trade[aria-selected=true]) .for-trade,#activities:has(#tab-services[aria-selected=true]) .for-services { display:inline-flex; }
+@media(max-width:650px){ .benefit-guide { padding-block:5px; } .section-page-link:has(.benefit-guide){ align-items:flex-start;flex-direction:column;gap:6px; } }
