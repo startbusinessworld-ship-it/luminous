@@ -1,4 +1,3 @@
-@import url("/luminos-wordmark.css");
 /* Shared internal-page design, matching the homepage's fintech.css palette. */
 :root:root,html[data-theme]{color-scheme:light;--ink:#161e2b;--muted:#667081;--red:#cd1238;--red-hover:#ac1030;--line:#e1e5eb;--soft:#f5f7fa;--purple:#eeedfa;--green:#d7ece3;--rd:var(--red-hover);--red-dark:var(--red-hover);--blk:#fff;--black:#fff;--drk:var(--soft);--dark:var(--soft);--d2:#fff;--dark2:#fff;--d3:var(--soft);--dark3:var(--soft);--gr:var(--line);--grey:var(--line);--g2:#667081;--grey2:#c8cfda;--sv:var(--muted);--silver:var(--muted);--lt:#404d60;--light:#404d60;--wh:var(--ink);--white:var(--ink);--black-rgb:255,255,255}
 html{scroll-padding-top:100px}body{margin:0;background:#fff;color:var(--ink);font-family:'DM Sans',Arial,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}body::before,body::after{display:none!important}*{box-sizing:border-box}button,input,textarea,select{font-family:inherit}a,button,input,textarea,select{-webkit-tap-highlight-color:transparent}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #a99ee8!important;outline-offset:4px}img{max-width:100%}h1,h2,h3,.ptitle,.stat-num,.comm-tier-amount,.card-title,.art-cta-title,.rc-title,.footer-logo-text{font-family:'DM Sans',Arial,sans-serif!important;font-weight:550;letter-spacing:-.045em;line-height:1.15}h1{font-size:clamp(2.2rem,4.5vw,4rem)}h2{font-size:clamp(1.6rem,3vw,2.6rem)}p{font-weight:400}.theme-toggle{display:none!important}
@@ -26,4 +25,22 @@ html{scroll-padding-top:100px}body{margin:0;background:#fff;color:var(--ink);fon
  .unified-header:has(.bank-nav) .menu-toggle { display: block; margin-left: auto; background: #fff; color: #19283a; border: 1px solid #d5dbe4; border-radius: 7px; padding: 7px 10px; font-size: 18px; }
  .unified-header:has(.bank-nav) nav { display: none; order: 4; flex-basis: 100%; margin: 0; padding: 8px 0; flex-wrap: wrap; gap: 16px; }
  .unified-header:has(.bank-nav) nav.is-open { display: flex; }
+}
+@font-face {
+  font-family: "Luminos Han";
+  src: url("/fonts/luminos-han.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+5F95, U+7C73, U+8BFA;
+}
+
+.brand small {
+  font-family: "Luminos Han", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: .16em;
+  white-space: nowrap;
+  margin-top: 2px;
 }
