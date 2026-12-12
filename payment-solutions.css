@@ -21,15 +21,16 @@
 .pay-example figcaption { margin: 1px 0 0; text-align: center; font-size: .75rem; color: #504b45; }
 .pay-visual { position: relative; isolation: isolate; width: 100%; max-width: 540px; margin: 0 auto; aspect-ratio: 1.79; container-type: inline-size; font-family: Arial, sans-serif; }
 .pay-visual::before { content: ''; position: absolute; z-index: -1; inset: 5% 5% 2%; border: 1px solid #ffffffa6; border-radius: 50%; transform: rotate(-8deg); }
+.pay-visual--air { aspect-ratio: 1.51; }
 .pay-app, .pay-phone, .pay-receipt { position: absolute; background: white; box-shadow: 0 2cqw 5cqw #1b324922; }
 .pay-app--air { left: 3%; top: 7%; width: 68%; border: 1px solid #d8c8bb; border-radius: 2.5cqw; padding: 3.2cqw; }
 .pay-app-top, .pay-phone-top { display: flex; align-items: center; gap: 1.4cqw; font-size: 3cqw; font-weight: 700; line-height: 1.1; }
 .pay-app-top i { width: 2.2cqw; height: 2.2cqw; background: #fa663a; border-radius: 50%; }
 .pay-app-label { display: block; margin: 3cqw 0 1.3cqw; color: #47556a; font-size: 2.65cqw; font-weight: 600; line-height: 1.15; }
-.pay-ledger, .pay-mini-line { display: flex; align-items: center; justify-content: space-between; gap: .8cqw; font-size: 2.5cqw; line-height: 1.25; padding: 1.8cqw 0; border-top: 1px solid #e7e8ea; }
+.pay-ledger, .pay-mini-line { display: flex; align-items: center; justify-content: space-between; gap: .8cqw; font-size: 2.7cqw; line-height: 1.25; padding: 1.8cqw 0; border-top: 1px solid #e7e8ea; }
 .pay-ledger b { white-space: nowrap; }
 .pay-plastic { position: absolute; width: 43%; aspect-ratio: 1.586; border-radius: 2.4cqw; overflow: hidden; color: #fff; box-shadow: 0 2.5cqw 4cqw #3e241c35; font-size: 2.7cqw; }
-.pay-plastic--virtual { right: 9%; bottom: 20%; background: linear-gradient(125deg,#f37443,#b23a2e); transform: rotate(7deg); }
+.pay-plastic--virtual { right: 9%; bottom: 11%; background: linear-gradient(125deg,#f37443,#b23a2e); transform: rotate(7deg); }
 .pay-plastic--virtual span { position: absolute; left: 8%; top: 11%; font-weight: 700; }
 .pay-plastic--front { right: 3%; bottom: 3%; background: linear-gradient(120deg,#17191c,#33363c 55%,#14151a); transform: rotate(-5deg); border: 1px solid #54575b; }
 .pay-plastic--front img { position: absolute; top: 8%; right: 7%; width: 25%; height: auto; filter: brightness(0) invert(1); }
