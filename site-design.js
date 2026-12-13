@@ -13,7 +13,7 @@ document.querySelectorAll('.unified-header .menu-toggle').forEach(button => {
    else menu.append(banking);
  }
  const loginLink=document.createElement('a');
- loginLink.href='/login?mode=login';
+ loginLink.href='/login?mode=login&lang=' + document.documentElement.lang.slice(0,2);
  loginLink.textContent=({fr:'Se connecter',es:'Iniciar sesión',zh:'登录'})[document.documentElement.lang] || 'Sign in';
  menu.append(loginLink);
  button.addEventListener('click', () => {

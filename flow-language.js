@@ -89,6 +89,11 @@ Prepare your ID, proof of address and a short description of your business. We r
   let lang;
   try {lang=localStorage.getItem('lum_lang')} catch {}
   if(!languages.includes(lang)) lang=languages.includes(navigator.language.slice(0,2))?navigator.language.slice(0,2):'en';
+  const requestedLanguage = new URLSearchParams(location.search).get('lang');
+  if (!publicLang && languages.includes(requestedLanguage)) {
+    lang = requestedLanguage;
+    try { localStorage.setItem('lum_lang', lang); } catch {}
+  }
   if (publicLang && languages.includes(publicLang)) lang = publicLang;
   if (picker) picker.value=lang;
   const originals=new WeakMap();

@@ -2,7 +2,7 @@
 const menuButton=document.querySelector('.menu-toggle');
 const navigation=document.querySelector('#navigation');
 const loginLink=document.createElement('a');
-loginLink.href='/login?mode=login';
+loginLink.href='/login?mode=login&lang=' + document.documentElement.lang.slice(0,2);
 const publicLanguage=document.documentElement.lang;
 loginLink.textContent=({fr:'Se connecter',es:'Iniciar sesión',zh:'登录'})[publicLanguage]||'Sign in';
 navigation.append(loginLink);

@@ -283,7 +283,12 @@ const lkS=document.createElement('style');lkS.textContent=LK_CSS;document.head.a
 applyTheme(getPreferredTheme());
 const lkM=document.getElementById('lkMount');
 if(lkM){lkM.outerHTML='<div>'+langSwitcherHTML()+'</div>';}
-initLang();
+const requestedLoginLanguage = new URLSearchParams(location.search).get('lang');
+if (Object.hasOwn(LANG_META, requestedLoginLanguage ?? '')) {
+  setLang(requestedLoginLanguage);
+} else {
+  initLang();
+}
 </script>
 </body>
 </html>
