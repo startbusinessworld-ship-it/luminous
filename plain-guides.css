@@ -130,3 +130,41 @@
   padding-top: 22px;
   border-top: 1px solid #d4dde3;
 }
+
+.guide-tax-table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.guide-tax-table caption {
+  margin-bottom: 12px;
+  font-size: clamp(1.15rem, 3vw, 1.4rem);
+  font-weight: 700;
+  text-align: left;
+}
+
+.guide-tax-table th,
+.guide-tax-table td {
+  padding: clamp(8px, 2vw, 12px);
+  border: 1px solid #d4dde3;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.guide-tax-table th[scope="row"] {
+  width: 60%;
+  font-weight: 500;
+}
+
+.guide-tax-table thead {
+  background: #f0f5f8;
+}
+
+.guide-detail #tax-table-note {
+  margin-top: 8px;
+  color: #41566a;
+  font-size: 0.9rem;
+}
