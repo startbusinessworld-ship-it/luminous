@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.luminoscorp.com/</loc>
     <lastmod>2026-12-12</lastmod>
@@ -870,14 +870,26 @@
   <url><loc>https://www.luminoscorp.com/zh/articles/hong-kong-company-renewal</loc></url>
   <url><loc>https://www.luminoscorp.com/es/hong-kong-business-accounts</loc></url>
   <url><loc>https://www.luminoscorp.com/zh/hong-kong-business-accounts</loc></url>
-  <url><loc>https://www.luminoscorp.com/fr/guides/creer-societe-a-distance</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/fr/guides/creer-societe-a-distance</loc><lastmod>2026-12-13</lastmod>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/guide-formation/creer-societe-hong-kong-a-distance-banniere.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/guide-formation/exemple-entrepreneur-dubai-boutique-en-ligne.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/domiciliation-bureau-hong-kong.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc></image:image>
+  </url>
   <url><loc>https://www.luminoscorp.com/fr/guides/prix-creation-societe</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://www.luminoscorp.com/fr/guides/ouvrir-compte-professionnel</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://www.luminoscorp.com/fr/guides/vendre-en-ligne-encaisser-par-carte</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://www.luminoscorp.com/fr/guides/envoyer-un-lien-de-paiement</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://www.luminoscorp.com/fr/guides/encaisser-en-plusieurs-devises</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://www.luminoscorp.com/fr/guides/impot-hong-kong-benefices-offshore</loc><lastmod>2026-12-13</lastmod></url>
-  <url><loc>https://www.luminoscorp.com/guides/set-up-a-company-remotely</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/guides/set-up-a-company-remotely</loc><lastmod>2026-12-13</lastmod>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/guide-formation/creer-societe-hong-kong-a-distance-banniere.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/guide-formation/exemple-entrepreneur-dubai-boutique-en-ligne.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/domiciliation-bureau-hong-kong.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc></image:image>
+  </url>
   <url><loc>https://www.luminoscorp.com/guides/company-setup-cost</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://www.luminoscorp.com/guides/open-a-business-account</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://www.luminoscorp.com/guides/sell-online-and-take-card-payments</loc><lastmod>2026-12-13</lastmod></url>
