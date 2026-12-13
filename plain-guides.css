@@ -205,3 +205,79 @@
   font-size: 1.05rem;
   line-height: 1.35;
 }
+
+.guide-detail .formation-steps {
+  margin-top: 16px;
+}
+
+.formation-steps li::marker {
+  color: #8e1c3a;
+  font-weight: 700;
+}
+
+.formation-step-layout {
+  display: grid;
+  grid-template-columns: minmax(100px, 27%) minmax(0, 1fr);
+  gap: clamp(12px, 3vw, 24px);
+  align-items: center;
+  padding: clamp(12px, 3vw, 20px);
+  border: 1px solid #d4dde3;
+  border-radius: 12px;
+}
+
+.formation-step-layout img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 150px;
+  object-fit: contain;
+}
+
+.formation-step-text h3 {
+  margin: 0 0 5px;
+  font-size: clamp(1.05rem, 2.4vw, 1.2rem);
+  line-height: 1.3;
+}
+
+.formation-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 28px 0;
+}
+
+.formation-photos figure {
+  margin: 0;
+}
+
+.formation-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 44%;
+  border-radius: 12px;
+}
+
+.formation-photos figcaption {
+  margin: 6px 0 0;
+  color: #41566a;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 460px) {
+  .formation-step-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .formation-step-layout img {
+    width: min(140px, 100%);
+    justify-self: center;
+  }
+
+  .formation-photos {
+    grid-template-columns: 1fr;
+  }
+}
