@@ -6,7 +6,7 @@
   </url>
   <url>
     <loc>https://www.luminoscorp.com/blog</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://www.luminoscorp.com/articles/bank-account-guide</loc>
@@ -860,7 +860,7 @@
   <url><loc>https://www.luminoscorp.com/fr/china-mainland</loc></url>
   <url><loc>https://www.luminoscorp.com/es/china-mainland</loc></url>
   <url><loc>https://www.luminoscorp.com/zh/china-mainland</loc></url>
-  <url><loc>https://www.luminoscorp.com/fr/blog</loc></url>
+  <url><loc>https://www.luminoscorp.com/fr/blog</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://www.luminoscorp.com/es/blog</loc></url>
   <url><loc>https://www.luminoscorp.com/zh/blog</loc></url>
   <url><loc>https://www.luminoscorp.com/fr/articles/create-company-hong-kong</loc></url>
@@ -870,4 +870,18 @@
   <url><loc>https://www.luminoscorp.com/zh/articles/hong-kong-company-renewal</loc></url>
   <url><loc>https://www.luminoscorp.com/es/hong-kong-business-accounts</loc></url>
   <url><loc>https://www.luminoscorp.com/zh/hong-kong-business-accounts</loc></url>
+  <url><loc>https://www.luminoscorp.com/fr/guides/creer-societe-a-distance</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/fr/guides/prix-creation-societe</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/fr/guides/ouvrir-compte-professionnel</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/fr/guides/vendre-en-ligne-encaisser-par-carte</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/fr/guides/envoyer-un-lien-de-paiement</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/fr/guides/encaisser-en-plusieurs-devises</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/fr/guides/impot-hong-kong-benefices-offshore</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/guides/set-up-a-company-remotely</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/guides/company-setup-cost</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/guides/open-a-business-account</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/guides/sell-online-and-take-card-payments</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/guides/get-paid-with-a-payment-link</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/guides/receive-payments-in-multiple-currencies</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/guides/hong-kong-tax-on-offshore-profits</loc><lastmod>2026-12-13</lastmod></url>
 </urlset>

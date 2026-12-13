@@ -1,0 +1,132 @@
+.plain-guides h1 {
+  margin: 0 0 0.65em;
+  max-width: 26ch;
+  font-size: clamp(2.15rem, 5vw, 3.55rem);
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+}
+
+.plain-guides .guide-intro {
+  max-width: 58ch;
+  color: #354d61;
+  font-size: clamp(1.1rem, 2vw, 1.3rem);
+  line-height: 1.55;
+}
+
+.plain-guides .guide-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  box-sizing: border-box;
+}
+
+.plain-guides .plain-guide-grid {
+  margin: clamp(28px, 6vw, 48px) 0 0;
+  gap: 18px;
+}
+
+.plain-guide-grid li {
+  padding: 16px;
+}
+
+.plain-guide-grid h2 {
+  margin: 0;
+  font-size: 1.16rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.plain-guide-grid a {
+  display: block;
+  text-decoration: none;
+}
+
+.plain-guide-grid a:hover h2,
+.plain-guide-grid a:focus-visible h2 {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.plain-guide-grid li p {
+  margin: 0.55em 0 0;
+}
+
+.guide-detail {
+  max-width: 760px;
+}
+
+.guide-detail .guide-back {
+  display: inline-block;
+  margin-bottom: 24px;
+}
+
+.guide-detail .guide-back,
+.guide-detail .guide-links a {
+  color: #1c435a;
+  text-underline-offset: 0.16em;
+}
+
+.guide-detail article > p,
+.guide-detail article section p {
+  max-width: 64ch;
+}
+
+.guide-cover {
+  margin: 26px 0;
+}
+
+.guide-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.guide-detail article section {
+  margin: 26px 0;
+}
+
+.guide-detail h2 {
+  margin: 0 0 0.4em;
+  font-size: clamp(1.25rem, 3vw, 1.6rem);
+  line-height: 1.25;
+}
+
+.guide-detail section p {
+  margin: 0;
+}
+
+.guide-example {
+  padding: clamp(16px, 4vw, 24px);
+  border-radius: 10px;
+  background: #f0f5f8;
+}
+
+.guide-detail .guide-links {
+  display: block;
+  margin: 20px 0 0;
+}
+
+.guide-detail .guide-links li {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.guide-detail .guide-links li + li {
+  margin-top: 8px;
+}
+
+.guide-detail .guide-links a {
+  font-size: 0.95rem;
+}
+
+.guide-related {
+  margin-top: 34px;
+  padding-top: 22px;
+  border-top: 1px solid #d4dde3;
+}
