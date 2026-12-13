@@ -168,3 +168,40 @@
   color: #41566a;
   font-size: 0.9rem;
 }
+
+.guide-detail .guide-editorial {
+  margin: 32px 0;
+}
+
+.guide-detail .guide-editorial-list {
+  display: block;
+  margin: 0;
+  padding-inline-start: 1.4em;
+}
+
+.guide-detail ul.guide-editorial-list {
+  list-style: disc;
+}
+
+.guide-detail .guide-editorial-list li {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.guide-detail .guide-editorial-list li + li,
+.guide-faq div + div {
+  margin-top: 14px;
+}
+
+.guide-detail .guide-editorial a {
+  color: #1c435a;
+  text-underline-offset: 0.16em;
+}
+
+.guide-faq h3 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
