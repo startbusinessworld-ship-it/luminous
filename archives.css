@@ -1,0 +1,31 @@
+.archive-jump,.archive-older a{display:inline-block;color:#233e60;font-weight:650;text-underline-offset:4px}
+.archive-jump{margin:16px 0 0 22px}
+#archives{margin-top:60px;padding-top:32px;border-top:1px solid #d9e1eb;scroll-margin-top:100px}
+#archives [hidden]{display:none!important}
+#archives h2,.archive-contact h2{margin:0 0 20px;font-size:clamp(1.65rem,3.4vw,2.4rem);letter-spacing:-.035em;line-height:1.15}
+.archive-controls{display:grid;grid-template-columns:1.6fr 1fr auto;align-items:end;gap:14px}
+.archive-controls label{font-size:.88rem;font-weight:650;min-width:0}
+.archive-controls :is(input,select),.archive-clear,.archive-more{box-sizing:border-box;border-radius:10px;padding:10px 14px;font:inherit;height:48px;border:1px solid #bdcad9;color:#142642;background:#fff}
+.archive-controls :is(input,select){display:block;margin-top:7px;width:100%;font-weight:400;font-size:1rem}
+.archive-clear,.archive-more{cursor:pointer;font-weight:650}
+.archive-status{color:#536884;font-size:.94rem;margin:18px 0}
+#archive-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.archive-item{position:relative;padding:18px 36px 20px 20px;text-decoration:none;border:1px solid #d9e1eb;border-radius:12px;background:white;color:#152a43;line-height:1.4;overflow-wrap:anywhere}
+.archive-item small{color:#586c81;font-size:.81rem;font-weight:550}
+.archive-item span{display:block;font-size:1.08rem;font-weight:650;letter-spacing:-.013em;margin-top:6px}
+.archive-item::after{content:"↗";position:absolute;right:16px;top:16px;color:#b00831}
+#archives :focus-visible,.archive-jump:focus-visible{outline:3px solid #bd0b35;outline-offset:3px}
+.archive-item:hover,.archive-clear:hover{border-color:#b00831}
+.archive-more{display:block;margin:22px auto;background:#13233a;color:#fff;padding-inline:24px}
+.archive-older:not(:empty){margin-top:24px}
+.archive-contact{display:flex;gap:26px;align-items:center;justify-content:space-between;margin-top:36px;padding:clamp(22px,4vw,38px);border-radius:16px;background:#eef3fa}
+.archive-contact h2{font-size:1.6rem;margin:0 0 10px}
+.archive-contact p{margin:0;max-width:48ch;line-height:1.55}
+.archive-contact .unified-cta{flex:none;white-space:normal;text-align:center}
+@media(max-width:740px){
+ .archive-jump{display:block;width:fit-content;margin:18px 0 0}
+ .archive-controls{grid-template-columns:minmax(0,1fr) auto;gap:12px}
+ .archive-controls label:first-child{grid-column:1/-1}
+ #archive-items{grid-template-columns:1fr}
+ .archive-contact{align-items:start;flex-direction:column}
+}
