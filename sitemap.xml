@@ -2,11 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.luminoscorp.com/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://www.luminoscorp.com/blog</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://www.luminoscorp.com/articles/bank-account-guide</loc>
@@ -860,7 +860,7 @@
   <url><loc>https://www.luminoscorp.com/fr/china-mainland</loc></url>
   <url><loc>https://www.luminoscorp.com/es/china-mainland</loc></url>
   <url><loc>https://www.luminoscorp.com/zh/china-mainland</loc></url>
-  <url><loc>https://www.luminoscorp.com/fr/blog</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/fr/blog</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://www.luminoscorp.com/es/blog</loc></url>
   <url><loc>https://www.luminoscorp.com/zh/blog</loc></url>
   <url><loc>https://www.luminoscorp.com/fr/articles/create-company-hong-kong</loc></url>
@@ -912,4 +912,6 @@
   <url><loc>https://www.luminoscorp.com/zh/guides/hong-kong-tax-on-offshore-profits</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://www.luminoscorp.com/articles/creer-compte-stripe-hong-kong</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://www.luminoscorp.com/articles/open-stripe-account-hong-kong</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/affiliate</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/fr/partenaires</loc><lastmod>2026-12-14</lastmod></url>
 </urlset>

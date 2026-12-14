@@ -218,6 +218,14 @@ option{background:var(--d3);}
         <div class="psub">New registrations, documents and affiliates</div>
       </div>
       <section aria-label="Tendances" class="scard trends"><div class="scard-hd"><strong>Activité du site</strong><div id="stats-period" aria-label="Période"><button data-unit="day" aria-pressed="true">Jour</button><button data-unit="week" aria-pressed="false">Semaine</button><button data-unit="month" aria-pressed="false">Mois</button></div></div><div class="trend-grid"><article><h3>Visites du site</h3><div id="visit-series"></div><small>Visites mesurées par Cloudflare. Une personne peut revenir plusieurs fois.</small></article><article><h3>Nouveaux clients payants</h3><div id="customer-series"></div><small>Chaque client compte à son premier paiement identifié.</small></article></div></section>
+      <section class="scard trends" id="acquisition" aria-labelledby="sources-title">
+        <div class="scard-hd"><strong id="sources-title">Origine des visites et des paiements · 28 jours</strong></div>
+        <div style="padding:16px;overflow:auto">
+          <h4 style="margin:0 0 16px"></h4>
+          <table style="width:100%;text-align:left"><thead><tr><th>Canal</th><th>Visites</th><th>Paiements</th></tr></thead><tbody></tbody></table>
+          <p style="font-size:.82rem;line-height:1.5;margin-top:14px">Chargement des sources…</p>
+        </div>
+      </section>
       <div class="stats-row" id="admin-stats" style="grid-template-columns:repeat(3,1fr);">
         <div class="stat" onclick="showFiltered('all')" title="Voir tous les inscrits" style="cursor:pointer;"><div class="stat-num" id="s-registered">—</div><div class="stat-lbl">Inscrits</div></div>
         <div class="stat" onclick="showFiltered('paying')" title="Voir clients payants" style="cursor:pointer;"><div class="stat-num r" id="s-paying">—</div><div class="stat-lbl">Clients payants</div></div>
@@ -379,6 +387,7 @@ option{background:var(--d3);}
   </div>
 </div>
 
+<script src="/admin-acquisition.js"></script>
 <script src="lang.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -391,6 +400,7 @@ async function openAdmin() {
   adminSignedIn = true;
   document.getElementById('login-screen').style.display = 'none';
   window.adminTraffic();
+  window.loadAcquisition?.();
   await loadAll();
 }
 async function checkAdmin() {

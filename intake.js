@@ -49,7 +49,7 @@
       }
       if(index===1 && new URLSearchParams(location.search).get('service')==='formation'){
         remember('formation');
-        location.assign('/formation');
+        location.assign(window.luminosChannel?.path('/formation') || '/formation');
         return;
       }
       show(index+1);
@@ -131,7 +131,7 @@
     }
     buttons.forEach(b => b.disabled=true); status.textContent='Opening secure checkout…';
     try {
-      const response = await fetch('/api/project-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:button.dataset.plan,email:draft.email,activity:draft.activity,office:draft.office,bookkeeping:document.getElementById('books')?.checked ? 'monthly' : 'none'})});
+      const response = await fetch('/api/project-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:button.dataset.plan,source:window.luminosChannel?.via,email:draft.email,activity:draft.activity,office:draft.office,bookkeeping:document.getElementById('books')?.checked ? 'monthly' : 'none'})});
       if (!response.ok) throw Error();
       const {url}=await response.json();
       if (new URL(url).origin !== 'https://checkout.stripe.com') throw Error();

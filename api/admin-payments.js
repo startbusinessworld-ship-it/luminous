@@ -26,6 +26,11 @@ module.exports = async function adminPayments(req, res) {
     const history = await stripeHistory();
     const recorded = new Set(payments.map(p => p.stripe_session_id));
     for (const order of history.payments) if (!recorded.has(order.stripe_session_id)) payments.push(order);
+    if(req.query?.acquisition==='1') {
+      const sources=new Map(history.payments.map(order=>[order.stripe_session_id,order.acquisition_source]));
+      const orders=payments.map(p=>({stripe_session_id:p.stripe_session_id,recorded_at:p.recorded_at,acquisition_source:sources.get(p.stripe_session_id)}));
+      return res.json(await require('../lib/marketing-report')(db,orders));
+    }
     const leads=await db.from('intake_leads').select('email,created_at').order('created_at',{ascending:false}).limit(8);
     return res.json({payments, audit:history.audit, leads:leads.error?null:leads.data});
   } catch {
