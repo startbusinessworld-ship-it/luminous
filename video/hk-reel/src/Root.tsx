@@ -10,11 +10,15 @@ import { Reel4, REEL4_S } from "./v4/Reel4";
 import { Reel1, REEL1_S } from "./v5/Reel1";
 import { Reel2, REEL2_S } from "./v5/Reel2";
 import { Reel3, REEL3_S } from "./v5/Reel3";
+import { REELS6 } from "./v6/reels";
+import { buildReel } from "./v6/spec";
+const BUILT6 = REELS6.map((s) => ({ id: s.id, ...buildReel(s) }));
 
 export const RemotionRoot: React.FC = () => (
   <>
     <Composition id="R5Stripe" component={Reel2} durationInFrames={Math.round(REEL2_S * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="R5China" component={Reel3} durationInFrames={Math.round(REEL3_S * FPS)} fps={FPS} width={1080} height={1920} />
+    {BUILT6.map((b) => <Composition key={b.id} id={"R6-" + b.id} component={b.Comp} durationInFrames={Math.round(b.dur * FPS)} fps={FPS} width={1080} height={1920} />)}
     <Composition id="R5Freelance" component={Reel1} durationInFrames={Math.round(REEL1_S * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="Reel4" component={Reel4} durationInFrames={Math.round(REEL4_S * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="Sample4" component={Sample4} durationInFrames={Math.round(SAMPLE4_S * FPS)} fps={FPS} width={1080} height={1920} />
