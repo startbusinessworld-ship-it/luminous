@@ -20,7 +20,7 @@ export const SPECS: Omit<ReelSpec, "words">[] = [
           { label: "Dubai", sub: "DIRECTOR", icon: "uae", at: "anywhere" },
           { label: "New York", sub: "DIRECTOR", icon: "us", at: "world." },
         ] },
-        { k: "pill", at: "world.+0.4", y: 1240, text: "Director from anywhere", red: true, icon: "check" },
+        { k: "pill", at: "world.", y: 1240, text: "Director from anywhere", red: true, icon: "check" },
       ] },
       { k: "std", from: "Luminos", head: ["We", "prepare.", "You", "sign.", h("We"), h("file.")], items: [
         { k: "steps", y: 720, steps: [
@@ -238,7 +238,7 @@ export const SPECS: Omit<ReelSpec, "words">[] = [
       { k: "std", from: "With", head: [h("Wise"), h("Business:"), "local", "GBP", "details."], items: [
         { k: "rows", at: "Wise", y: 700, title: "WISE BUSINESS · YOUR BRAND LIMITED", flag: "uk", rows: [
           { l: "Local account details", r: "GBP · UK", at: "GBP" },
-          { l: "Company", r: "Hong Kong", at: "details." },
+          { l: "Company", r: "Hong Kong", at: "account" },
         ] },
       ] },
       { k: "std", from: "details.+0.3", head: ["Invoice", "in", h("pounds.")], items: [
@@ -336,7 +336,7 @@ export const SPECS: Omit<ReelSpec, "words">[] = [
         { k: "big", at: "fly", y: 1000, icon: "plane", size: 220 },
       ] },
       { k: "statement", from: "No.", eyebrow: "COMPANY FORMATION", lead: ["No."], big: [h("100%"), h("remote.")], bigAt: "hundred", sub: "You sign online. We file.", subAt: "sign" },
-      { k: "std", from: "you.+0.3", head: ["Business", "account:", "it", h("depends.")], items: [
+      { k: "std", from: "For#1", head: ["Business", "account:", "it", h("depends.")], items: [
         { k: "notif", at: "bank:", y: 700, icon: "bank", label: "SOME BANKS MAY ASK", text: "An interview or an in-person visit", labelColor: "#59667B" },
         { k: "pill", at: "expect", y: 1000, text: "We tell you what to expect", icon: "check" },
       ] },
