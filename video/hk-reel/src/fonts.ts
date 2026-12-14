@@ -10,13 +10,19 @@ const faces: [string, string][] = [
 
 if (typeof document !== "undefined") {
   const handle = delayRender("Loading DM Sans");
-  Promise.all(
-    faces.map(([weight, file]) => {
+  const extra = [
+    new FontFace("DM Sans Var", `url(${staticFile("fonts/dm-sans-var.woff2")}) format("woff2")`, { weight: "100 1000" }),
+    new FontFace("Luminos Han", `url(${staticFile("fonts/luminos-han.woff2")}) format("woff2")`, { weight: "100 900" }),
+  ];
+  extra.forEach((f) => (document.fonts as unknown as { add: (f: FontFace) => void }).add(f));
+  Promise.all([
+    ...extra.map((f) => f.load()),
+    ...faces.map(([weight, file]) => {
       const f = new FontFace("DM Sans", `url(${staticFile(file)}) format("woff2")`, { weight });
       (document.fonts as unknown as { add: (f: FontFace) => void }).add(f);
       return f.load();
     }),
-  )
+  ])
     .then(() => continueRender(handle))
     .catch((e) => {
       console.error(e);
