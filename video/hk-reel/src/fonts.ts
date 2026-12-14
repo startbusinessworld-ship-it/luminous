@@ -1,17 +1,18 @@
 import { continueRender, delayRender, staticFile } from "remotion";
 
+// DM Sans (Luminos brand font, SIL OFL, from @fontsource/dm-sans)
 const faces: [string, string][] = [
-  ["600", "fonts/Inter-SemiBold.otf"],
-  ["700", "fonts/Inter-Bold.otf"],
-  ["800", "fonts/Inter-ExtraBold.otf"],
-  ["900", "fonts/Inter-Black.otf"],
+  ["500", "fonts/dm-sans-latin-500-normal.woff2"],
+  ["700", "fonts/dm-sans-latin-700-normal.woff2"],
+  ["800", "fonts/dm-sans-latin-800-normal.woff2"],
+  ["900", "fonts/dm-sans-latin-900-normal.woff2"],
 ];
 
 if (typeof document !== "undefined") {
-  const handle = delayRender("Loading Inter");
+  const handle = delayRender("Loading DM Sans");
   Promise.all(
     faces.map(([weight, file]) => {
-      const f = new FontFace("Inter", `url(${staticFile(file)}) format("opentype")`, { weight });
+      const f = new FontFace("DM Sans", `url(${staticFile(file)}) format("woff2")`, { weight });
       (document.fonts as unknown as { add: (f: FontFace) => void }).add(f);
       return f.load();
     }),

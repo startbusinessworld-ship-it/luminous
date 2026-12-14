@@ -3,7 +3,11 @@ import { Composition } from "remotion";
 import "./fonts";
 import { DURATION_S, FPS } from "./data";
 import { HKReel } from "./Main";
+import { Sample, SAMPLE_S } from "./v3/Sample";
 
 export const RemotionRoot: React.FC = () => (
-  <Composition id="HKReel" component={HKReel} durationInFrames={Math.round(DURATION_S * FPS)} fps={FPS} width={1080} height={1920} />
+  <>
+    <Composition id="HKReel" component={HKReel} durationInFrames={Math.round(DURATION_S * FPS)} fps={FPS} width={1080} height={1920} />
+    <Composition id="Sample" component={Sample} durationInFrames={Math.round(SAMPLE_S * FPS)} fps={FPS} width={1080} height={1920} />
+  </>
 );

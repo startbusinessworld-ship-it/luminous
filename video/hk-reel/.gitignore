@@ -2,3 +2,4 @@ node_modules/
 out/
 public/*.png
 public/*.mp3
+public/clips/

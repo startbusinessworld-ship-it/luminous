@@ -12,7 +12,7 @@ export const C = {
   green: "#16965A",
   gold: "#D6A846",
 };
-export const FONT = "Inter, sans-serif";
+export const FONT = "'DM Sans', sans-serif";
 
 /** Seconds -> frame helpers bound to the current frame. */
 export const useT = () => {
