@@ -53,7 +53,7 @@ export const Reel4: React.FC = () => {
   const { t } = useT();
   const danger = interpolate(t, [S(4) - 0.3, S(4) + 0.3, S(11) - 0.3, S(11) + 0.2], [0, 1, 1, 0], clamp);
   const shake = useShake();
-  const flash = Math.max(interpolate(t, [S(11) + 0.96, S(11) + 1.3], [0.7, 0], clamp) * (t > S(11) + 0.96 ? 1 : 0), 0);
+  const flash = Math.max(interpolate(t, [S(11) + 0.96, S(11) + 1.3], [0.22, 0], clamp) * (t > S(11) + 0.96 ? 1 : 0), 0);
   return (
     <AbsoluteFill>
       <Stage danger={danger} />
@@ -66,10 +66,10 @@ export const Reel4: React.FC = () => {
       </AbsoluteFill>
       <Logo />
       <Captions4 />
-      <AbsoluteFill style={{ background: "#fff", opacity: flash }} />
+      
       <AbsoluteFill style={{ background: "#000", opacity: interpolate(t, [REEL4_S - 0.4, REEL4_S], [0, 1], clamp) }} />
       <Audio src={staticFile("vo4.mp3")} />
-      <Music dur={REEL4_S} vol={0.14} />
+      <Music dur={REEL4_S} vol={0.05} src="music4.mp3" voEnd={84.85} />
       {CUTS.slice(1, -1).map((a) => <Sfx key={a} at={a - 0.2} src="sfx/whoosh.wav" vol={0.35} />)}
       {[0.7, 1.9, 2.95, 3.3, 3.65, 4.0, 52.4, 52.9, 55.3].map((a) => <Sfx key={a} at={a} src="sfx/pop.wav" vol={0.28} />)}
       {[7.95, S(7) + 0.15, 25.92, 28.24, 64.4].map((a) => <Sfx key={a} at={a} src="sfx/boom.wav" vol={0.7} />)}

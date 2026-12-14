@@ -37,7 +37,7 @@ export const SceneSells: React.FC = () => {
           <linearGradient id="rt" x1="0" x2="1"><stop offset="0" stopColor={B.beam} /><stop offset="1" stopColor={B.blush} /></linearGradient>
         </defs>
         <path d={pathD} fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth={4} strokeDasharray="4 14" strokeLinecap="round" />
-        <path d={pathD} fill="none" stroke="url(#rt)" strokeWidth={6} strokeLinecap="round" pathLength={1} strokeDasharray={`${route} 1`} style={{ filter: "drop-shadow(0 0 10px rgba(239,56,108,0.8))" }} />
+        <path d={pathD} fill="none" stroke="url(#rt)" strokeWidth={6} strokeLinecap="round" pathLength={1} strokeDasharray={`${route} 1`}  />
       </svg>
       {[0, 0.18, 0.36].map((d, i) => {
         const u = interpolate(t, [1.05 + d, 2.25 + d], [0, 1], clamp);
@@ -144,7 +144,7 @@ export const SceneWorks: React.FC = () => {
             </defs>
             {[80, 160, 240].map((y) => <line key={y} x1={0} x2={720} y1={y} y2={y} stroke={B.line} strokeWidth={2} strokeDasharray="6 10" />)}
             <path d={`${d} L720 320 L0 320 Z`} fill="url(#fill)" style={{ clipPath: `inset(0 ${(1 - draw) * 100}% 0 0)` }} />
-            <path d={d} fill="none" stroke={B.red} strokeWidth={8} strokeLinejoin="round" strokeLinecap="round" pathLength={1} strokeDasharray={`${draw} 1`} style={{ filter: "drop-shadow(0 6px 12px rgba(217,30,67,0.45))" }} />
+            <path d={d} fill="none" stroke={B.red} strokeWidth={8} strokeLinejoin="round" strokeLinecap="round" pathLength={1} strokeDasharray={`${draw} 1`}  />
           </svg>
           <div style={{ display: "flex", gap: 16, marginTop: 26 }}>
             {["Insta", "Snap", "Repeat buyers"].map((x, i) => (

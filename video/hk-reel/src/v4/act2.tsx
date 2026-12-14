@@ -333,8 +333,8 @@ export const SceneFlow: React.FC = () => {
       </Top>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
         <defs><linearGradient id="fl" x1="0" x2="1"><stop offset="0" stopColor={B.beam} /><stop offset="1" stopColor={B.blush} /></linearGradient></defs>
-        <path d="M230 900 Q230 1120 470 1150" fill="none" stroke="url(#fl)" strokeWidth={6} pathLength={1} strokeDasharray={`${l1} 1`} style={{ filter: "drop-shadow(0 0 10px rgba(239,56,108,0.8))" }} />
-        <path d="M850 900 Q850 1120 610 1150" fill="none" stroke="url(#fl)" strokeWidth={6} pathLength={1} strokeDasharray={`${l2} 1`} style={{ filter: "drop-shadow(0 0 10px rgba(239,56,108,0.8))" }} />
+        <path d="M230 900 Q230 1120 470 1150" fill="none" stroke="url(#fl)" strokeWidth={6} pathLength={1} strokeDasharray={`${l1} 1`}  />
+        <path d="M850 900 Q850 1120 610 1150" fill="none" stroke="url(#fl)" strokeWidth={6} pathLength={1} strokeDasharray={`${l2} 1`}  />
       </svg>
       {node(230, 830, 53.85, "Sales", "SHOPIFY · CARD", <Check s={44} c={B.pink} />)}
       {node(850, 830, 54.4, "Suppliers", "ALIPAY · CHINA", <Flag h={40} />)}
@@ -371,7 +371,7 @@ export const SceneZero: React.FC = () => {
       </Arrive>
       {t > 63.7 && (
         <div style={{ position: "absolute", left: 0, right: 0, top: 860, textAlign: "center", fontFamily: F, opacity: prog(t, 63.7, 64.0) }}>
-          <div style={{ fontSize: 330, fontWeight: 600, letterSpacing: "-0.07em", lineHeight: 1, transform: `scale(${t < zeroAt ? 0.7 : interpolate(z, [0, 1], [0.7, 1])})`, ...(t > zeroAt ? { background: `linear-gradient(100deg, #FF4D6D, ${B.pink} 60%, ${B.blush})`, WebkitBackgroundClip: "text", color: "transparent" } : { color: "rgba(255,255,255,0.35)" }), filter: t > zeroAt ? "drop-shadow(0 0 40px rgba(211,9,50,0.45))" : undefined }}>{label}</div>
+          <div style={{ fontSize: 330, fontWeight: 600, letterSpacing: "-0.07em", lineHeight: 1, transform: `scale(${t < zeroAt ? 0.7 : interpolate(z, [0, 1], [0.7, 1])})`, ...(t > zeroAt ? { background: `linear-gradient(100deg, #FF4D6D, ${B.pink} 60%, ${B.blush})`, WebkitBackgroundClip: "text", color: "transparent" } : { color: "rgba(255,255,255,0.35)" }) }}>{label}</div>
           <div style={{ fontSize: 46, fontWeight: 550, color: "#fff", letterSpacing: "-0.02em", marginTop: 10, opacity: prog(t, 64.9, 65.3) }}>profits tax in Hong Kong*</div>
         </div>
       )}

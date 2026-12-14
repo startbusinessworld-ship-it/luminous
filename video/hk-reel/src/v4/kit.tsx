@@ -13,7 +13,7 @@ export const Scene: React.FC<{ from: number; to: number; children: React.ReactNo
   const y = (1 - pin) * 520 - pout * 520;
   const v = Math.abs(Math.sin(pin * Math.PI)) + Math.abs(Math.sin(pout * Math.PI));
   return (
-    <AbsoluteFill style={{ transform: `translateY(${y}px)`, opacity: Math.min(pin * 1.6, 1) * (1 - pout * pout), filter: v > 0.02 ? `blur(${v * 7}px)` : undefined }}>
+    <AbsoluteFill style={{ transform: `translateY(${y}px)`, opacity: Math.min(pin * 1.6, 1) * (1 - pout * pout) }}>
       {children}
     </AbsoluteFill>
   );
@@ -56,6 +56,15 @@ export const Sfx: React.FC<{ at: number; src: string; vol?: number }> = ({ at, s
   );
 };
 
-export const Music: React.FC<{ dur: number; vol?: number }> = ({ dur, vol = 0.15 }) => (
-  <Audio src={staticFile("music.mp3")} volume={(f) => vol * interpolate(f / 30, [0, 0.3, dur - 1.2, dur], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
+export const Music: React.FC<{ dur: number; vol?: number; src?: string; voEnd?: number }> = ({ dur, vol = 0.15, src = "music.mp3", voEnd = 999 }) => (
+  <Audio
+    src={staticFile(src)}
+    volume={(f) => {
+      const t = f / 30;
+      const c = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+      const fade = interpolate(t, [0, 0.15, dur - 1.0, dur], [0, 1, 1, 0], c);
+      const lift = interpolate(t, [voEnd, voEnd + 0.4], [1, 2.2], c); // music comes up once the voice is done
+      return vol * fade * lift;
+    }}
+  />
 );

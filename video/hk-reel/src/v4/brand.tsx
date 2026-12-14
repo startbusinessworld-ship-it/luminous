@@ -71,7 +71,8 @@ export const Stage: React.FC<{ danger?: number }> = ({ danger = 0 }) => {
   return (
     <AbsoluteFill style={{ background: B.night, overflow: "hidden" }}>
       <AbsoluteFill style={{ background: `radial-gradient(ellipse 90% 55% at 15% 8%, rgba(211,9,50,${0.28 + danger * 0.25}) 0%, rgba(211,9,50,0) 60%), radial-gradient(ellipse 80% 50% at 100% 100%, rgba(120,110,200,${0.16 * (1 - danger)}) 0%, rgba(0,0,0,0) 60%), linear-gradient(180deg, #0C1425 0%, #111B30 100%)` }} />
-      <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px)", backgroundSize: "96px 96px", backgroundPosition: `${drift}px ${drift}px`, maskImage: "radial-gradient(ellipse 85% 70% at 50% 40%, black 30%, transparent 90%)", WebkitMaskImage: "radial-gradient(ellipse 85% 70% at 50% 40%, black 30%, transparent 90%)" }} />
+      <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px)", backgroundSize: "96px 96px", backgroundPosition: `${drift}px ${drift}px` }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 70% at 50% 40%, rgba(12,20,37,0) 30%, rgba(12,20,37,1) 92%)" }} />
       {beam(0, 380, 900, 7, 0)}
       {beam(1, 1020, 700, 9, 3.6)}
       {beam(2, 1640, 1100, 11, 1.4)}
@@ -127,7 +128,7 @@ export const KHead: React.FC<{ at: number; words: Tok[]; size?: number; color?: 
 };
 
 export const Card: React.FC<{ children: React.ReactNode; style?: React.CSSProperties; dark?: boolean }> = ({ children, style, dark }) => (
-  <div style={{ background: dark ? "rgba(255,255,255,0.06)" : B.white, border: `1.5px solid ${dark ? "rgba(255,255,255,0.14)" : "#FFFFFF"}`, borderRadius: 26, boxShadow: dark ? "0 30px 80px rgba(0,0,0,0.35)" : "0 30px 80px rgba(7,23,35,0.45), 0 0 40px rgba(211,9,50,0.10)", fontFamily: F, color: dark ? B.white : B.ink, backdropFilter: dark ? "blur(18px)" : undefined, ...style }}>
+  <div style={{ background: dark ? "#1A2234" : B.white, border: `1.5px solid ${dark ? "rgba(255,255,255,0.14)" : "#FFFFFF"}`, borderRadius: 26, boxShadow: dark ? "0 30px 80px rgba(0,0,0,0.35)" : "0 30px 80px rgba(7,23,35,0.45), 0 0 40px rgba(211,9,50,0.10)", fontFamily: F, color: dark ? B.white : B.ink, ...style }}>
     {children}
   </div>
 );
