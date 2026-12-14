@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, interpolate, spring } from "remotion";
 import { C, Card, Check, Cross, FONT, Pill, Pop, TickRow, useSpringAt, useT } from "./ui";
 
-const X = 700; // centre of the right-hand stage, beside the character
+const X = 540; // centre of the right-hand stage, beside the character
 
 const Dm: React.FC<{ app: string; text: string; dot: string }> = ({ app, text, dot }) => (
   <Card pad={26} radius={28} style={{ minWidth: 300 }}>
@@ -54,20 +54,12 @@ const Txn: React.FC<{ at: number; who: string; amt: string; out?: boolean }> = (
 };
 
 /** Act 2 + 3: personal account, bank asks for proof, tax office, blocked. */
-const Act2: React.FC = () => {
+export const Act2: React.FC = () => {
   const { t } = useT();
   const stamp = useSpringAt(29.6, { damping: 9, stiffness: 260, mass: 0.6 });
   const pulse = 1 + Math.max(0, Math.sin((t - 20.6) * 7)) * 0.06;
   return (
     <>
-      <Pop at={6.75} out={11.55} x={X} y={470}>
-        <Card pad={36}>
-          <div style={{ fontSize: 24, fontWeight: 800, color: C.grey, letterSpacing: 2 }}>HIS COMPANY</div>
-          <div style={{ fontSize: 44, fontWeight: 800, marginTop: 10, borderBottom: "4px dashed #C9CED8", minWidth: 380, paddingBottom: 6 }}>
-            <Typing at={6.75} />
-          </div>
-        </Card>
-      </Pop>
       <Pop at={9.3} out={31.95} x={X + 20} y={t < 11.6 ? 760 : 700} from="bottom">
         <Card pad={34} style={{ width: 520 }}>
           <div style={{ fontSize: 24, fontWeight: 800, color: C.navy, letterSpacing: 2, marginBottom: 8 }}>PERSONAL ACCOUNT</div>
@@ -126,7 +118,7 @@ const Act2: React.FC = () => {
 };
 
 /** Act 4: the solution, kinetic word slam. */
-const ActNeed: React.FC = () => {
+export const ActNeed: React.FC = () => {
   const { t, frame, fps } = useT();
   if (t < 31.98 || t > 34.3) return null;
   const words = ["A", "REAL", "STRUCTURE"];
@@ -163,7 +155,7 @@ const ActNeed: React.FC = () => {
 };
 
 /** Act 5: Hong Kong company certificate. */
-const ActCompany: React.FC = () => {
+export const ActCompany: React.FC = () => {
   const { t } = useT();
   const flip = useSpringAt(34.35, { damping: 14, stiffness: 120, mass: 0.8 });
   const seal = useSpringAt(35.4, { damping: 8, stiffness: 240, mass: 0.6 });
@@ -267,9 +259,9 @@ const Sale: React.FC<{ amt: string }> = ({ amt }) => (
 );
 
 /** Act 6: store, payment links, sales. */
-const ActStore: React.FC = () => (
+export const ActStore: React.FC = () => (
   <>
-    <Pop at={41.45} out={63.85} x={X + 40} y={430} from="right"><Store /></Pop>
+    <Pop at={41.45} out={52.85} x={X + 40} y={430} from="right"><Store /></Pop>
     <Pop at={44.4} out={48.8} x={X + 40} y={900}><Pill bg={C.navy} size={30}>Payment link sent →</Pill></Pop>
     <Pop at={46.4} out={48.8} x={X + 40} y={1000} from="bottom"><PaySheet /></Pop>
     <Pop at={48.95} out={52.85} x={X + 40} y={900} from="right"><Sale amt="+€45" /></Pop>
@@ -289,7 +281,7 @@ const BizCard: React.FC = () => (
 );
 
 /** Act 7: suppliers paid from the HK account, everything through the company. */
-const ActSuppliers: React.FC = () => {
+export const ActSuppliers: React.FC = () => {
   const { t } = useT();
   const line = interpolate(t, [56.4, 57.0], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
@@ -316,7 +308,7 @@ const ActSuppliers: React.FC = () => {
 };
 
 /** Act 8: tax. */
-const ActTax: React.FC = () => {
+export const ActTax: React.FC = () => {
   const { t } = useT();
   const zero = useSpringAt(68.9, { damping: 9, stiffness: 150 });
   const count = interpolate(t, [68.9, 70.0], [16.5, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -373,7 +365,7 @@ const ActTax: React.FC = () => {
 };
 
 /** Act 9: yearly filings handled by Luminos. */
-const ActFilings: React.FC = () => {
+export const ActFilings: React.FC = () => {
   const flap = useSpringAt(77.15, { damping: 12, stiffness: 120 });
   return (
     <>
@@ -402,7 +394,7 @@ const ActFilings: React.FC = () => {
 };
 
 /** Final call to action. */
-const EndCard: React.FC = () => {
+export const EndCard: React.FC = () => {
   const { t, frame, fps } = useT();
   const s = spring({ frame: frame - Math.round(83.2 * fps), fps, config: { damping: 13, stiffness: 120 } });
   if (t < 83.15) return null;
@@ -411,7 +403,7 @@ const EndCard: React.FC = () => {
   const pulse = 1 + Math.max(0, Math.sin((t - 86.8) * 5)) * 0.05 * (t > 86.8 ? 1 : 0);
   const wa = spring({ frame: frame - Math.round(88.3 * fps), fps, config: { damping: 11, stiffness: 160 } });
   return (
-    <div style={{ position: "absolute", left: 80, right: 80, top: 330, transform: `translateY(${interpolate(s, [0, 1], [900, 0])}px)` }}>
+    <div style={{ position: "absolute", left: 80, right: 80, top: 720, transform: `translateY(${interpolate(s, [0, 1], [900, 0])}px)` }}>
       <Card pad={56} radius={48} style={{ textAlign: "center" }}>
         <div style={{ fontSize: 70, fontWeight: 900, letterSpacing: -2, lineHeight: 1.05 }}>Switch to a</div>
         <div style={{ fontSize: 76, fontWeight: 900, letterSpacing: -2, color: C.red, lineHeight: 1.1 }}>real structure</div>

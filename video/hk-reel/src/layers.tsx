@@ -138,6 +138,33 @@ export const Character: React.FC = () => {
   );
 };
 
+/** Small waving flag of China, pops in at `at`. */
+export const ChinaFlag: React.FC<{ size?: number; at: number }> = ({ size = 58, at }) => {
+  const { t, frame, fps } = useT();
+  const s = spring({ frame: frame - Math.round(at * fps), fps, config: { damping: 9, stiffness: 220, mass: 0.6 } });
+  const w = size * 1.5;
+  const star = (cx: number, cy: number, r: number, rot = 0) => {
+    const pts = Array.from({ length: 10 }, (_, k) => {
+      const a = (Math.PI / 5) * k - Math.PI / 2 + rot;
+      const rr = k % 2 ? r * 0.38 : r;
+      return `${cx + rr * Math.cos(a)},${cy + rr * Math.sin(a)}`;
+    }).join(" ");
+    return <polygon points={pts} fill="#FFDE00" />;
+  };
+  return (
+    <span style={{ display: "inline-block", marginLeft: 12, verticalAlign: "-6px", transform: `scale(${s}) rotate(${Math.sin(t * 5) * 4}deg) skewY(${Math.sin(t * 7) * 3}deg)`, transformOrigin: "left center" }}>
+      <svg width={w} height={size} viewBox="0 0 30 20" style={{ borderRadius: 6, boxShadow: "0 4px 12px rgba(0,0,0,0.25)" }}>
+        <rect width={30} height={20} fill="#DE2910" rx={1.5} />
+        {star(5, 5, 3)}
+        {star(10, 2, 1)}
+        {star(12, 4, 1)}
+        {star(12, 7, 1)}
+        {star(10, 9, 1)}
+      </svg>
+    </span>
+  );
+};
+
 export const Headline: React.FC = () => {
   const { t, frame, fps } = useT();
   const h = HEADS.find((x) => t >= x.s && t < x.e);
@@ -193,6 +220,7 @@ export const Headline: React.FC = () => {
               }}
             >
               {w}
+              {/^China/.test(w) && <ChinaFlag size={58} at={h.s + 0.25 + i * 0.07} />}
             </span>
           );
         })}
@@ -201,7 +229,7 @@ export const Headline: React.FC = () => {
   );
 };
 
-export const Captions: React.FC = () => {
+export const Captions: React.FC<{ top?: number }> = ({ top = 1455 }) => {
   const { t, frame, fps } = useT();
   const c = CHUNKS.find((x) => t >= x.s && t < x.e);
   if (!c) return null;
@@ -210,7 +238,7 @@ export const Captions: React.FC = () => {
     <div
       style={{
         position: "absolute",
-        top: 1455,
+        top,
         left: 40,
         right: 40,
         display: "flex",
