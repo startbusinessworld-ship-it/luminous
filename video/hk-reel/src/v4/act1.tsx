@@ -28,9 +28,9 @@ export const SceneSells: React.FC = () => {
   return (
     <AbsoluteFill>
       <div style={{ position: "absolute", left: 64, right: 64, top: 360 }}>
-        <Eyebrow at={0.05}>CASE STUDY · NASSIM</Eyebrow>
+        <Eyebrow at={0.05}>SELLING WITH CHINA</Eyebrow>
         <div style={{ height: 40 }} />
-        <KHead at={0.1} size={108} words={["Nassim", "sells", "clothes", "he", "imports", "from", { w: "China", hl: true, node: <Flag h={74} /> }]} />
+        <KHead at={0.1} size={108} words={["You'd", "like", "to", "sell", "clothes", "you", "import", "from", { w: "China", hl: true, node: <Flag h={74} /> }]} />
       </div>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
         <defs>
@@ -79,20 +79,20 @@ const AppIcon: React.FC<{ app: "ig" | "snap"; s?: number }> = ({ app, s = 56 }) 
   );
 
 const DMS = [
-  { app: "ig" as const, name: "sarah.style", text: "I'll take the black one! 🖤", at: 2.85 },
-  { app: "snap" as const, name: "yanis_k", text: "Got it in size L?", at: 3.35 },
-  { app: "ig" as const, name: "lea.m", text: "When do you ship?", at: 3.9 },
-  { app: "ig" as const, name: "omar.b", text: "Sending the payment now", at: 4.4 },
+  { app: "ig" as const, name: "sarah.style", text: "I'll take the black one! 🖤", at: 2.95 },
+  { app: "snap" as const, name: "yanis_k", text: "Got it in size L?", at: 3.3 },
+  { app: "ig" as const, name: "lea.m", text: "When do you ship?", at: 3.65 },
+  { app: "ig" as const, name: "omar.b", text: "Sending the payment now", at: 4.0 },
 ];
 
 /** 2.55 - 5.1 s: selling on Insta and Snap. */
 export const SceneSocial: React.FC = () => {
   const { t } = useT();
-  const phone = useSpr(2.6, { damping: 18, stiffness: 120 });
+  const phone = useSpr(2.75, { damping: 18, stiffness: 120 });
   return (
     <AbsoluteFill>
       <div style={{ position: "absolute", left: 64, right: 64, top: 360 }}>
-        <KHead at={2.6} size={92} words={["He", "resells", "them", "on", { w: "Insta", hl: true, node: <AppIcon app="ig" s={70} /> }, "and", { w: "Snap", hl: true, node: <AppIcon app="snap" s={70} /> }]} />
+        <KHead at={2.7} size={116} words={["On", { w: "Insta,", hl: true, node: <AppIcon app="ig" s={80} /> }, "on", { w: "Snap.", hl: true, node: <AppIcon app="snap" s={80} /> }]} />
       </div>
       <div style={{ position: "absolute", left: 540, top: 640, width: 560, transform: `translateX(-50%) translateY(${(1 - phone) * 300}px) rotate(${(1 - phone) * 6}deg)`, opacity: phone }}>
         <div style={{ background: "#0A0F1B", borderRadius: 64, padding: 18, boxShadow: "0 50px 120px rgba(0,0,0,0.55), 0 0 60px rgba(211,9,50,0.18)", border: "2px solid rgba(255,255,255,0.12)" }}>
@@ -162,25 +162,25 @@ export const SceneWorks: React.FC = () => {
 /** 6.55 - 9.2 s: the problem, no company. */
 export const SceneProblem: React.FC = () => {
   const { t } = useT();
-  const card = useSpr(6.75, { damping: 16, stiffness: 160 });
-  const verdict = useSpr(7.85, { damping: 10, stiffness: 260, mass: 0.7 });
+  const card = useSpr(4.85, { damping: 16, stiffness: 160 });
+  const verdict = useSpr(7.95, { damping: 10, stiffness: 260, mass: 0.7 });
   const typingDots = Math.floor(t * 3) % 4;
   return (
     <AbsoluteFill>
       <div style={{ position: "absolute", left: 64, right: 64, top: 360 }}>
-        <Eyebrow at={6.6} color="#FF9CAA">THE PROBLEM</Eyebrow>
+        <Eyebrow at={4.65} color="#FF9CAA">THE PROBLEM</Eyebrow>
         <div style={{ height: 36 }} />
-        <KHead at={6.65} size={120} words={["He", "has", { w: "no", hl: true }, { w: "company.", hl: true }]} />
+        <KHead at={4.7} size={116} words={["But", "you", "don't", "have", "a", { w: "company.", hl: true }]} />
       </div>
-      <div style={{ position: "absolute", left: 90, right: 90, top: 720, transform: `translateY(${(1 - card) * 200}px)`, opacity: card }}>
+      <div style={{ position: "absolute", left: 90, right: 90, top: 760, transform: `translateY(${(1 - card) * 200}px)`, opacity: card }}>
         <Card style={{ padding: 46 }}>
           <Small>COMPANY REGISTRY · SEARCH</Small>
           <div style={{ marginTop: 22, border: `2px solid ${B.line}`, borderRadius: 18, padding: "24px 26px", fontFamily: F, fontSize: 40, fontWeight: 550, color: B.ink, display: "flex", justifyContent: "space-between" }}>
-            <span>Nassim{".".repeat(typingDots)}</span>
+            <span>Your company{".".repeat(typingDots)}</span>
             <svg width={40} height={40} viewBox="0 0 24 24"><circle cx={10} cy={10} r={6.5} stroke={B.muted} strokeWidth={2.5} fill="none" /><path d="M15 15 L21 21" stroke={B.muted} strokeWidth={2.5} strokeLinecap="round" /></svg>
           </div>
           {["Company name", "Business registration", "Business bank account"].map((r, i) => {
-            const s = prog(t, 7.0 + i * 0.22, 7.35 + i * 0.22);
+            const s = prog(t, 5.3 + i * 0.25, 5.65 + i * 0.25);
             return (
               <div key={r} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "22px 4px", borderBottom: i < 2 ? `1.5px solid ${B.line}` : undefined, opacity: s, transform: `translateX(${(1 - s) * 40}px)`, fontFamily: F }}>
                 <span style={{ fontSize: 34, fontWeight: 500, color: B.muted }}>{r}</span>
@@ -190,8 +190,8 @@ export const SceneProblem: React.FC = () => {
           })}
         </Card>
         <div style={{ display: "flex", justifyContent: "center", marginTop: -40 }}>
-          <div style={{ transform: `scale(${interpolate(verdict, [0, 1], [1.8, 1])}) rotate(-4deg)`, opacity: Math.min(1, verdict * 2.5), background: B.red, color: B.white, fontFamily: F, fontWeight: 650, fontSize: 44, letterSpacing: "0.04em", borderRadius: 16, padding: "20px 38px", boxShadow: "0 24px 60px rgba(211,9,50,0.55), 0 0 40px rgba(211,9,50,0.4)", display: "flex", alignItems: "center", gap: 16 }}>
-            Everything on his personal account
+          <div style={{ transform: `scale(${interpolate(verdict, [0, 1], [1.8, 1])}) rotate(-4deg)`, opacity: Math.min(1, verdict * 2.5), background: B.red, color: B.white, fontFamily: F, fontWeight: 650, fontSize: 38, letterSpacing: "0.01em", borderRadius: 16, padding: "20px 38px", boxShadow: "0 24px 60px rgba(211,9,50,0.55), 0 0 40px rgba(211,9,50,0.4)", display: "flex", alignItems: "center", gap: 16 }}>
+            Everything goes to your personal account
           </div>
         </div>
       </div>

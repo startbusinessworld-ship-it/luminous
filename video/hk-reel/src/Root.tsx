@@ -6,9 +6,11 @@ import { HKReel } from "./Main";
 import { Reel, REEL_S } from "./v3/Reel";
 import { Sample, SAMPLE_S } from "./v3/Sample";
 import { Sample4, SAMPLE4_S } from "./v4/Sample4";
+import { Reel4, REEL4_S } from "./v4/Reel4";
 
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="Reel4" component={Reel4} durationInFrames={Math.round(REEL4_S * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="Sample4" component={Sample4} durationInFrames={Math.round(SAMPLE4_S * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="Reel" component={Reel} durationInFrames={Math.round(REEL_S * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="Sample" component={Sample} durationInFrames={Math.round(SAMPLE_S * FPS)} fps={FPS} width={1080} height={1920} />
