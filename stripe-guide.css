@@ -1,0 +1,319 @@
+/* Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ */
+@font-face { font-family: 'DM Sans'; font-weight: 400 800; font-display: swap; src: url(/fonts/dm-sans-stripe.woff2) format('woff2'); }
+.cover { --photo: url(/photos/luminos-guide-hong-kong-street-flag.webp); }
+:root {
+  --ink: #161e2b;
+  --text: #354155;
+  --muted: #596678;
+  --red: #c71138;
+  --darkred: #a4082a;
+  --line: #e1e5eb;
+  --pale: #f4f6fa;
+  --tint: #fff1f4;
+  --green: #176048;
+  --paper: #fff;
+  --rule: 1px solid var(--line);
+  font: 100%/1.62 'DM Sans', Arial, sans-serif;
+  color: var(--ink);
+  scroll-padding-top: 2rem;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+body, h1, h2, h3, figure, p, ul { margin: 0; }
+body { background: var(--paper); }
+button, input { font: inherit; color: inherit; }
+button, summary, label, input[type=checkbox] { cursor: pointer; }
+button { background: none; padding: 0; border: 0; }
+a { color: var(--darkred); text-underline-offset: .19em; text-decoration-thickness: 1px; }
+a:hover { color: var(--red); }
+:focus-visible { outline: 3px solid #7363ed; outline-offset: 4px; }
+h1, h2, h3 { text-wrap: balance; color: var(--ink); font-weight: 680; letter-spacing: -.038em; line-height: 1.14; }
+h1 { font-size: clamp(2.4rem,4.25vw,3.92rem); line-height: 1.035; letter-spacing: -.055em; }
+h2 { font-size: clamp(1.65rem,2.55vw,2.18rem); }
+h3 { font-size: 1.34rem; }
+p, ol, td { color: var(--text); }
+strong { font-weight: 680; color: var(--ink); }
+p { margin-top: .94rem; }
+.wrap { width: min(74rem, 100% - 6rem); margin-inline: auto; }
+.site-head { border-bottom: var(--rule); }
+.site-head .wrap, .foot .wrap, .links, .languages, .brand, .heading-line, .hero-actions, .group, .inset, .count, .media-label { display: flex; align-items: center; }
+.site-head .wrap, .foot .wrap, .inset, .count { justify-content: space-between; }
+.site-head .wrap { min-height: 5rem; }
+.brand { gap: .45rem; line-height: 1; font-size: 1.52rem; font-weight: 660; color: var(--ink); text-decoration: none; letter-spacing: -.045em; }
+.brand svg { width: 2.55rem; height: 2.55rem; }
+.brand small { display: block; margin-top: 5px; letter-spacing: .43em; font: 500 .57rem/1.06 'PingFang SC',sans-serif; letter-spacing: .52em; }
+.links { gap: 1.35rem; }
+.links a, .languages b { font-weight: 620; color: var(--ink); text-decoration: none; }
+.links { font-size: .93rem; }
+.languages { padding-left: 1.35rem; border-left: var(--rule); gap: .72rem; font-size: .86rem; }
+.languages a { color: var(--muted); }
+.languages b, .links a:hover { color: var(--red); }
+.hero { display: grid; grid-template-columns: 1.04fr 1fr; align-items: center; gap: clamp(2rem,4.4vw,4.5rem); padding-block: clamp(2.5rem,5.15vw,4.6rem); }
+.heading-line { gap: .92rem; margin-bottom: 1.24rem; font-size: .9rem; color: var(--muted); font-weight: 520; }
+.heading-line img { width: 4.65rem; height: auto; }
+.heading-line span { padding-left: .95rem; border-left: 1px solid #cdd4dd; }
+.lead { font-size: clamp(1.05rem,1.45vw,1.23rem); line-height: 1.52; margin-top: 1.38rem; text-wrap: pretty; }
+.hero-actions { gap: 1.05rem 1.35rem; margin-top: 1.7rem; flex-wrap: wrap; }
+.cta, .skip { font-size: .94rem; font-weight: 660; line-height: 1.35; }
+.cta { display: inline-flex; align-items: center; gap: .66rem; color: white; background: var(--red); border-radius: .54rem; padding: .95rem 1.25rem; text-decoration: none; }
+.cta:hover { color: white; background: var(--darkred); }
+.cta::after { content: '→'; font-size: 1.28em; line-height: 1; }
+.skip { color: var(--ink); }
+.watch { min-width: 0; }
+.stage { position: relative; overflow: hidden; border-radius: 1.07rem; background: var(--ink); aspect-ratio: 16/9; isolation: isolate; }
+.stage video, .stage iframe, .cover { display: block; width: 100%; height: 100%; border: 0; }
+.cover { position: absolute; inset: 0; color: white; text-align: left; background: linear-gradient(180deg, transparent 39%, #10172421 55%, #0f1627df 100%), var(--photo) center/cover; }
+.cover[hidden] { display: none; }
+.cover:focus-visible { outline-offset: -5px; }
+.cover span { position: absolute; left: 1.55rem; bottom: 1.48rem; right: 1.55rem; font-weight: 640; display: flex; align-items: center; gap: .95rem; font-size: clamp(1rem,1.5vw,1.26rem); letter-spacing: -.018em; }
+.cover i { display: grid; place-items: center; width: 3.15rem; height: 3.15rem; background: white; border-radius: 50%; transition: transform .18s; }
+.cover:hover i { transform: scale(1.08); }
+.cover i:before { content: ''; margin-left: 3px; border-left: 13px solid var(--ink); border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+.cover time { font-weight: 500; margin-left: auto; font-size: .92rem; }
+.media-label { gap: .55rem; color: var(--muted); font-size: .87rem; margin: .85rem 0 0; }
+.media-label a { margin-left: auto; }
+.media-label .heading-icon { margin: 0; padding: 0; background: none; width: auto; height: auto; color: var(--muted); }
+.media-label .heading-icon svg { width: 1.12rem; height: 1.12rem; }
+.page { display: grid; grid-template-columns: minmax(12rem,14.5rem) minmax(0,1fr); border-top: var(--rule); column-gap: clamp(2.3rem,5.1vw,5rem); align-items: start; }
+.toc { position: sticky; top: 1.8rem; padding: 2.7rem 0; font-size: .92rem; }
+.toc h2, .toc summary { font-size: 1.07rem; font-weight: 700; letter-spacing: -.018em; margin-bottom: 1rem; }
+.toc ul { list-style: none; padding: 0; }
+.toc a { display: flex; color: var(--muted); text-decoration: none; padding: .4rem 0; gap: .76rem; align-items: baseline; line-height: 1.36; }
+.toc a[aria-current], .toc a:hover { color: var(--darkred); font-weight: 660; }
+.toc li:nth-child(2), .toc li:nth-child(10) { border-bottom: var(--rule); padding-bottom: .65rem; margin-bottom: .65rem; }
+.toc a span { min-width: 1rem; color: inherit; font-size: .84rem; font-variant-numeric: tabular-nums; }
+.toc .mobile-toc { display: none; }
+.copy { min-width: 0; font-size: 1.065rem; line-height: 1.66; }
+.copy > section { padding: clamp(2.45rem,4.1vw,3.45rem) 0; border-bottom: var(--rule); }
+.copy .intro p, .copy .prep p, .faq p, .payment p { max-width: 72ch; }
+.copy .intro h2 { max-width: 36ch; }
+.copy p, li, table { overflow-wrap: anywhere; }
+.copy a:not(.cta) { font-weight: 560; }
+.copy em { font-style: normal; color: var(--ink); font-weight: 570; }
+.heading-icon { display: inline-grid; width: 2.24rem; height: 2.24rem; background: var(--tint); place-items: center; color: var(--darkred); border-radius: .66rem; vertical-align: middle; flex-shrink: 0; }
+.heading-icon svg { width: 1.33rem; height: 1.33rem; }
+.group { gap: .9rem; }
+.group h2, .group h3 { margin: 0; }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; list-style: none; line-height: 1.4; font-weight: 650; letter-spacing: -.014em; }
+summary::-webkit-details-marker { display: none; }
+summary:after { content: '+'; font-size: 1.5rem; color: var(--darkred); font-weight: 500; line-height: 1; }
+details[open] > summary:after { content: '−'; }
+.requirements { margin-top: 1.42rem; padding: 1.15rem 1.36rem; background: var(--pale); border-radius: .76rem; font-size: 1rem; }
+.checklist { margin-top: 1.3rem; }
+.checklist label { border-top: var(--rule); display: flex; align-items: flex-start; gap: .95rem; padding: .95rem 0; }
+.checklist input { margin: .24rem 0 0; accent-color: var(--green); width: 1.23rem; height: 1.23rem; flex: none; }
+.checklist strong, .checklist small { display: block; }
+.checklist small { font-size: .96rem; margin-top: .2rem; color: var(--muted); line-height: 1.48; }
+.checklist input:checked + span strong { color: var(--green); }
+.count { gap: 1rem; padding-top: .95rem; border-top: var(--rule); font-size: .9rem; color: var(--muted); font-weight: 600; }
+.count progress { width: auto; flex: 1; min-width: 0; accent-color: var(--green); height: .46rem; border: 0; border-radius: 1rem; overflow: hidden; background: var(--pale); }
+.count progress::-webkit-progress-bar { background: #edf0f4; }
+.count progress::-webkit-progress-value { background: var(--green); }
+.step-main { display: grid; grid-template-columns: minmax(0,1.52fr) minmax(15rem,1fr); align-items: start; column-gap: clamp(1.5rem,3vw,2.6rem); }
+.step-label { display: flex; align-items: center; gap: .73rem; font-weight: 680; font-size: .84rem; color: var(--darkred); margin-bottom: .86rem; }
+.step h2 { font-size: clamp(1.55rem,2.4vw,1.98rem); }
+.step p { margin-top: .92rem; }
+.step figure { width: 100%; max-width: 26rem; margin-top: .12rem; justify-self: center; }
+.shot { width: 100%; display: block; border: var(--rule); background: var(--pale); border-radius: .95rem; overflow: hidden; padding: 1rem; }
+.shot img { display: block; width: 100%; height: auto; border-radius: .44rem; box-shadow: 0 3px 14px #19243d0b; }
+.shot:hover { border-color: #b9c5d8; }
+.shot span { display: block; margin: .87rem 0 -.18rem; font-size: .81rem; color: var(--muted); font-weight: 600; }
+.shot span:after { content: ' ↗'; }
+figcaption, .source { font-size: .88rem; color: var(--muted); line-height: 1.52; }
+figcaption { margin: .8rem .12rem 0; }
+.wide { margin-top: 1.45rem; }
+table { margin-top: 1.4rem; width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.5; text-align: left; }
+table caption { color: var(--ink); text-align: left; margin-bottom: .95rem; font-weight: 700; font-size: 1.26rem; letter-spacing: -.025em; }
+th, td { padding: 1rem 1.15rem; border-bottom: var(--rule); vertical-align: top; }
+thead { background: var(--pale); }
+th { font-weight: 660; }
+th:first-child { width: 28%; }
+.inset { gap: 1.6rem; margin-top: 2.05rem; padding: 1.75rem; border-radius: 1rem; background: var(--pale); }
+.inset .cta { flex-shrink: 0; }
+.inset p { font-size: .98rem; margin-top: .55rem; line-height: 1.54; }
+.sample { padding-left: 1.1rem; border-left: 3px solid #e9acb9; }
+.sample strong { display: block; margin-bottom: .2rem; font-size: .96rem; }
+.receipt { display: grid; grid-template-columns: repeat(3,1fr); margin: 1.65rem 0; padding: 1.5rem 0; background: var(--pale); border-radius: .9rem; }
+.receipt div { padding: 0 1.35rem; }
+.receipt div+div { border-left: 1px solid #d4dbe5; }
+.receipt strong { display: block; font-size: clamp(1.32rem,2.6vw,2.05rem); line-height: 1.2; letter-spacing: -.035em; margin-top: .32rem; }
+.receipt div:nth-child(2) strong { color: var(--red); }
+.receipt span { display: block; color: var(--muted); font-size: .92rem; }
+.instructions { margin-block: 1.1rem 1.55rem; padding-left: 1.5rem; }
+.instructions li { margin-bottom: .72rem; padding-left: .45rem; }
+.instructions li::marker { font-weight: 750; color: var(--darkred); }
+.faq .group { margin-bottom: 1.25rem; }
+.faq details { border-top: var(--rule); padding: 1.24rem 0; }
+.faq details:last-child { padding-bottom: 0; }
+.faq p { margin: .7rem 0 0; }
+.copy > .closing { border: none; }
+.closing p { margin-bottom: 1.4rem; }
+.foot { border-top: var(--rule); color: var(--muted); font-size: .93rem; }
+.foot .wrap { padding-block: 1.65rem; }
+dialog { border: 0; border-radius: 1rem; padding: 1.1rem; max-width: min(94vw, 45rem); color: var(--ink); }
+dialog::backdrop { background: #0d172bd9; }
+dialog img { display: block; margin: auto; max-width: 100%; max-height: 74dvh; }
+dialog form { display: flex; justify-content: flex-end; margin-bottom: .8rem; }
+dialog button { padding: .35rem .72rem; border-radius: .4rem; background: var(--pale); font-weight: 650; font-size: .93rem; }
+@media (max-width: 1120px) {
+  .wrap { width: min(100% - 4rem, 66rem); }
+  .page { column-gap: 2.7rem; grid-template-columns: 12.5rem minmax(0,1fr); }
+  .hero { column-gap: 2rem; }
+  .copy { font-size: 1rem; }
+  .step-main { grid-template-columns: minmax(0,1.3fr) minmax(13rem,1fr); }
+  .inset { flex-direction: column; align-items: start; gap: 1rem; }
+  .shot { padding: .72rem; }
+}
+@media (max-width: 950px) {
+  .wrap { width: min(100% - 3.2rem, 50rem); }
+  .page { display: block; }
+  .toc { position: static; padding: 1.25rem 0; border-bottom: var(--rule); }
+  .toc .mobile-toc { display: block; }
+  .toc .desktop-toc { display: none; }
+  .toc summary { margin: 0; }
+  .toc ul { margin: 1rem 0 0; }
+  .hero { grid-template-columns: 1fr; gap: 1.8rem; }
+  .hero .lead { max-width: 62ch; }
+  h1 { font-size: clamp(2.15rem,6.45vw,3.35rem); }
+  .stage { max-height: none; }
+  .step-main { grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); }
+  .watch { width: 100%; }
+  .cover span { font-size: 1.15rem; }
+  .copy > section { padding-block: 2.35rem; }
+}
+@media (max-width: 670px) {
+  .wrap { width: calc(100% - 2.4rem); }
+  .site-head .wrap { min-height: 4.1rem; }
+  .brand { font-size: 1.3rem; gap: .32rem; }
+  .brand svg { width: 2.1rem; height: 2.1rem; }
+  .brand small { font-size: .52rem; margin-top: .22rem; }
+  .links { gap: .74rem; font-size: .86rem; }
+  .languages { gap: .57rem; padding-left: .74rem; }
+  .heading-line img { width: 3.95rem; }
+  .heading-line { margin-bottom: 1rem; }
+  .hero { padding: 2rem 0 1.75rem; gap: 1.58rem; }
+  .lead { margin-top: 1rem; }
+  .hero-actions { margin-top: 1.23rem; gap: .98rem; }
+  .cover span { left: 1rem; right: 1rem; bottom: .95rem; font-size: 1rem; gap: .67rem; }
+  .cover i { width: 2.45rem; height: 2.45rem; }
+  .cover i:before { border-width: 6px 0 6px 10px; }
+  .media-label { font-size: .82rem; flex-wrap: wrap; }
+  .media-label a { margin-left: 0; }
+  .step-main { display: block; }
+  .step figure { margin: 1.4rem auto 0; }
+  .shot { padding: .9rem; }
+  .checklist label { gap: .7rem; }
+  .inset { padding: 1.3rem; }
+  th, td { font-size: .92rem; padding: .84rem .58rem; }
+  th:first-child { width: 31%; }
+  .requirements { padding: 1rem; }
+  .receipt { display: block; padding: .38rem 1rem; }
+  .receipt div { display: flex; align-items: center; justify-content: space-between; padding: .72rem 0; gap: 1rem; }
+  .receipt strong { margin: 0; font-size: 1.35rem; }
+  .receipt div+div { border-top: var(--rule); border-left: none; }
+}
+@media (max-width: 365px) {
+  .links > a { display: none; }
+  .languages { border: 0; padding: 0; }
+  .cover span { font-size: .93rem; gap: .6rem; }
+}
+@media print {
+  .site-head, .toc, .watch, .foot, .shot span, .count { display: none; }
+  .wrap { width: 100%; }
+  .page, .hero { display: block; }
+  .step-main, figure, tr { break-inside: avoid; }
+  details:not([open]) > *:not(summary) { display: block; }
+}

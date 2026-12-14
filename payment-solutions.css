@@ -86,3 +86,37 @@
  .pay-panel--wise .pay-copy { padding-bottom:25px; }
  .pay-panel--wise .pay-example { margin:0; }
 }
+
+/* Stripe payment-link example, above the three existing provider cards. */
+.pay-panel--stripe {
+  grid-column: 1 / -1;
+  background: #eeedfa;
+  color: #171f3b;
+}
+.pay-panel--stripe .pay-copy { padding: clamp(22px, 3.2vw, 44px); }
+.pay-brand--stripe img { width: 94px; height: auto; }
+.pay-panel--stripe h3 { max-width: 25ch; text-wrap: balance; }
+.pay-panel--stripe .pay-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-block: 16px 8px; }
+.pay-panel--stripe .pay-guide-link { margin: 0; background: #4132b2; line-height: 1.35; }
+.pay-panel--stripe .pay-start { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size:.92rem; color:#302780; font-weight:650; text-underline-offset:3px; }
+.pay-panel--stripe .pay-note { max-width: 60ch; font-size: .84rem; color: #50506a; }
+.pay-panel--stripe .pay-example { margin-block: auto; }
+.pay-visual--stripe { aspect-ratio: 1.64; font-family: inherit; }
+.pay-visual--stripe::before { inset: 7% 7.5%; border-color: #cac6fa; transform: rotate(-17deg); }
+.stripe-quote { position: absolute; top: 7%; left: 8%; width: 78%; padding: 5cqw 5.5cqw 7cqw; background: white; border-radius: 3.6cqw; box-shadow: 0 2.8cqw 8cqw #322c791f; }
+.stripe-quote strong { display: block; font-size: 4.3cqw; line-height: 1.2; letter-spacing: -.035em; margin-bottom: 3cqw; }
+.stripe-quote span { display: flex; justify-content: space-between; align-items: baseline; padding: 2.5cqw 0; border-top: 1px solid #e7e9f6; color: #4a526a; font-size: 3.3cqw; line-height: 1.45; }
+.stripe-quote b { color: #192342; font-size: 3.8cqw; white-space: nowrap; }
+.stripe-link { position: absolute; bottom: 15%; right: 5%; display:flex; gap: 3cqw; align-items:center; padding: 3.4cqw 5cqw; color: #fff; background: #5142d9; border-radius: 3cqw; font-size: 3.2cqw; font-weight: 550; line-height: 1.3; box-shadow: 0 2cqw 5cqw #4332ac40; }
+.stripe-link svg { width: 5.4cqw; height: 5.4cqw; }
+.stripe-link b { font-size: 4.2cqw; color: inherit; white-space: nowrap; }
+@media (min-width: 761px) {
+  .pay-panel--stripe { display: grid; grid-template-columns: 1.14fr 1fr; align-items: center; }
+  .payment-solutions .pay-panel--stripe .pay-example { padding: 24px clamp(16px, 3vw, 42px) 24px 0; }
+  .payment-solutions .pay-panel--stripe h3 { font-size: clamp(1.7rem, 2.55vw, 2.5rem); }
+}
+@media (max-width: 760px) {
+  .pay-panel--stripe .pay-copy { padding-bottom: 0; }
+  .pay-panel--stripe .pay-example { margin-top: 12px; }
+  .pay-panel--stripe .pay-guide-link { font-size: .93rem; }
+}
