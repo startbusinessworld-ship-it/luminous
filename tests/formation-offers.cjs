@@ -63,6 +63,18 @@ test('renewal never starts a Stripe session or forwards application details',asy
   }
 });
 
+test('the homepage introduces formation without a price in the hero or page description',()=>{
+  for (const path of ['index.html','fr.html','es.html','zh.html']) {
+    const html = read(path);
+    const lead = html.match(/<section class="hero"[^>]*>[\s\S]*?<p class="lead">([^<]+)<\/p>/)[1];
+    const descriptions = [...html.matchAll(/<meta (?:name="description"|property="og:description") content="([^"]+)"/g)];
+    assert.equal(descriptions.length,2,path);
+    for (const copy of [lead,...descriptions.map(match=>match[1])]) {
+      assert.doesNotMatch(copy,/USD|\$|美元|\d[,.\s]?\d{3}/,path);
+    }
+  }
+});
+
 test('the two-year plan compares the total with twice the one-year price',()=>{
   const oneYear = 1490, twoYears = 2490;
   const reference = oneYear * 2, savings = reference - twoYears;
