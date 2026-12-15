@@ -109,3 +109,4 @@ footer .logo{color:white;align-self:start}.footer-main{display:grid;grid-templat
 }
 @media(max-width:390px){.actions .btn{display:none}.plan .btn span{display:none}.plan,.plan:last-child{padding-inline:9px}.badge{font-size:10px}.saving-basis{font-size:13px;padding-inline:25px}.plan h2{font-size:16px}.choice{gap:6px}.choice .btn{font-size:12px;padding-inline:9px}form:not([hidden]){grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.amount .separate-price{display:block;width:fit-content;color:#687083;font-weight:600;font-size:.57em;line-height:1.15;letter-spacing:-.025em;text-decoration-thickness:.08em;margin-bottom:3px;white-space:nowrap}

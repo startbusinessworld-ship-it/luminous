@@ -50,12 +50,12 @@ test('formation keeps the chosen duration, amount and optional monthly accountin
 });
 
 test('renewal never starts a Stripe session or forwards application details',async()=>{
-  for (const path of ['api/project-checkout.js','api/checkout.js','checkout.js']) {
+  for (const path of ['api/project-checkout.js','api/checkout.js','checkout.js','luminous/api/checkout.js']) {
     const key = path.includes('project-')?'plan':'type';
     const {code,body,sessions} = await request(path,{[key]:'renewal',lang:'fr',email:'private@example.org',activity:'Confidential'});
     assert.equal(code,200);
     assert.equal(sessions.length,0);
-    assert.equal(body.url,renewLink('fr'));
+    if (path!=='luminous/api/checkout.js') assert.equal(body.url,renewLink('fr'));
     const target = new URL(body.url);
     assert.equal(target.origin+target.pathname,'https://wa.me/85266455426');
     assert.match(target.searchParams.get('text'),/Bonjour Luminos.*renouveler/);
@@ -64,22 +64,47 @@ test('renewal never starts a Stripe session or forwards application details',asy
 });
 
 test('public offers, savings calculation, and renewal contacts agree in every locale',()=>{
-  assert.equal(1490*2-2490,490);
+  const separate = 1490 + 1199;
+  const savings = separate - 2490;
+  const numbers = html => html.replace(/<[^>]*>/g,' ').replace(/(\d)[,.\s](?=\d)/g,'$1');
+  const costs = ['guides/company-setup-cost.html','fr/guides/prix-creation-societe.html','es/guides/coste-crear-empresa.html','zh/guides/company-setup-cost.html'];
+  for (const path of costs) {
+    const text = numbers(read(path));
+    assert(text.includes('1199') && text.includes(String(separate)),path);
+    assert.doesNotMatch(text,/\b(990|2480)\b/);
+  }
+  const checkStrike = markup => {
+    const crossed = [...markup.matchAll(/<s class="separate-price"[^>]*>([^<]+)<\/s>/g)];
+    assert.equal(crossed.length,1);
+    assert.equal(Number(crossed[0][1].replace(/\D/g,'')),separate);
+  };
+  checkStrike(read('formation.html'));
+  for (const path of ['formation.html','flow-language.js']){
+    assert(numbers(read(path)).includes(String(separate)));
+    assert(read(path).includes('Save US$'+savings+'*'));
+  }
   for(const lang of ['en','fr','es','zh']){
     const prefix=lang==='en'?'':lang+'/';
     for(const path of [prefix?lang+'.html':'index.html',prefix+'pricing.html']){
       const markup = read(path);
       const plans = markup.match(/<section [^>]*id="pricing"[\s\S]*?<\/section>/)[0];
       for (const n of [1,2]) assert(plans.includes('plan=formation-'+n+'&amp;lang='+lang));
-      const text=plans.replace(/<[^>]*>/g,' ').replace(/(\d)[,.\s](?=\d)/g,'$1');
+      const text=numbers(plans);
+      const cards=plans.match(/<article\b[\s\S]*?<\/article>/g);
+      assert.doesNotMatch(cards[0],/class="separate-price"/);
+      checkStrike(cards[1]);
       assert.match(text, /1490/);
       assert.match(text, /2490/);
       assert.match(text, /1245/);
-      assert.match(text, /2 × (US\$)?1490/);
+      assert(text.includes(String(separate)) && text.includes('1199'));
+      const badge=plans.match(/class="(?:pill saving|badge)">([^<]+)</)[1];
+      assert.equal(Number(badge.replace(/\D/g,'')),savings);
+      assert.doesNotMatch(text,/2 ×|\b990\b/);
       assert.doesNotMatch(text, /renewal|renouvellement|renovación|年审/i);
     }
     const guide=lang==='fr'?'articles/renouvellement-societe-hong-kong.html':prefix+'articles/hong-kong-company-renewal.html';
     for(const path of [prefix+'solutions.html',guide]){
+      assert(numbers(read(path)).includes('1199'),path);
       assert(read(path).includes('href="'+renewLink(lang)+'"'),path);
       assert.doesNotMatch(read(path),/data-plan="renewal"/);
     }

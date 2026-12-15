@@ -89,3 +89,5 @@ body{background:#f6f8fc}.site-header{background:#0c1425f5;color:#fff;border-bott
 .price-top{gap:10px;flex-wrap:wrap;min-height:30px}
 .price-top .saving{font-size:12px;background:#d9f3e3;color:#125c33;letter-spacing:0;font-weight:650}
 .price-card .saving-basis{color:#125c33;font-weight:550;line-height:1.55;max-width:390px;margin:-6px 0 12px}
+.price .separate-price{display:inline-block;color:#627087;font-size:.61em;font-weight:500;letter-spacing:-.03em;vertical-align:.13em;text-decoration-thickness:.08em;white-space:nowrap}
+@media(max-width:370px){.price-card .price{font-size:38px}}

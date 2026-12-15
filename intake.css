@@ -23,3 +23,6 @@
   .intake .plan-step label{gap:7px;padding:12px 8px}
   .intake .plan-step .deal{display:block;width:fit-content;padding:3px 5px}
 }
+.plan-step .duration-price{display:grid;justify-items:end;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.duration-price .separate-price{color:#636c7a;font-weight:500;font-size:.88em;text-decoration-thickness:.09em}
+.intake [data-renew-contact] small{display:block;font-size:14px;color:#465569;margin-top:2px}

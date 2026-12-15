@@ -66,7 +66,7 @@ en: {
   'dash.payment.choose':      'Choose your service',
   'dash.payment.sub':         'Secure payment via Stripe',
   'dash.create.btn':          'Create my company — $1,490 →',
-  'dash.renew.btn':           'Annual renewal — $990 →',
+  'dash.renew.btn':           'Annual renewal — $1,199 →',
   'dash.payment.confirmed':   'Payment confirmed',
   'dash.processing':          'Your file is being processed.',
 
@@ -259,7 +259,7 @@ fr: {
   'dash.payment.choose':      'Choisissez votre service',
   'dash.payment.sub':         'Paiement sécurisé via Stripe',
   'dash.create.btn':          'Créer ma société — 1 490 $ →',
-  'dash.renew.btn':           'Renouvellement annuel — 990 $ →',
+  'dash.renew.btn':           'Renouvellement annuel — 1 199 $ →',
   'dash.payment.confirmed':   'Paiement confirmé',
   'dash.processing':          'Votre dossier est en cours de traitement.',
 
@@ -452,7 +452,7 @@ es: {
   'dash.payment.choose':      'Elija su servicio',
   'dash.payment.sub':         'Pago seguro mediante Stripe',
   'dash.create.btn':          'Crear mi empresa — 1.490 $ →',
-  'dash.renew.btn':           'Renovación anual — 990 $ →',
+  'dash.renew.btn':           'Renovación anual — 1.199 $ →',
   'dash.payment.confirmed':   'Pago confirmado',
   'dash.processing':          'Su expediente está siendo procesado.',
 
@@ -645,7 +645,7 @@ zh: {
   'dash.payment.choose':      '选择您的服务',
   'dash.payment.sub':         '通过Stripe安全付款',
   'dash.create.btn':          '注册我的公司 — $1,490 →',
-  'dash.renew.btn':           '年度续期 — $990 →',
+  'dash.renew.btn':           '年度续期 — $1,199 →',
   'dash.payment.confirmed':   '付款已确认',
   'dash.processing':          '您的档案正在处理中。',
 
