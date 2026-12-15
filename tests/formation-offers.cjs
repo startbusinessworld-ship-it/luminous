@@ -116,7 +116,7 @@ test('the two-year plan compares the total with twice the one-year price',()=>{
     assert.doesNotMatch(options[0],/best-choice|plan-discount/,path);
     assert.equal(options[1].match(/<span class="best-choice">([^<]+)<\/span>/)[1],label,path);
     assert.doesNotMatch(plans.replace(/<[^>]+>/g,' '),/\d\s*%/,path);
-    assert(html.includes('href="/plan-rates.css?v=bundle-1"'),path);
+    assert(html.includes('href="/plan-rates.css?v=bundle-rows"'),path);
   }
 });
 
