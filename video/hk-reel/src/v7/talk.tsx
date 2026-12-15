@@ -72,9 +72,9 @@ const Captions: React.FC<{ words: Wd[]; hideFrom: number }> = ({ words, hideFrom
     if (cur.length === 3 || /[,.?:!]$/.test(w.w) || chars > 15) { groups.push(cur); cur = []; }
   }
   if (cur.length) groups.push(cur);
-  const g = groups.find((x, i) => t >= x[0].s - 0.04 && t < (i + 1 < groups.length ? groups[i + 1][0].s - 0.04 : x[x.length - 1].e + 0.5));
+  const g = groups.find((x, i) => t >= (i === 0 ? -1 : x[0].s - 0.04) && t < (i + 1 < groups.length ? groups[i + 1][0].s - 0.04 : x[x.length - 1].e + 0.5));
   if (!g) return null;
-  const p = interpolate(t, [g[0].s - 0.04, g[0].s + 0.14], [0, 1], clamp);
+  const p = g === groups[0] ? 1 : interpolate(t, [g[0].s - 0.04, g[0].s + 0.14], [0, 1], clamp);
   return (
     <div style={{ position: "absolute", left: 100, right: 100, top: 1310, display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 18, fontFamily: F, opacity: p, transform: `translateY(${(1 - p) * 14}px) scale(${0.94 + 0.06 * p})` }}>
       {g.map((w, i) => {
@@ -94,14 +94,14 @@ const Captions: React.FC<{ words: Wd[]; hideFrom: number }> = ({ words, hideFrom
 const Hook: React.FC<{ h: TalkDef["hook"] }> = ({ h }) => {
   const { t } = useT();
   if (t > h.until + 0.5) return null;
-  const inP = prog(t, 0, 0.45);
+  const inP = 1; // visible from the very first frame (cover + no blank start)
   const out = prog(t, h.until, h.until + 0.35, EASE_IO);
   return (
     <div style={{ position: "absolute", left: 90, right: 90, top: 860, opacity: inP * (1 - out), transform: `translateY(${(1 - inP) * 60 - out * 40}px)` }}>
       <div style={{ background: "rgba(12,20,37,0.78)", border: "1.5px solid rgba(255,255,255,0.14)", borderRadius: 30, padding: "30px 38px 36px", boxShadow: "0 30px 80px rgba(0,0,0,0.45), 0 0 60px rgba(211,9,50,0.25)" }}>
-        <Eyebrow at={0.1}>{h.eyebrow}</Eyebrow>
+        <Eyebrow at={-1}>{h.eyebrow}</Eyebrow>
         <div style={{ height: 18 }} />
-        <KHead at={0.15} size={70} words={h.head} stagger={0.045} />
+        <KHead at={-1} size={70} words={h.head} stagger={0.045} />
       </div>
     </div>
   );
