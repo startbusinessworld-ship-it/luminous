@@ -1,0 +1,46 @@
+.annual-comparison {
+  background: #ecf8f0;
+  color: #224e3b;
+  border-radius: 10px;
+  padding: 13px 16px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.annual-comparison > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 9px;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+.annual-comparison s {
+  color: #53665e;
+  font-size: 14px;
+  text-decoration-thickness: .1em;
+  white-space: nowrap;
+}
+.annual-comparison b {
+  color: #10613e;
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+.price-card .annual-comparison { margin: -5px 0 14px }
+.plans .annual-comparison {
+  grid-column: 1 / -1;
+  text-align: center;
+  background: #f5ebd2;
+  color: var(--navy);
+  text-wrap: balance;
+  font-size: 14px;
+}
+.plans .annual-comparison > div { justify-content: center }
+.plans .annual-comparison b { color: var(--navy) }
+.plan-step .annual-comparison { margin-top: 10px }
+.plan-step .deal { line-height: 1.35 }
+@media (max-width: 500px) {
+  .annual-comparison { padding: 11px 12px }
+  .annual-comparison b { font-size: 15px }
+  .plans .annual-comparison { font-size: 13px }
+  .plan-step .deal { display: block; margin: 3px 0 0; width: fit-content }
+}

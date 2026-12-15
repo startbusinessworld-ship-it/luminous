@@ -63,15 +63,27 @@ test('renewal never starts a Stripe session or forwards application details',asy
   }
 });
 
-test('formation offers show only their own prices, with no implied renewal quote',()=>{
+test('only formation rates are compared, using the average cost per year',()=>{
+  const oneYear = 1490, twoYears = 2490;
+  const average = twoYears / 2, difference = oneYear - average;
+  const percent = (100 * difference / oneYear).toFixed(1);
+  const amounts = html => html.replace(/<[^>]*>/g,' ').replace(/(\d)[,.\s](?=\d{3})/g,'$1').match(/\d{3,}/g).map(Number);
   for (const path of ['index.html','fr.html','es.html','zh.html','pricing.html','fr/pricing.html','es/pricing.html','zh/pricing.html','formation.html']) {
     const html = read(path);
     const plans = path === 'formation.html' ? html.match(/<fieldset><legend>Choose a duration[\s\S]*?<\/fieldset>/)[0]
       : html.match(/<section [^>]*id="pricing"[\s\S]*?<\/section>/)[0];
     for (const n of [1,2]) assert(plans.includes('formation-'+n),path);
-    const text = plans.replace(/<[^>]*>/g,' ').replace(/(\d)[,.\s](?=\d)/g,'$1');
-    assert.deepEqual([...new Set(text.match(/\d{3,}/g))],['1490','2490'],path);
-    assert.doesNotMatch(plans,/<(?:s|del)\b|saving-basis|separate-price|renewal|renouvellement|renovación|年审/i,path);
+    const comparison=plans.match(/<div class="annual-comparison">.*?<\/span><\/div>/)[0];
+    const base=plans.replace(comparison,'');
+    assert.deepEqual([...new Set(amounts(base))],[oneYear,twoYears],path);
+    assert.doesNotMatch(base,/<(?:s|del)\b|separate-price/i,path);
+    assert.doesNotMatch(plans,/renewal|renouvellement|renovación|年审|续期/i,path);
+    assert.deepEqual(amounts(comparison),[oneYear,average,difference,2*difference],path);
+    assert.deepEqual(amounts(comparison.match(/<s [^>]*>[^<]*<\/s>/)[0]),[oneYear],path);
+    const badge=base.match(/class="(?:badge|pill duration-label|deal)">([^<]+)/)[1];
+    assert.equal(badge.replace(',','.').match(/[\d.]+/)[0],percent,path);
+    assert.match(badge,/%/,path);
+    assert(html.includes('href="/plan-rates.css"'),path);
   }
 });
 
