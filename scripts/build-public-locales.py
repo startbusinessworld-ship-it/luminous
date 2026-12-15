@@ -87,8 +87,8 @@ COPY=dictionary()
 def tr(value,lang):
     if not value or lang=='en': return value
     key=value.strip()
-    if key=='Renew via WhatsApp ↗':
-        return value.replace(key,tr('Renew via WhatsApp',lang)+' ↗',1)
+    if key=='Ask for the renewal price on WhatsApp ↗':
+        return value.replace(key,tr('Ask for the renewal price on WhatsApp',lang)+' ↗',1)
     if key not in COPY or not COPY[key][LANGS.index(lang)-1]: return value
     return value.replace(key,COPY[key][LANGS.index(lang)-1],1)
 

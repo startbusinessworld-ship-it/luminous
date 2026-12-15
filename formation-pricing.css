@@ -39,7 +39,6 @@ h1{font-size:clamp(41px,4.25vw,68px)}
 .amount sup{font-size:.44em;vertical-align:top;display:inline-block;margin:5px 4px 0 0;letter-spacing:-.04em}
 .plan small{color:var(--quiet);margin:5px 0 22px;font-size:14px}
 .compare{text-align:center;font-size:14px;font-weight:650;margin:15px auto 0}
-.saving-basis{grid-column:1/-1;justify-self:center;background:#f5ebd2;color:var(--navy);border-radius:14px;font-size:14px;padding:12px 18px;text-align:center;text-wrap:balance}
 .matrix{max-width:1050px}
 table{width:100%;border-spacing:0;table-layout:fixed;text-align:left}
 th{font-weight:550;line-height:1.35}th,td{padding:10px 8px}
@@ -107,6 +106,5 @@ footer .logo{color:white;align-self:start}.footer-main{display:grid;grid-templat
  .footer-main{grid-template-columns:1fr 1fr;gap:28px}.footer-main p,.footer-main>div{grid-column:auto;grid-row:auto;margin:0}
  .floating-contact{width:44px;height:44px;right:8px;bottom:14px}.floating-contact svg{width:23px;height:23px}
 }
-@media(max-width:390px){.actions .btn{display:none}.plan .btn span{display:none}.plan,.plan:last-child{padding-inline:9px}.badge{font-size:10px}.saving-basis{font-size:13px;padding-inline:25px}.plan h2{font-size:16px}.choice{gap:6px}.choice .btn{font-size:12px;padding-inline:9px}form:not([hidden]){grid-template-columns:1fr}}
+@media(max-width:390px){.actions .btn{display:none}.plan .btn span{display:none}.plan,.plan:last-child{padding-inline:9px}.badge{font-size:10px}.plan h2{font-size:16px}.choice{gap:6px}.choice .btn{font-size:12px;padding-inline:9px}form:not([hidden]){grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-.amount .separate-price{display:block;width:fit-content;color:#687083;font-weight:600;font-size:.57em;line-height:1.15;letter-spacing:-.025em;text-decoration-thickness:.08em;margin-bottom:3px;white-space:nowrap}

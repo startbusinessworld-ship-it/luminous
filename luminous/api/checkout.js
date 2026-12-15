@@ -4,7 +4,7 @@ export default async function handler(req, res) {
   }
 
   const { type } = req.body || {};
-  if (type === 'renewal') return res.status(200).json({url:'https://wa.me/85266455426?text=Bonjour%20Luminos%2C%20je%20souhaite%20renouveler%20ma%20soci%C3%A9t%C3%A9%20%C3%A0%20Hong%20Kong.'});
+  if (type === 'renewal') return res.status(200).json({url:'https://wa.me/85266455426?text=Bonjour%20Luminos%2C%20quel%20est%20le%20tarif%20pour%20renouveler%20ma%20soci%C3%A9t%C3%A9%20%C3%A0%20Hong%20Kong%20et%20que%20comprend-il%20%3F'});
   if (type !== 'creation') return res.status(400).json({error:'Invalid product type'});
 
   const products = {
