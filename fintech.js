@@ -48,3 +48,31 @@ projectForm.addEventListener('submit',event=>{event.preventDefault();if(!project
   });
  }
 })();
+
+// Reserve bandwidth for the hero. With scripts disabled, the original images
+// in noscript render normally. Observe the whole logo row, including its copy.
+(() => {
+  const sections = document.querySelectorAll('.bank-logos, .hk-picture');
+  function loadImages(section) {
+    for (const fallback of section.querySelectorAll('noscript.below-fold')) {
+      const template = document.createElement('template');
+      template.innerHTML = fallback.textContent;
+      const image = template.content.querySelector('img');
+      if (!image) continue;
+      if (fallback.closest('[aria-hidden="true"]')) image.alt = '';
+      fallback.replaceWith(image);
+    }
+  }
+  if (!('IntersectionObserver' in window)) {
+    sections.forEach(loadImages);
+    return;
+  }
+  const observer = new IntersectionObserver(entries => {
+    for (const {target,isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      loadImages(target);
+    }
+  }, {rootMargin:'320px 0px'});
+  sections.forEach(section => observer.observe(section));
+})();
