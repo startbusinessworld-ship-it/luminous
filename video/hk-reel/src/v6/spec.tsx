@@ -43,6 +43,9 @@ const GLYPHS: Record<string, React.ReactNode> = {
   bank: <path d="M2 9 L12 3 L22 9 Z M4 10 h3 v8 h-3z M10.5 10 h3 v8 h-3z M17 10 h3 v8 h-3z M2 19 h20 v2.5 h-20z" fill={W} />,
   shop: <><path d="M3 9 L5 3 H19 L21 9 Z" fill={W} /><rect x={4} y={10} width={16} height={11} fill={W} /><rect x={10} y={14} width={4} height={7} fill={B.ink} /></>,
   chat: <path d="M3 4 h18 v12 h-10 l-5 4 v-4 h-3 z" fill={W} />,
+  shield: <path d="M12 2 L20 5 V11 C20 16 16.5 20 12 22 C7.5 20 4 16 4 11 V5 Z" fill={W} />,
+  home: <path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3 Z" fill={W} />,
+  moon: <path d="M15 3 a9 9 0 1 0 6 13 a7 7 0 1 1 -6 -13 z" fill={W} />,
 };
 export const Icon: React.FC<{ n: string; s?: number }> = ({ n, s = 70 }) => {
   if (n === "hk") return <HKFlag h={s * 0.7} />;
@@ -51,10 +54,32 @@ export const Icon: React.FC<{ n: string; s?: number }> = ({ n, s = 70 }) => {
   if (n === "eu") return <EUFlag h={s * 0.7} />;
   if (n === "uae") return <UAEFlag h={s * 0.7} />;
   if (n === "uk") return <UKFlag h={s * 0.7} />;
+  if (FLAGS8[n]) return <FlagBox h={s * 0.7}>{FLAGS8[n]}</FlagBox>;
   if (n === "alert") return <Alert s={s} />;
   if (n === "check") return <Glyph s={s} bg={B.green} d={<path d="M4 12.5 L9.5 18 L20 6.5" fill="none" stroke={W} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />} />;
   if (n === "red") return <Glyph s={s} bg={B.red} d={GLYPHS.bank} />;
   return <Glyph s={s} d={GLYPHS[n] ?? GLYPHS.doc} />;
+};
+
+
+/* extra flags (v8) */
+const FlagBox: React.FC<{ h: number; children: React.ReactNode }> = ({ h, children }) => (
+  <svg height={h} viewBox="0 0 60 40" style={{ display: "block", borderRadius: h * 0.1, boxShadow: "0 6px 18px rgba(0,0,0,0.35)" }}>{children}</svg>
+);
+const star = (cx: number, cy: number, r: number) => {
+  const pts: string[] = [];
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5; const rr = i % 2 ? r * 0.42 : r; pts.push(`${cx + rr * Math.cos(a)},${cy + rr * Math.sin(a)}`); }
+  return pts.join(" ");
+};
+export const FLAGS8: Record<string, React.ReactNode> = {
+  fr: <><rect width={20} height={40} fill="#0055A4" /><rect x={20} width={20} height={40} fill="#fff" /><rect x={40} width={20} height={40} fill="#EF4135" /></>,
+  ca: <><rect width={60} height={40} fill="#fff" /><rect width={15} height={40} fill="#D52B1E" /><rect x={45} width={15} height={40} fill="#D52B1E" /><polygon points={star(30, 20, 11)} fill="#D52B1E" /></>,
+  sg: <><rect width={60} height={20} fill="#EF3340" /><rect y={20} width={60} height={20} fill="#fff" /><circle cx={14} cy={10} r={6} fill="#fff" /><circle cx={16.5} cy={10} r={6} fill="#EF3340" /></>,
+  jp: <><rect width={60} height={40} fill="#fff" /><circle cx={30} cy={20} r={11} fill="#BC002D" /></>,
+  kr: <><rect width={60} height={40} fill="#fff" /><path d="M20 20 a10 10 0 0 1 20 0 z" fill="#CD2E3A" /><path d="M20 20 a10 10 0 0 0 20 0 z" fill="#0047A0" /><path d="M8 8 l8 5 M44 27 l8 5 M8 32 l8 -5 M44 13 l8 -5" stroke="#000" strokeWidth={2.5} /></>,
+  pt: <><rect width={60} height={40} fill="#FF0000" /><rect width={24} height={40} fill="#006600" /><circle cx={24} cy={20} r={8} fill="#FFCC00" /><circle cx={24} cy={20} r={4.5} fill="#FF0000" /></>,
+  vn: <><rect width={60} height={40} fill="#DA251D" /><polygon points={star(30, 21, 11)} fill="#FFFF00" /></>,
+  ma: <><rect width={60} height={40} fill="#C1272D" /><polygon points={star(30, 21, 11)} fill="none" stroke="#006233" strokeWidth={2} /></>,
 };
 
 /* ---------- spec types ---------- */

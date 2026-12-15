@@ -16,11 +16,11 @@ const Captions4: React.FC = () => {
   if (!c) return null;
   const p = interpolate(t, [c.s, c.s + 0.2], [0, 1], clamp);
   return (
-    <div style={{ position: "absolute", left: 50, right: 50, top: 1560, display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 16, fontFamily: F, opacity: p, transform: `translateY(${(1 - p) * 16}px)` }}>
+    <div style={{ position: "absolute", left: 110, right: 110, top: 1350, display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 16, fontFamily: F, opacity: p, transform: `translateY(${(1 - p) * 16}px)` }}>
       {c.words.map((w, i) => {
         const active = t >= w.s - 0.03 && t < w.e + 0.08;
         return (
-          <span key={i} style={{ position: "relative", fontSize: 58, fontWeight: 650, letterSpacing: "-0.02em", color: active ? B.white : "rgba(255,255,255,0.6)", textShadow: "0 4px 24px rgba(0,0,0,0.6)" }}>
+          <span key={i} style={{ position: "relative", fontSize: 54, fontWeight: 650, letterSpacing: "-0.02em", color: active ? B.white : "rgba(255,255,255,0.6)", textShadow: "0 4px 24px rgba(0,0,0,0.6)" }}>
             {w.w}
             <span style={{ position: "absolute", left: 0, right: 0, bottom: -6, height: 6, borderRadius: 3, background: B.red, transformOrigin: "left", transform: `scaleX(${active ? 1 : 0})`, boxShadow: "0 0 14px rgba(211,9,50,0.8)" }} />
           </span>
@@ -57,7 +57,7 @@ export const Reel4: React.FC = () => {
   return (
     <AbsoluteFill>
       <Stage danger={danger} />
-      <AbsoluteFill style={{ transform: `translate(${shake.x}px, ${shake.y}px)` }}>
+      <AbsoluteFill style={{ transform: `translate(${shake.x}px, ${shake.y}px) scale(0.86)`, transformOrigin: "540px 900px" }}>
         {SCENES.map((C, i) => (
           <Scene key={i} from={CUTS[i]} to={CUTS[i + 1]} first={i === 0} last={i === SCENES.length - 1}>
             <C />
