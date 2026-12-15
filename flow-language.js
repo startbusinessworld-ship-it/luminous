@@ -45,10 +45,14 @@ Choose your plan|Choisissez votre formule|Elija su plan|选择您的方案
 Choose a duration|Choisissez une durée|Elija una duración|选择期限
 1 year|1 an|1 año|1 年
 2 years|2 ans|2 años|2 年
+Standard price|Prix standard|Precio estándar|标准价
+1,490|1 490|1.490|1,490
+2,490|2 490|2.490|2,490
+USD|USD|USD|美元
 Best choice|Meilleur choix|Mejor opción|最佳选择
 US$2,980|2 980 USD|2.980 USD|2,980 美元
 Save US$490|490 USD économisés|Ahorra 490 USD|节省 490 美元
-Compared with twice the one-year price (2 × US$1,490).|Économie calculée sur 2 × 1 490 USD, au tarif de la formule 1 an.|Comparación con el doble de la tarifa de 1 año (2 × 1.490 USD).|按一年方案价格的两倍计算（2 × 1,490 美元）。
+Savings based on 2 × US$1,490.|Économie calculée sur la base de 2 × 1 490 USD.|Ahorro calculado sobre 2 × 1.490 USD.|优惠按 2 × 1,490 美元计算。
 What’s included?|Qu’est-ce qui est inclus ?|¿Qué incluye?|包含哪些服务？
 Luminos registered address for year one.|Siège social chez Luminos pour la première année.|Domicilio social en Luminos durante el primer año.|首年 Luminos 注册地址。
 Your Luminos registered address is renewed for year two.|Votre siège social chez Luminos est renouvelé pour la deuxième année.|Su domicilio social en Luminos se renueva para el segundo año.|第二年续用 Luminos 注册地址。

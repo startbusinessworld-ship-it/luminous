@@ -1,170 +1,245 @@
-.plan-discount {
+/* Both options stay on one row. The same radio group drives the included
+   services, the checkout link and the duration step in the application. */
+.pricing-grid, .plans {
+  display: block;
+  max-width: 840px;
+}
+.pricing-grid { margin: 34px auto 20px }
+.pricing .section-intro { margin-top: 14px; max-width: none }
+.pricing .wrap { max-width: 840px }
+.plans { margin-block: 32px 38px; --red: var(--action) }
+.intro { border: 0; padding-bottom: 0 }
+.intro p:last-child { margin: 16px auto 0; max-width: 700px }
+fieldset.plan-bundle {
+  --accent: var(--red);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(10px, 1.5vw, 18px);
+  width: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 42px 28px 24px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: white;
+  box-shadow: 0 14px 44px #1a24520c;
+  container-type: inline-size;
+}
+.plan-bundle legend, .plan-bundle .bundle-radio {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.plan-bundle label.bundle-option {
+  display: grid;
+  grid-template-rows: auto 42px auto;
+  align-items: center;
+  justify-items: center;
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  gap: 5px;
+  padding: 26px 6px 20px;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 14px;
+  border: 1px solid #cbd2dc;
+  box-shadow: none;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.bundle-radio:checked + .bundle-option {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: #fff5f6;
+}
+.plans .bundle-radio:checked + .bundle-option { background: #fff6ef }
+.bundle-radio:focus-visible + .bundle-option { outline: 3px solid #4167cb; outline-offset: 3px }
+.bundle-option:hover { border-color: var(--accent) }
+.bundle-name {
   display: flex;
   align-items: center;
   gap: 10px;
-  line-height: 1.25;
-  margin-bottom: 8px;
-  font-variant-numeric: tabular-nums;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.025em;
 }
-.plan-discount s {
-  color: #626c7c;
+.bundle-name::before {
+  content: "";
+  width: .82em;
+  height: .82em;
+  box-sizing: border-box;
+  border: 1.5px solid #9ca8ba;
+  background: white;
+  border-radius: 50%;
+}
+.bundle-radio:checked + .bundle-option .bundle-name::before {
+  border-color: var(--accent);
+  background: radial-gradient(circle, var(--accent) 46%, white 49%);
+}
+.bundle-option .best-choice {
+  position: absolute;
+  top: 0;
+  right: 14px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  color: white;
+  background: var(--accent);
+  border-radius: 100px;
+  line-height: 1.2;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.plans .best-choice { background: var(--navy) }
+.best-choice::before {
+  content: "";
+  width: 1em;
+  height: 1em;
+  background: #ffe098;
+  clip-path: polygon(50% 0,64% 33%,100% 36%,73% 60%,81% 97%,50% 78%,19% 97%,27% 60%,0 36%,36% 33%);
+}
+.plan-discount {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  line-height: 1.25;
+}
+.plan-discount s, .base-rate {
+  color: #596376;
   font-weight: 550;
-  font-size: 19px;
+  font-size: 17px;
   white-space: nowrap;
   text-decoration-thickness: .1em;
 }
+.base-rate { font-size: 14px }
 .plan-discount b {
-  font-size: 13px;
-  font-weight: 700;
   color: #10613e;
   background: #dcf5e6;
-  padding: 5px 9px;
-  border-radius: 6px;
-}
-.comparison-note {
-  display: block;
   font-size: 13px;
-  line-height: 1.45;
-  color: #515e72;
-}
-.price-card .comparison-note { margin: -7px 0 12px }
-.plans .plan:last-of-type { border: 2px solid var(--navy) }
-.plans .comparison-note {
-  grid-column: 1 / -1;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 5px 8px;
   text-align: center;
   text-wrap: balance;
-  padding-inline: 8px;
 }
-.plan-step label.two-year-choice {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-}
-.two-year-choice .plan-discount {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  justify-content: flex-end;
+.bundle-option .bundle-price {
+  font-weight: 700;
+  font-size: 44px;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+  line-height: 1.15;
   margin: 0;
 }
-.two-year-choice .plan-discount s { font-size: 16px }
-.plan-step .comparison-note { margin-top: 9px }
-@media(max-width: 640px) {
-  .plans { grid-template-columns: 1fr; gap: 36px; max-width: 385px; margin-top: 26px }
-  .plans .plan, .plans .plan:last-of-type {
-    padding: 16px 16px 10px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas: "title title" "description description" "discount discount" "amount cta" "billing cta" "compare compare";
-    column-gap: 8px;
-  }
-  .intro { padding-block: 22px 20px }
-  .duration { margin-block: 12px }
-  .plans .plan h2 { grid-area: title }
-  .plans .plan p { grid-area: description }
-  .plans .plan-discount { grid-area: discount }
-  .plans .amount { grid-area: amount }
-  .plans .plan small { grid-area: billing; margin: 2px 0 0 }
-  .plans .plan .btn { grid-area: cta; align-self: center; font-size: 14px }
-  .plans .compare { grid-area: compare }
-  .plans .plan h2 { font-size: 21px }
-  .plans .plan p { margin: 6px 0 13px; font-size: 14px }
-  .plans .amount { font-size: clamp(27px, 8.4vw, 36px) }
-  .plans .compare { margin: 6px auto 0; min-height: 24px }
-  .plans .badge { font-size: 11px; width: 75%; left: 12.5% }
-  .plans .comparison-note { margin-top: -22px; padding: 0 18px }
-  .plan-discount { gap: 8px }
-  .plan-discount s { font-size: 17px }
-  .plan-discount b { font-size: 12px; padding: 5px 7px }
+.bundle-price small { font-size: .43em; letter-spacing: 0; font-weight: 650 }
+.plan-bundle .comparison-note {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #515e72;
+  margin: 14px 0 0;
+  text-wrap: balance;
 }
-@media(max-width: 375px) {
-  .plans .plan .btn { font-size: 13px }
-  .plan-discount, .two-year-choice .plan-discount { gap: 6px }
-  .plan-discount s, .two-year-choice .plan-discount s { font-size: 15px }
-  .plan-discount b { font-size: 11px; padding: 5px }
-}
-
-/* A recommendation is independent of the duration selected at checkout. */
-.price-top .best-choice,
-.plans .best-choice,
-.plan-step .best-choice {
-  display: inline-flex;
+.bundle-details, .plan-bundle .compare { grid-column: 1 / -1 }
+.bundle-panel { display: none }
+#plan-1:checked ~ .bundle-details [data-years="1"],
+#plan-2:checked ~ .bundle-details [data-years="2"] { display: block }
+.bundle-cta {
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 8px 14px;
-  color: white;
-  background: var(--red, #bf1537);
-  border-radius: 999px;
-  font-size: 14px;
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: none;
-  white-space: nowrap;
-}
-.best-choice::before {
-  content: "";
-  width: 1.04em;
-  height: 1.04em;
-  background: #ffe098;
-  clip-path: polygon(50% 0, 64% 33%, 100% 36%, 73% 60%, 81% 97%, 50% 78%, 19% 97%, 27% 60%, 0 36%, 36% 33%);
-}
-.pricing-grid .primary-price {
-  border-color: var(--red);
-  background: linear-gradient(155deg,#fff 52%,#fff6f8);
-  box-shadow: inset 0 0 0 1px var(--red), 0 16px 42px #b814351c;
-}
-.pricing-grid .primary-price .price-top {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) auto;
-}
-.pricing-grid .primary-price .button {
-  box-shadow: 0 7px 16px #b8143528;
-}
-.pricing-grid .button.outline { box-shadow: none }
-.plans .best-choice {
-  background: var(--navy);
+  gap: 16px;
+  margin-top: 18px;
+  min-height: 54px;
+  border-radius: 10px;
+  background: var(--accent);
   color: #fff;
-  left: auto;
-  right: 18px;
-  bottom: calc(100% - 1px);
-  width: auto;
-  padding: 9px 20px;
-  border-radius: 12px 12px 0 0;
+  text-decoration: none;
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  box-shadow: 0 6px 16px #b8143517;
 }
-.plans #plan-2 {
-  box-shadow: 0 12px 32px #2029581a;
-  background: linear-gradient(155deg, #fff 55%, #f4f6ff);
+.bundle-cta span { font-size: 1.24em }
+.bundle-cta:hover { color: #fff; background: var(--red-hover,#a22c17) }
+.plans .bundle-cta { border-radius: 32px }
+.bundle-panel p {
+  margin: 16px auto 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  text-align: center;
+  max-width: 640px;
+  text-wrap: balance;
 }
-#plan-2 .btn, .choice .btn:not(.dark) { box-shadow: 0 6px 14px #ad2f161f }
-#plan-1 .btn, .choice .btn.dark {
-  background: white;
-  color: var(--navy);
-  box-shadow: inset 0 0 0 1px #969cb5;
+.bundle-panel ul {
+  margin: 25px 0 0;
+  padding: 22px 0 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 12px 24px;
+  list-style: none;
 }
-#plan-1 .btn:hover, .choice .btn.dark:hover {
-  background: #eef0fa;
-  box-shadow: inset 0 0 0 1px var(--navy);
+.bundle-panel li {
+  display: flex;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 1.55;
 }
-.plan-step label.two-year-choice { position: relative; margin-top: 24px; padding-top: 23px }
-.two-year-choice .best-choice {
-  position: absolute;
-  right: 10px;
-  top: -14px;
-  padding: 6px 11px;
-  font-size: 12px;
+.bundle-panel li::before { content: "✓"; color: var(--accent); font-weight: 700 }
+.plan-step fieldset.plan-bundle { padding: 18px 0 0; box-shadow: none; border: none; margin-bottom: 20px }
+#plan-step .card-body { padding-inline: clamp(12px,4vw,26px) }
+#plan-step .plan-bundle { column-gap: 9px }
+
+@container (max-width: 570px) {
+  .plan-bundle label.bundle-option { padding: 23px 4px 16px; gap: 3px }
+  .bundle-option .best-choice { right: 8px; font-size: 12px; padding: 6px 10px; gap: 5px }
+  .bundle-name { font-size: 21px; gap: 7px }
+  .bundle-option .bundle-price { font-size: clamp(24px, 8.8cqw, 36px) }
+  .base-rate { font-size: 13px }
+  .plan-discount { gap: 5px }
+  .plan-discount s { font-size: 14px }
+  .plan-discount b { font-size: 12px; padding: 4px 6px }
+  .bundle-panel ul { grid-template-columns: 1fr; gap: 10px }
+  .bundle-panel p { font-size: 14px }
 }
-@media(max-width:650px) {
-  .pricing-grid .primary-price { order: -1 }
-  .price-top .best-choice { padding: 7px 11px; font-size: 13px }
+@container (max-width: 405px) {
+  .plan-discount s { font-size: 12px }
+  .plan-discount b { font-size: 11px; padding: 4px }
+  .bundle-price small { font-size: 12px }
+  .plan-bundle .comparison-note { font-size: 12px }
 }
-@media(max-width:640px) {
-  .plans { margin-top: 50px; gap: 15px }
-  .plans #plan-2 { order: -2 }
-  .plans .comparison-note { order: -1; margin: -4px auto 3px }
-  .plans .best-choice { font-size: 13px; padding: 7px 15px; right: 12px }
+@container (max-width: 302px) {
+  .bundle-option .best-choice { font-size: 11px; padding: 5px 7px; right: 4px; gap: 3px }
+  .plan-bundle label.bundle-option { grid-template-rows: auto 50px auto }
+  .bundle-name { font-size: 18px }
+  .plan-discount { flex-direction: column; gap: 3px }
+  .plan-discount b { font-size: 10.5px; padding: 4px 3px }
 }
-.pricing-grid .price-card > .button { margin: 0 0 18px }
-.pricing-grid .price-card > ul { margin-bottom: 0 }
+@media(max-width: 650px) {
+  .pricing .wrap { width: calc(100% - 28px) }
+  .pricing-grid { margin: 24px 0 18px }
+  .pricing .section-intro { line-height: 1.5 }
+  .pricing { padding-block: 38px }
+  .plans { margin: 22px auto }
+  .intro { padding-top: 24px }
+  fieldset.plan-bundle { padding: 30px 12px 16px; border-radius: 16px }
+  .bundle-cta { margin-top: 14px; min-height: 49px }
+  .bundle-panel ul { margin-top: 18px; padding-top: 16px }
+  .plan-bundle .compare { min-height: 30px; font-size: 13px }
+}
 @media(max-width: 390px) {
   .site-header { padding-inline: 12px; gap: 6px; flex-wrap: nowrap }
   .site-header .logo { gap: 4px }
@@ -176,4 +251,13 @@
 .viewing-plans .floating-start:not(:focus) { visibility: hidden }
 @media (max-width: 1380px) {
   .viewing-plans .floating-contact:not(:focus) { visibility: hidden }
+}
+.choice .btn.dark {
+  background: white;
+  color: var(--navy);
+  box-shadow: inset 0 0 0 1px #969cb5;
+}
+.choice .btn.dark:hover { background: #eef0fa }
+@media (forced-colors: active) {
+  .bundle-radio:checked + .bundle-option .bundle-name::before { border: 6px solid Highlight }
 }

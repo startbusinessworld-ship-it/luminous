@@ -37,3 +37,26 @@
   });
   form.hidden = false;
 })();
+
+// Keep links to a specific duration in sync with the native radio group.
+(() => {
+  const group = document.querySelector('.plan-bundle');
+  if (!group) return;
+  function selectLinkedPlan() {
+    if (!/^#plan-[12]$/.test(location.hash)) return;
+    const input = group.querySelector(location.hash);
+    if (input) input.checked = true;
+  }
+  selectLinkedPlan();
+  window.addEventListener('hashchange', selectLinkedPlan);
+  group.addEventListener('change', event => {
+    if (event.target.name === 'duration') {
+      history.replaceState(history.state, '', '#' + event.target.id);
+    }
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      document.body.classList.toggle('viewing-plans', entry.isIntersecting);
+    }).observe(group);
+  }
+})();

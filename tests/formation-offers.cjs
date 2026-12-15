@@ -69,8 +69,7 @@ test('the two-year plan compares the total with twice the one-year price',()=>{
   const amounts = html => html.replace(/<[^>]*>/g,' ').replace(/(\d)[,.\s](?=\d{3})/g,'$1').match(/\d{3,}/g).map(Number);
   for (const path of ['index.html','fr.html','es.html','zh.html','pricing.html','fr/pricing.html','es/pricing.html','zh/pricing.html','formation.html']) {
     const html = read(path);
-    const plans = path === 'formation.html' ? html.match(/<fieldset><legend>Choose a duration[\s\S]*?<\/fieldset>/)[0]
-      : html.match(/<section [^>]*id="pricing"[\s\S]*?<\/section>/)[0];
+    const plans = html.match(/<fieldset class="plan-bundle">[\s\S]*?<\/fieldset>/)[0];
     for (const n of [1,2]) assert(plans.includes('formation-'+n),path);
     const comparison=plans.match(/<span class="plan-discount"><s>([^<]+)<\/s><b>([^<]+)<\/b><\/span>/);
     assert(comparison,path);
@@ -87,17 +86,25 @@ test('the two-year plan compares the total with twice the one-year price',()=>{
     assert.equal(amounts(next)[0],twoYears,path);
     const lang=html.match(/<html lang="([^"]+)"/)[1];
     const label=({en:'Best choice', fr:'Meilleur choix', es:'Mejor opción', zh:'最佳选择'})[lang];
-    const options=path==='formation.html' ? plans.match(/<label\b[\s\S]*?<\/label>/g) : plans.match(/<article\b[\s\S]*?<\/article>/g);
+    const options=plans.match(/<label\b[\s\S]*?<\/label>/g);
     assert.equal(options.length,2,path);
-    assert.doesNotMatch(options[0],/best-choice|primary-price/,path);
-    assert.equal(options[1].match(/<span class="[^"]*best-choice">([^<]+)<\/span>/)[1],label,path);
-    assert.doesNotMatch(plans.replace(/<[^>]+>/g,' '),/\d\s*%/,path);
-    if (plans.includes('pricing-grid')) {
-      assert.match(options[0],/class="button outline"/);
-      assert.match(options[1],/class="price-card primary-price"/);
-      assert.match(options[1],/class="button" href="\/start\?service=formation&amp;plan=formation-2/);
+    const radios=plans.match(/<input [^>]+type="radio"[^>]+>/g);
+    assert.equal(radios.length,2,path);
+    for (const [i,n] of [1,2].entries()) {
+      assert(radios[i].includes('name="duration" id="plan-'+n+'" value="formation-'+n+'"'),path);
+      assert.equal(radios[i].includes(' checked'),n===(path==='formation.html'?1:2),path);
+      assert(options[i].includes('for="plan-'+n+'"'),path);
+      assert.deepEqual(amounts(options[i].match(/<strong class="bundle-price">.*?<\/strong>/)[0]),[i?twoYears:oneYear],path);
+      if(path!=='formation.html') {
+        const panel=plans.split('data-years="'+n+'"')[1].split('</div>')[0];
+        assert(panel.includes('href="/start?service=formation&amp;plan=formation-'+n+'&amp;lang='+lang+'"'),path);
+        assert.equal((panel.match(/class="bundle-cta"/g)||[]).length,1,path);
+      }
     }
-    assert(html.includes('href="/plan-rates.css?v=best-choice"'),path);
+    assert.doesNotMatch(options[0],/best-choice|plan-discount/,path);
+    assert.equal(options[1].match(/<span class="best-choice">([^<]+)<\/span>/)[1],label,path);
+    assert.doesNotMatch(plans.replace(/<[^>]+>/g,' '),/\d\s*%/,path);
+    assert(html.includes('href="/plan-rates.css?v=bundle-1"'),path);
   }
 });
 
