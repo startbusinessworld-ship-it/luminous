@@ -163,7 +163,7 @@ export const TalkReel: React.FC<{ d: TalkDef }> = ({ d }) => {
       </div>
       <Captions words={d.words} hideFrom={endAt - 0.1} />
       <AbsoluteFill style={{ background: "#000", opacity: interpolate(t, [dur - 0.35, dur], [0, 1], clamp) }} />
-      <Music dur={dur} vol={0.045} src="music4.mp3" voEnd={endAt} />
+      <Music dur={dur} vol={0.3} src="music_work.mp3" voEnd={endAt} />
       <Sfx at={endAt - 0.35} src="sfx/whoosh.wav" vol={0.35} />
       {d.beats.map((b, i) => <Sfx key={i} at={b.at} src={b.boom ? "sfx/boom.wav" : "sfx/pop.wav"} vol={b.boom ? 0.45 : 0.25} />)}
     </AbsoluteFill>
