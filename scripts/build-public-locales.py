@@ -4,7 +4,7 @@ Run with Python 3 and lxml from the repository root. Existing article addresses 
 from functools import lru_cache
 from html import escape
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit, urlunsplit
+from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 import json
 import re
 from lxml import etree, html
@@ -87,6 +87,8 @@ COPY=dictionary()
 def tr(value,lang):
     if not value or lang=='en': return value
     key=value.strip()
+    if key=='Renew via WhatsApp ↗':
+        return value.replace(key,tr('Renew via WhatsApp',lang)+' ↗',1)
     if key not in COPY or not COPY[key][LANGS.index(lang)-1]: return value
     return value.replace(key,COPY[key][LANGS.index(lang)-1],1)
 
@@ -105,7 +107,13 @@ for url in BANK.values():PAIRS[url]=BANK
 for path in PAGES:
     for url in family(path).values():PAIRS[url]=family(path)
 
+# Match the static renewal links to the message used by the intake flow.
+renewals=json.loads((ROOT/'renewal-contact.js').read_text().split('const messages = ',1)[1].split('};',1)[0]+'}')
+def renew_link(lang):
+    return 'https://wa.me/85266455426?text='+quote(renewals[lang],safe='')
+
 def link(value, path, lang, is_anchor):
+    if value==renew_link('en'):return renew_link(lang)
     if not value or value.startswith(('#','?','//')):return value
     parsed=urlsplit(value)
     if parsed.scheme or parsed.netloc:return value
@@ -325,6 +333,11 @@ def catalog(doc,lang):
 def main():
     updated=[]
     for path in PAGES:
+        # The homepage and pricing are independently authored in all four languages.
+        # Their local copy, metadata and plan links must not be replaced from English.
+        if path in ('/', '/pricing'):
+            updated.extend(localized(path, lang) for lang in LANGS[1:])
+            continue
         base=build_base(path)
         disk(path).write_text(base)
         for lang in LANGS[1:]:

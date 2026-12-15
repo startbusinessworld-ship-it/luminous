@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.luminoscorp.com/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://www.luminoscorp.com/blog</loc>
@@ -594,7 +594,7 @@
   </url>
   <url>
     <loc>https://www.luminoscorp.com/pricing</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://www.luminoscorp.com/our-team</loc>
@@ -839,9 +839,9 @@
     <loc>https://www.luminoscorp.com/articles/wise-business-hong-kong-company</loc>
     <lastmod>2026-12-12</lastmod>
   </url>
-  <url><loc>https://www.luminoscorp.com/fr</loc></url>
-  <url><loc>https://www.luminoscorp.com/es</loc></url>
-  <url><loc>https://www.luminoscorp.com/zh</loc></url>
+  <url><loc>https://www.luminoscorp.com/fr</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/es</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/zh</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://www.luminoscorp.com/fr/why-hong-kong</loc></url>
   <url><loc>https://www.luminoscorp.com/es/why-hong-kong</loc></url>
   <url><loc>https://www.luminoscorp.com/zh/why-hong-kong</loc></url>
@@ -851,9 +851,9 @@
   <url><loc>https://www.luminoscorp.com/fr/how-it-works</loc></url>
   <url><loc>https://www.luminoscorp.com/es/how-it-works</loc></url>
   <url><loc>https://www.luminoscorp.com/zh/how-it-works</loc></url>
-  <url><loc>https://www.luminoscorp.com/fr/pricing</loc></url>
-  <url><loc>https://www.luminoscorp.com/es/pricing</loc></url>
-  <url><loc>https://www.luminoscorp.com/zh/pricing</loc></url>
+  <url><loc>https://www.luminoscorp.com/fr/pricing</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/es/pricing</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/zh/pricing</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://www.luminoscorp.com/fr/our-team</loc></url>
   <url><loc>https://www.luminoscorp.com/es/our-team</loc></url>
   <url><loc>https://www.luminoscorp.com/zh/our-team</loc></url>

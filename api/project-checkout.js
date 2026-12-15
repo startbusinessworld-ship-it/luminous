@@ -1,7 +1,6 @@
 const offers = new Map([
   ['formation-1', ['Hong Kong company formation · 1 year',149000,'creation',1]],
   ['formation-2', ['Hong Kong company formation · 2 years',249000,'creation',2]],
-  ['renewal', ['Hong Kong company renewal · 1 year',99000,'renewal',1]]
 ]);
 const bookkeepingOffers = new Map([
   ['monthly', ['Up to 30 transactions per month',9900]]
@@ -9,6 +8,7 @@ const bookkeepingOffers = new Map([
 module.exports = async function handler(req,res) {
   if (req.method !== 'POST') return res.status(405).end();
   const {plan,email,activity}=req.body || {};
+  if (plan==='renewal') return res.status(200).json({url:require('../renewal-contact')(req.body.lang)});
   const offer=offers.get(plan);
   if (!offer || typeof email !== 'string' || email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof activity !== 'string' || !activity.trim() || activity.length>400) return res.status(400).json({error:'Invalid application'});
   const [name,amount,type,years]=offer;
@@ -25,7 +25,7 @@ module.exports = async function handler(req,res) {
     return res.status(503).json({error:'Stripe test mode is required for preview checkout'});
   }
   const base = preview ? 'https://' + process.env.VERCEL_URL : 'https://www.luminoscorp.com';
-  const cancelPath=type==='renewal'?'/renewal':'/formation#plans';
+  const cancelPath='/formation#plans';
   try {
     const stripe=require('stripe')(secret);
     const session=await stripe.checkout.sessions.create({
@@ -33,7 +33,7 @@ module.exports = async function handler(req,res) {
       line_items:items,
       adaptive_pricing:{enabled:false},
       ...(monthly ? {subscription_data:{metadata:{bookkeeping,formation_plan:plan}}} : {}),
-      custom_fields:[{key:'company_name',label:{type:'custom',custom:type==='renewal'?'Registered company name':'Preferred company name'},type:'text'}],
+      custom_fields:[{key:'company_name',label:{type:'custom',custom:'Preferred company name'},type:'text'}],
       metadata:{luminos_invoice:"v1",acquisition_source:require("../lib/marketing-channels").channel(req.body.source),product_type:type,plan,years:String(years),activity:activity.trim(),bookkeeping,...(type==='creation'?{registered_office:office}:{})},
       success_url:base+'/api/project-confirm?session_id={CHECKOUT_SESSION_ID}',cancel_url:base+cancelPath
     });
