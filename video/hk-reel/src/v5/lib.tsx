@@ -255,9 +255,9 @@ export const hlSpan = (s: string) => <span style={{ background: `linear-gradient
 const CaptionsT: React.FC<{ chunks: Chunk[]; hideFrom: number }> = ({ chunks, hideFrom }) => {
   const { t } = useT();
   if (t > hideFrom - 0.1) return null;
-  const c = chunks.find((x) => t >= x.s && t < x.e);
+  const c = chunks.find((x) => t >= x.s && t < x.e) ?? (chunks.length && t < chunks[0].s && chunks[0].s < 0.5 ? chunks[0] : undefined);
   if (!c) return null;
-  const p = interpolate(t, [c.s, c.s + 0.2], [0, 1], clamp);
+  const p = c.s < 0.5 && c === chunks[0] ? 1 : interpolate(t, [c.s, c.s + 0.2], [0, 1], clamp);
   return (
     <div style={{ position: "absolute", left: 110, right: 110, top: 1350, display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 16, fontFamily: F, opacity: p, transform: `translateY(${(1 - p) * 16}px)` }}>
       {c.words.map((w, i) => {
@@ -283,6 +283,7 @@ export type ReelDef = {
   pops: number[];
   booms: number[];
   musicFrom?: number;
+  freeze?: number | null;
 };
 
 export const ReelShell: React.FC<{ def: ReelDef }> = ({ def }) => {
@@ -305,7 +306,7 @@ export const ReelShell: React.FC<{ def: ReelDef }> = ({ def }) => {
       <Stage danger={danger} />
       <AbsoluteFill style={{ transform: `translate(${sx}px, ${sy}px) scale(0.86)`, transformOrigin: "540px 900px" }}>
         {scenes.map((C, i) => (
-          <Scene key={i} from={bounds[i]} to={bounds[i + 1]} first={i === 0} last={i === scenes.length - 1}>
+          <Scene key={i} from={bounds[i]} to={bounds[i + 1]} first={i === 0} last={i === scenes.length - 1} freeze={def.freeze}>
             <C />
           </Scene>
         ))}

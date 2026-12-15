@@ -27,6 +27,7 @@ const Glyph: React.FC<{ d: React.ReactNode; s: number; bg?: string }> = ({ d, s,
   </div>
 );
 const W = "#fff";
+const hlStyle: React.CSSProperties = { background: `linear-gradient(100deg, #FF4D6D, ${B.pink} 55%, ${B.blush})`, WebkitBackgroundClip: "text", color: "transparent" };
 const GLYPHS: Record<string, React.ReactNode> = {
   doc: <><path d="M6 2 h9 l4 4 v16 h-13 z" fill={W} /><path d="M9 10 h7 M9 14 h7 M9 18 h5" stroke={B.ink} strokeWidth={1.6} /></>,
   card: <><rect x={2} y={5} width={20} height={14} rx={2.5} fill={W} /><rect x={2} y={8} width={20} height={3} fill={B.ink} /></>,
@@ -79,6 +80,8 @@ export const FLAGS8: Record<string, React.ReactNode> = {
   kr: <><rect width={60} height={40} fill="#fff" /><path d="M20 20 a10 10 0 0 1 20 0 z" fill="#CD2E3A" /><path d="M20 20 a10 10 0 0 0 20 0 z" fill="#0047A0" /><path d="M8 8 l8 5 M44 27 l8 5 M8 32 l8 -5 M44 13 l8 -5" stroke="#000" strokeWidth={2.5} /></>,
   pt: <><rect width={60} height={40} fill="#FF0000" /><rect width={24} height={40} fill="#006600" /><circle cx={24} cy={20} r={8} fill="#FFCC00" /><circle cx={24} cy={20} r={4.5} fill="#FF0000" /></>,
   vn: <><rect width={60} height={40} fill="#DA251D" /><polygon points={star(30, 21, 11)} fill="#FFFF00" /></>,
+  sn: <><rect width={20} height={40} fill="#00853F" /><rect x={20} width={20} height={40} fill="#FDEF42" /><rect x={40} width={20} height={40} fill="#E31B23" /><polygon points={star(30, 20, 7)} fill="#00853F" /></>,
+  ci: <><rect width={20} height={40} fill="#F77F00" /><rect x={20} width={20} height={40} fill="#fff" /><rect x={40} width={20} height={40} fill="#009E60" /></>,
   ma: <><rect width={60} height={40} fill="#C1272D" /><polygon points={star(30, 21, 11)} fill="none" stroke="#006233" strokeWidth={2} /></>,
 };
 
@@ -93,15 +96,25 @@ export type Item =
   | { k: "steps"; y: number; steps: { text: string; at: At }[] }
   | { k: "cert"; at: At; y: number; title: string; big: string; sub: string; seal?: At }
   | { k: "big"; at: At; y: number; icon: string; size?: number }
-  | { k: "list"; y: number; items: { text: string; at: At; ok?: boolean }[] };
+  | { k: "list"; y: number; items: { text: string; at: At; ok?: boolean }[] }
+  /* v9 formats */
+  | { k: "flip"; at: At; flipAt: At; y: number; tag: string; front: string; back: string }
+  | { k: "strikes"; y: number; items: { text: string; at: At; strikeAt?: At }[] }
+  | { k: "year"; at: At; flipAt: At; y: number; from: string; to: string }
+  | { k: "route"; at: At; y: number; a: { label: string; flag: string }; b: { label: string; flag: string }[]; hubAt?: At; payAt?: At }
+  | { k: "bignum"; at: At; y: number; n: string; text: string }
+  | { k: "chat"; y: number; msgs: { me?: boolean; text: string; at: At }[] }
+  | { k: "split"; y: number; at: At; left: { title: string; rows: { text: string; at: At }[] }; right: { title: string; at: At; rows: { text: string; at: At }[] } }
+  | { k: "quiz"; y: number; items: { text: string; at: At }[]; scoreAt?: At }
+  | { k: "tiles"; y: number; tiles: { big: string; label: string; at: At }[] };
 
 export type SceneSpec =
   | { k: "std"; from: At; eyebrow?: string; head: Tok[]; head2?: { at: At; words: Tok[] }; items: Item[]; danger?: boolean; headSize?: number }
   | { k: "statement"; from: At; eyebrow: string; lead: Tok[]; big: Tok[]; bigAt: At; sub?: string; subAt?: At }
   | { k: "zero"; from: At; title: Tok[]; zeroAt: At; noteAt: At }
-  | { k: "cta"; from: At; line: React.ReactNode };
+  | { k: "cta"; from: At; line: React.ReactNode; url?: At; wa?: At };
 
-export type ReelSpec = { id: string; words: [number, number, string][]; tail?: number; scenes: SceneSpec[] };
+export type ReelSpec = { id: string; words: [number, number, string][]; tail?: number; scenes: SceneSpec[]; freeze?: number | null };
 
 /* ---------- resolution ---------- */
 const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9%]/g, "");
@@ -259,6 +272,213 @@ const ItemView: React.FC<{ it: Item; r: (a: At) => number }> = ({ it, r }) => {
       </div>
     );
   }
+  if (it.k === "flip") {
+    const a = r(it.at), f = r(it.flipAt);
+    const sp = useSpr(a, { damping: 15, stiffness: 160 });
+    const rot = interpolate(t, [f, f + 0.55], [0, 180], { ...clamp, easing: EASE });
+    const back = rot > 90;
+    const stamp = useSpr(f + 0.45, { damping: 9, stiffness: 200 });
+    if (t < a - 0.05) return null;
+    return (
+      <div style={{ position: "absolute", left: 110, right: 110, top: it.y, perspective: 2000, opacity: Math.min(1, sp * 2), transform: `translateY(${(1 - sp) * 120}px)` }}>
+        <div style={{ position: "relative", height: 430, transform: `rotateY(${rot}deg)`, transformStyle: "preserve-3d" }}>
+          <Card dark={back} style={{ position: "absolute", inset: 0, padding: "44px 50px", backfaceVisibility: "hidden", transform: back ? "rotateY(180deg)" : undefined, display: "flex", flexDirection: "column", justifyContent: "center", gap: 18 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+              <div style={{ background: back ? B.green : B.red, color: "#fff", borderRadius: 999, padding: "8px 22px", fontSize: 26, fontWeight: 650, letterSpacing: "0.12em" }}>{back ? "FACT" : "MYTH"}</div>
+              <Small color={back ? B.mutedDark : B.muted}>{it.tag}</Small>
+            </div>
+            <div style={{ fontSize: 56, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.1 }}>{back ? it.back : it.front}</div>
+          </Card>
+        </div>
+        {back && (
+          <div style={{ position: "absolute", right: -10, top: -50, transform: `rotate(-12deg) scale(${stamp})`, border: `6px solid ${B.red}`, color: B.red, background: "rgba(12,20,37,0.85)", borderRadius: 16, padding: "8px 26px", fontFamily: F, fontSize: 64, fontWeight: 700, letterSpacing: "0.06em" }}>FALSE</div>
+        )}
+      </div>
+    );
+  }
+  if (it.k === "strikes")
+    return (
+      <div style={{ position: "absolute", left: 100, right: 100, top: it.y, display: "flex", flexDirection: "column", gap: 26 }}>
+        {it.items.map((s, i) => {
+          const a = r(s.at);
+          const p = prog(t, a, a + 0.4);
+          const sa = s.strikeAt ? r(s.strikeAt) : a + 0.45;
+          const st = prog(t, sa, sa + 0.35);
+          return (
+            <div key={i} style={{ position: "relative", alignSelf: "flex-start", fontFamily: F, fontSize: 76, fontWeight: 600, letterSpacing: "-0.035em", color: st > 0.5 ? "rgba(255,255,255,0.55)" : "#fff", opacity: p, transform: `translateX(${(1 - p) * -60}px)` }}>
+              {s.text}
+              <div style={{ position: "absolute", left: -12, right: -12, top: "52%", height: 10, borderRadius: 5, background: B.red, transformOrigin: "left", transform: `scaleX(${st}) rotate(-2deg)`, boxShadow: "0 0 20px rgba(217,30,67,0.8)" }} />
+            </div>
+          );
+        })}
+      </div>
+    );
+  if (it.k === "year") {
+    const a = r(it.at), f = r(it.flipAt);
+    const sp = useSpr(a, { damping: 14, stiffness: 160 });
+    const fl = interpolate(t, [f, f + 0.5], [0, 1], { ...clamp, easing: EASE });
+    const pop = useSpr(f + 0.35, { damping: 9, stiffness: 180 });
+    return (
+      <div style={{ position: "absolute", left: 0, right: 0, top: it.y, display: "flex", justifyContent: "center", opacity: Math.min(1, sp * 2), transform: `scale(${0.8 + 0.2 * sp})` }}>
+        <div style={{ position: "relative", width: 760, height: 330, borderRadius: 40, background: "linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03))", border: "1.5px solid rgba(255,255,255,0.18)", overflow: "hidden", boxShadow: "0 0 90px rgba(211,9,50,0.35)" }}>
+          {[it.from, it.to].map((y, i) => (
+            <div key={i} style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontFamily: F, fontSize: 230, fontWeight: 600, letterSpacing: "-0.06em", transform: `translateY(${(i - fl) * 100}%) scale(${i ? 0.9 + 0.1 * pop : 1})`, ...(i ? hlStyle : { color: "rgba(255,255,255,0.5)" }) }}>{y}</div>
+          ))}
+        </div>
+        {[...Array(14)].map((_, i) => {
+          const d = t - f - 0.3;
+          if (d < 0 || d > 1.6) return null;
+          const ang = (i / 14) * Math.PI * 2;
+          const dist = 200 + 420 * Math.min(1, d * 1.6);
+          return <div key={i} style={{ position: "absolute", left: 540 + Math.cos(ang) * dist, top: 165 + Math.sin(ang) * dist * 0.6 + d * d * 120, width: 18, height: 30, borderRadius: 5, background: i % 3 ? B.red : B.blush, opacity: 1 - d / 1.6, transform: `rotate(${i * 40 + d * 400}deg)` }} />;
+        })}
+      </div>
+    );
+  }
+  if (it.k === "route") {
+    const a = r(it.at);
+    const n = it.b.length;
+    const bx = (i: number) => (n === 1 ? 830 : n === 3 ? [190, 540, 890][i] : 250 + (i * 580) / (n - 1));
+    const hub = it.hubAt ? r(it.hubAt) : null;
+    const dest = (i: number) => a + 0.6 + i * 0.25;
+    const ay = it.y, by = it.y + 560, hy = it.y + 280;
+    return (
+      <>
+        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+          {it.b.map((_, i) => {
+            const p = prog(t, dest(i) - 0.5, dest(i) + 0.3);
+            const path = hub !== null ? `M ${n === 1 ? 250 : 540} ${ay + 60} Q 540 ${hy - 40} 540 ${hy} Q 540 ${hy + 40} ${bx(i)} ${by - 60}` : `M 540 ${ay + 60} Q ${(540 + bx(i)) / 2 - 80} ${(ay + by) / 2} ${bx(i)} ${by - 60}`;
+            return <path key={i} d={path} fill="none" stroke={B.pink} strokeWidth={5} strokeDasharray="14 12" pathLength={1} strokeDashoffset={0} opacity={p} style={{ strokeDasharray: `${p} 1` }} />;
+          })}
+          {it.b.map((_, i) => {
+            const d = ((t - dest(i)) * 0.45) % 1;
+            if (t < dest(i)) return null;
+            const x0 = n === 1 ? (hub !== null ? 250 : 540) : 540, y0 = ay + 60, x1 = bx(i), y1 = by - 60;
+            return <circle key={`d${i}`} cx={x0 + (x1 - x0) * d} cy={y0 + (y1 - y0) * d} r={9} fill="#fff" opacity={0.9} />;
+          })}
+        </svg>
+        <Arrive at={a} x={n === 1 && hub !== null ? 250 : 540} y={ay} from="scale">
+          <Card dark style={{ padding: "18px 30px", display: "flex", alignItems: "center", gap: 16 }}><Icon n={it.a.flag} s={60} /><span style={{ fontSize: 40, fontWeight: 600 }}>{it.a.label}</span></Card>
+        </Arrive>
+        {it.b.map((d, i) => (
+          <Arrive key={i} at={dest(i)} x={bx(i)} y={by} from="scale">
+            <Card dark style={{ padding: n >= 3 ? "14px 16px" : "16px 24px", display: "flex", alignItems: "center", gap: 10 }}><Icon n={d.flag} s={n >= 3 ? 44 : 52} /><span style={{ fontSize: n >= 3 ? 29 : 34, fontWeight: 600, whiteSpace: "nowrap" }}>{d.label}</span></Card>
+          </Arrive>
+        ))}
+        {hub !== null && (
+          <Arrive at={hub} y={hy} from="scale">
+            <div style={{ background: B.red, color: "#fff", borderRadius: 26, padding: "20px 36px", fontFamily: F, display: "flex", alignItems: "center", gap: 14, fontSize: 40, fontWeight: 600, boxShadow: "0 30px 80px rgba(211,9,50,0.55)", whiteSpace: "nowrap" }}><HKFlag h={36} /> HK company</div>
+          </Arrive>
+        )}
+      </>
+    );
+  }
+  if (it.k === "bignum") {
+    const a = r(it.at);
+    const sp = useSpr(a, { damping: 11, stiffness: 190 });
+    const tx = prog(t, a + 0.15, a + 0.55);
+    if (t < a - 0.05) return null;
+    return (
+      <div style={{ position: "absolute", left: 90, right: 90, top: it.y, display: "flex", alignItems: "center", gap: 40 }}>
+        <div style={{ fontFamily: F, fontSize: 330, fontWeight: 600, letterSpacing: "-0.06em", lineHeight: 0.9, transform: `scale(${sp}) translateY(${(1 - sp) * -200}px)`, ...hlStyle }}>{it.n}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 22, opacity: tx, transform: `translateX(${(1 - tx) * 50}px)` }}>
+          <div style={{ width: 64, height: 64, borderRadius: 32, background: B.red, display: "grid", placeItems: "center", flexShrink: 0 }}><Cross s={34} c="#fff" /></div>
+          <div style={{ fontFamily: F, fontSize: 52, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.1, color: "#fff" }}>{it.text}</div>
+        </div>
+      </div>
+    );
+  }
+  if (it.k === "chat") {
+    let shift = 0;
+    it.msgs.forEach((m, i) => { if (i >= 6) shift += 118 * prog(t, r(m.at) - 0.55, r(m.at) - 0.25); });
+    return (
+      <div style={{ position: "absolute", left: 70, right: 70, top: 600, height: 700, overflow: "hidden", WebkitMaskImage: "linear-gradient(180deg, transparent 0, #000 60px)" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: it.y - 600 + 40 - shift, display: "flex", flexDirection: "column", gap: 20 }}>
+        {it.msgs.map((m, i) => {
+          const a = r(m.at);
+          const typing = t > a - 0.55 && t < a;
+          const p = prog(t, a, a + 0.3);
+          if (t < a - 0.55) return null;
+          return (
+            <div key={i} style={{ display: "flex", justifyContent: m.me ? "flex-end" : "flex-start" }}>
+              <div style={{ maxWidth: 760, background: m.me ? "#1E8E5A" : "#fff", color: m.me ? "#fff" : B.ink, borderRadius: 30, borderBottomRightRadius: m.me ? 8 : 30, borderBottomLeftRadius: m.me ? 30 : 8, padding: typing ? "26px 34px" : "22px 32px", fontFamily: F, fontSize: 46, fontWeight: 550, letterSpacing: "-0.02em", lineHeight: 1.2, boxShadow: "0 18px 50px rgba(0,0,0,0.35)", transform: `scale(${typing ? 1 : 0.9 + 0.1 * p})`, transformOrigin: m.me ? "right bottom" : "left bottom" }}>
+                {typing ? (
+                  <div style={{ display: "flex", gap: 10 }}>{[0, 1, 2].map((k) => <div key={k} style={{ width: 16, height: 16, borderRadius: 8, background: m.me ? "#fff" : B.muted, opacity: 0.4 + 0.6 * Math.abs(Math.sin(t * 7 - k * 0.7)) }} />)}</div>
+                ) : m.text}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      </div>
+    );
+  }
+  if (it.k === "split") {
+    const a = r(it.at), ra = r(it.right.at);
+    const sp = prog(t, a, a + 0.5);
+    const rp = prog(t, ra, ra + 0.5);
+    const col = (side: "l" | "r") => {
+      const c = side === "l" ? it.left : it.right;
+      const on = side === "l" ? sp : rp;
+      return (
+        <div style={{ flex: 1, borderRadius: 30, padding: "30px 26px", minHeight: 640, background: side === "l" ? "rgba(120,130,150,0.18)" : "linear-gradient(170deg, rgba(217,30,67,0.35), rgba(16,24,39,0.9))", border: `1.5px solid ${side === "l" ? "rgba(255,255,255,0.12)" : "rgba(255,156,170,0.5)"}`, opacity: on, transform: `translateY(${(1 - on) * 60}px)`, filter: side === "l" && rp > 0 ? `saturate(${1 - rp * 0.8}) brightness(${1 - rp * 0.35})` : undefined, boxShadow: side === "r" ? `0 0 ${80 * rp}px rgba(211,9,50,0.45)` : undefined }}>
+          <div style={{ fontFamily: F, fontSize: 36, fontWeight: 650, letterSpacing: "0.08em", color: side === "l" ? B.mutedDark : "#fff", marginBottom: 26 }}>{c.title}</div>
+          {c.rows.map((row, i) => {
+            const p = prog(t, r(row.at), r(row.at) + 0.35);
+            return (
+              <div key={i} style={{ display: "flex", gap: 14, alignItems: "flex-start", marginBottom: 24, opacity: p, transform: `translateY(${(1 - p) * 20}px)` }}>
+                <div style={{ width: 46, height: 46, borderRadius: 23, flexShrink: 0, background: side === "l" ? "rgba(255,255,255,0.1)" : B.red, display: "grid", placeItems: "center" }}>{side === "l" ? <Cross s={26} c={B.pink} /> : <Check s={26} c="#fff" />}</div>
+                <div style={{ fontFamily: F, fontSize: 36, fontWeight: 550, color: "#fff", letterSpacing: "-0.02em", lineHeight: 1.15 }}>{row.text}</div>
+              </div>
+            );
+          })}
+        </div>
+      );
+    };
+    return <div style={{ position: "absolute", left: 50, right: 50, top: it.y, display: "flex", gap: 24 }}>{col("l")}{col("r")}</div>;
+  }
+  if (it.k === "quiz") {
+    const done = it.items.filter((q) => t > r(q.at) + 0.3).length;
+    const sa = it.scoreAt ? r(it.scoreAt) : 999;
+    const sc = useSpr(sa, { damping: 10, stiffness: 170 });
+    return (
+      <div style={{ position: "absolute", left: 90, right: 90, top: it.y }}>
+        <Card style={{ padding: "34px 40px" }}>
+          {it.items.map((q, i) => {
+            const a = r(q.at);
+            const p = prog(t, a, a + 0.35);
+            const ck = useSpr(a + 0.25, { damping: 10, stiffness: 220 });
+            return (
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 24, padding: "18px 0", borderBottom: i < it.items.length - 1 ? `1.5px solid ${B.line}` : undefined, opacity: 0.35 + 0.65 * p }}>
+                <div style={{ width: 62, height: 62, borderRadius: 14, flexShrink: 0, border: `3px solid ${t > a ? B.red : B.line}`, background: t > a + 0.25 ? B.red : "transparent", display: "grid", placeItems: "center" }}>
+                  <div style={{ transform: `scale(${ck})` }}><Check s={38} c="#fff" /></div>
+                </div>
+                <div style={{ fontSize: 40, fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1.15 }}>{q.text}</div>
+              </div>
+            );
+          })}
+        </Card>
+        <div style={{ display: "flex", justifyContent: "center", marginTop: 30 }}>
+          <div style={{ background: t > sa ? B.red : "rgba(255,255,255,0.1)", border: "1.5px solid rgba(255,156,170,0.5)", borderRadius: 999, padding: "16px 40px", fontFamily: F, fontSize: 44, fontWeight: 650, color: "#fff", transform: `scale(${t > sa ? 1 + 0.15 * (1 - sc) + 0.0 : 1})`, boxShadow: t > sa ? "0 0 60px rgba(211,9,50,0.6)" : undefined }}>{done} / {it.items.length} YES</div>
+        </div>
+      </div>
+    );
+  }
+  if (it.k === "tiles")
+    return (
+      <div style={{ position: "absolute", left: 70, right: 70, top: it.y, display: "flex", flexDirection: "column", gap: 22 }}>
+        {it.tiles.map((tl, i) => {
+          const a = r(tl.at);
+          const sp = useSpr(a, { damping: 13, stiffness: 180 });
+          return (
+            <div key={i} style={{ display: "flex", alignItems: "center", gap: 30, padding: "22px 36px", borderRadius: 28, background: "linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03))", border: "1.5px solid rgba(255,255,255,0.16)", opacity: Math.min(1, sp * 2), transform: `translateX(${(1 - sp) * (i % 2 ? 200 : -200)}px)` }}>
+              <div style={{ fontFamily: F, fontSize: 104, fontWeight: 600, letterSpacing: "-0.05em", minWidth: 200, textAlign: "center", ...hlStyle }}>{tl.big}</div>
+              <div style={{ fontFamily: F, fontSize: 46, fontWeight: 550, color: "#fff", letterSpacing: "-0.02em", lineHeight: 1.1 }}>{tl.label}</div>
+            </div>
+          );
+        })}
+      </div>
+    );
   if (it.k === "big") {
     const s = useSpr(r(it.at), { damping: 12, stiffness: 170 });
     return (
@@ -274,8 +494,8 @@ const ItemView: React.FC<{ it: Item; r: (a: At) => number }> = ({ it, r }) => {
 const StdScene: React.FC<{ sc: Extract<SceneSpec, { k: "std" }>; r: (a: At) => number; start: number }> = ({ sc, r, start }) => (
   <AbsoluteFill>
     <Top>
-      {sc.eyebrow && <><Eyebrow at={start}>{sc.eyebrow}</Eyebrow><Gap /></>}
-      <KHead at={start + 0.05} size={sc.headSize ?? 100} words={sc.head} />
+      {sc.eyebrow && <><Eyebrow at={start === 0 ? -2 : start}>{sc.eyebrow}</Eyebrow><Gap /></>}
+      <KHead at={start === 0 ? -2 : start + 0.05} size={sc.headSize ?? 100} words={sc.head} />
       {sc.head2 && <KHead at={r(sc.head2.at)} size={sc.headSize ?? 100} words={sc.head2.words} />}
     </Top>
     {sc.items.map((it, i) => <ItemView key={i} it={it} r={r} />)}
@@ -306,6 +526,10 @@ export const buildReel = (spec: ReelSpec) => {
         if (it.k === "nodes") it.nodes.forEach((x) => pops.push(r(x.at)));
         if (it.k === "steps") it.steps.forEach((x) => pops.push(r(x.at)));
         if (it.k === "list") it.items.forEach((x) => pops.push(r(x.at)));
+        if (it.k === "strikes" || it.k === "quiz" || it.k === "chat") (it.k === "chat" ? it.msgs : it.items).forEach((x) => pops.push(r(x.at)));
+        if (it.k === "tiles") it.tiles.forEach((x) => pops.push(r(x.at)));
+        if (it.k === "flip" || it.k === "year") booms.push(r(it.flipAt));
+        if (it.k === "split") it.right.rows.concat(it.left.rows).forEach((x) => pops.push(r(x.at)));
       }
       const C: React.FC = () => <StdScene sc={sc} r={r} start={start} />;
       return C;
@@ -320,13 +544,13 @@ export const buildReel = (spec: ReelSpec) => {
       const C: React.FC = () => <SceneZero at={start} zeroAt={r(sc.zeroAt)} noteAt={r(sc.noteAt)} title={sc.title} />;
       return C;
     }
-    const url = r("luminoscorp.com,");
-    const wa = R("WhatsApp.", start);
+    const url = r(sc.url ?? "luminoscorp.com,");
+    const wa = R(sc.wa ?? "WhatsApp.", start);
     const C: React.FC = () => <SceneCTA at={start} urlAt={url + 0.1} waAt={wa} line={sc.line} />;
     return C;
   });
   const cuts = starts.map((s, i) => (i === 0 ? 0 : s - 0.08));
-  const def: ReelDef = { dur, vo: `r6/${spec.id}.mp3`, timing: T, cuts, scenes: comps, danger, pops: pops.filter((p) => p > 0.2), booms };
+  const def: ReelDef = { dur, vo: `r6/${spec.id}.mp3`, timing: T, cuts, scenes: comps, danger, pops: pops.filter((p) => p > 0.2), booms, freeze: spec.freeze };
   const Comp: React.FC = () => <ReelShell def={def} />;
   return { Comp, dur, starts };
 };

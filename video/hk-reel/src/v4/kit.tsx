@@ -4,7 +4,7 @@ import { CHUNKS } from "../data";
 import { B, EASE_IO, FreezeCtx, F, LogoLockup, prog, useT } from "./brand";
 
 /** Continuous vertical camera: a scene enters from below as the previous one leaves upward, same curve. */
-export const Scene: React.FC<{ from: number; to: number; children: React.ReactNode; first?: boolean; last?: boolean }> = ({ from, to, children, first, last }) => {
+export const Scene: React.FC<{ from: number; to: number; children: React.ReactNode; first?: boolean; last?: boolean; freeze?: number | null }> = ({ from, to, children, first, last, freeze }) => {
   const { t } = useT();
   const H = 0.28;
   if (t < from - H || t > to + H) return null;
@@ -14,7 +14,7 @@ export const Scene: React.FC<{ from: number; to: number; children: React.ReactNo
   const v = Math.abs(Math.sin(pin * Math.PI)) + Math.abs(Math.sin(pout * Math.PI));
   return (
     <AbsoluteFill style={{ transform: `translateY(${y}px)`, opacity: Math.min(pin * 1.6, 1) * (1 - pout * pout) }}>
-      {first ? <FreezeCtx.Provider value={to - 0.3}>{children}</FreezeCtx.Provider> : children}
+      {first && freeze !== null ? <FreezeCtx.Provider value={freeze ?? to - 0.3}>{children}</FreezeCtx.Provider> : children}
     </AbsoluteFill>
   );
 };

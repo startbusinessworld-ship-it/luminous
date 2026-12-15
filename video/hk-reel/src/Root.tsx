@@ -16,10 +16,13 @@ import { REELS7 } from "./v7/reels";
 import { TalkReel, talkDuration } from "./v7/talk";
 const BUILT6 = REELS6.map((s) => ({ id: s.id, ...buildReel(s) }));
 import { REELS8 } from "./v8/reels";
+import { REELS9 } from "./v9/reels";
+const BUILT9 = REELS9.map((s) => ({ id: s.id, ...buildReel(s) }));
 const BUILT8 = REELS8.map((s) => ({ id: s.id, ...buildReel(s) }));
 
 export const RemotionRoot: React.FC = () => (
   <>
+    {BUILT9.map((b) => <Composition key={b.id} id={"R9-" + b.id} component={b.Comp} durationInFrames={Math.round(b.dur * FPS)} fps={FPS} width={1080} height={1920} />)}
     {BUILT8.map((b) => <Composition key={b.id} id={"R8-" + b.id} component={b.Comp} durationInFrames={Math.round(b.dur * FPS)} fps={FPS} width={1080} height={1920} />)}
     {REELS7.map((d) => <Composition key={d.id} id={"R7-" + d.id} component={() => <TalkReel d={d} />} durationInFrames={Math.round(talkDuration(d) * FPS)} fps={FPS} width={1080} height={1920} />)}
     <Composition id="R5Stripe" component={Reel2} durationInFrames={Math.round(REEL2_S * FPS)} fps={FPS} width={1080} height={1920} />
