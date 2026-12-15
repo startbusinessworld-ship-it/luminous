@@ -27,9 +27,13 @@ export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as 
 export const EASE = Easing.bezier(0.22, 1, 0.36, 1); // expo-out feel
 export const EASE_IO = Easing.bezier(0.65, 0, 0.35, 1);
 
+/** While t < freeze, children see time = freeze (used to show the first scene fully built from frame 0). */
+export const FreezeCtx = React.createContext<number | null>(null);
 export const useT = () => {
-  const frame = useCurrentFrame();
+  const raw = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const fz = React.useContext(FreezeCtx);
+  const frame = fz !== null && raw < Math.round(fz * fps) ? Math.round(fz * fps) : raw;
   return { frame, fps, t: frame / fps };
 };
 /** 0..1 progress between two times, eased. */

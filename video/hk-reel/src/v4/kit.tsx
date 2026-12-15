@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, interpolate, Sequence, staticFile } from "remotion";
 import { CHUNKS } from "../data";
-import { B, EASE_IO, F, LogoLockup, prog, useT } from "./brand";
+import { B, EASE_IO, FreezeCtx, F, LogoLockup, prog, useT } from "./brand";
 
 /** Continuous vertical camera: a scene enters from below as the previous one leaves upward, same curve. */
 export const Scene: React.FC<{ from: number; to: number; children: React.ReactNode; first?: boolean; last?: boolean }> = ({ from, to, children, first, last }) => {
@@ -14,14 +14,14 @@ export const Scene: React.FC<{ from: number; to: number; children: React.ReactNo
   const v = Math.abs(Math.sin(pin * Math.PI)) + Math.abs(Math.sin(pout * Math.PI));
   return (
     <AbsoluteFill style={{ transform: `translateY(${y}px)`, opacity: Math.min(pin * 1.6, 1) * (1 - pout * pout) }}>
-      {children}
+      {first ? <FreezeCtx.Provider value={to - 0.3}>{children}</FreezeCtx.Provider> : children}
     </AbsoluteFill>
   );
 };
 
 export const Logo: React.FC = () => (
-  <div style={{ position: "absolute", top: 84, left: 52 }}>
-    <LogoLockup h={100} />
+  <div style={{ position: "absolute", top: 240, left: 110 }}>
+    <LogoLockup h={84} />
   </div>
 );
 
