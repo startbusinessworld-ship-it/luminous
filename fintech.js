@@ -76,3 +76,13 @@ projectForm.addEventListener('submit',event=>{event.preventDefault();if(!project
   }, {rootMargin:'320px 0px'});
   sections.forEach(section => observer.observe(section));
 })();
+
+// Give the plan buttons space when the pricing cards come into view.
+(() => {
+  const plans = document.querySelector('#pricing .pricing-grid');
+  if (!plans || !('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver(([entry]) => {
+    document.body.classList.toggle('viewing-plans', entry.isIntersecting);
+  });
+  observer.observe(plans);
+})();

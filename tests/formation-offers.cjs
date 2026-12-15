@@ -66,7 +66,6 @@ test('renewal never starts a Stripe session or forwards application details',asy
 test('the two-year plan compares the total with twice the one-year price',()=>{
   const oneYear = 1490, twoYears = 2490;
   const reference = oneYear * 2, savings = reference - twoYears;
-  const percent = (100 * savings / reference).toFixed(1);
   const amounts = html => html.replace(/<[^>]*>/g,' ').replace(/(\d)[,.\s](?=\d{3})/g,'$1').match(/\d{3,}/g).map(Number);
   for (const path of ['index.html','fr.html','es.html','zh.html','pricing.html','fr/pricing.html','es/pricing.html','zh/pricing.html','formation.html']) {
     const html = read(path);
@@ -86,12 +85,19 @@ test('the two-year plan compares the total with twice the one-year price',()=>{
     assert.deepEqual(amounts(note),[oneYear],path);
     const next=plans.slice(comparison.index+comparison[0].length);
     assert.equal(amounts(next)[0],twoYears,path);
-    if (path !== 'formation.html') {
-      const badge=base.match(/class="(?:badge|pill duration-label)">([^<]+)/)[1];
-      assert.equal(badge.replace(',','.').match(/[\d.]+/)[0],percent,path);
-      assert.match(badge,/%/,path);
+    const lang=html.match(/<html lang="([^"]+)"/)[1];
+    const label=({en:'Best choice', fr:'Meilleur choix', es:'Mejor opción', zh:'最佳选择'})[lang];
+    const options=path==='formation.html' ? plans.match(/<label\b[\s\S]*?<\/label>/g) : plans.match(/<article\b[\s\S]*?<\/article>/g);
+    assert.equal(options.length,2,path);
+    assert.doesNotMatch(options[0],/best-choice|primary-price/,path);
+    assert.equal(options[1].match(/<span class="[^"]*best-choice">([^<]+)<\/span>/)[1],label,path);
+    assert.doesNotMatch(plans.replace(/<[^>]+>/g,' '),/\d\s*%/,path);
+    if (plans.includes('pricing-grid')) {
+      assert.match(options[0],/class="button outline"/);
+      assert.match(options[1],/class="price-card primary-price"/);
+      assert.match(options[1],/class="button" href="\/start\?service=formation&amp;plan=formation-2/);
     }
-    assert(html.includes('href="/plan-rates.css?v=two-year-total"'),path);
+    assert(html.includes('href="/plan-rates.css?v=best-choice"'),path);
   }
 });
 

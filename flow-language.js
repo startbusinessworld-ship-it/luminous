@@ -45,6 +45,7 @@ Choose your plan|Choisissez votre formule|Elija su plan|选择您的方案
 Choose a duration|Choisissez une durée|Elija una duración|选择期限
 1 year|1 an|1 año|1 年
 2 years|2 ans|2 años|2 年
+Best choice|Meilleur choix|Mejor opción|最佳选择
 US$2,980|2 980 USD|2.980 USD|2,980 美元
 Save US$490|490 USD économisés|Ahorra 490 USD|节省 490 美元
 Compared with twice the one-year price (2 × US$1,490).|Économie calculée sur 2 × 1 490 USD, au tarif de la formule 1 an.|Comparación con el doble de la tarifa de 1 año (2 × 1.490 USD).|按一年方案价格的两倍计算（2 × 1,490 美元）。
