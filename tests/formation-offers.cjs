@@ -63,27 +63,35 @@ test('renewal never starts a Stripe session or forwards application details',asy
   }
 });
 
-test('only formation rates are compared, using the average cost per year',()=>{
+test('the two-year plan compares the total with twice the one-year price',()=>{
   const oneYear = 1490, twoYears = 2490;
-  const average = twoYears / 2, difference = oneYear - average;
-  const percent = (100 * difference / oneYear).toFixed(1);
+  const reference = oneYear * 2, savings = reference - twoYears;
+  const percent = (100 * savings / reference).toFixed(1);
   const amounts = html => html.replace(/<[^>]*>/g,' ').replace(/(\d)[,.\s](?=\d{3})/g,'$1').match(/\d{3,}/g).map(Number);
   for (const path of ['index.html','fr.html','es.html','zh.html','pricing.html','fr/pricing.html','es/pricing.html','zh/pricing.html','formation.html']) {
     const html = read(path);
     const plans = path === 'formation.html' ? html.match(/<fieldset><legend>Choose a duration[\s\S]*?<\/fieldset>/)[0]
       : html.match(/<section [^>]*id="pricing"[\s\S]*?<\/section>/)[0];
     for (const n of [1,2]) assert(plans.includes('formation-'+n),path);
-    const comparison=plans.match(/<div class="annual-comparison">.*?<\/span><\/div>/)[0];
-    const base=plans.replace(comparison,'');
+    const comparison=plans.match(/<span class="plan-discount"><s>([^<]+)<\/s><b>([^<]+)<\/b><\/span>/);
+    assert(comparison,path);
+    assert.deepEqual(amounts(comparison[1]),[reference],path);
+    assert.deepEqual(amounts(comparison[2]),[savings],path);
+    const base=plans.replace(comparison[0],'');
     assert.deepEqual([...new Set(amounts(base))],[oneYear,twoYears],path);
     assert.doesNotMatch(base,/<(?:s|del)\b|separate-price/i,path);
     assert.doesNotMatch(plans,/renewal|renouvellement|renovación|年审|续期/i,path);
-    assert.deepEqual(amounts(comparison),[oneYear,average,difference,2*difference],path);
-    assert.deepEqual(amounts(comparison.match(/<s [^>]*>[^<]*<\/s>/)[0]),[oneYear],path);
-    const badge=base.match(/class="(?:badge|pill duration-label|deal)">([^<]+)/)[1];
-    assert.equal(badge.replace(',','.').match(/[\d.]+/)[0],percent,path);
-    assert.match(badge,/%/,path);
-    assert(html.includes('href="/plan-rates.css"'),path);
+    const note = plans.match(/<span class="comparison-note">([^<]+)<\/span>/)[1];
+    assert.match(note,/2 ×/);
+    assert.deepEqual(amounts(note),[oneYear],path);
+    const next=plans.slice(comparison.index+comparison[0].length);
+    assert.equal(amounts(next)[0],twoYears,path);
+    if (path !== 'formation.html') {
+      const badge=base.match(/class="(?:badge|pill duration-label)">([^<]+)/)[1];
+      assert.equal(badge.replace(',','.').match(/[\d.]+/)[0],percent,path);
+      assert.match(badge,/%/,path);
+    }
+    assert(html.includes('href="/plan-rates.css?v=two-year-total"'),path);
   }
 });
 
