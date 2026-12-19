@@ -34,7 +34,7 @@ html=f"""<!doctype html><html><head><meta charset=utf-8><style>
 .t{{aspect-ratio:3/4;background-size:cover;background-position:center;position:relative}}.t svg{{position:absolute;top:14px;right:14px}}
 </style></head><body>
 <div class=bar><span>luminoscorp ✓</span><span>☰</span></div>
-<div class=head><div class=av><div>{LOGO}</div></div><div class=stats><div><b>—</b>posts</div><div><b>12.6K</b>followers</div><div><b>5</b>following</div></div></div>
+<div class=head><div class=av><div style="background:url(file:///mnt/project-files/instagram-profile/photo-de-profil.jpg) center/cover"></div></div><div class=stats><div><b>—</b>posts</div><div><b>12.6K</b>followers</div><div><b>5</b>following</div></div></div>
 <div class=bio>{bio}</div>
 <div class=btns><div>Follow</div><div class=wa>WhatsApp</div><div>Message</div></div>
 <div class=hls>{''.join(f'<div class=hl><img src="{P}/cover_{k}.png">{l}</div>' for k,l in hl)}</div>
