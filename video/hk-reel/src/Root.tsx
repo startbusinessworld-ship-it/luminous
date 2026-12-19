@@ -19,10 +19,18 @@ import { R8b } from "./v8/visa";
 import { R10, R10_S } from "./v10/reel";
 import { R11 } from "./v11/office";
 import { R12, R12_S } from "./v12/reel";
+import { MixReel, mixDuration } from "./v13/mix";
+import { X1 } from "./v13/x1";
+import { X2 } from "./v13/x2";
+import { X3 } from "./v13/x3";
+import { X4 } from "./v13/x4";
+import { X5 } from "./v13/x5";
+const MIX = [X1, X2, X3, X4, X5];
 const BUILT6 = REELS6.map((s) => ({ id: s.id, ...buildReel(s) }));
 
 export const RemotionRoot: React.FC = () => (
   <>
+    {MIX.map((d) => <Composition key={d.id} id={"X-" + d.id} component={() => <MixReel d={d} />} durationInFrames={Math.round(mixDuration(d) * FPS)} fps={FPS} width={1080} height={1920} />)}
     <Composition id="R12-tools" component={R12} durationInFrames={Math.round(R12_S * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="R11-gz-office" component={() => <TalkReel d={R11} />} durationInFrames={Math.round(talkDuration(R11) * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="R10-mehdi" component={R10} durationInFrames={Math.round(R10_S * FPS)} fps={FPS} width={1080} height={1920} />
