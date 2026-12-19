@@ -23,7 +23,7 @@ EXTRA = """
 .choice b{flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:#D91E43;font-size:40px}
 .next{font-size:32px;color:#C9D1DE;margin-top:70px;display:flex;align-items:center;gap:14px}
 .reply{position:absolute;left:84px;right:84px;bottom:300px;text-align:center;font-size:32px;color:#C9D1DE}
-.thumb{width:100%;height:560px;border-radius:30px;background-size:cover;background-position:center;margin-top:56px;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.thumb{flex:none;width:100%;height:560px;border-radius:30px;background-size:cover;background-position:center;margin-top:56px;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.45)}
 """
 def page(body, layers, transparent=False):
     bg = "html,body{background:transparent!important}" if transparent else ""
@@ -146,7 +146,83 @@ S["M15_reply-hk"] = slide(f'''<div class="eyebrow">Next step</div><div class="sp
 <p class="lead">We'll message you back and explain the steps for your project.</p>
 <div style="margin-top:64px"><div class="btn">Or WhatsApp us ↗</div></div><div class="spacer"></div>''', "Your turn")
 
+# ======================= LOT 2 =======================
+L2 = {}
+def vid2(name, src, cuts, cap, **kw):
+    vid(name, src, cuts, cap, **kw); L2[name] = True
+def ph2(name, *a, **kw):
+    S[name] = real_photo(*a, **kw); L2[name] = True
+def sl2(name, html):
+    S[name] = html; L2[name] = True
+vid2("L2_R01_kit-unboxing", "IMG_0470.MOV", [(0.0, 14.0)], ["Unboxing a", "company kit 📦"], y=1400)
+vid2("L2_R02_certificates", "IMG_0475.MOV", [(0.0, 14.0)], ["Certificate of Incorporation", "+ share certificate ✅"], y=1400)
+vid2("L2_R03_explained", "IMG_0475.MOV", [(20.0, 34.0)], ["Every document,", "explained 📑"], y=1400)
+vid2("L2_R04_every-page", "IMG_0476.MOV", [(0.0, 5.0)], ["Page by page 📄"], y=1420)
+vid2("L2_R05_open-box", "IMG_0472.MOV", [(0.0, 5.2)], ["Opening the box 👀"], y=1420)
+vid2("L2_R06_checking", "IMG_0471.MOV", [(0.0, 7.3)], ["Checking every page", "before it ships"], y=1380)
+vid2("L2_R07_approved", "IMG_0469.MOV", [(0.0, 3.4)], ["When the file", "comes back approved 😄"], y=1380)
+vid2("L2_R08_ask-anything", "IMG_0483.MOV", [(0.0, 15.0)], ["Ask us anything", "about Hong Kong 🇭🇰"], y=1400)
+vid2("L2_R09_hello", "IMG_0482.MOV", [(0.0, 4.6)], ["Hello from", "Guangzhou 👋"], y=1400)
+vid2("L2_R10_thats-us", "IMG_0486.MOV", [(34.3, 38.6)], ["That's what", "we do 🙌"], y=1400)
+vid2("L2_R12_lounge", QIWD, [(19.0, 25.0)], ["Our lounge,", "ready for visitors"], y=1330, vol=.6)
+vid2("L2_R13_visitors", "Portrait - 2026-05-09 - UYVO2423.MOV", [(0.0, 2.85)], ["Visitors from", "abroad 🌍"], y=1330)
+vid2("L2_R14_wall-hello", "IMG_0481.MOV", [(0.0, 2.85)], ["Come say hi 👋"], y=1420)
+ph2("L2_P01_staff-typing", "staff-typing.jpg", ["Afternoon focus 💻"], pos="center", y=1330)
+ph2("L2_P02_office-wide", "office-wide.jpg", ["Our Guangzhou office 🏢"], pos="center", loc="Guangzhou, China", y=1330)
+ph2("L2_P03_desk-front", "desk-front.jpg", ["Ready for", "your meeting ☕"], pos="center 30%", y=1330)
+ph2("L2_P04_kit-presented", "kit-presented.jpg", ["Your kit, presented", "in our office"], pos="center", y=1400)
+ph2("L2_P05_team-work", "team-work.jpg", ["Team at work 📂"], pos="center", y=1400)
+ph2("L2_P06_visitors-wall", "visitors-wall.jpg", ["Thanks for", "visiting us 🙏"], pos="center", y=1400)
+sl2("L2_M01_fly-q", myth(f'You need to fly to Hong Kong {HK} <span class="hl">to open your company.</span>', 0))
+sl2("L2_M02_fly-a", answer("myth", 'Formation is done <span class="hl">100% remotely.</span>', "You send your documents online and sign online. No flight needed."))
+sl2("L2_M03_euro-q", myth('A Hong Kong company can <span class="hl">invoice in euros.</span>', 0))
+sl2("L2_M04_euro-a", answer("fact", 'Euros, dollars, pounds: <span class="hl">your choice.</span>', "Invoice in the currency your client uses, with a compatible multi-currency business account."))
+sl2("L2_M05_obligations-q", myth('A Hong Kong company has <span class="hl">no yearly obligations.</span>', 0))
+sl2("L2_M06_obligations-a", answer("myth", 'There are a few, <span class="hl">every year.</span>', "Annual return, audited accounts, profits tax return and business registration renewal. Luminos handles the yearly filings."))
+sl2("L2_M07_peg", slide(f'''<div class="eyebrow">Did you know?</div><div class="spacer"></div>
+<h1 class="m">The Hong Kong dollar is <span class="hl">pegged to the US dollar.</span></h1>
+<p class="lead">Since 1983 it trades in a narrow band, around 7.8 HKD for 1 USD.</p><div class="spacer"></div>''', "Did you know"))
+sl2("L2_M08_free-port", slide(f'''<div class="eyebrow">Did you know?</div><div class="spacer"></div>
+<div class="big">Free port.</div><h1 class="m" style="margin-top:18px"><span class="hl">No customs duty</span> on most goods.</h1>
+<p class="lead">Hong Kong {HK} only taxes a few items like alcohol, tobacco and fuel.</p><div class="spacer"></div>''', "Did you know"))
+sl2("L2_M09_audit", slide(f'''<div class="eyebrow">Did you know?</div><div class="spacer"></div>
+<h1 class="m">Every Hong Kong company <span class="hl">is audited each year.</span></h1>
+<p class="lead">Clean accounts from day one make the audit simple. Keep every invoice.</p><div class="spacer"></div>''', "Did you know"))
+sl2("L2_M10_tip-clear", slide(f'''<div class="eyebrow">Quick tip</div><div class="spacer"></div>
+<h1 class="m">Banks like a business <span class="hl">they can understand.</span></h1>
+<p class="lead">Describe what you sell, who pays you and from which countries. Short and clear beats long and vague.</p><div class="spacer"></div>''', "Quick tip"))
+sl2("L2_M11_tip-invoices", slide(f'''<div class="eyebrow">Quick tip</div><div class="spacer"></div>
+<h1 class="m">Invoices and contracts <span class="hl">in your company's name.</span></h1>
+<p class="lead">Not in your personal name. That is what makes the company real for clients, banks and the auditor.</p><div class="spacer"></div>''', "Quick tip"))
+sl2("L2_M12_poll-sell", slide(f'''<div class="eyebrow">Quick question</div>
+<h1 class="s">What do <span class="hl">you sell?</span></h1>
+<div class="choices"><div class="choice"><b>1</b>Physical products</div><div class="choice"><b>2</b>Services</div><div class="choice"><b>3</b>Digital products</div><div class="choice"><b>4</b>Not started yet</div></div>''', "Your turn", reply="Reply with 1, 2, 3 or 4 👇"))
+sl2("L2_M13_poll-blocker", slide(f'''<div class="eyebrow">Quick question</div>
+<h1 class="s">What's stopping you <span class="hl">right now?</span></h1>
+<div class="choices"><div class="choice"><b>1</b>The bank account</div><div class="choice"><b>2</b>Taxes</div><div class="choice"><b>3</b>The paperwork</div><div class="choice"><b>4</b>Where to start</div></div>''', "Your turn", reply="Reply with 1, 2, 3 or 4 👇"))
+sl2("L2_M14_own-cert", slide(f'''<div class="eyebrow">Proof, not promises</div>
+<h1 class="s">Our own company is <span class="hl">registered in Hong Kong too.</span></h1>
+<div class="thumb" style="height:700px;background-position:center top;background-image:url(file://{MEDIA}/own-cert-crop.jpg)"></div>''', "Behind the scenes"))
+sl2("L2_M15_after", slide(f'''<div class="eyebrow">After incorporation</div>
+<h1 class="s">What happens <span class="hl">next.</span></h1>
+{rows([("Your company kit","Certificates, articles, company records."),("Business account support","We help you pick a provider and prepare the file."),("Yearly filings","Annual return and renewals, handled with you.")], "num")}''', "How it works"))
+sl2("L2_M16_china-visa", slide(f'''<div class="eyebrow">China {CN}</div><div class="spacer"></div>
+<h1 class="m">Visiting suppliers <span class="hl">in China?</span></h1>
+<p class="lead">Our Guangzhou team also helps with business visas and setting up in mainland China.</p><div class="spacer"></div>''', "China"))
+sl2("L2_M17_thanks", slide(f'''<div class="eyebrow">2026, thank you</div><div class="spacer"></div>
+<h1 class="m">Thank you to every client <span class="hl">who trusted us this year.</span></h1>
+<p class="lead">From Hong Kong {HK} and Guangzhou {CN}, the whole Luminos team.</p><div class="spacer"></div>''', "Year end"))
+sl2("L2_M18_happy-ny", slide(f'''<div class="spacer"></div><div class="big">Happy</div><div class="big"><span class="hl">2027</span></div>
+<p class="lead">Wishing you a year of new projects. See you on the other side 🎆</p><div class="spacer"></div>''', "New year"))
+sl2("L2_M19_goal", slide(f'''<div class="eyebrow">2027 goal</div><div class="spacer"></div>
+<h1 class="m">Your own company <span class="hl">this year?</span></h1>
+<p class="lead">Reply “HK” to this story. We'll explain the steps for your project.</p>
+<div style="margin-top:64px"><div class="btn">Or WhatsApp us ↗</div></div><div class="spacer"></div>''', "Your turn"))
+sl2("L2_M20_dm", slide(f'''<div class="eyebrow">Questions?</div><div class="spacer"></div>
+<h1 class="m">Send us a DM. <span class="hl">A real person replies.</span></h1>
+<p class="lead">Hong Kong company, bank account, China visa: ask anything.</p><div class="spacer"></div>''', "Your turn"))
+
 names = sorted(S)
 for n in names: open(os.path.join(OUT, n + ".html"), "w").write(S[n])
-json.dump({"pages": names, "videos": V}, open(os.path.join(ROOT, "manifest.json"), "w"), ensure_ascii=False, indent=1)
+json.dump({"pages": names, "videos": V, "lot2": sorted(L2)}, open(os.path.join(ROOT, "manifest.json"), "w"), ensure_ascii=False, indent=1)
 print(len(names), "pages,", len(V), "videos")

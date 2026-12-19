@@ -1,5 +1,44 @@
 {
  "pages": [
+  "L2_M01_fly-q",
+  "L2_M02_fly-a",
+  "L2_M03_euro-q",
+  "L2_M04_euro-a",
+  "L2_M05_obligations-q",
+  "L2_M06_obligations-a",
+  "L2_M07_peg",
+  "L2_M08_free-port",
+  "L2_M09_audit",
+  "L2_M10_tip-clear",
+  "L2_M11_tip-invoices",
+  "L2_M12_poll-sell",
+  "L2_M13_poll-blocker",
+  "L2_M14_own-cert",
+  "L2_M15_after",
+  "L2_M16_china-visa",
+  "L2_M17_thanks",
+  "L2_M18_happy-ny",
+  "L2_M19_goal",
+  "L2_M20_dm",
+  "L2_P01_staff-typing",
+  "L2_P02_office-wide",
+  "L2_P03_desk-front",
+  "L2_P04_kit-presented",
+  "L2_P05_team-work",
+  "L2_P06_visitors-wall",
+  "L2_R01_kit-unboxing",
+  "L2_R02_certificates",
+  "L2_R03_explained",
+  "L2_R04_every-page",
+  "L2_R05_open-box",
+  "L2_R06_checking",
+  "L2_R07_approved",
+  "L2_R08_ask-anything",
+  "L2_R09_hello",
+  "L2_R10_thats-us",
+  "L2_R12_lounge",
+  "L2_R13_visitors",
+  "L2_R14_wall-hello",
   "M01_myth-live-q",
   "M02_myth-live-a",
   "M03_myth-tax-q",
@@ -218,6 +257,190 @@
    ],
    "fit": false,
    "vol": 1.0
+  },
+  "L2_R01_kit-unboxing": {
+   "src": "IMG_0470.MOV",
+   "cuts": [
+    [
+     0.0,
+     14.0
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
+  },
+  "L2_R02_certificates": {
+   "src": "IMG_0475.MOV",
+   "cuts": [
+    [
+     0.0,
+     14.0
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
+  },
+  "L2_R03_explained": {
+   "src": "IMG_0475.MOV",
+   "cuts": [
+    [
+     20.0,
+     34.0
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
+  },
+  "L2_R04_every-page": {
+   "src": "IMG_0476.MOV",
+   "cuts": [
+    [
+     0.0,
+     5.0
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
+  },
+  "L2_R05_open-box": {
+   "src": "IMG_0472.MOV",
+   "cuts": [
+    [
+     0.0,
+     5.2
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
+  },
+  "L2_R06_checking": {
+   "src": "IMG_0471.MOV",
+   "cuts": [
+    [
+     0.0,
+     7.3
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
+  },
+  "L2_R07_approved": {
+   "src": "IMG_0469.MOV",
+   "cuts": [
+    [
+     0.0,
+     3.4
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
+  },
+  "L2_R08_ask-anything": {
+   "src": "IMG_0483.MOV",
+   "cuts": [
+    [
+     0.0,
+     15.0
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
+  },
+  "L2_R09_hello": {
+   "src": "IMG_0482.MOV",
+   "cuts": [
+    [
+     0.0,
+     4.6
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
+  },
+  "L2_R10_thats-us": {
+   "src": "IMG_0486.MOV",
+   "cuts": [
+    [
+     34.3,
+     38.6
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
+  },
+  "L2_R12_lounge": {
+   "src": "Visite de bureaux - 2026-05-17 - QIWD6098.MP4",
+   "cuts": [
+    [
+     19.0,
+     25.0
+    ]
+   ],
+   "fit": false,
+   "vol": 0.6
+  },
+  "L2_R13_visitors": {
+   "src": "Portrait - 2026-05-09 - UYVO2423.MOV",
+   "cuts": [
+    [
+     0.0,
+     2.85
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
+  },
+  "L2_R14_wall-hello": {
+   "src": "IMG_0481.MOV",
+   "cuts": [
+    [
+     0.0,
+     2.85
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
   }
- }
+ },
+ "lot2": [
+  "L2_M01_fly-q",
+  "L2_M02_fly-a",
+  "L2_M03_euro-q",
+  "L2_M04_euro-a",
+  "L2_M05_obligations-q",
+  "L2_M06_obligations-a",
+  "L2_M07_peg",
+  "L2_M08_free-port",
+  "L2_M09_audit",
+  "L2_M10_tip-clear",
+  "L2_M11_tip-invoices",
+  "L2_M12_poll-sell",
+  "L2_M13_poll-blocker",
+  "L2_M14_own-cert",
+  "L2_M15_after",
+  "L2_M16_china-visa",
+  "L2_M17_thanks",
+  "L2_M18_happy-ny",
+  "L2_M19_goal",
+  "L2_M20_dm",
+  "L2_P01_staff-typing",
+  "L2_P02_office-wide",
+  "L2_P03_desk-front",
+  "L2_P04_kit-presented",
+  "L2_P05_team-work",
+  "L2_P06_visitors-wall",
+  "L2_R01_kit-unboxing",
+  "L2_R02_certificates",
+  "L2_R03_explained",
+  "L2_R04_every-page",
+  "L2_R05_open-box",
+  "L2_R06_checking",
+  "L2_R07_approved",
+  "L2_R08_ask-anything",
+  "L2_R09_hello",
+  "L2_R10_thats-us",
+  "L2_R12_lounge",
+  "L2_R13_visitors",
+  "L2_R14_wall-hello"
+ ]
 }
