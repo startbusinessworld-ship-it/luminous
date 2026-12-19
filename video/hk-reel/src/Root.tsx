@@ -17,10 +17,12 @@ import { TalkReel, talkDuration } from "./v7/talk";
 import { R8 } from "./v8/reel";
 import { R8b } from "./v8/visa";
 import { R10, R10_S } from "./v10/reel";
+import { R11 } from "./v11/office";
 const BUILT6 = REELS6.map((s) => ({ id: s.id, ...buildReel(s) }));
 
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="R11-gz-office" component={() => <TalkReel d={R11} />} durationInFrames={Math.round(talkDuration(R11) * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="R10-mehdi" component={R10} durationInFrames={Math.round(R10_S * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="R8-china-visa" component={() => <TalkReel d={R8b} />} durationInFrames={Math.round(talkDuration(R8b) * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="R8-china-tax" component={() => <TalkReel d={R8} />} durationInFrames={Math.round(talkDuration(R8) * FPS)} fps={FPS} width={1080} height={1920} />
