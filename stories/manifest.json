@@ -29,14 +29,14 @@
   "R12_team-message",
   "R13_ask-us",
   "R14_here-to-help",
-  "R15_selfie",
+  "R15_lets-talk",
   "R16_green-folder",
   "R17_hong-kong",
   "R18_hsbc",
   "R19_staff-desk",
   "R20_staff-smile",
   "R21_visitors-sign",
-  "R22_group-wall",
+  "R22_office-desk",
   "R23_calligraphy",
   "R24_certificate",
   "R25_office-sign",
@@ -197,12 +197,12 @@
    "fit": false,
    "vol": 1.0
   },
-  "R15_selfie": {
-   "src": "IMG_0468.MOV",
+  "R15_lets-talk": {
+   "src": "IMG_0484.MOV",
    "cuts": [
     [
      0.0,
-     4.8
+     5.8
     ]
    ],
    "fit": false,

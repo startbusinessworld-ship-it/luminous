@@ -87,7 +87,7 @@ vid("R11_kit-box", "IMG_0478.MOV", [(0.0, 10.17)], ["Another company kit,", "rea
 vid("R12_team-message", "HRYD7514.MOV", [(0.0, 12.4)], ["A quick message", "from our team 👋"], y=1380, note=TAX)
 vid("R13_ask-us", "IMG_0480.MOV", [(0.0, 8.8)], ["Questions?", "Ask us, we reply 💬"], y=1380)
 vid("R14_here-to-help", "IMG_0485.MOV", [(0.0, 5.0)], ["We're here to help 🙌"], y=1400)
-vid("R15_selfie", "IMG_0468.MOV", [(0.0, 4.8)], ["Catching up", "at the office"], y=1380)
+vid("R15_lets-talk", "IMG_0484.MOV", [(0.0, 5.8)], ["Hong Kong company?", "Let's talk 💬"], y=1380)
 vid("R16_green-folder", "IMG_0477.MOV", [(0.0, 3.8)], ["Your documents,", "all in one folder 📂"], y=1380, note=TAX)
 
 # ================= REAL PHOTOS =================
@@ -96,7 +96,7 @@ S["R18_hsbc"] = real_photo("hsbc.jpg", ["Bank file day 🏦", "we help you prepa
 S["R19_staff-desk"] = real_photo("staff-desk.jpg", ["Files in progress 💻"], pos="center", y=1330)
 S["R20_staff-smile"] = real_photo("staff-smile.jpg", ["Say hi to the team 👋"], pos="center", y=1360)
 S["R21_visitors-sign"] = real_photo("visitors-sign.jpg", ["Visitors at our", "Guangzhou office 🤝"], pos="center", y=1340)
-S["R22_group-wall"] = real_photo("group-wall.jpg", ["Busy afternoon", "at the office"], fit=True, y=1450)
+S["R22_office-desk"] = real_photo("office-desk.jpg", ["Ready for", "today's files ☕"], pos="center", y=1330)
 S["R23_calligraphy"] = real_photo("calligraphy.jpg", ["財源廣進", "“May wealth flow in", "from every side” 🧧"], pos="center 30%", y=1180)
 S["R24_certificate"] = real_photo("certificate.jpg", ["This is what a", "Certificate of Incorporation", "looks like 📄"], pos="center", y=270, style="dark")
 S["R25_office-sign"] = real_photo("office-sign.jpg", ["Our door is open,", "come and visit"], pos="center", loc="Guangzhou, China", y=1300)
