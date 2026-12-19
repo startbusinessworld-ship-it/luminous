@@ -212,7 +212,7 @@ const SHook: React.FC = () => (
       <KHead at={aa("six", 1.5) - 0.15} size={170} align="center" words={["6", { w: "tools", hl: true }]} />
       <KHead at={aa("before", 2.5) - 0.1} size={76} align="center" words={["before", { w: "2027", hl: true }]} />
     </div>
-    <Hub at={0.5} cy={1090} pulseAt={aa("Hong", 4.5)} />
+    <Hub at={-1.5} cy={1090} pulseAt={aa("Hong", 4.5)} />
   </AbsoluteFill>
 );
 
@@ -511,7 +511,6 @@ const def: ReelDef = {
   scenes: [SHook, SAsleep, SMorning, SStripe, SAirwallex, SWise, SShopify, SMeta, SWix, SRecap, SLumi, SOne, SComment, SEnd],
   danger: [[aa("Stripe,", 10.5), C.stripe - 0.1]],
   pops: [
-    ...TOOLS.map((_, i) => 0.85 + i * 0.12),
     aa("customer", 8), aa("Stripe,", 10.5),
     aa("Stripe.", 16), aa("cards,", 17), aa("Apple", 18), aa("Google", 19),
     aa("Airwallex.", 22.5), aa("dollars,", 25.5), aa("euros,", 26.4), aa("pounds,", 27), aa("suppliers", 28),
