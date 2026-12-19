@@ -69,7 +69,7 @@ export const X5: MixDef = {
       { at: 7.3, until: 8.7, y: 1100, from: "bottom", node: <Pill size={42} icon={<Pin s={40} />}>Luminos office · Guangzhou <Flag h={34} /></Pill> },
     ] },
     { kind: "motion", from: 8.85, to: 15.3, C: SPay },
-    { kind: "video", clip: "x/bank_wall.mp4", from: 15.3, to: 20.2, beats: [
+    { kind: "video", clip: "x/wall_talk2b.mp4", from: 15.3, to: 20.2, beats: [
       { at: 15.76, until: 20.0, y: 900, from: "left", node: <Pill size={40} icon={<Flag h={34} />}>Company in mainland China</Pill> },
       { at: 17.36, until: 20.0, y: 1010, from: "right", node: <Pill size={40} icon={<Check s={36} />}>Business visa</Pill> },
       { at: 18.76, until: 20.0, y: 1120, from: "scale", boom: true, node: <Pill bg={B.red} color="#fff" glow size={42} icon={<Check s={38} c="#fff" />}>Our team handles it</Pill> },

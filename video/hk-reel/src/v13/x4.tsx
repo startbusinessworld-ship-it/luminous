@@ -73,7 +73,7 @@ export const X4: MixDef = {
   words: W4,
   hook: { eyebrow: "THE WHOLE JOURNEY", head: ["From", "1", { w: "WhatsApp", hl: true }, "to", "your", "Hong", "Kong", { w: "company", node: <HKFlag h={54} /> }], until: 4.85 },
   segs: [
-    { kind: "video", clip: "x/wall_talk2.mp4", from: 0, to: 5.0, zoom: [1.0, 1.06] },
+    { kind: "video", clip: "x/wall_present.mp4", from: 0, to: 5.0, zoom: [1.0, 1.06] },
     { kind: "motion", from: 5.0, to: 8.5, C: S1 },
     { kind: "motion", from: 8.5, to: 12.65, C: S2 },
     { kind: "video", clip: "x/desk_read.mp4", from: 12.65, to: 16.4, beats: [
@@ -81,7 +81,7 @@ export const X4: MixDef = {
       { at: 14.24, until: 16.2, y: 1080, from: "bottom", node: <Card style={{ width: 820, padding: "20px 30px", display: "flex", gap: 20, alignItems: "center" }}><Tile><HKFlag h={36} /></Tile><div><Small>NAME CHECK</Small><div style={{ fontSize: 38, fontWeight: 600, letterSpacing: "-0.02em", marginTop: 2 }}>YOUR BRAND LIMITED <span style={{ color: B.green }}>· available</span></div></div></Card> },
     ] },
     { kind: "motion", from: 16.4, to: 19.65, C: S4 },
-    { kind: "video", clip: "x/box_lift.mp4", from: 19.65, to: 22.6, beats: [
+    { kind: "video", clip: "x/box_talk.mp4", from: 19.65, to: 22.6, beats: [
       { at: 19.76, until: 22.4, y: 1000, from: "left", node: <Pill size={42} icon={<Num n="5" s={54} />}>Your company kit is ready</Pill> },
     ] },
     { kind: "motion", from: 22.6, to: 24.45, C: SHome },

@@ -94,12 +94,12 @@ export const X3: MixDef = {
     { kind: "motion", from: 3.95, to: 8.3, C: SNot },
     { kind: "motion", from: 8.3, to: 12.7, C: SQ },
     { kind: "motion", from: 12.7, to: 17.75, C: SFile },
-    { kind: "video", clip: "x/bank_wall.mp4", from: 17.75, to: 21.9, beats: [
+    { kind: "video", clip: "x/bank_wall2.mp4", from: 17.75, to: 21.9, beats: [
       { at: 17.84, until: 21.7, y: 960, from: "left", node: <Pill size={42} icon={<Tile s={52}><Check s={34} /></Tile>}>We help you prepare the file</Pill> },
       { at: 20.16, until: 21.7, y: 1090, from: "right", node: <Pill bg={B.red} color="#fff" glow size={42} icon={<BankIcon s={46} bg="rgba(255,255,255,0.18)" />}>Right bank or business account</Pill> },
     ] },
     { kind: "motion", from: 21.9, to: 26.35, C: SFinal },
-    { kind: "video", clip: "x/wall_thumb.mp4", from: 26.35, to: 29.0, beats: [
+    { kind: "video", clip: "x/wall_talk3.mp4", from: 26.35, to: 29.0, beats: [
       { at: 26.4, until: 28.85, y: 1060, from: "bottom", node: <Pill bg={B.red} color="#fff" glow size={42} icon={<ChatIcon s={42} />}>Message us on WhatsApp</Pill> },
     ] },
   ],
