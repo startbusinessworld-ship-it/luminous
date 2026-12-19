@@ -4,11 +4,19 @@
 .intake [hidden]{display:none!important}
 .intake .card.plan-step{padding:0;margin:0;background:white}
 .intake a.back{text-align:center;text-decoration:none}
-.intake .renew-price{font-size:30px;font-weight:650;margin:12px 0}
-.intake .renew-price small{font-size:13px}
+.intake .renew-price{font-size:20px;font-weight:650;margin:12px 0}
 .intake .services-panel h2{font-size:19px}
 .intake .service-grid h3{font-size:14px}
 .intake .service-grid p,.intake .office-note{font-size:14px}
 
-.duration-price{display:inline-flex;align-items:baseline;gap:6px;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
-.duration-price s{color:#68717c;font-size:.84em;font-weight:400}
+.plan-step label input[type=radio]{flex-shrink:0}
+
+@media(max-width:500px){
+  .intake .auth-header .nav-back{display:none}
+  .intake .service-grid{grid-template-columns:1fr;gap:16px}
+  .intake .service-grid>div{padding-left:46px;position:relative}
+  .intake .service-grid svg{position:absolute;top:1px;left:0}
+  .intake .service-grid h3{margin-top:0}
+  .intake .plan-step label{gap:7px;padding:12px 8px}
+}
+.intake [data-renew-contact] small{display:block;font-size:14px;color:#465569;margin-top:2px}

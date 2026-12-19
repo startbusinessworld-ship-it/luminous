@@ -1,5 +1,8 @@
 (() => {
   const key = 'luminos-project-v1';
+  const params = new URLSearchParams(location.search);
+  const selected = params.get('plan');
+  const chosen = ['formation-1','formation-2'].includes(selected) ? selected : null;
   let draft = {};
   try { draft = JSON.parse(sessionStorage.getItem(key)) || {}; } catch {}
   const saved = window.luminosProgress.read();
@@ -28,7 +31,7 @@
     forms.slice(0,2).forEach((form,index) => form.addEventListener('submit', async event => {
       event.preventDefault();
       if (!activity.value.trim()) { activity.value=''; show(0); activity.reportValidity(); return; }
-      draft = {activity:activity.value.trim(),email:email.value.trim(),reminder:reminder.checked};
+      draft = {activity:activity.value.trim(),email:email.value.trim(),reminder:reminder.checked, ...(chosen ? {plan:chosen} : {})};
       try { sessionStorage.setItem(key,JSON.stringify(draft)); } catch { document.getElementById('progress').textContent='Please allow session storage to continue.'; return; }
       if (index === 1 && !['localhost','127.0.0.1'].includes(location.hostname)) {
         const submit = form.querySelector('button'), back = form.querySelector('.back');
@@ -47,9 +50,10 @@
           submit.disabled = back.disabled = email.readOnly = false;
         }
       }
-      if(index===1 && new URLSearchParams(location.search).get('service')==='formation'){
+      if (index === 1 && params.get('service') === 'formation') {
         remember('formation');
-        location.assign(window.luminosChannel?.path('/formation') || '/formation');
+        const path = chosen ? '/formation?plan=' + chosen + '&lang=' + document.documentElement.lang : '/formation';
+        location.assign(window.luminosChannel?.path(path) || path);
         return;
       }
       show(index+1);
@@ -71,9 +75,12 @@
   const box = document.querySelector('.offer-box');
   if (!box) return;
   const duration = box.querySelector('fieldset');
-  if (draft.email && draft.activity) remember(duration ? 'formation' : 'renewal');
+  if (duration && draft.email && draft.activity) remember('formation');
   if (duration) {
     const books = document.getElementById('books');
+    const initial = chosen || draft.plan;
+    const requested = [...duration.querySelectorAll('input[name="duration"]')].find(el => el.value === initial);
+    if (requested) requested.checked = true;
     const addressStep = document.getElementById('address-step');
     const setStep = plan => {
       if (draft.email) remember(plan ? 'formation#plans' : 'formation');
@@ -114,8 +121,6 @@
     books.addEventListener('change', syncPlan);
     duration.addEventListener('change', syncPlan);
     if (location.hash === '#plans' && draft.office) {
-      const previous = [...duration.querySelectorAll('input')].find(input => input.value === draft.plan);
-      if (previous) previous.checked = true;
       books.checked = draft.accounting === true;
       document.getElementById('choose-plan').click();
     }
@@ -123,7 +128,12 @@
   }
   const buttons = [...box.querySelectorAll('button[data-plan]')], status = box.querySelector('[role=status]');
   buttons.forEach(button => button.onclick = async () => {
-    if (!draft.activity || !draft.email) { location.assign('/start'); return; }
+    if (button.dataset.plan === 'renewal') { location.assign('/renewal'); return; }
+    if (!draft.activity || !draft.email) {
+      const plan = button.dataset.plan;
+      location.assign(['formation-1','formation-2'].includes(plan) ? '/start?service=formation&plan=' + plan + '&lang=' + document.documentElement.lang : '/start');
+      return;
+    }
     if (duration) {
       draft.plan = button.dataset.plan;
       draft.accounting = document.getElementById('books').checked;

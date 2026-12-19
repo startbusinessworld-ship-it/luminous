@@ -1,0 +1,269 @@
+/* Each duration has its own row. The radio group drives the included
+   services, the checkout link and the duration step in the application. */
+.pricing-grid, .plans {
+  display: block;
+  max-width: 840px;
+}
+.pricing-grid { margin: 34px auto 20px }
+.pricing .section-intro { margin-top: 14px; max-width: none }
+.pricing .wrap { max-width: 840px }
+.plans { margin-block: 32px 38px; --red: var(--action) }
+.intro { border: 0; padding-bottom: 0 }
+.intro p:last-child { margin: 16px auto 0; max-width: 700px }
+fieldset.plan-bundle {
+  --accent: var(--red);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 28px 28px 24px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: white;
+  box-shadow: 0 14px 44px #1a24520c;
+  container-type: inline-size;
+}
+.plan-bundle legend, .plan-bundle .bundle-radio {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.plan-bundle label.bundle-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  justify-items: end;
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  gap: 4px 10px;
+  padding: 16px 24px;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 14px;
+  border: 1px solid #cbd2dc;
+  box-shadow: none;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.plan-bundle label[for="plan-2"] {
+  margin-top: 24px;
+  padding-top: 24px;
+}
+.bundle-radio:checked + .bundle-option {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: #fff5f6;
+}
+.plans .bundle-radio:checked + .bundle-option { background: #fff6ef }
+.bundle-radio:focus-visible + .bundle-option { outline: 3px solid #4167cb; outline-offset: 3px }
+.bundle-option:hover { border-color: var(--accent) }
+.bundle-name {
+  grid-row: 1 / 3;
+  grid-column: 1;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+.bundle-name::before {
+  content: "";
+  width: .82em;
+  height: .82em;
+  box-sizing: border-box;
+  border: 1.5px solid #9ca8ba;
+  background: white;
+  border-radius: 50%;
+}
+.bundle-radio:checked + .bundle-option .bundle-name::before {
+  border-color: var(--accent);
+  background: radial-gradient(circle, var(--accent) 46%, white 49%);
+}
+.bundle-option .best-choice {
+  position: absolute;
+  top: 0;
+  right: 14px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  color: white;
+  background: var(--accent);
+  border-radius: 100px;
+  line-height: 1.2;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.plans .best-choice { background: var(--navy) }
+.best-choice::before {
+  content: "";
+  width: 1em;
+  height: 1em;
+  background: #ffe098;
+  clip-path: polygon(50% 0,64% 33%,100% 36%,73% 60%,81% 97%,50% 78%,19% 97%,27% 60%,0 36%,36% 33%);
+}
+.plan-discount {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  line-height: 1.25;
+}
+.plan-discount s, .base-rate {
+  color: #596376;
+  font-weight: 550;
+  font-size: 17px;
+  white-space: nowrap;
+  text-decoration-thickness: .1em;
+}
+.base-rate { font-size: 14px }
+.plan-discount b {
+  color: #10613e;
+  background: #dcf5e6;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 5px 8px;
+  text-align: center;
+  text-wrap: balance;
+}
+.bundle-option .bundle-price {
+  font-weight: 700;
+  font-size: 36px;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+  line-height: 1.15;
+  margin: 0;
+}
+.bundle-price small { font-size: .43em; letter-spacing: 0; font-weight: 650 }
+.plan-bundle .comparison-note {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #515e72;
+  margin: 14px 0 0;
+  text-wrap: balance;
+}
+.bundle-details, .plan-bundle .compare { grid-column: 1 / -1 }
+.bundle-panel { display: none }
+#plan-1:checked ~ .bundle-details [data-years="1"],
+#plan-2:checked ~ .bundle-details [data-years="2"] { display: block }
+.bundle-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 18px;
+  min-height: 54px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  box-shadow: 0 6px 16px #b8143517;
+}
+.bundle-cta span { font-size: 1.24em }
+.bundle-cta:hover { color: #fff; background: var(--red-hover,#a22c17) }
+.plans .bundle-cta { border-radius: 32px }
+.bundle-panel p {
+  margin: 16px auto 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  text-align: center;
+  max-width: 640px;
+  text-wrap: balance;
+}
+.bundle-panel ul {
+  margin: 25px 0 0;
+  padding: 22px 0 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 12px 24px;
+  list-style: none;
+}
+.bundle-panel li {
+  display: flex;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.bundle-panel li::before { content: "✓"; color: var(--accent); font-weight: 700 }
+.plan-step fieldset.plan-bundle { padding: 0; box-shadow: none; border: none; margin-bottom: 20px }
+#plan-step .card-body { padding-inline: clamp(12px,4vw,26px) }
+
+@container (max-width: 570px) {
+  .plan-bundle label.bundle-option { padding: 13px 15px; gap: 4px 8px }
+  .plan-bundle label[for="plan-2"] { padding-top: 20px; margin-top: 21px }
+  .bundle-option .best-choice { right: 8px; font-size: 12px; padding: 6px 10px; gap: 5px }
+  .bundle-name { font-size: 21px; gap: 7px }
+  .bundle-option .bundle-price { font-size: clamp(25px, 8cqw, 32px) }
+  .base-rate { font-size: 13px }
+  .plan-discount { gap: 5px }
+  .plan-discount s { font-size: 14px }
+  .plan-discount b { font-size: 12px; padding: 4px 6px }
+  .bundle-panel ul { grid-template-columns: 1fr; gap: 10px }
+  .bundle-panel p { font-size: 14px }
+}
+@container (max-width: 405px) {
+  .plan-bundle label.bundle-option { padding-inline: 12px }
+  .bundle-name { font-size: 19px }
+  .plan-discount s { font-size: 13px }
+  .plan-discount b { font-size: 11px; padding: 4px 6px }
+  .bundle-price small { font-size: 12px }
+  .plan-bundle .comparison-note { font-size: 12px }
+}
+@container (max-width: 325px) {
+  .plan-discount { grid-column: 1 / -1; grid-row: 1 }
+  .bundle-option[for="plan-2"] .bundle-name { grid-row: 2 }
+}
+@media(max-width: 650px) {
+  .pricing .wrap { width: calc(100% - 28px) }
+  .pricing-grid { margin: 24px 0 18px }
+  .pricing .section-intro { line-height: 1.5 }
+  .pricing { padding-block: 38px }
+  .plans { margin: 22px auto }
+  .intro { padding-top: 24px }
+  fieldset.plan-bundle { padding: 14px 12px 16px; border-radius: 16px }
+  .bundle-cta { margin-top: 14px; min-height: 49px }
+  .bundle-panel ul { margin-top: 18px; padding-top: 16px }
+  .plan-bundle .compare { min-height: 30px; font-size: 13px }
+}
+@media(max-width: 390px) {
+  .site-header { padding-inline: 12px; gap: 6px; flex-wrap: nowrap }
+  .site-header .logo { gap: 4px }
+  .site-header .logo svg { width: 27px }
+  .site-header .logo > span { font-size: 21px }
+  .site-header .nav-actions { gap: 7px }
+  .site-header .account-cta { padding-inline: 8px; font-size: 12px }
+}
+.viewing-plans .floating-start:not(:focus) { visibility: hidden }
+@media (max-width: 1380px) {
+  .viewing-plans .floating-contact:not(:focus) { visibility: hidden }
+}
+.choice .btn.dark {
+  background: white;
+  color: var(--navy);
+  box-shadow: inset 0 0 0 1px #969cb5;
+}
+.choice .btn.dark:hover { background: #eef0fa }
+@media (forced-colors: active) {
+  .bundle-radio:checked + .bundle-option .bundle-name::before { border: 6px solid Highlight }
+}

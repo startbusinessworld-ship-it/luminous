@@ -1,22 +1,17 @@
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
-
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { type } = req.body; // 'creation' or 'renewal'
+  const { type } = req.body || {};
+  if (type === 'renewal') return res.status(200).json({url:require('./renewal-contact')(req.body.lang)});
+  if (type !== 'creation') return res.status(400).json({error:'Invalid product type'});
 
   const products = {
     creation: {
       name: 'Création de société à Hong Kong',
       description: 'Enregistrement officiel, statuts, adresse légale 1 an, ouverture compte bancaire, dashboard client',
       amount: 149000, // $1,490.00 in cents
-    },
-    renewal: {
-      name: 'Renouvellement annuel — Hong Kong Ltd.',
-      description: 'Déclaration annuelle, renouvellement licence commerciale, adresse légale, conformité',
-      amount: 99000, // $990.00 in cents
     },
   };
 
@@ -26,6 +21,7 @@ export default async function handler(req, res) {
   }
 
   try {
+    const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
       line_items: [

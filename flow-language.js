@@ -29,6 +29,9 @@ Back|Retour|Volver|返回
 How can we help?|Quel est votre projet ?|¿Cómo podemos ayudarle?|您需要哪项服务？
 Choose your project to see what’s included.|Choisissez votre projet pour découvrir les prestations.|Elija su proyecto para ver qué incluye.|请选择项目以查看所含服务。
 Create a company|Créer une société|Crear una sociedad|成立公司
+Renewal price on request|Tarif sur demande|Precio a solicitud|联系询价
+Ask for the renewal price on WhatsApp|Demander le tarif du renouvellement sur WhatsApp|Consultar el precio de la renovación por WhatsApp|通过 WhatsApp 咨询年审费用
+Renew via WhatsApp|Renouveler sur WhatsApp|Renovar por WhatsApp|通过 WhatsApp 办理年审
 Renew my company|Renouveler ma société|Renovar mi sociedad|公司年审
 Hong Kong company formation|Création de société à Hong Kong|Constitución de sociedad en Hong Kong|成立香港公司
 Choose your registered address|Choisissez votre siège social|Elija su domicilio social|选择公司注册地址
@@ -42,13 +45,20 @@ Choose your plan|Choisissez votre formule|Elija su plan|选择您的方案
 Choose a duration|Choisissez une durée|Elija una duración|选择期限
 1 year|1 an|1 año|1 年
 2 years|2 ans|2 años|2 年
-Save $490|Économisez 490 $|Ahorre 490 $|立省 490 美元
+Standard price|Prix standard|Precio estándar|标准价
+1,490|1 490|1.490|1,490
+2,490|2 490|2.490|2,490
+USD|USD|USD|美元
+Best choice|Meilleur choix|Mejor opción|最佳选择
+US$2,980|2 980 USD|2.980 USD|2,980 美元
+Save US$490|490 USD économisés|Ahorra 490 USD|节省 490 美元
+Savings based on 2 × US$1,490.|Économie calculée sur la base de 2 × 1 490 USD.|Ahorro calculado sobre 2 × 1.490 USD.|优惠按 2 × 1,490 美元计算。
 What’s included?|Qu’est-ce qui est inclus ?|¿Qué incluye?|包含哪些服务？
 Luminos registered address for year one.|Siège social chez Luminos pour la première année.|Domicilio social en Luminos durante el primer año.|首年 Luminos 注册地址。
 Your Luminos registered address is renewed for year two.|Votre siège social chez Luminos est renouvelé pour la deuxième année.|Su domicilio social en Luminos se renueva para el segundo año.|第二年续用 Luminos 注册地址。
 Year 1 · Company formation|Année 1 · Création de la société|Año 1 · Constitución de la sociedad|第一年 · 公司成立
 Company registration, government incorporation fees, Business Registration, a company secretary and help applying for a business account.|Immatriculation, frais officiels de constitution, enregistrement commercial, secrétaire de société et aide à la demande de compte professionnel.|Inscripción de la sociedad, tasas oficiales de constitución, registro comercial, secretaría societaria y ayuda para solicitar una cuenta empresarial.|公司注册、政府注册费用、商业登记、公司秘书服务及商业账户申请协助。
-Year 2 · Annual renewal|Année 2 · Renouvellement annuel|Año 2 · Renovación anual|第二年 · 年度续期
+Year 2 · Annual services|Année 2 · Services inclus|Año 2 · Servicios incluidos|第二年 · 包含服务
 Annual return filing, government renewal fees, Business Registration renewal and a company secretary for the second year.|Dépôt de la déclaration annuelle, frais officiels de renouvellement, renouvellement de l’enregistrement commercial et secrétaire de société pour la deuxième année.|Presentación de la declaración anual, tasas oficiales de renovación, renovación del registro comercial y secretaría societaria durante el segundo año.|提交周年申报表、政府续期费用、续办商业登记及第二年公司秘书服务。
 Your company services, in one place|Vos services au même endroit|Los servicios de su empresa en un solo lugar|一站式公司服务
 Monthly accounting|Comptabilité mensuelle|Contabilidad mensual|月度会计服务
@@ -69,8 +79,8 @@ Your email could not be saved. Please try again.|Impossible d’enregistrer votr
 Please allow session storage to continue.|Autorisez le stockage de session pour continuer.|Permita el almacenamiento de sesión para continuar.|请启用会话存储以继续。
 Renew your Hong Kong company|Renouvelez votre société à Hong Kong|Renueve su sociedad en Hong Kong|办理香港公司年审
 Keep your existing company’s registration and records up to date. Luminos handles the annual filing and renews your registered address and company secretary for the year.|Gardez votre société à jour. Luminos dépose la déclaration annuelle et renouvelle votre domiciliation et votre secrétariat de société pour un an.|Mantenga sus registros al día. Luminos presenta la declaración anual y renueva el domicilio y el secretario de su sociedad por un año.|保持公司登记及记录有效。Luminos 负责递交周年申报表，并续办一年的注册地址和公司秘书服务。
-Renew for one year · USD 990 →|Renouveler pour un an · 990 USD →|Renovar por un año · 990 USD →|续期一年 · 990 美元 →
-What your USD 990 covers|Ce que couvrent vos 990 USD|Qué incluyen los 990 USD|990 美元包含的服务
+Ask for a quote on WhatsApp|Demander le tarif sur WhatsApp|Pedir precio por WhatsApp|通过 WhatsApp 询价
+What annual renewal includes|Ce que comprend le renouvellement annuel|Qué incluye la renovación anual|年度续期包含的服务
 Filing the annual return and covering government renewal fees.|Dépôt de la déclaration annuelle et frais officiels de renouvellement.|Presentación de la declaración anual y tasas oficiales de renovación.|递交周年申报表及政府续期费用。
 Renewing the Business Registration, registered address and company secretary.|Renouvellement du registre commercial, du siège et du secrétaire de société.|Renovación del registro comercial, el domicilio y el secretario societario.|续办商业登记、注册地址及公司秘书服务。
 Updating your company documents, with progress updates in your client portal.|Mise à jour des documents et suivi dans votre espace client.|Actualización de documentos y seguimiento en su portal de cliente.|更新公司文件，并在客户门户查看进度。

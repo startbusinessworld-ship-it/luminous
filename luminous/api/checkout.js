@@ -1,22 +1,17 @@
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
-
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { type } = req.body; // 'creation' or 'renewal'
+  const { type } = req.body || {};
+  if (type === 'renewal') return res.status(200).json({url:'https://wa.me/85266455426?text=Bonjour%20Luminos%2C%20quel%20est%20le%20tarif%20pour%20renouveler%20ma%20soci%C3%A9t%C3%A9%20%C3%A0%20Hong%20Kong%20et%20que%20comprend-il%20%3F'});
+  if (type !== 'creation') return res.status(400).json({error:'Invalid product type'});
 
   const products = {
     creation: {
       name: 'Création de société à Hong Kong',
       description: 'Enregistrement officiel, statuts, adresse légale 1 an, ouverture compte bancaire, dashboard client',
       amount: 149000, // $1,490.00 in cents
-    },
-    renewal: {
-      name: 'Renouvellement annuel — Hong Kong Ltd.',
-      description: 'Déclaration annuelle, renouvellement licence commerciale, adresse légale, conformité',
-      amount: 99000, // $990.00 in cents
     },
   };
 
@@ -26,6 +21,7 @@ export default async function handler(req, res) {
   }
 
   try {
+    const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
       line_items: [

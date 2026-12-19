@@ -51,6 +51,26 @@
       "source": "/hong-kong-vs-singapour",
       "destination": "/articles/hong-kong-vs-singapour",
       "permanent": true
+    },
+    {
+      "source": "/services/hong-kong-company-formation",
+      "destination": "/pricing",
+      "permanent": false
+    },
+    {
+      "source": "/fr/services/hong-kong-company-formation",
+      "destination": "/fr/pricing",
+      "permanent": false
+    },
+    {
+      "source": "/es/services/hong-kong-company-formation",
+      "destination": "/es/pricing",
+      "permanent": false
+    },
+    {
+      "source": "/zh/services/hong-kong-company-formation",
+      "destination": "/zh/pricing",
+      "permanent": false
     }
   ]
 }
