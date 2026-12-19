@@ -1,0 +1,223 @@
+{
+ "pages": [
+  "M01_myth-live-q",
+  "M02_myth-live-a",
+  "M03_myth-tax-q",
+  "M04_myth-tax-a",
+  "M05_myth-name-q",
+  "M06_myth-name-a",
+  "M07_didyouknow-vat",
+  "M08_didyouknow-dividends",
+  "M09_didyouknow-minimum",
+  "M10_tip-separate",
+  "M11_tip-documents",
+  "M12_poll-clients",
+  "M13_this-week",
+  "M14_2027",
+  "M15_reply-hk",
+  "R01_office-door",
+  "R02_lounge",
+  "R03_wall-pan",
+  "R04_desk",
+  "R05_view",
+  "R06_wall-talk-1",
+  "R07_wall-talk-2",
+  "R08_client-visit",
+  "R09_statutory-book",
+  "R10_company-chop",
+  "R11_kit-box",
+  "R12_team-message",
+  "R13_ask-us",
+  "R14_here-to-help",
+  "R15_selfie",
+  "R16_green-folder",
+  "R17_hong-kong",
+  "R18_hsbc",
+  "R19_staff-desk",
+  "R20_staff-smile",
+  "R21_visitors-sign",
+  "R22_group-wall",
+  "R23_calligraphy",
+  "R24_certificate",
+  "R25_office-sign",
+  "R26_two-staff"
+ ],
+ "videos": {
+  "R01_office-door": {
+   "src": "Salle de réunion moderne et lumineuse - GROO9755.MP4",
+   "cuts": [
+    [
+     0.0,
+     6.5
+    ]
+   ],
+   "fit": false,
+   "vol": 0.6
+  },
+  "R02_lounge": {
+   "src": "Salle de réunion moderne et lumineuse - GROO9755.MP4",
+   "cuts": [
+    [
+     7.0,
+     12.0
+    ]
+   ],
+   "fit": false,
+   "vol": 0.6
+  },
+  "R03_wall-pan": {
+   "src": "Salle de réunion moderne et lumineuse - GROO9755.MP4",
+   "cuts": [
+    [
+     12.5,
+     22.5
+    ]
+   ],
+   "fit": false,
+   "vol": 0.6
+  },
+  "R04_desk": {
+   "src": "Salle de réunion moderne et lumineuse - GROO9755.MP4",
+   "cuts": [
+    [
+     24.0,
+     27.3
+    ]
+   ],
+   "fit": false,
+   "vol": 0.6
+  },
+  "R05_view": {
+   "src": "Salle de réunion moderne et lumineuse - GROO9755.MP4",
+   "cuts": [
+    [
+     28.1,
+     31.0
+    ]
+   ],
+   "fit": false,
+   "vol": 0.6
+  },
+  "R06_wall-talk-1": {
+   "src": "IMG_0486.MOV",
+   "cuts": [
+    [
+     0.0,
+     13.0
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
+  },
+  "R07_wall-talk-2": {
+   "src": "IMG_0486.MOV",
+   "cuts": [
+    [
+     15.0,
+     29.0
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
+  },
+  "R08_client-visit": {
+   "src": "Visite de bureaux - 2026-05-17 - QIWD6098.MP4",
+   "cuts": [
+    [
+     5.0,
+     19.0
+    ]
+   ],
+   "fit": false,
+   "vol": 0.6
+  },
+  "R09_statutory-book": {
+   "src": "Organisation des documents et gestion de la documentation - 2026-05-09 - SNHX8424.MP4",
+   "cuts": [
+    [
+     61.0,
+     73.0
+    ]
+   ],
+   "fit": true,
+   "vol": 0.5
+  },
+  "R10_company-chop": {
+   "src": "Organisation des documents et gestion de la documentation - 2026-05-09 - SNHX8424.MP4",
+   "cuts": [
+    [
+     80.0,
+     95.0
+    ]
+   ],
+   "fit": true,
+   "vol": 0.5
+  },
+  "R11_kit-box": {
+   "src": "IMG_0478.MOV",
+   "cuts": [
+    [
+     0.0,
+     10.17
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
+  },
+  "R12_team-message": {
+   "src": "HRYD7514.MOV",
+   "cuts": [
+    [
+     0.0,
+     12.4
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
+  },
+  "R13_ask-us": {
+   "src": "IMG_0480.MOV",
+   "cuts": [
+    [
+     0.0,
+     8.8
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
+  },
+  "R14_here-to-help": {
+   "src": "IMG_0485.MOV",
+   "cuts": [
+    [
+     0.0,
+     5.0
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
+  },
+  "R15_selfie": {
+   "src": "IMG_0468.MOV",
+   "cuts": [
+    [
+     0.0,
+     4.8
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
+  },
+  "R16_green-folder": {
+   "src": "IMG_0477.MOV",
+   "cuts": [
+    [
+     0.0,
+     3.8
+    ]
+   ],
+   "fit": false,
+   "vol": 1.0
+  }
+ }
+}
