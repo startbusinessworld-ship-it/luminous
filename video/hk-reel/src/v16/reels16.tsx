@@ -680,4 +680,112 @@ export const SPECS16: Omit<ReelSpec, "words">[] = [
   },
 ];
 
-export const REELS16: ReelSpec[] = SPECS16.map((s) => ({ ...s, freeze: null, words: WORDS16[s.id] ?? [] }));
+/* ---------- mix pass (user, Dec 20): real Luminos photos/videos in every reel ---------- */
+type P = [string, string]; // [pill text, word ref]
+const real = (from: string, src: string, head: (string | { w: string; hl: boolean })[], pills: P[], label?: string): SceneSpec => ({
+  k: "real", from, src, video: src.endsWith(".mp4"), head, label,
+  items: pills.map(([text, at], i) => ({ k: "pill", at, y: 900 + i * 125, text, icon: "check", size: 36 })),
+});
+const card = (from: string, src: string, head: (string | { w: string; hl: boolean })[], label: string, at: string, pill?: P): SceneSpec => ({
+  k: "std", from, head, items: [
+    { k: "media", at, y: 590, w: 780, h: 660, src, video: src.endsWith(".mp4"), label },
+    ...(pill ? [{ k: "pill" as const, at: pill[1], y: 1290, text: pill[0], icon: "check", size: 36 }] : []),
+  ],
+});
+const X = (n: string) => `x16/${n}`;
+const MIX: Record<string, Record<number, SceneSpec>> = {
+  "f13-new-year": {
+    2: card("Factories", X("yiwu.jpg"), ["Factories", h("close.")], "CHINA", "Factories", ["Restart after Feb 20", "restart"]),
+    3: real("Before", X("office_pan.mp4"), ["Before", "the", h("break.")], [["Confirm your orders", "confirm"], ["Pay your deposits", "pay"], ["Ship your goods", "shipped."]], "LUMINOS · GUANGZHOU"),
+  },
+  "f14-roles": {
+    2: card("You", X("young_desk.jpg"), ["You", "can", "be", h("both.")], "SHAREHOLDER + DIRECTOR", "You", ["Any nationality · 18+", "nationality,"]),
+    3: real("The", X("wall_present.mp4"), ["The", h("company"), h("secretary.")], [["Based in Hong Kong", "based"], ["That's us", "us."]], "LUMINOS TEAM"),
+  },
+  "f15-name": {
+    3: card("Three:", X("docs_hand.jpg"), ["Rule", h("three.")], "NAME CHECK", "Three:", ["We check before we file", "check"]),
+    4: real("Then", X("cert.jpg"), ["Your", "name,", h("everywhere.")], [["Certificate", "certificate,"], ["Invoices", "invoices"], ["Bank account", "bank"]], "YOUR CO. LIMITED"),
+  },
+  "f16-audit": {
+    3: real("It's", X("papers.mp4"), ["Not", "a", "problem.", h("A"), h("habit.")], [["Every invoice", "invoice"], ["Every bank statement", "statement"], ["From day one", "day"]], "YOUR RECORDS"),
+    4: card("Luminos", X("office_room.jpg"), ["Never", "miss", "a", h("deadline.")], "LUMINOS OFFICE", "Luminos", ["Reminders for each deadline", "reminds"]),
+  },
+  "f17-latam": {
+    2: card("A", X("team_desks.jpg"), ["Your", h("HK"), h("company.")], "LUMINOS TEAM", "A", ["One account · USD · CNY", "multi-currency"]),
+    3: real("You", X("hk_port.jpg"), ["Customs", "stays", h("local.")], [["Your local business or broker", "customs"]], "IMPORT"),
+  },
+  "f18-mainland": {
+    3: real("If", X("cn_tax_hall.mp4"), ["Selling", h("in"), h("China?")], [["Chinese customers", "customers,"], ["Staff in China", "hire"], ["Fapiao invoices", "fapiao,"]], "GUANGZHOU TAX OFFICE"),
+    4: card("Some", X("cn_licence.jpg"), [h("Both?"), "We", "set", "up", "both."], "MAINLAND BUSINESS LICENCE", "Some", ["Hong Kong + mainland China", "Luminos"]),
+  },
+  "f19-visa": {
+    1: card("Depending", X("airport.jpg"), ["Short", h("trip?")], "ARRIVING IN CHINA", "Depending", ["It may be visa-free", "visa-free."]),
+    3: real("Our", X("cn_visa.mp4"), ["Our", "team", "in", h("Guangzhou.")], [["Visa file prepared with you", "application."]], "LUMINOS · GUANGZHOU"),
+  },
+  "f20-outgrown": {
+    1: card("One:", X("docs_hand.jpg"), ["Sign", h("1.")], "COMPANY INVOICE", "One:", ["A client asked for a company invoice", "invoice."]),
+    3: real("Three:", X("team_desks.jpg"), ["Sign", h("3.")], [["Hire someone", "hire"], ["Sell products, not just time", "product,"]], "GROW"),
+  },
+  "f21-supplier": {
+    3: real("Hong-0.3", X("kit.jpg"), ["All", h("four"), h("\u2713")], [["Name · certificate · address · account", "four,"], ["Approved", "business."]], "YOUR COMPANY KIT"),
+  },
+  "f22-glossary": {
+    1: card("C.I.:", X("cert.jpg"), [h("CI")], "CERTIFICATE OF INCORPORATION", "C.I.:", ["Your company's birth certificate", "birth"]),
+    5: real("And", X("wall_talk3.mp4"), ["Company", h("secretary")], [["Keeps it all in order", "order."], ["That's Luminos", "Luminos."]], "LUMINOS TEAM"),
+  },
+  "f23-pov": {
+    1: card("Morning:", X("cert.jpg"), [h("Morning.")], "INBOX · 08:12", "Morning:", ["Certificate of incorporation", "certificate"]),
+    3: real("Afternoon:", X("hsbc.jpg"), [h("Afternoon.")], [["Bank application ready", "bank"]], "BANKING"),
+  },
+  "f24-pay-yourself": {
+    4: real("Keep", X("boss_desk.jpg"), ["Pay", "yourself", h("properly.")], [["Company money \u2260 personal money", "personal"], ["Paid on paper", "paper,"]], "LUMINOS OFFICE"),
+  },
+  "f25-not-hiding": {
+    2: real("Your", X("office_board.jpg"), ["Fully", h("transparent.")], [["Public register", "register,"], ["Real address", "address"], ["Audited accounts", "audited"]], "A REAL COMPANY"),
+    3: card("That's", X("reviews.jpg"), ["That's", "why", "they", h("trust"), h("it.")], "CLIENT REVIEWS", "That's", ["Banks · clients · platforms", "banks,"]),
+  },
+  "f26-renew": {
+    3: real("Luminos", X("wall_close.mp4"), ["We", "track", h("every"), h("date.")], [["Every renewal date tracked", "tracks"], ["Reminders well before", "reminds"]], "LUMINOS"),
+  },
+  "f27-private-label": {
+    2: real("Hong-0.3", X("wall_pan.mp4"), ["Your", h("HK"), h("company.")], [["Signs with the factory", "signs"], ["Sells everywhere", "sells"], ["One account", "account."]], "LUMINOS · OUR SERVICES"),
+  },
+  "f28-foshan": {
+    1: card("Foshan,", X("gz_night.jpg"), ["A", h("furniture"), h("hub.")], "NEXT TO GUANGZHOU", "Foshan,", ["One of the biggest in the world", "biggest"]),
+    3: real("Show", X("office_pan.mp4"), ["Show", "up", "as", "a", h("company.")], [["Proper invoices", "invoices,"], ["USD · CNY", "dollars"], ["Team nearby", "team"]], "LUMINOS · GUANGZHOU"),
+  },
+  "f29-shenzhen": {
+    3: real("A", X("wall_present2.mp4"), ["Buy", "like", "a", h("business.")], [["Contracts", "contracts,"], ["Invoices in your company's name", "invoices"], ["USD · CNY", "dollars"]], "LUMINOS TEAM"),
+  },
+  "f30-factories-back": {
+    3: real("Have", X("box_lift.mp4"), ["Be", h("ready.")], [["Your company", "company,"], ["Your account", "account"], ["Your deposits", "deposits"]], "YOUR COMPANY KIT"),
+  },
+  "f31-bank-platform": {
+    1: card("A", X("hsbc.jpg"), ["The", h("bank.")], "BANK", "A", ["Deposits · credit", "credit,"]),
+    4: real("Either", X("bank_wall.mp4"), ["A", h("clean"), h("application.")], [["Each provider decides", "decides"], ["We prepare your file", "prepare"]], "LUMINOS TEAM"),
+  },
+  "f32-partner": {
+    3: real("Stamp", X("advisor.jpg"), ["The", h("paperwork.")], [["Stamp duty on transfers", "Stamp"], ["Registers updated", "registers"], ["Handled by Luminos", "handle"]], "LUMINOS"),
+  },
+  "f33-numbers": {
+    5: real("And", X("hk_night.jpg"), ["A", h("free"), h("port.")], [["0 customs duty on most goods", "zero"], ["Built for international traders", "traders"]], "HONG KONG"),
+  },
+  "f34-habits": {
+    2: real("Your", X("desk_staff.jpg"), ["Everything", "gets", h("easier.")], [["Faster audit", "audit"], ["More bank trust", "bank"], ["Easy filings", "filings"]], "LUMINOS OFFICE"),
+  },
+  "f36-2028": {
+    1: real("Your", X("office_wide.mp4"), ["A", h("full"), h("year.")], [["A year of invoices", "invoices."], ["Clients pay in their currency", "currency."], ["Suppliers know your name", "suppliers"]], "ONE YEAR LATER"),
+  },
+};
+const INSERT: Record<string, { before: number; sc: SceneSpec }> = {
+  "f35-whatsapp": { before: 1, sc: real("Got", X("wall_talk2b.mp4"), ["Got", "another", h("one?")], [["Ask us on WhatsApp", "another"]], "LUMINOS TEAM") },
+};
+const mixed = (s: Omit<ReelSpec, "words">): Omit<ReelSpec, "words"> => {
+  const m = MIX[s.id] ?? {};
+  const scenes = s.scenes.map((sc, i) => m[i] ?? sc);
+  const ins = INSERT[s.id];
+  if (ins) scenes.splice(ins.before, 0, ins.sc);
+  return { ...s, scenes };
+};
+
+export const REELS16: ReelSpec[] = SPECS16.map(mixed).map((s) => ({ ...s, freeze: null, words: WORDS16[s.id] ?? [] }));

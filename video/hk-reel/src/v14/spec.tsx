@@ -4,7 +4,7 @@
  * at or after the scene start, "word+0.3" adds an offset, "word#2" = the 3rd occurrence after the scene start.
  */
 import React from "react";
-import { AbsoluteFill, interpolate } from "remotion";
+import { AbsoluteFill, Img, interpolate, OffthreadVideo, Sequence, staticFile } from "remotion";
 import { B, Card, Check, clamp, Cross, EASE, Eyebrow, F, Flag, HKFlag, KHead, prog, Small, Tok, useSpr, useT } from "./brand";
 import { Alert, Arrive, BankIcon, EUFlag, Gap, hlSpan, makeTiming, Pill, ReelDef, ReelShell, Row, SceneCTA, SceneStatement, SceneZero, Strike, Top, UAEFlag, USFlag } from "./lib";
 
@@ -110,13 +110,17 @@ export type Item =
   | { k: "chat"; y: number; msgs: { me?: boolean; text: string; at: At }[] }
   | { k: "split"; y: number; at: At; left: { title: string; rows: { text: string; at: At }[] }; right: { title: string; at: At; rows: { text: string; at: At }[] } }
   | { k: "quiz"; y: number; items: { text: string; at: At }[]; scoreAt?: At }
-  | { k: "tiles"; y: number; tiles: { big: string; label: string; at: At }[] };
+  | { k: "tiles"; y: number; tiles: { big: string; label: string; at: At }[] }
+  /* v16 mix: real Luminos photo/video framed as a card */
+  | { k: "media"; at: At; y: number; w: number; h: number; src: string; video?: boolean; x?: number; rot?: number; label?: string };
 
 export type SceneSpec =
   | { k: "std"; from: At; eyebrow?: string; head: Tok[]; head2?: { at: At; words: Tok[] }; items: Item[]; danger?: boolean; headSize?: number }
   | { k: "statement"; from: At; eyebrow: string; lead: Tok[]; big: Tok[]; bigAt: At; sub?: string; subAt?: At }
   | { k: "zero"; from: At; title: Tok[]; zeroAt: At; noteAt: At }
-  | { k: "cta"; from: At; line: React.ReactNode; url?: At; wa?: At };
+  | { k: "cta"; from: At; line: React.ReactNode; url?: At; wa?: At }
+  /* v16 mix: full-screen real footage/photo, brand grade, optional label + overlay items */
+  | { k: "real"; from: At; src: string; video?: boolean; label?: string; head?: Tok[]; items?: Item[]; kb?: [number, number] };
 
 export type ReelSpec = { id: string; words: [number, number, string][]; tail?: number; scenes: SceneSpec[]; freeze?: number | null };
 
@@ -483,6 +487,7 @@ const ItemView: React.FC<{ it: Item; r: (a: At) => number }> = ({ it, r }) => {
         })}
       </div>
     );
+  if (it.k === "media") return <MediaCard at={r(it.at)} x={it.x} y={it.y} w={it.w} h={it.h} src={it.src} video={it.video} rot={it.rot} label={it.label} />;
   if (it.k === "big") {
     const s = useSpr(r(it.at), { damping: 12, stiffness: 170 });
     return (
@@ -492,6 +497,66 @@ const ItemView: React.FC<{ it: Item; r: (a: At) => number }> = ({ it, r }) => {
     );
   }
   return null;
+};
+
+
+/* ---------- v16 mix: real media ---------- */
+const MPAD = 0.4; // clips are cut with this much handle before their start
+const MediaCard: React.FC<{ at: number; x?: number; y: number; w: number; h: number; src: string; video?: boolean; rot?: number; label?: string }> = ({ at, x = 540, y, w, h, src, video, rot = 0, label }) => {
+  const { t, fps } = useT();
+  const s = useSpr(at, { damping: 15, stiffness: 150, mass: 0.9 });
+  if (t < at - 0.05) return null;
+  const kb = 1.04 + 0.07 * interpolate(t, [at, at + 6], [0, 1], clamp);
+  return (
+    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, transform: `translate(-50%, 0) translateY(${(1 - s) * 240}px) rotate(${rot * s}deg) scale(${0.85 + 0.15 * s})`, opacity: Math.min(1, s * 2) }}>
+      <div style={{ position: "absolute", inset: 0, borderRadius: 30, overflow: "hidden", border: "6px solid #fff", boxShadow: "0 40px 90px rgba(0,0,0,0.55), 0 0 60px rgba(211,9,50,0.22)", background: B.night2 }}>
+        <div style={{ position: "absolute", inset: 0, transform: `scale(${kb})` }}>
+          {video ? (
+            <Sequence from={Math.round((at - MPAD) * fps)} layout="none">
+              <OffthreadVideo src={staticFile(src)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            </Sequence>
+          ) : (
+            <Img src={staticFile(src)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          )}
+        </div>
+      </div>
+      {label && (
+        <div style={{ position: "absolute", left: 22, top: 22, display: "flex", alignItems: "center", gap: 10, background: "rgba(12,20,37,0.82)", borderRadius: 999, padding: "10px 20px 10px 14px", fontFamily: F, fontSize: 24, fontWeight: 650, letterSpacing: "0.1em", color: "#fff" }}>
+          <span style={{ width: 12, height: 12, borderRadius: 6, background: B.red, boxShadow: "0 0 12px rgba(211,9,50,0.9)" }} />
+          {label}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const RealScene: React.FC<{ sc: Extract<SceneSpec, { k: "real" }>; r: (a: At) => number; start: number; end: number }> = ({ sc, r, start, end }) => {
+  const { t, fps } = useT();
+  const [z0, z1] = sc.kb ?? [1.0, 1.08];
+  const z = interpolate(t, [start, end], [z0, z1], clamp);
+  return (
+    <AbsoluteFill>
+      {/* undo the shell's 0.86 stage scale so footage fills the frame */}
+      <AbsoluteFill style={{ transform: "scale(1.163)", transformOrigin: "540px 900px", overflow: "hidden", background: B.night }}>
+        <AbsoluteFill style={{ transform: `scale(${z})` }}>
+          {sc.video ? (
+            <Sequence from={Math.round((start - MPAD) * fps)} layout="none">
+              <OffthreadVideo src={staticFile(sc.src)} muted style={{ width: 1080, height: 1920, objectFit: "cover" }} />
+            </Sequence>
+          ) : (
+            <Img src={staticFile(sc.src)} style={{ width: 1080, height: 1920, objectFit: "cover" }} />
+          )}
+        </AbsoluteFill>
+        <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(12,20,37,0.9) 0%, rgba(12,20,37,0.62) 30%, rgba(12,20,37,0) 46%, rgba(12,20,37,0) 55%, rgba(12,20,37,0.6) 72%, rgba(12,20,37,0.9) 100%)" }} />
+        <AbsoluteFill style={{ background: "radial-gradient(ellipse 70% 40% at 0% 0%, rgba(211,9,50,0.24), rgba(211,9,50,0) 70%)" }} />
+      </AbsoluteFill>
+      <Top>
+        {sc.label && <><Eyebrow at={start}>{sc.label}</Eyebrow><Gap /></>}
+        {sc.head && <KHead at={start + 0.05} size={92} words={sc.head} />}
+      </Top>
+      {(sc.items ?? []).map((it, i) => <ItemView key={i} it={it} r={r} />)}
+    </AbsoluteFill>
+  );
 };
 
 /* ---------- scenes ---------- */
@@ -536,6 +601,11 @@ export const buildReel = (spec: ReelSpec) => {
         if (it.k === "split") it.right.rows.concat(it.left.rows).forEach((x) => pops.push(r(x.at)));
       }
       const C: React.FC = () => <StdScene sc={sc} r={r} start={start} />;
+      return C;
+    }
+    if (sc.k === "real") {
+      for (const it of sc.items ?? []) if ("at" in it) (("boom" in it && it.boom) ? booms : pops).push(r(it.at));
+      const C: React.FC = () => <RealScene sc={sc} r={r} start={start} end={starts[i + 1] ?? dur} />;
       return C;
     }
     if (sc.k === "statement") {
