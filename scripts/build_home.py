@@ -137,6 +137,7 @@ C = {
 ),
 }
 
+VIDEO_LABEL = {'en': 'Watch the video: who Luminos is and how we can help you', 'fr': 'Regarder la vidéo : qui est Luminos et comment nous vous accompagnons', 'es': 'Ver el vídeo: quién es Luminos y cómo podemos ayudarle', 'zh': '观看视频：了解 Luminos 以及我们如何为您提供帮助'}
 IMG = {'hk': ('/kit.jpg', 'Hong Kong company kit'), 'cn': ('/photos/china/business-licence-v2.webp', 'Chinese business licence'), 'visa': ('/photos/china-arrivals.jpg', 'China')}
 LINK = {'hk': '/hong-kong', 'cn': '/china', 'visa': '/china-visa'}
 FLAG = {'hk': '🇭🇰', 'cn': '🇨🇳', 'visa': '🛂'}
@@ -183,6 +184,7 @@ def build(lg):
     head = re.sub(r'<script type="application/ld\+json">([\s\S]*?)</script>', ld, head)
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
+    head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
     head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=1"><script src="/home-hub.js?v=1" defer></script></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
@@ -199,7 +201,9 @@ def build(lg):
                     f'<a href="{P(lg,"/hong-kong")}" class="button small account-cta">{c["cta"]}</a>', header, count=1)
     # hero
     hero = (f'<section class="hero hub-hero" id="hero"><div class="hero-copy"><p class="eyebrow"><span class="status-dot"></span> {c["eyebrow"]}</p>'
-            f'<h1>{c["h1a"]}<br><span>{c["h1b"]}</span></h1><p class="lead">{c["lead"]}</p>'
+            f'<h1>{c["h1a"]}<br><span>{c["h1b"]}</span></h1>'
+            f'<div class="hero-video-wrap"><div class="hero-art hero-video"><video controls preload="none" playsinline poster="/media/youtube/luminos-your-base-in-asia.webp" aria-label="{e(VIDEO_LABEL[lg])}"><source src="/media/youtube/luminos-your-base-in-asia.mp4" type="video/mp4"></video></div></div>'
+            f'<p class="lead">{c["lead"]}</p>'
             f'<div class="actions"><a class="button" href="{P(lg,"/hong-kong")}">{c["cta"]} <span>↗</span></a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
             f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div>'
             f'<div class="hero-art"><img src="/photos/coffret-retouche.jpeg" alt="{e(c["alt"])}" width="946" height="1663" fetchpriority="high">'
