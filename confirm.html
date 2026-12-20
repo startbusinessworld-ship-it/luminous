@@ -75,7 +75,7 @@ async function handleConfirmation() {
       document.getElementById('spinner').style.display = 'none';
       document.getElementById('title').textContent = 'Set a new password';
       document.getElementById('sub').textContent = 'Your identity has been verified.';
-      document.getElementById('action').innerHTML = '<a href="login.html" class="btn">Go to login →</a>';
+      document.getElementById('action').innerHTML = '<a href="login.html" class="btn">Go to login</a>';
       return;
     }
   }
@@ -89,7 +89,7 @@ function success() {
   document.getElementById('card').querySelector('.spinner')?.remove();
   document.getElementById('title').textContent = '✓ Email confirmed!';
   document.getElementById('sub').textContent = 'Your account is now active. You will be redirected to your dashboard in a moment.';
-  document.getElementById('action').innerHTML = '<a href="dashboard.html" class="btn">Go to Dashboard →</a>';
+  document.getElementById('action').innerHTML = '<a href="dashboard.html" class="btn">Go to Dashboard</a>';
   // Auto-redirect
   setTimeout(() => window.location.href = 'dashboard.html', 2000);
 }
@@ -100,7 +100,7 @@ function showError() {
   document.getElementById('sub').textContent = 'This link has already been used or has expired. Please sign in directly — your account may already be active.';
   document.getElementById('status').style.display = 'block';
   document.getElementById('status').textContent = 'If you just created your account, try signing in directly.';
-  document.getElementById('action').innerHTML = '<a href="login.html" class="btn">Sign in →</a>';
+  document.getElementById('action').innerHTML = '<a href="login.html" class="btn">Sign in</a>';
 }
 
 // Listen for auth state changes (Supabase handles the token exchange automatically)

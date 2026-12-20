@@ -13,7 +13,7 @@
 .archive-item{position:relative;padding:18px 36px 20px 20px;text-decoration:none;border:1px solid #d9e1eb;border-radius:12px;background:white;color:#152a43;line-height:1.4;overflow-wrap:anywhere}
 .archive-item small{color:#586c81;font-size:.81rem;font-weight:550}
 .archive-item span{display:block;font-size:1.08rem;font-weight:650;letter-spacing:-.013em;margin-top:6px}
-.archive-item::after{content:"↗";position:absolute;right:16px;top:16px;color:#b00831}
+
 #archives :focus-visible,.archive-jump:focus-visible{outline:3px solid #bd0b35;outline-offset:3px}
 .archive-item:hover,.archive-clear:hover{border-color:#b00831}
 .archive-more{display:block;margin:22px auto;background:#13233a;color:#fff;padding-inline:24px}
