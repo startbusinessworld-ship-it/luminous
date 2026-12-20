@@ -20,3 +20,11 @@
   .intake .plan-step label{gap:7px;padding:12px 8px}
 }
 .intake [data-renew-contact] small{display:block;font-size:14px;color:#465569;margin-top:2px}
+.intake #choice-step button.option{width:100%;font:inherit;text-align:left;background:#fff;cursor:pointer;align-items:center}
+.intake #choice-step .country-option{background:#fff!important;border-color:var(--line)!important;color:var(--ink)!important;font-weight:600;gap:14px}
+.intake #choice-step .country-option:hover{border-color:var(--red,#cd1238)!important}
+.intake #choice-step .option-flag{font-size:26px;line-height:1}
+.intake #choice-step .option-text{flex:1}
+.intake #choice-step .option small{display:block;font-weight:400}
+.intake #choice-step .choice-pane>.sub{font-weight:600;color:var(--ink)}
+.intake #choice-step .country-option .option-text{font-weight:650}

@@ -26,6 +26,17 @@ What’s your email address?|Quelle est votre adresse e-mail ?|¿Cuál es su cor
 👉 We need your email address to save your answers and complete your application. You can edit your answers later.|👉 Nous avons besoin de votre adresse mail pour sauvegarder vos réponses et finaliser votre dossier. Vous pourrez modifier vos réponses plus tard.|👉 Necesitamos su dirección de correo electrónico para guardar sus respuestas y completar su solicitud. Podrá modificar sus respuestas más adelante.|👉 我们需要您的电子邮箱来保存您的回答并完成您的申请。您可以稍后修改答案。
 Back|Retour|Volver|返回
 ← Back|← Retour|← Volver|← 返回
+First, choose a country.|Choisissez d’abord un pays.|Primero, elija un país.|请先选择国家或地区。
+Hong Kong|Hong Kong|Hong Kong|香港
+China|Chine|China|中国内地
+Company formation and renewal|Création et renouvellement de société|Constitución y renovación de sociedad|公司注册与年审
+Company, renewal and visas|Société, renouvellement et visas|Sociedad, renovación y visados|公司注册、年审与签证
+Create my company in Hong Kong|Créer mon entreprise à Hong Kong|Crear mi empresa en Hong Kong|在香港注册我的公司
+Renew my Hong Kong company|Renouveler mon entreprise à Hong Kong|Renovar mi empresa en Hong Kong|为我的香港公司办理年审
+Create my company in China|Créer mon entreprise en Chine|Crear mi empresa en China|在中国内地注册我的公司
+Renew my company in China|Renouveler mon entreprise en Chine|Renovar mi empresa en China|为我的中国内地公司办理年审
+Get a China visa|Obtenir un visa pour la Chine|Obtener un visado para China|办理中国签证
+Price on request|Tarif sur demande|Precio a solicitud|联系询价
 How can we help?|Quel est votre projet ?|¿Cómo podemos ayudarle?|您需要哪项服务？
 Choose your project to see what’s included.|Choisissez votre projet pour découvrir les prestations.|Elija su proyecto para ver qué incluye.|请选择项目以查看所含服务。
 Create a company|Créer une société|Crear una sociedad|成立公司
@@ -33,7 +44,6 @@ Create a company in Hong Kong|Créer une société à Hong Kong|Crear una socied
 Start online, from anywhere|En ligne, depuis n’importe où|En línea, desde cualquier lugar|在线办理，不受地点限制
 Create a company in mainland China|Créer une société en Chine continentale|Crear una sociedad en China continental|在中国内地成立公司
 Tailored quote|Devis sur mesure|Presupuesto a medida|按项目报价
-Get a China visa|Obtenir un visa pour la Chine|Obtener un visado para China|办理中国签证
 Business, tourism or family|Affaires, tourisme ou famille|Negocios, turismo o familia|商务、旅游或探亲
 Renewal price on request|Tarif sur demande|Precio a solicitud|联系询价
 Ask for the renewal price on WhatsApp|Demander le tarif du renouvellement sur WhatsApp|Consultar el precio de la renovación por WhatsApp|通过 WhatsApp 咨询年审费用
