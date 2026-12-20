@@ -1,11 +1,33 @@
 import { createClient } from '@supabase/supabase-js';
 
+const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|pingdom|monitor|curl|wget|python|axios|node-fetch/i;
+const clip = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '') || null;
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).end();
 
-  const { code } = req.body;
+  let body = req.body;
+  if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
+  body = body || {};
+
+  // Site visit (visit.js). Stored for the admin dashboard: day, country, landing page, source.
+  if (body.visit) {
+    if (BOT.test(req.headers['user-agent'] || '')) return res.status(204).end();
+    try {
+      const SB = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {auth: {persistSession: false}});
+      const country = String(req.headers['x-vercel-ip-country'] || '').toUpperCase();
+      await SB.from('site_visits').insert({
+        country: /^[A-Z]{2}$/.test(country) ? country : null,
+        path: clip(body.path, 200), referrer: clip(body.ref, 120), utm: clip(body.utm, 60)
+      });
+    } catch (err) { console.error('Visit error:', err.message); }
+    return res.status(204).end();
+  }
+
+  const { code } = body;
+
   if (!code) return res.status(400).json({ error: 'No code' });
 
   try {

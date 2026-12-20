@@ -126,6 +126,10 @@
       const formation = c.payments.find(p => /^formation/.test(p.plan || '')) || (c.service === 'hong_kong' ? c.payments[0] : null);
       c.renewalEstimated = !explicit && !incorporated;
       c.renewalAt = explicit || (incorporated ? addYears(incorporated, 1) : formation ? addYears(time(formation.recorded_at), planYears(formation.plan)) : null);
+      // A paid renewal (990 USD) moves the next renewal to one year after that payment.
+      const renewals = c.payments.filter(p => p.plan === 'renewal').map(p => time(p.recorded_at)).filter(Boolean);
+      c.renewalsPaid = renewals.length;
+      if (!explicit && renewals.length) { const next = addYears(Math.max(...renewals), 1); if (!c.renewalAt || next > c.renewalAt) c.renewalAt = next; }
       const times = [c.createdAt, c.lastPaidAt, ...c.enquiries.map(q => time(q.created_at)), ...c.notes.map(n => time(n.created_at)), ...c.documents.map(d => time(d.uploaded_at)), time(c.dossier?.updated_at)].filter(Boolean);
       c.lastActivity = times.length ? Math.max(...times) : null;
       c.openTasks = c.tasks.filter(t => !t.done_at).length;
