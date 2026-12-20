@@ -196,11 +196,11 @@ def build(lg):
                 + f'<a href="{P(lg,"/our-team")}">{n[4]}</a><a href="{P(lg,"/blog")}">{n[5]}</a>')
     header = re.sub(r'(<nav id="navigation"[^>]*>)[\s\S]*?(</nav>)', lambda m: m.group(1) + navlinks + m.group(2), header, count=1)
     header = re.sub(r'<a href="[^"]*" class="button small account-cta">[^<]*</a>',
-                    f'<a href="#choose" class="button small account-cta" data-open-chooser>{c["cta"]}</a>', header, count=1)
+                    f'<a href="{P(lg,"/hong-kong")}" class="button small account-cta">{c["cta"]}</a>', header, count=1)
     # hero
     hero = (f'<section class="hero hub-hero" id="hero"><div class="hero-copy"><p class="eyebrow"><span class="status-dot"></span> {c["eyebrow"]}</p>'
             f'<h1>{c["h1a"]}<br><span>{c["h1b"]}</span></h1><p class="lead">{c["lead"]}</p>'
-            f'<div class="actions"><a class="button" href="#choose" data-open-chooser>{c["cta"]} <span>↗</span></a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
+            f'<div class="actions"><a class="button" href="{P(lg,"/hong-kong")}">{c["cta"]} <span>↗</span></a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
             f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div>'
             f'<div class="hero-art"><img src="/photos/coffret-retouche.jpeg" alt="{e(c["alt"])}" width="946" height="1663" fetchpriority="high">'
             f'<div class="city-label"><span>🇭🇰</span> HONG KONG <span class="city-line"></span> <span>🇨🇳</span> CHINA</div>'
@@ -233,7 +233,7 @@ def build(lg):
     tail = re.sub(r'<a href="#hong-kong">[^<]*</a><a href="/(?:[a-z]{2}/)?china-mainland">[^<]*</a>',
                   f'<a href="{P(lg,"/hong-kong")}">{f[0]}</a><a href="{P(lg,"/china")}">{f[1]}</a><a href="{P(lg,"/china-visa")}">{f[2]}</a>', tail, count=1)
     tail = re.sub(r'(<div class="wrap footer-bottom"><span>[^<]*</span><span>)[^<]*(</span>)', lambda m: m.group(1) + c['bottom'] + m.group(2), tail, count=1)
-    tail = re.sub(r'<a class="floating-start" href="[^"]*"', '<a class="floating-start" href="#choose" data-open-chooser', tail, count=1)
+    tail = re.sub(r'<a class="floating-start" href="[^"]*"', '<a class="floating-start" href="' + P(lg, '/hong-kong') + '"', tail, count=1)
     chooser_links = [P(lg, '/hong-kong'), P(lg, '/china'), P(lg, '/china-visa')]
     flags = ['🇭🇰', '🇨🇳', '🛂']
     opts_html = ''.join(f'<a class="chooser-option" href="{u}"><span class="chooser-flag" aria-hidden="true">{fl}</span><span><strong>{t}</strong><small>{sub}</small></span><span aria-hidden="true">↗</span></a>'
