@@ -1,7 +1,7 @@
 /** YouTube thumbnail for YT1 (1920x1080 still, exported 1280x720). */
 import React from "react";
 import { AbsoluteFill, Img, staticFile } from "remotion";
-import { B, Check, F, HKFlag, hl, LogoLockup } from "../v14/brand";
+import { B, Check, F, Flag, HKFlag, hl, LogoLockup } from "../v14/brand";
 import { AEFlag } from "./chapters2";
 import { SGFlag, UKFlag } from "./chapters4";
 
@@ -91,5 +91,24 @@ export const YT4Thumb: React.FC = () => (
     <div style={{ position: "absolute", left: 90, top: 470, fontSize: 132, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 1, color: B.white }}>Hong Kong vs Dubai,</div>
     <div style={{ position: "absolute", left: 90, top: 610, fontSize: 132, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 1, color: B.white }}>UK, Singapore</div>
     <div style={{ position: "absolute", left: 90, top: 790, fontSize: 104, fontWeight: 650, letterSpacing: "-0.045em", lineHeight: 1.1, ...hl, paddingRight: 20 }}>Which one for YOU?</div>
+  </AbsoluteFill>
+);
+
+export const YT5Thumb: React.FC = () => (
+  <AbsoluteFill style={{ background: B.night, overflow: "hidden", fontFamily: F }}>
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse 60% 80% at 0% 0%, rgba(211,9,50,0.35) 0%, rgba(211,9,50,0) 60%), linear-gradient(180deg, #0C1425 0%, #111B30 100%)" }} />
+    <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)", backgroundSize: "96px 96px" }} />
+    <div style={{ position: "absolute", right: 0, top: 0, width: 760, height: 1080, overflow: "hidden" }}>
+      <Img src={staticFile("yt/team.png")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, #0C1425 0%, rgba(12,20,37,0.2) 35%, rgba(12,20,37,0) 60%)" }} />
+    </div>
+    <div style={{ position: "absolute", left: 90, top: 70 }}><LogoLockup h={86} /></div>
+    <div style={{ position: "absolute", left: 90, top: 250, fontSize: 150, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 1, color: B.white }}>Your base</div>
+    <div style={{ position: "absolute", left: 90, top: 400, fontSize: 150, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 1, ...hl, paddingRight: 24 }}>in Asia</div>
+    <div style={{ position: "absolute", left: 90, top: 640, display: "flex", flexDirection: "column", gap: 22 }}>
+      {[[<HKFlag h={60} />, "Hong Kong company"], [<Flag h={60} />, "China company"], [<Flag h={60} />, "China visas"]].map(([f, l], i) => (
+        <div key={i} style={{ display: "flex", alignItems: "center", gap: 22, fontSize: 58, fontWeight: 650, color: B.white, letterSpacing: "-0.02em" }}>{f}{l}</div>
+      ))}
+    </div>
   </AbsoluteFill>
 );
