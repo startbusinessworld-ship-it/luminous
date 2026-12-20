@@ -101,6 +101,7 @@
     // Clients list
     'Exporter (CSV)': ['Export (CSV)', '导出（CSV）'], 'En cours': ['In progress', '进行中'], 'Prospects': ['Leads', '潜在客户'], 'Clients payants': ['Paying clients', '付费客户'],
     'Terminés': ['Done', '已完成'], 'Perdus': ['Lost', '已流失'], 'Tous': ['All', '全部'], 'Archivés': ['Archived', '已归档'],
+    '🌍 Tous les pays': ['🌍 All countries', '🌍 所有国家'], 'Tous les pays': ['All countries', '所有国家'], 'Pays inconnu': ['Unknown country', '国家未知'],
     'Activité récente': ['Recent activity', '最近动态'], 'Plus récents': ['Newest', '最新'], 'Nom': ['Name', '姓名'],
     'Nom, email, société, téléphone…': ['Name, email, company, phone…', '姓名、邮箱、公司、电话…'],
     'Client': ['Client', '客户'], 'Société': ['Company', '公司'], 'Étape': ['Stage', '阶段'], 'Service': ['Service', '服务'], 'CA': ['Revenue', '营业额'], 'Dernière activité': ['Last activity', '最近动态'],
