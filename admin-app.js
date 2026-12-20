@@ -8,7 +8,7 @@
   M.locale = LOC;
   const T = s => I18N.translate(s);
   const dshort = n => LANG === 'fr' ? n + ' j' : LANG === 'zh' ? n + ' 天' : n + ' d';
-  const regionNames = LANG === 'fr' ? null : (() => { try { return new Intl.DisplayNames([LOC], {type: 'region'}); } catch { return null; } })();
+  const regionNames = (() => { try { return new Intl.DisplayNames([LOC], {type: 'region'}); } catch { return null; } })();
   const countryName = code => { if (!code) return ''; if (regionNames) { try { return regionNames.of(code); } catch {} } return S.world?.names?.[code] || code; };
   const DAY = M.DAY;
   const $ = (s, el = document) => el.querySelector(s);
@@ -56,7 +56,7 @@
   const icon = (name, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${I[name] || ''}</svg>`;
 
   const S = {raw: null, payments: null, visits: null, acquisition: null, world: null, clients: [], todos: [], period: 30, metric: 'revenue',
-    me: localStorage.getItem('lum_admin_name') || '', pipe: {service: '', who: '', q: ''}, list: {filter: 'active', q: '', sort: 'activity'}, docsFilter: 'received', affTab: 'payouts'};
+    me: localStorage.getItem('lum_admin_name') || '', pipe: {service: '', who: '', q: ''}, list: {filter: 'active', q: '', sort: 'activity', country: ''}, docsFilter: 'received', affTab: 'payouts'};
 
   // ---------- Server ----------
   async function getJSON(url) {
@@ -445,16 +445,22 @@
     const base = S.clients.filter(c => l.filter === 'archived' ? c.archived : !c.archived);
     const fn = (LIST_FILTERS.find(f => f[0] === l.filter) || LIST_FILTERS[5])[2];
     const sorters = {activity: (a, b) => (b.lastActivity || 0) - (a.lastActivity || 0), revenue: (a, b) => b.revenue - a.revenue, name: (a, b) => (a.name || a.email).localeCompare(b.name || b.email), created: (a, b) => (b.createdAt || 0) - (a.createdAt || 0)};
-    const list = base.filter(c => fn(c) && M.matches(c, l.q)).sort(sorters[l.sort]);
+    const ckey = c => { const v = String(c.country || '').trim(); return /^[a-z]{2}$/i.test(v) ? v.toUpperCase() : v; };
+    const counts = new Map(); base.filter(fn).forEach(c => { const k = ckey(c) || '-'; counts.set(k, (counts.get(k) || 0) + 1); });
+    const clabel = k => k === '-' ? T('Pays inconnu') : (/^[A-Z]{2}$/.test(k) ? countryName(k) : k);
+    const countries = [...counts.entries()].sort((a, b) => b[1] - a[1] || clabel(a[0]).localeCompare(clabel(b[0])));
+    if (l.country && !counts.has(l.country)) l.country = '';
+    const list = base.filter(c => fn(c) && M.matches(c, l.q) && (!l.country || (ckey(c) || '-') === l.country)).sort(sorters[l.sort]);
     after.push(() => {
       $('#list-q').addEventListener('input', e => { S.list.q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#list-q'); i.focus(); i.setSelectionRange(pos, pos); });
       $$('[data-filter]').forEach(b => b.addEventListener('click', () => { S.list.filter = b.dataset.filter; render(); }));
       $('#list-sort').addEventListener('change', e => { S.list.sort = e.target.value; render(); });
+      $('#list-country').addEventListener('change', e => { S.list.country = e.target.value; render(); });
       $('#export')?.addEventListener('click', () => exportCSV(list));
     });
     return `<div class="ph"><div><h1>Clients</h1><p>${S.clients.length} contacts : comptes du site, paiements Stripe, formulaires et clients ajoutés à la main.</p></div>${isAdmin() ? '<button class="btn" id="export" type="button">Exporter (CSV)</button>' : ''}</div>
       <div class="row" style="margin-bottom:12px;justify-content:space-between"><div class="chips">${[...LIST_FILTERS, ['archived', 'Archivés', c => c.archived]].map(([k, label, f]) => `<button class="chip" type="button" data-filter="${k}" aria-pressed="${l.filter === k}">${label}<span class="n">${S.clients.filter(c => (k === 'archived' ? c.archived : !c.archived) && f(c)).length}</span></button>`).join('')}</div>
-      <div class="row"><input class="input" id="list-q" placeholder="Nom, email, société, téléphone…" value="${esc(l.q)}" style="width:240px"><select class="input" id="list-sort" style="width:auto">${[['activity', 'Activité récente'], ['created', 'Plus récents'], ['revenue', 'Chiffre d\'affaires'], ['name', 'Nom']].map(([k, t]) => `<option value="${k}" ${l.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+      <div class="row"><select class="input" id="list-country" style="width:auto;max-width:220px" aria-label="Pays"><option value="">🌍 Tous les pays</option>${countries.map(([k, n]) => `<option value="${esc(k)}" ${l.country === k ? 'selected' : ''}>${/^[A-Z]{2}$/.test(k) ? flag(k) : ''}${esc(clabel(k))} (${n})</option>`).join('')}</select><input class="input" id="list-q" placeholder="Nom, email, société, téléphone…" value="${esc(l.q)}" style="width:240px"><select class="input" id="list-sort" style="width:auto">${[['activity', 'Activité récente'], ['created', 'Plus récents'], ['revenue', 'Chiffre d\'affaires'], ['name', 'Nom']].map(([k, t]) => `<option value="${k}" ${l.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
       <div class="card tablewrap"><table class="t"><thead><tr><th>Client</th><th class="hide-sm">Société</th><th>Étape</th><th class="hide-sm">Service</th><th class="num">CA</th><th class="hide-sm">Dernière activité</th></tr></thead><tbody>
       ${list.slice(0, 500).map(c => `<tr class="click" data-go="#/client/${enc(c.key)}"><td>${flag(c.country)}<b>${esc(c.name || '—')}</b><div class="small muted">${esc(c.email)}${c.phone ? ' · ' + esc(c.phone) : ''}</div></td><td class="hide-sm">${esc(c.company || '—')}</td><td>${stageBadge(c.stage)}${c.docsToReview ? ' <span class="badge red">docs</span>' : ''}</td><td class="hide-sm">${esc(M.SERVICES[c.service] || '—')}</td><td class="num">${c.revenue ? money(c.revenue) : '—'}</td><td class="hide-sm small muted">${esc(ago(c.lastActivity))}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">Aucun client dans cette vue.</td></tr>'}
       </tbody></table></div>${list.length > 500 ? '<p class="small muted">500 premiers résultats affichés. Affine la recherche.</p>' : ''}`;
