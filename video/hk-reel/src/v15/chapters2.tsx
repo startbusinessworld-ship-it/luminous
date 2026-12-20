@@ -43,7 +43,7 @@ export const InfoCard: React.FC<{ icon: React.ReactNode; title: React.ReactNode;
   </Card>
 );
 
-const AEFlag: React.FC<{ h?: number }> = ({ h = 60 }) => (
+export const AEFlag: React.FC<{ h?: number }> = ({ h = 60 }) => (
   <svg height={h} viewBox="0 0 30 20" style={{ display: "block", borderRadius: h * 0.1 }}>
     <rect width={30} height={20} fill="#fff" /><rect width={30} height={6.67} fill="#00732F" /><rect y={13.33} width={30} height={6.67} fill="#000" /><rect width={8} height={20} fill="#FF0000" />
   </svg>

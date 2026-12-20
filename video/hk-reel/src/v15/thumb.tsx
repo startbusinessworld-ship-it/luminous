@@ -2,6 +2,8 @@
 import React from "react";
 import { AbsoluteFill, Img, staticFile } from "remotion";
 import { B, Check, F, HKFlag, hl, LogoLockup } from "../v14/brand";
+import { AEFlag } from "./chapters2";
+import { SGFlag, UKFlag } from "./chapters4";
 
 export const YT1Thumb: React.FC = () => (
   <AbsoluteFill style={{ background: B.night, overflow: "hidden", fontFamily: F }}>
@@ -75,5 +77,19 @@ export const YT3Thumb: React.FC = () => (
       <div style={{ fontSize: 150, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 1.02, color: B.white }}>account</div>
       <div style={{ fontSize: 112, fontWeight: 650, letterSpacing: "-0.045em", lineHeight: 1.1, marginTop: 10, ...hl, paddingRight: 20, display: "inline-block" }}>without living there?</div>
     </div>
+  </AbsoluteFill>
+);
+
+export const YT4Thumb: React.FC = () => (
+  <AbsoluteFill style={{ background: B.night, overflow: "hidden", fontFamily: F }}>
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse 60% 80% at 0% 0%, rgba(211,9,50,0.35) 0%, rgba(211,9,50,0) 60%), linear-gradient(180deg, #0C1425 0%, #111B30 100%)" }} />
+    <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)", backgroundSize: "96px 96px" }} />
+    <div style={{ position: "absolute", left: 90, top: 70 }}><LogoLockup h={86} /></div>
+    <div style={{ position: "absolute", left: 90, top: 220, display: "flex", gap: 34 }}>
+      {[<HKFlag h={150} />, <AEFlag h={150} />, <UKFlag h={150} />, <SGFlag h={150} />].map((f, i) => <div key={i} style={{ marginRight: i === 0 ? 20 : 0, boxShadow: i === 0 ? "0 0 0 8px #fff, 0 0 60px rgba(211,9,50,0.6)" : "none", borderRadius: 14 }}>{f}</div>)}
+    </div>
+    <div style={{ position: "absolute", left: 90, top: 470, fontSize: 132, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 1, color: B.white }}>Hong Kong vs Dubai,</div>
+    <div style={{ position: "absolute", left: 90, top: 610, fontSize: 132, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 1, color: B.white }}>UK, Singapore</div>
+    <div style={{ position: "absolute", left: 90, top: 790, fontSize: 104, fontWeight: 650, letterSpacing: "-0.045em", lineHeight: 1.1, ...hl, paddingRight: 20 }}>Which one for YOU?</div>
   </AbsoluteFill>
 );
