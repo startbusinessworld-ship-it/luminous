@@ -1,5 +1,5 @@
 /* /hong-kong: the 2027 video guide sits in the hero copy, above "Set up my company". */
-.hero-video-wrap{margin:28px 0 6px;max-width:560px}
+.hero-video-wrap{margin:24px 0 8px;max-width:560px}
 .hero-art.hero-video{min-height:0;height:auto;aspect-ratio:16/9;background:#0c1425;border-radius:14px;align-self:auto}
 .hero-art.hero-video:before,.hero-art.hero-video:after{display:none}
 .hero-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0c1425}
