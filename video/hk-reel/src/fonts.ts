@@ -1,4 +1,5 @@
 import { continueRender, delayRender, staticFile } from "remotion";
+import NSC from "./nsc_files.json";
 
 // DM Sans (Luminos brand font, SIL OFL, from @fontsource/dm-sans)
 const faces: [string, string][] = [
@@ -13,6 +14,7 @@ if (typeof document !== "undefined") {
   const extra = [
     new FontFace("DM Sans Var", `url(${staticFile("fonts/dm-sans-var.woff2")}) format("woff2")`, { weight: "100 1000" }),
     new FontFace("Luminos Han", `url(${staticFile("fonts/luminos-han.woff2")}) format("woff2")`, { weight: "100 900" }),
+    ...(NSC as [string, string][]).map(([file, range]) => new FontFace("Noto Sans SC", `url(${staticFile("fonts/nsc/" + file)}) format("woff2")`, { weight: "100 900", unicodeRange: range })),
   ];
   extra.forEach((f) => (document.fonts as unknown as { add: (f: FontFace) => void }).add(f));
   Promise.all([

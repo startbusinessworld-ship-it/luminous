@@ -1,5 +1,5 @@
-import { YT1Thumb, YT2Thumb, YT3Thumb, YT4Thumb, YT5Thumb } from "./v15/thumb";
-import { YT5, YT5_S } from "./v15/main5";
+import { YT1Thumb, YT2Thumb, YT3Thumb, YT4Thumb, YT5Thumb, YT5FRThumb, YT5ESThumb, YT5ZHThumb } from "./v15/thumb";
+import { YT5, YT5_S, YT5FR, YT5FR_S, YT5ES, YT5ES_S, YT5ZH, YT5ZH_S } from "./v15/main5";
 import { YT4, YT4_S } from "./v15/main4";
 import { YT3, YT3_S } from "./v15/main3";
 import { YT2, YT2_S } from "./v15/main2";
@@ -32,7 +32,7 @@ import { X4 } from "./v13/x4";
 import { X5 } from "./v13/x5";
 import { REELS14 } from "./v14/reels";
 import { YTIntro, INTRO_S } from "./v15/intro";
-import { YT1, YT1_S } from "./v15/main";
+import { YT1, YT1_S, YT1FR, YT1FR_S, YT1ES, YT1ES_S, YT1ZH, YT1ZH_S } from "./v15/main";
 import { buildReel as buildReel14 } from "./v14/spec";
 const BUILT14 = REELS14.map((s) => ({ id: s.id, ...buildReel14(s) }));
 const MIX = [X1, X2, X3, X4, X5];
@@ -41,6 +41,9 @@ const BUILT6 = REELS6.map((s) => ({ id: s.id, ...buildReel(s) }));
 export const RemotionRoot: React.FC = () => (
   <>
     <Composition id="YT1-full" component={YT1} durationInFrames={Math.round(YT1_S * FPS)} fps={FPS} width={1920} height={1080} />
+    <Composition id="YT1FR-full" component={YT1FR} durationInFrames={Math.round(YT1FR_S * FPS)} fps={FPS} width={1920} height={1080} />
+    <Composition id="YT1ES-full" component={YT1ES} durationInFrames={Math.round(YT1ES_S * FPS)} fps={FPS} width={1920} height={1080} />
+    <Composition id="YT1ZH-full" component={YT1ZH} durationInFrames={Math.round(YT1ZH_S * FPS)} fps={FPS} width={1920} height={1080} />
     <Composition id="YT1-intro" component={YTIntro} durationInFrames={Math.round(INTRO_S * FPS)} fps={FPS} width={1920} height={1080} />
     {BUILT14.map((b) => <Composition key={b.id} id={"F-" + b.id} component={b.Comp} durationInFrames={Math.round(b.dur * FPS)} fps={FPS} width={1080} height={1920} />)}
     {MIX.map((d) => <Composition key={d.id} id={"X-" + d.id} component={() => <MixReel d={d} />} durationInFrames={Math.round(mixDuration(d) * FPS)} fps={FPS} width={1080} height={1920} />)}
@@ -66,7 +69,13 @@ export const RemotionRoot: React.FC = () => (
         <Composition id="YT4-full" component={YT4} durationInFrames={Math.round(YT4_S * 30)} fps={30} width={1920} height={1080} />
         <Composition id="YT4-thumb" component={YT4Thumb} durationInFrames={1} fps={30} width={1920} height={1080} />
         <Composition id="YT5-full" component={YT5} durationInFrames={Math.round(YT5_S * 30)} fps={30} width={1920} height={1080} />
+        <Composition id="YT5FR-full" component={YT5FR} durationInFrames={Math.round(YT5FR_S * 30)} fps={30} width={1920} height={1080} />
+        <Composition id="YT5ES-full" component={YT5ES} durationInFrames={Math.round(YT5ES_S * 30)} fps={30} width={1920} height={1080} />
+        <Composition id="YT5ZH-full" component={YT5ZH} durationInFrames={Math.round(YT5ZH_S * 30)} fps={30} width={1920} height={1080} />
         <Composition id="YT5-thumb" component={YT5Thumb} durationInFrames={1} fps={30} width={1920} height={1080} />
+        <Composition id="YT5FR-thumb" component={YT5FRThumb} durationInFrames={1} fps={30} width={1920} height={1080} />
+        <Composition id="YT5ES-thumb" component={YT5ESThumb} durationInFrames={1} fps={30} width={1920} height={1080} />
+        <Composition id="YT5ZH-thumb" component={YT5ZHThumb} durationInFrames={1} fps={30} width={1920} height={1080} />
         <Composition id="YT1-thumb" component={YT1Thumb} durationInFrames={1} fps={30} width={1920} height={1080} />
     </>
 );

@@ -94,7 +94,13 @@ export const YT4Thumb: React.FC = () => (
   </AbsoluteFill>
 );
 
-export const YT5Thumb: React.FC = () => (
+const TH5: Record<string, [string, string, string, string, string]> = {
+  en: ["Your base", "in Asia", "Hong Kong company", "China company", "China visas"],
+  fr: ["Votre base", "en Asie", "Société à Hong Kong", "Société en Chine", "Visas Chine"],
+  es: ["Su base", "en Asia", "Empresa en Hong Kong", "Empresa en China", "Visados China"],
+  zh: ["您在亚洲的", "业务基地", "香港公司", "中国内地公司", "中国签证"],
+};
+const Thumb5: React.FC<{ l: string }> = ({ l }) => { const x = TH5[l]; return (
   <AbsoluteFill style={{ background: B.night, overflow: "hidden", fontFamily: F }}>
     <AbsoluteFill style={{ background: "radial-gradient(ellipse 60% 80% at 0% 0%, rgba(211,9,50,0.35) 0%, rgba(211,9,50,0) 60%), linear-gradient(180deg, #0C1425 0%, #111B30 100%)" }} />
     <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)", backgroundSize: "96px 96px" }} />
@@ -103,12 +109,16 @@ export const YT5Thumb: React.FC = () => (
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, #0C1425 0%, rgba(12,20,37,0.2) 35%, rgba(12,20,37,0) 60%)" }} />
     </div>
     <div style={{ position: "absolute", left: 90, top: 70 }}><LogoLockup h={86} /></div>
-    <div style={{ position: "absolute", left: 90, top: 250, fontSize: 150, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 1, color: B.white }}>Your base</div>
-    <div style={{ position: "absolute", left: 90, top: 400, fontSize: 150, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 1, ...hl, paddingRight: 24 }}>in Asia</div>
+    <div style={{ position: "absolute", left: 90, top: 250, fontSize: 150, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 1, color: B.white }}>{x[0]}</div>
+    <div style={{ position: "absolute", left: 90, top: 400, fontSize: 150, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 1, ...hl, paddingRight: 24 }}>{x[1]}</div>
     <div style={{ position: "absolute", left: 90, top: 640, display: "flex", flexDirection: "column", gap: 22 }}>
-      {[[<HKFlag h={60} />, "Hong Kong company"], [<Flag h={60} />, "China company"], [<Flag h={60} />, "China visas"]].map(([f, l], i) => (
+      {[[<HKFlag h={60} />, x[2]], [<Flag h={60} />, x[3]], [<Flag h={60} />, x[4]]].map(([f, l], i) => (
         <div key={i} style={{ display: "flex", alignItems: "center", gap: 22, fontSize: 58, fontWeight: 650, color: B.white, letterSpacing: "-0.02em" }}>{f}{l}</div>
       ))}
     </div>
   </AbsoluteFill>
-);
+);};
+export const YT5Thumb: React.FC = () => <Thumb5 l="en" />;
+export const YT5FRThumb: React.FC = () => <Thumb5 l="fr" />;
+export const YT5ESThumb: React.FC = () => <Thumb5 l="es" />;
+export const YT5ZHThumb: React.FC = () => <Thumb5 l="zh" />;

@@ -5,6 +5,8 @@ import { Arrow, B, Card, Check, EASE_IO, F, Flag, HKFlag, hl, KHead, LogoLockup,
 import { Clip, MediaFrame, Photo, Pop, SceneH } from "./yt";
 import { HeadBlock, I, IconBox, PillMark, RevealRow } from "./parts";
 import { Chip, InfoCard } from "./chapters2";
+import { LANG, T, W } from "./i18n5";
+const CURX: Record<string, [number, number, number, number]> = { en: [830, 1010, 1170, 1520], fr: [818, 1005, 1175, 1560], es: [768, 952, 1128, 1556], zh: [940, 1105, 1270, 1585] };
 
 const ic = (d: React.ReactNode, s = 50) => (
   <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={B.red} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">{d}</svg>
@@ -34,18 +36,18 @@ const Need: React.FC<{ icon: React.ReactNode; title: string; sub: string; badge?
 export const G00: React.FC = () => (
   <>
     <SceneH from={0} to={14.35} first>
-      <HeadBlock at={-1} eyebrow="SOUND FAMILIAR?" words={["Your", "business", "is", { w: "international.", hl: true }]} size={84} y={140} />
+      <HeadBlock at={-1} eyebrow={T("SOUND FAMILIAR?")} words={W(["Your", "business", "is", { w: "international.", hl: true }])} size={84} y={140} />
       <div style={{ position: "absolute", left: 160, top: 370, display: "grid", gridTemplateColumns: "760px 760px", gap: 36 }}>
-        <Pop at={0.2} x={0} y={0} inline from="left"><Need icon={I2.cart} title="You sell online" sub="and your payment provider keeps asking questions" badge={<div style={{ fontFamily: F, fontSize: 22, fontWeight: 700, color: B.white, background: B.red, borderRadius: 999, padding: "8px 16px" }}>!</div>} /></Pop>
-        <Pop at={4.1} x={0} y={0} inline from="right"><Need icon={I2.factory} title="You buy in China" sub="paying factories is a headache" badge={<Flag h={44} />} /></Pop>
-        <Pop at={7.9} x={0} y={0} inline from="left"><Need icon={I2.invoice} title="Clients abroad" sub="you invoice in other countries" /></Pop>
-        <Pop at={10.4} x={0} y={0} inline from="right"><Need icon={I2.plane} title="Sell in China, or visit" sub="your suppliers on the ground" badge={<Flag h={44} />} /></Pop>
+        <Pop at={0.2} x={0} y={0} inline from="left"><Need icon={I2.cart} title={T("You sell online")} sub={T("and your payment provider keeps asking questions")} badge={<div style={{ fontFamily: F, fontSize: 22, fontWeight: 700, color: B.white, background: B.red, borderRadius: 999, padding: "8px 16px" }}>!</div>} /></Pop>
+        <Pop at={4.1} x={0} y={0} inline from="right"><Need icon={I2.factory} title={T("You buy in China")} sub={T("paying factories is a headache")} badge={<Flag h={44} />} /></Pop>
+        <Pop at={7.9} x={0} y={0} inline from="left"><Need icon={I2.invoice} title={T("Clients abroad")} sub={T("you invoice in other countries")} /></Pop>
+        <Pop at={10.4} x={0} y={0} inline from="right"><Need icon={I2.plane} title={T("Sell in China, or visit")} sub={T("your suppliers on the ground")} badge={<Flag h={44} />} /></Pop>
       </div>
     </SceneH>
     <SceneH from={14.35} to={18.4}>
       <AbsoluteFill style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 40, paddingBottom: 140 }}>
-        <KHead at={14.45} size={100} align="center" words={["One", "company", "in", { w: "Asia", hl: true }]} />
-        <Pop at={16.4} x={0} y={0} inline from="bottom"><PillMark at={16.4} text="to make all of this simpler" glow size={46} /></Pop>
+        <KHead at={14.45} size={100} align="center" words={W(["One", "company", "in", { w: "Asia", hl: true }])} />
+        <Pop at={16.4} x={0} y={0} inline from="bottom"><PillMark at={16.4} text={T("to make all of this simpler")} glow size={46} /></Pop>
       </AbsoluteFill>
     </SceneH>
   </>
@@ -65,26 +67,26 @@ export const G01: React.FC = () => {
     <>
       <SceneH from={0.25} to={6.0}>
         <div style={{ position: "absolute", left: 160, top: 170, display: "flex", flexDirection: "column", gap: 34, width: 1000 }}>
-          <Small color="#AEB9CD" style={{ fontSize: 26, letterSpacing: "0.14em", fontWeight: 650 }}>FOR MANY ENTREPRENEURS, THE ANSWER IS</Small>
+          <Small color="#AEB9CD" style={{ fontSize: 26, letterSpacing: "0.14em", fontWeight: 650 }}>{T("FOR MANY ENTREPRENEURS, THE ANSWER IS")}</Small>
           <div style={{ display: "flex", alignItems: "center", gap: 30 }}>
             <Pop at={2.3} x={0} y={0} inline from="scale"><HKFlag h={96} /></Pop>
-            <KHead at={2.35} size={100} words={["A", { w: "Hong Kong", hl: true }, "company"]} />
+            <KHead at={2.35} size={100} words={W(["A", { w: "Hong Kong", hl: true }, "company"])} />
           </div>
-          <Pop at={3.7} x={0} y={0} inline from="left"><Chip size={40}>{I.laptop} Set up remotely, without travelling</Chip></Pop>
+          <Pop at={3.7} x={0} y={0} inline from="left"><Chip size={40}>{I.laptop} {T("Set up remotely, without travelling")}</Chip></Pop>
         </div>
         <Pop at={1.0} x={1480} y={500} from="right">
-          <MediaFrame w={440} h={700} label="Your company kit"><Clip src="yt/kit_open_v.mp4" start={0} at={1.0} dur={5} /></MediaFrame>
+          <MediaFrame w={440} h={700} label={T("Your company kit")}><Clip src="yt/kit_open_v.mp4" start={0} at={1.0} dur={5} /></MediaFrame>
         </Pop>
       </SceneH>
       <SceneH from={6.0} to={13.3}>
-        <HeadBlock at={6.05} eyebrow="ONE COMPANY TO" words={["Work", { w: "worldwide", hl: true }]} size={90} y={130} />
+        <HeadBlock at={6.05} eyebrow={T("ONE COMPANY TO")} words={W(["Work", { w: "worldwide", hl: true }])} size={90} y={130} />
         <div style={{ position: "absolute", left: 160, top: 360, display: "flex", gap: 32 }}>
-          <Pop at={6.4} x={0} y={0} inline><InfoCard icon={I2.invoice} title="Invoice clients" sub="anywhere in the world" w={500} /></Pop>
-          <Pop at={8.2} x={0} y={0} inline><InfoCard icon={<Flag h={50} />} title="Pay suppliers" sub="in China, simply" w={500} /></Pop>
+          <Pop at={6.4} x={0} y={0} inline><InfoCard icon={I2.invoice} title={T("Invoice clients")} sub={T("anywhere in the world")} w={500} /></Pop>
+          <Pop at={8.2} x={0} y={0} inline><InfoCard icon={<Flag h={50} />} title={T("Pay suppliers")} sub={T("in China, simply")} w={500} /></Pop>
           <Pop at={10.0} x={0} y={0} inline>
             <Card style={{ width: 540, padding: "36px 38px", display: "flex", flexDirection: "column", gap: 18 }}>
               <IconBox>{I.bank}</IconBox>
-              <div style={{ fontSize: 44, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.05 }}>Business account</div>
+              <div style={{ fontSize: 44, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{T("Business account")}</div>
               <div style={{ display: "flex", gap: 12 }}>
                 <Cur at={10.4} sym="$" code="USD" />
                 <Cur at={10.96} sym="€" code="EUR" />
@@ -96,10 +98,10 @@ export const G01: React.FC = () => {
       </SceneH>
       <SceneH from={13.3} to={19.3}>
         <AbsoluteFill style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 20, paddingBottom: 150 }}>
-          <Small color="#AEB9CD" style={{ fontSize: 28, letterSpacing: "0.14em", fontWeight: 650, opacity: prog(t, 13.5, 13.9) }}>PROFITS MADE OUTSIDE HONG KONG</Small>
+          <Small color="#AEB9CD" style={{ fontSize: 28, letterSpacing: "0.14em", fontWeight: 650, opacity: prog(t, 13.5, 13.9) }}>{T("PROFITS MADE OUTSIDE HONG KONG")}</Small>
           <div style={{ fontFamily: F, fontSize: 260, fontWeight: 600, letterSpacing: "-0.06em", lineHeight: 0.95, ...hl, paddingRight: 30, opacity: prog(t, 16.3, 16.8), transform: `scale(${0.85 + 0.15 * prog(t, 16.3, 16.8)})` }}>0%</div>
           <div style={{ fontFamily: F, fontSize: 34, fontWeight: 550, color: B.white, opacity: prog(t, 17.3, 17.7) }}>
-            <span style={{ color: B.pink }}>*</span> only if the offshore conditions are met
+            <span style={{ color: B.pink }}>*</span> {T("only if the offshore conditions are met")}
           </div>
         </AbsoluteFill>
       </SceneH>
@@ -114,29 +116,29 @@ export const G02: React.FC = () => (
       <div style={{ position: "absolute", left: 160, top: 150, display: "flex", flexDirection: "column", gap: 30, width: 1100 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
           <Pop at={4.8} x={0} y={0} inline from="scale"><Flag h={90} /></Pop>
-          <KHead at={4.85} size={92} words={["A", "company", "in", { w: "mainland China", hl: true }]} />
+          <KHead at={4.85} size={92} words={W(["A", "company", "in", { w: "mainland China", hl: true }])} />
         </div>
-        <Small color="#AEB9CD" style={{ fontSize: 28, fontWeight: 600 }}>If you want to:</Small>
+        <Small color="#AEB9CD" style={{ fontSize: 28, fontWeight: 600 }}>{T("If you want to:")}</Small>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <RevealRow at={0.5} text="Sell locally" mark="check" dark size={44} />
-          <RevealRow at={1.6} text="Build a team" mark="check" dark size={44} />
-          <RevealRow at={2.64} text="Manage local payments" mark="check" dark size={44} />
+          <RevealRow at={0.5} text={T("Sell locally")} mark="check" dark size={44} />
+          <RevealRow at={1.6} text={T("Build a team")} mark="check" dark size={44} />
+          <RevealRow at={2.64} text={T("Manage local payments")} mark="check" dark size={44} />
         </div>
       </div>
       <Pop at={0.6} x={1500} y={500} from="right">
-        <MediaFrame w={480} h={640} label="Business licence"><Photo src="yt5/business-licence-v2.jpg" at={0.6} dur={7} /></MediaFrame>
+        <MediaFrame w={480} h={640} label={T("Business licence")}><Photo src="yt5/business-licence-v2.jpg" at={0.6} dur={7} /></MediaFrame>
       </Pop>
     </SceneH>
     <SceneH from={7.0} to={16.1}>
-      <HeadBlock at={7.05} eyebrow="WITH LUMINOS" words={["We", "handle", "it", { w: "with you", hl: true }]} size={86} y={120} />
+      <HeadBlock at={7.05} eyebrow={T("WITH LUMINOS")} words={W(["We", "handle", "it", { w: "with you", hl: true }])} size={86} y={120} />
       <div style={{ position: "absolute", left: 160, top: 330, display: "flex", flexDirection: "column", gap: 20 }}>
-        <RevealRow at={7.36} text="City and structure, reviewed together" mark="num" n={1} dark size={40} />
-        <RevealRow at={9.44} text="Registration file prepared" mark="num" n={2} dark size={40} />
-        <RevealRow at={11.5} text="Tax registration" mark="num" n={3} dark size={40} />
-        <RevealRow at={13.0} text="Audit and annual renewal" mark="num" n={4} dark size={40} sub="year after year" />
+        <RevealRow at={7.36} text={T("City and structure, reviewed together")} mark="num" n={1} dark size={40} />
+        <RevealRow at={9.44} text={T("Registration file prepared")} mark="num" n={2} dark size={40} />
+        <RevealRow at={11.5} text={T("Tax registration")} mark="num" n={3} dark size={40} />
+        <RevealRow at={13.0} text={T("Audit and annual renewal")} mark="num" n={4} dark size={40} sub={T("year after year")} />
       </div>
       <Pop at={7.6} x={1480} y={480} from="right">
-        <MediaFrame w={430} h={720} label="Tax office, Guangzhou"><Clip src="yt5/tax-office-hall.mp4" start={0} at={7.6} dur={7} /></MediaFrame>
+        <MediaFrame w={430} h={720} label={T("Tax office, Guangzhou")}><Clip src="yt5/tax-office-hall.mp4" start={0} at={7.6} dur={7} /></MediaFrame>
       </Pop>
       <Pop at={11.9} x={1180} y={760} from="scale">
         <div style={{ width: 300, height: 300, borderRadius: 26, overflow: "hidden", border: "2px solid rgba(255,255,255,0.18)", boxShadow: "0 30px 80px rgba(0,0,0,0.5)" }}><Photo src="yt5/company-seals.jpg" at={11.9} dur={5} /></div>
@@ -161,23 +163,23 @@ export const G03: React.FC = () => {
   return (
     <>
       <SceneH from={0.25} to={7.6}>
-        <HeadBlock at={0.3} eyebrow="CHINA VISAS" words={["You", "need", "to", { w: "travel?", hl: true }]} size={96} y={130} />
+        <HeadBlock at={0.3} eyebrow={T("CHINA VISAS")} words={W(["You", "need", "to", { w: "travel?", hl: true }])} size={96} y={130} />
         <div style={{ position: "absolute", left: 160, top: 380, display: "flex", gap: 30 }}>
-          <Pop at={1.6} x={0} y={0} inline><Visa letter="M" title="Business" sub="meet suppliers, visit a trade fair" /></Pop>
-          <Pop at={5.0} x={0} y={0} inline><Visa letter="L" title="Tourist" sub="travel and discover China" /></Pop>
-          <Pop at={6.3} x={0} y={0} inline><Visa letter="Q / S" title="Family visit" sub="see your family in China" /></Pop>
+          <Pop at={1.6} x={0} y={0} inline><Visa letter="M" title={T("Business")} sub={T("meet suppliers, visit a trade fair")} /></Pop>
+          <Pop at={5.0} x={0} y={0} inline><Visa letter="L" title={T("Tourist")} sub={T("travel and discover China")} /></Pop>
+          <Pop at={6.3} x={0} y={0} inline><Visa letter="Q / S" title={T("Family visit")} sub={T("see your family in China")} /></Pop>
         </div>
       </SceneH>
       <SceneH from={7.6} to={15.8}>
-        <HeadBlock at={7.65} eyebrow="WITH LUMINOS" words={["Guided", { w: "step by step", hl: true }]} size={86} y={120} />
+        <HeadBlock at={7.65} eyebrow={T("WITH LUMINOS")} words={W(["Guided", { w: "step by step", hl: true }])} size={86} y={120} />
         <div style={{ position: "absolute", left: 160, top: 330, display: "flex", flexDirection: "column", gap: 22 }}>
-          <RevealRow at={7.84} text="Which visa fits your trip" mark="check" dark size={42} />
-          <RevealRow at={9.84} text="Which documents to prepare" mark="check" dark size={42} />
-          <RevealRow at={11.6} text="We check them with you" mark="check" dark size={42} />
-          <RevealRow at={12.9} text="Followed on WhatsApp until you leave" mark="check" dark size={42} />
+          <RevealRow at={7.84} text={T("Which visa fits your trip")} mark="check" dark size={42} />
+          <RevealRow at={9.84} text={T("Which documents to prepare")} mark="check" dark size={42} />
+          <RevealRow at={11.6} text={T("We check them with you")} mark="check" dark size={42} />
+          <RevealRow at={12.9} text={T("Followed on WhatsApp until you leave")} mark="check" dark size={42} />
         </div>
         <Pop at={8.0} x={1480} y={490} from="right">
-          <MediaFrame w={480} h={660} label="Visa file, checked">
+          <MediaFrame w={480} h={660} label={T("Visa file, checked")}>
             <Photo src="yt5/foreigner-application-v2.jpg" at={8.0} dur={8} />
             <div style={{ position: "absolute", inset: 0, opacity: prog(t, 12.7, 13.1) }}>
               <Clip src="yt5/visa-client-support.mp4" start={0} at={12.7} zoom={[1.05, 1.1]} dur={3} />
@@ -206,25 +208,25 @@ export const G04: React.FC = () => {
         <AbsoluteFill style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 170, gap: 44 }}>
           <Pop at={0.1} x={0} y={0} inline from="scale"><LogoLockup h={170} /></Pop>
           <div style={{ display: "flex", gap: 24 }}>
-            <Pop at={1.36} x={0} y={0} inline><Chip size={40}><HKFlag h={36} /> Hong Kong</Chip></Pop>
-            <Pop at={2.08} x={0} y={0} inline><Chip size={40}><Flag h={36} /> Mainland China</Chip></Pop>
-            <Pop at={3.36} x={0} y={0} inline><Chip size={40}>{I.passport} China visas</Chip></Pop>
+            <Pop at={1.36} x={0} y={0} inline><Chip size={40}><HKFlag h={36} /> {T("Hong Kong")}</Chip></Pop>
+            <Pop at={2.08} x={0} y={0} inline><Chip size={40}><Flag h={36} /> {T("Mainland China")}</Chip></Pop>
+            <Pop at={3.36} x={0} y={0} inline><Chip size={40}>{I.passport} {T("China visas")}</Chip></Pop>
           </div>
-          <Pop at={4.4} x={0} y={0} inline from="bottom"><PillMark at={4.4} text="One team, one dedicated contact" glow size={44} /></Pop>
+          <Pop at={4.4} x={0} y={0} inline from="bottom"><PillMark at={4.4} text={T("One team, one dedicated contact")} glow size={44} /></Pop>
         </AbsoluteFill>
       </SceneH>
       <SceneH from={7.0} to={12.6}>
-        <HeadBlock at={7.05} eyebrow="HOW IT WORKS" words={["Simple,", { w: "from start to finish", hl: true }]} size={80} y={120} />
+        <HeadBlock at={7.05} eyebrow={T("HOW IT WORKS")} words={W(["Simple,", { w: "from start to finish", hl: true }])} size={80} y={120} />
         <div style={{ position: "absolute", left: 160, top: 340, display: "flex", gap: 30 }}>
-          <Step at={7.28} n="01" title="You tell us about your project" />
-          <Step at={8.96} n="02" title="We prepare your file" />
-          <Step at={10.16} n="03" title="We follow it to the end" />
+          <Step at={7.28} n="01" title={T("You tell us about your project")} />
+          <Step at={8.96} n="02" title={T("We prepare your file")} />
+          <Step at={10.16} n="03" title={T("We follow it to the end")} />
         </div>
-        <div style={{ position: "absolute", left: 1270, top: 640, fontFamily: F, fontSize: 38, fontWeight: 650, color: B.pink, opacity: prog(t, 11.9, 12.2) }}>...and after.</div>
+        <div style={{ position: "absolute", left: 1270, top: 640, fontFamily: F, fontSize: 38, fontWeight: 650, color: B.pink, opacity: prog(t, 11.9, 12.2) }}>{T("...and after.")}</div>
       </SceneH>
       <SceneH from={12.6} to={15.3}>
         <div style={{ position: "absolute", left: 0, right: 0, top: 110, display: "flex", justifyContent: "center" }}>
-          <KHead at={12.65} size={76} align="center" words={["Real", "people,", "on", "the", "ground", "in", { w: "Asia", hl: true }]} />
+          <KHead at={12.65} size={76} align="center" words={W(["Real", "people,", "on", "the", "ground", "in", { w: "Asia", hl: true }])} />
         </div>
         <div style={{ position: "absolute", left: 0, right: 0, top: 250, display: "flex", justifyContent: "center", gap: 30 }}>
           <Pop at={12.7} x={0} y={0} inline from="bottom"><MediaFrame w={440} h={600}><Photo src="yt/team.png" at={12.7} dur={3} /></MediaFrame></Pop>
@@ -270,12 +272,13 @@ export const G05: React.FC = () => {
   const { t } = useT();
   // menu items x centres inside the browser (browser left = 210)
   const menu: { label: React.ReactNode; at: number; x: number }[] = [
-    { label: <><HKFlag h={22} /> Hong Kong</>, at: 3.28, x: 830 },
-    { label: <><Flag h={22} /> China</>, at: 4.08, x: 1010 },
-    { label: "China visas", at: 4.88, x: 1170 },
+    { label: <><HKFlag h={22} /> {T("Hong Kong")}</>, at: 3.28, x: 830 },
+    { label: <><Flag h={22} /> {T("China")}</>, at: 4.08, x: 1010 },
+    { label: T("China visas"), at: 4.88, x: 1170 },
   ];
   const active = t >= 4.88 ? 2 : t >= 4.08 ? 1 : t >= 3.28 ? 0 : -1;
-  const cur = path(t, [[0.2, 1200, 760], [1.6, 1120, 560], [3.1, 830, 196], [3.9, 1010, 196], [4.7, 1170, 196], [6.0, 1170, 196], [6.6, 1150, 520], [10.4, 1150, 520], [11.1, 1520, 196], [12.4, 1520, 196], [13.0, 1640, 760]]);
+  const [x1, x2, x3, x4] = CURX[LANG.cur] ?? CURX.en;
+  const cur = path(t, [[0.2, 1200, 760], [1.6, 1120, 560], [3.1, x1, 196], [3.9, x2, 196], [4.7, x3, 196], [6.0, x3, 196], [6.6, 1150, 520], [10.4, 1150, 520], [11.1, x4, 196], [12.4, x4, 196], [13.0, 1640, 760]]);
   const click = (a: number) => 1 - 0.18 * (prog(t, a, a + 0.08) - prog(t, a + 0.1, a + 0.25));
   const btnPress = 1 - 0.06 * (prog(t, 11.25, 11.33) - prog(t, 11.35, 11.55));
   const pageSwap = prog(t, 5.9, 6.3);
@@ -301,29 +304,29 @@ export const G05: React.FC = () => {
                 <div style={{ position: "absolute", left: 14, right: 14, bottom: -2, height: 3, borderRadius: 2, background: B.red, transform: `scaleX(${active === i ? 1 : 0})` }} />
               </div>
             ))}
-            <div style={{ fontSize: 22, fontWeight: 500, color: "#C9D2E3" }}>Our team</div>
-            <div style={{ transform: `scale(${btnPress})`, background: B.red, color: B.white, fontSize: 22, fontWeight: 650, padding: "14px 22px", borderRadius: 10, boxShadow: t > 11.2 ? "0 0 0 6px rgba(217,30,67,0.25)" : "none" }}>Set up my company</div>
+            <div style={{ fontSize: 22, fontWeight: 500, color: "#C9D2E3" }}>{T("Our team")}</div>
+            <div style={{ transform: `scale(${btnPress})`, background: B.red, color: B.white, fontSize: 22, fontWeight: 650, padding: "14px 22px", borderRadius: 10, boxShadow: t > 11.2 ? "0 0 0 6px rgba(217,30,67,0.25)" : "none" }}>{T("Set up my company")}</div>
           </div>
           {/* hero (home) */}
           <div style={{ position: "absolute", left: 0, right: 0, top: 140, bottom: 0, background: B.night, opacity: 1 - pageSwap }}>
-            <div style={{ position: "absolute", left: 80, top: 90, width: 900 }}>
-              <div style={{ fontSize: 22, fontWeight: 650, letterSpacing: "0.14em", color: "#AEB9CD" }}>HONG KONG · CHINA · CHINA VISAS</div>
-              <div style={{ fontSize: 84, fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1.02, color: B.white, marginTop: 20 }}>Your base in Asia, <span style={hl}>with one team.</span></div>
+            <div style={{ position: "absolute", left: 80, top: 90, width: 1250 }}>
+              <div style={{ fontSize: 22, fontWeight: 650, letterSpacing: "0.14em", color: "#AEB9CD" }}>{T("HONG KONG · CHINA · CHINA VISAS")}</div>
+              <div style={{ fontSize: 84, fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1.02, color: B.white, marginTop: 20 }}>{T("Your base in Asia, ")}<span style={hl}>{T("with one team.")}</span></div>
             </div>
             <div style={{ position: "absolute", left: 80, top: 420, display: "flex", gap: 24 }}>
-              {[[<HKFlag h={34} />, "Hong Kong company"], [<Flag h={34} />, "China company"], [I.passport, "China visas"]].map(([f, l], i) => (
+              {[[<HKFlag h={34} />, T("Hong Kong company")], [<Flag h={34} />, T("China company")], [I.passport, T("China visas")]].map(([f, l], i) => (
                 <div key={i} style={{ display: "flex", alignItems: "center", gap: 14, padding: "22px 28px", borderRadius: 16, background: "#1A2234", border: "1.5px solid rgba(255,255,255,0.14)", color: B.white, fontSize: 26, fontWeight: 600 }}>{f}{l}</div>
               ))}
             </div>
           </div>
           {/* service page */}
           <div style={{ position: "absolute", left: 0, right: 0, top: 140, bottom: 0, opacity: pageSwap, padding: "56px 80px" }}>
-            <div style={{ fontSize: 22, fontWeight: 650, letterSpacing: "0.14em", color: B.red }}>CHINA VISAS</div>
-            <div style={{ fontSize: 56, fontWeight: 600, letterSpacing: "-0.035em", color: B.ink, marginTop: 10 }}>Everything is on the page</div>
+            <div style={{ fontSize: 22, fontWeight: 650, letterSpacing: "0.14em", color: B.red }}>{T("CHINA VISAS")}</div>
+            <div style={{ fontSize: 56, fontWeight: 600, letterSpacing: "-0.035em", color: B.ink, marginTop: 10 }}>{T("Everything is on the page")}</div>
             <div style={{ display: "flex", gap: 26, marginTop: 40 }}>
-              <PageCard at={7.1} icon={I.clock} title="The steps" />
-              <PageCard at={7.85} icon={I.doc} title="The documents" />
-              <PageCard at={9.1} icon={I.chat} title="How we support you" />
+              <PageCard at={7.1} icon={I.clock} title={T("The steps")} />
+              <PageCard at={7.85} icon={I.doc} title={T("The documents")} />
+              <PageCard at={9.1} icon={I.chat} title={T("How we support you")} />
             </div>
           </div>
           {/* WhatsApp bubble */}
@@ -350,7 +353,7 @@ export const G06: React.FC = () => {
       <AbsoluteFill>
         <Pop at={0.2} x={960} y={230} from="scale"><LogoLockup h={140} /></Pop>
         <div style={{ position: "absolute", top: 350, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
-          <KHead at={0.25} size={96} align="center" words={["Your", "base", "in", "Asia,", { w: "with", hl: true }, { w: "one", hl: true }, { w: "team.", hl: true }]} />
+          <KHead at={0.25} size={96} align="center" words={W(["Your", "base", "in", "Asia,", { w: "with", hl: true }, { w: "one", hl: true }, { w: "team.", hl: true }])} />
         </div>
         <div style={{ position: "absolute", top: 540, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 30 }}>
           <Pop at={2.6} x={0} y={0} inline from="bottom">
@@ -361,7 +364,7 @@ export const G06: React.FC = () => {
           </Pop>
         </div>
         <div style={{ position: "absolute", top: 710, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 18, fontFamily: F, fontSize: 30, color: "#AEB9CD", fontWeight: 500, opacity: prog(t, 4.4, 4.9) }}>
-          <Check s={30} c={B.pink} /> Hong Kong <span style={{ opacity: 0.4 }}>·</span> Mainland China <span style={{ opacity: 0.4 }}>·</span> China visas
+          <Check s={30} c={B.pink} /> {T("Hong Kong")} <span style={{ opacity: 0.4 }}>·</span> {T("Mainland China")} <span style={{ opacity: 0.4 }}>·</span> {T("China visas")}
         </div>
       </AbsoluteFill>
     </SceneH>

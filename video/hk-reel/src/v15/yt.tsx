@@ -3,8 +3,9 @@
  * re-laid out for landscape: horizontal camera between scenes, bottom captions, framed real footage.
  */
 import React from "react";
+import { T } from "./i18n5";
 import { AbsoluteFill, Audio, Img, interpolate, OffthreadVideo, Sequence, staticFile } from "remotion";
-import { B, clamp, EASE_IO, F, LogoLockup, prog, useSpr, useT } from "../v14/brand";
+import { B, clamp, EASE_IO, F, LogoLockup, prog, useSpr, useT, WarpCtx } from "../v14/brand";
 
 export const YT_FPS = 30;
 
@@ -124,7 +125,7 @@ export const MediaFrame: React.FC<{ w: number; h: number; children: React.ReactN
     {label && (
       <div style={{ position: "absolute", left: 22, bottom: 22, display: "flex", alignItems: "center", gap: 10, padding: "10px 18px", borderRadius: 999, background: "rgba(12,20,37,0.78)", color: B.white, fontFamily: F, fontSize: 20, fontWeight: 600, letterSpacing: "0.04em" }}>
         <span style={{ width: 9, height: 9, borderRadius: 5, background: B.red }} />
-        {label}
+        {T(label)}
       </div>
     )}
   </div>
@@ -133,8 +134,10 @@ export const MediaFrame: React.FC<{ w: number; h: number; children: React.ReactN
 export const Clip: React.FC<{ src: string; start: number; at: number; zoom?: [number, number]; dur?: number }> = ({ src, start, at, zoom = [1, 1.06], dur = 6 }) => {
   const { t, fps } = useT();
   const z = interpolate(t, [at, at + dur], zoom, clamp);
+  const wp = React.useContext(WarpCtx);
+  const realAt = wp ? wp.inv(at) : at;
   return (
-    <Sequence from={Math.round(at * fps)} layout="none">
+    <Sequence from={Math.round(realAt * fps)} layout="none">
       <OffthreadVideo src={staticFile(src)} startFrom={Math.round(start * fps)} muted style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${z})` }} />
     </Sequence>
   );
@@ -149,8 +152,10 @@ export const Photo: React.FC<{ src: string; at: number; dur?: number; kb?: [numb
 /* ---------- audio ---------- */
 export const Sfx: React.FC<{ at: number; src: string; vol?: number }> = ({ at, src, vol = 1 }) => {
   const { fps } = useT();
+  const wp = React.useContext(WarpCtx);
+  const realAt = wp ? wp.inv(at) : at;
   return (
-    <Sequence from={Math.max(0, Math.round(at * fps))} layout="none">
+    <Sequence from={Math.max(0, Math.round(realAt * fps))} layout="none">
       <Audio src={staticFile(src)} volume={vol} />
     </Sequence>
   );

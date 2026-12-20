@@ -4,6 +4,8 @@ import { AbsoluteFill, Audio, staticFile } from "remotion";
 import { Arrow, B, Card, Check, Cross, EASE_IO, Eyebrow, F, Flag, HKFlag, hl, KHead, LogoLockup, prog, useSpr, useT } from "../v14/brand";
 import { Bed, Captions16, Chrome, chunkWords, Clip, MediaFrame, Photo, Pop, SceneH, Sfx, Stage16 } from "./yt";
 import { W_INTRO } from "./words_intro";
+import { T } from "./i18n5";
+const TT = (x: React.ReactNode) => (typeof x === "string" ? T(x) : x);
 
 const CH = chunkWords(W_INTRO);
 export const INTRO_S = 41.5;
@@ -25,8 +27,8 @@ const Coins = () => (
 const Tile: React.FC<{ icon: React.ReactNode; title: string; sub: React.ReactNode }> = ({ icon, title, sub }) => (
   <Card style={{ width: 380, height: 400, padding: "40px 36px", display: "flex", flexDirection: "column", gap: 26 }}>
     {icon}
-    <div style={{ fontSize: 46, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{title}</div>
-    <div style={{ fontSize: 26, fontWeight: 500, color: B.muted, lineHeight: 1.3 }}>{sub}</div>
+    <div style={{ fontSize: 46, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{T(title)}</div>
+    <div style={{ fontSize: 26, fontWeight: 500, color: B.muted, lineHeight: 1.3 }}>{TT(sub)}</div>
   </Card>
 );
 
@@ -43,8 +45,8 @@ const Chip: React.FC<{ at: number; code: string; sym: string }> = ({ at, code, s
 
 const Bubble: React.FC<{ text: React.ReactNode; who: string; right?: boolean }> = ({ text, who, right }) => (
   <div style={{ display: "flex", flexDirection: "column", alignItems: right ? "flex-end" : "flex-start", gap: 8, fontFamily: F }}>
-    <div style={{ fontSize: 19, fontWeight: 650, letterSpacing: "0.1em", color: "#AEB9CD" }}>{who}</div>
-    <div style={{ background: right ? B.red : B.white, color: right ? B.white : B.ink, padding: "22px 30px", borderRadius: 28, borderTopLeftRadius: right ? 28 : 8, borderTopRightRadius: right ? 8 : 28, fontSize: 36, fontWeight: 550, letterSpacing: "-0.02em", boxShadow: "0 24px 60px rgba(0,0,0,0.4)", display: "flex", alignItems: "center", gap: 14 }}>{text}</div>
+    <div style={{ fontSize: 19, fontWeight: 650, letterSpacing: "0.1em", color: "#AEB9CD" }}>{T(who)}</div>
+    <div style={{ background: right ? B.red : B.white, color: right ? B.white : B.ink, padding: "22px 30px", borderRadius: 28, borderTopLeftRadius: right ? 28 : 8, borderTopRightRadius: right ? 8 : 28, fontSize: 36, fontWeight: 550, letterSpacing: "-0.02em", boxShadow: "0 24px 60px rgba(0,0,0,0.4)", display: "flex", alignItems: "center", gap: 14 }}>{TT(text)}</div>
   </div>
 );
 
@@ -52,8 +54,8 @@ const QCard: React.FC<{ n: string; q: string }> = ({ n, q }) => (
   <Card style={{ width: 640, padding: "34px 40px", display: "flex", alignItems: "center", gap: 28 }}>
     <div style={{ width: 76, height: 76, borderRadius: 22, background: B.red, color: B.white, display: "grid", placeItems: "center", fontSize: 44, fontWeight: 650, boxShadow: "0 12px 30px rgba(211,9,50,0.45)" }}>?</div>
     <div>
-      <div style={{ fontSize: 19, fontWeight: 650, letterSpacing: "0.14em", color: B.muted }}>{n}</div>
-      <div style={{ fontSize: 44, fontWeight: 600, letterSpacing: "-0.03em", marginTop: 2 }}>{q}</div>
+      <div style={{ fontSize: 19, fontWeight: 650, letterSpacing: "0.14em", color: B.muted }}>{T(n)}</div>
+      <div style={{ fontSize: 44, fontWeight: 600, letterSpacing: "-0.03em", marginTop: 2 }}>{T(q)}</div>
     </div>
   </Card>
 );
@@ -75,7 +77,7 @@ const Track: React.FC<{ at: number; hiName: number; hiKit: number }> = ({ at, hi
         return (
           <div key={i} style={{ position: "absolute", left: `calc(40px + (100% - 80px) * ${i / 6})`, top: 0, width: 230, transform: `translateX(-50%) translateY(${(1 - p) * 30}px) scale(${1 + hp * 0.12})`, opacity: p, display: "flex", flexDirection: "column", alignItems: "center", gap: 18, fontFamily: F }}>
             <div style={{ width: 80, height: 80, borderRadius: 40, background: hi ? B.red : "#1A2234", border: `2px solid ${hi ? B.red : "rgba(255,255,255,0.2)"}`, color: B.white, display: "grid", placeItems: "center", fontSize: 32, fontWeight: 650, boxShadow: hi ? "0 0 40px rgba(211,9,50,0.7)" : "none" }}>{i + 1}</div>
-            <div style={{ fontSize: 26, fontWeight: 600, color: hi ? B.white : "#C9D2E3", textAlign: "center", lineHeight: 1.15 }}>{s}</div>
+            <div style={{ fontSize: 26, fontWeight: 600, color: hi ? B.white : "#C9D2E3", textAlign: "center", lineHeight: 1.15 }}>{T(s)}</div>
           </div>
         );
       })}
@@ -88,13 +90,13 @@ const NoPill: React.FC<{ at: number; text: string }> = ({ at, text }) => {
   const st = prog(t, at + 0.35, at + 0.7);
   return (
     <div style={{ position: "relative", display: "inline-flex", alignItems: "center", gap: 16, padding: "20px 34px", borderRadius: 999, background: B.white, color: B.ink, fontFamily: F, fontSize: 40, fontWeight: 600, boxShadow: "0 24px 60px rgba(0,0,0,0.4)" }}>
-      <Cross s={36} />{text}
+      <Cross s={36} />{T(text)}
       <div style={{ position: "absolute", left: 24, right: 24, top: "50%", height: 5, background: B.red, borderRadius: 3, transformOrigin: "left", transform: `scaleX(${st}) rotate(-2deg)` }} />
     </div>
   );
 };
 
-export const YTIntro: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
+export const YTIntro: React.FC<{ embedded?: boolean; dub?: boolean }> = ({ embedded, dub }) => {
   const { t } = useT();
   return (
     <AbsoluteFill style={{ fontFamily: F }}>
@@ -123,7 +125,7 @@ export const YTIntro: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
       {/* S3 everyone says Hong Kong */}
       <SceneH from={10.55} to={15.4}>
         <Pop at={10.8} x={160} y={250} from="left" center={false}><Bubble who="A FRIEND" text="You should look at Hong Kong." /></Pop>
-        <Pop at={11.5} x={260} y={440} from="left" center={false}><Bubble who="YOUR SUPPLIER" text={<>Do you have a HK company? <Flag h={34} /></>} /></Pop>
+        <Pop at={11.5} x={260} y={440} from="left" center={false}><Bubble who="YOUR SUPPLIER" text={<>{T("Do you have a HK company?")} <Flag h={34} /></>} /></Pop>
         <Pop at={12.3} x={160} y={630} from="left" center={false}><Bubble who="A FORUM" text="Just open a company in Hong Kong!" /></Pop>
         <div style={{ position: "absolute", left: 1120, top: 330, width: 700 }}>
           <KHead at={13.3} size={104} words={["Open", "a", "company", "in", { w: "Hong", hl: true }, { w: "Kong.", hl: true, node: <HKFlag h={70} /> }]} />
@@ -182,10 +184,10 @@ export const YTIntro: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
         </Pop>
         <Pop at={36.4} x={1000} y={330} from="right" center={false}><LogoLockup h={150} /></Pop>
         <Pop at={36.9} x={1010} y={560} from="right" center={false}>
-          <div style={{ fontSize: 40, fontWeight: 500, color: "#C9D2E3", letterSpacing: "-0.01em", maxWidth: 760, lineHeight: 1.3 }}>Hong Kong company formation, done with you, remotely.</div>
+          <div style={{ fontSize: 40, fontWeight: 500, color: "#C9D2E3", letterSpacing: "-0.01em", maxWidth: 760, lineHeight: 1.3 }}>{T("Hong Kong company formation, done with you, remotely.")}</div>
         </Pop>
         <Pop at={37.36} x={1010} y={720} from="bottom" center={false}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 14, background: B.red, color: B.white, padding: "22px 36px", borderRadius: 10, fontSize: 40, fontWeight: 600, boxShadow: "0 20px 50px rgba(211,9,50,0.5)" }}>Let's go <Arrow s={34} /></div>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 14, background: B.red, color: B.white, padding: "22px 36px", borderRadius: 10, fontSize: 40, fontWeight: 600, boxShadow: "0 20px 50px rgba(211,9,50,0.5)" }}>{T("Let's go")} <Arrow s={34} /></div>
         </Pop>
       </SceneH>
 
@@ -204,9 +206,9 @@ export const YTIntro: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
       </SceneH>
 
       {!embedded && <Chrome tag="HONG KONG COMPANY · 2027 GUIDE" />}
-      <Captions16 chunks={CH} />
+      {!dub && <Captions16 chunks={CH} />}
 
-      <Audio src={staticFile("yt/vo_intro.mp3")} />
+      {!dub && <Audio src={staticFile("yt/vo_intro.mp3")} />}
       {!embedded && <Bed src="yt/music4.mp3" dur={INTRO_S} vol={0.085} voEnd={38.3} />}
       {[2.62, 10.55, 15.4, 22.3, 28.1, 32.95, 35.5, 39.2].map((a) => <Sfx key={a} at={a - 0.25} src="sfx/whoosh.wav" vol={0.22} />)}
       {[2.72, 3.76, 5.52, 7.84, 15.9, 17.32, 18.32, 19.84, 30.64, 31.6].map((a) => <Sfx key={a} at={a} src="sfx/pop.wav" vol={0.25} />)}

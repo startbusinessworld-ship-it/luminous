@@ -1,11 +1,12 @@
 /** Shared 16:9 building blocks for the YouTube long-form videos. */
 import React from "react";
 import { AbsoluteFill } from "remotion";
+import { T } from "./i18n5";
 import { B, Card, Check, Cross, EASE_IO, Eyebrow, F, Flag, hl, KHead, prog, Tok, useSpr, useT } from "../v14/brand";
 
 export const HeadBlock: React.FC<{ at: number; eyebrow?: string; words: Tok[]; size?: number; x?: number; y?: number; w?: number; align?: "left" | "center" }> = ({ at, eyebrow, words, size = 92, x = 160, y = 150, w = 1600, align = "left" }) => (
   <div style={{ position: "absolute", left: x, top: y, width: w, display: "flex", flexDirection: "column", alignItems: align === "center" ? "center" : "flex-start" }}>
-    {eyebrow && <><Eyebrow at={at}>{eyebrow}</Eyebrow><div style={{ height: 24 }} /></>}
+    {eyebrow && <><Eyebrow at={at}>{T(eyebrow)}</Eyebrow><div style={{ height: 24 }} /></>}
     <KHead at={at + 0.05} size={size} words={words} align={align} />
   </div>
 );
@@ -23,8 +24,8 @@ export const RevealRow: React.FC<{ at: number; text: React.ReactNode; sub?: stri
         {mark === "num" && n}
       </div>
       <div>
-        <div style={{ fontSize: size, fontWeight: 600, letterSpacing: "-0.025em", lineHeight: 1.1, color: dark ? B.white : B.ink }}>{text}</div>
-        {sub && <div style={{ fontSize: size * 0.6, fontWeight: 500, color: dark ? "#AEB9CD" : B.muted, marginTop: 6 }}>{sub}</div>}
+        <div style={{ fontSize: size, fontWeight: 600, letterSpacing: "-0.025em", lineHeight: 1.1, color: dark ? B.white : B.ink }}>{typeof text === "string" ? T(text) : text}</div>
+        {sub && <div style={{ fontSize: size * 0.6, fontWeight: 500, color: dark ? "#AEB9CD" : B.muted, marginTop: 6 }}>{T(sub)}</div>}
       </div>
     </div>
   );
@@ -32,7 +33,7 @@ export const RevealRow: React.FC<{ at: number; text: React.ReactNode; sub?: stri
 
 export const ListCard: React.FC<{ title?: string; children: React.ReactNode; w?: number; dark?: boolean }> = ({ title, children, w = 900, dark }) => (
   <Card dark={dark} style={{ width: w, padding: "40px 48px", display: "flex", flexDirection: "column", gap: 26 }}>
-    {title && <div style={{ fontSize: 22, fontWeight: 650, letterSpacing: "0.14em", color: dark ? "#AEB9CD" : B.muted }}>{title}</div>}
+    {title && <div style={{ fontSize: 22, fontWeight: 650, letterSpacing: "0.14em", color: dark ? "#AEB9CD" : B.muted }}>{T(title)}</div>}
     {children}
   </Card>
 );
@@ -44,7 +45,7 @@ export const PillMark: React.FC<{ at: number; text: string; kind?: "yes" | "no";
   return (
     <div style={{ position: "relative", display: "inline-flex", alignItems: "center", gap: 16, padding: `${size * 0.5}px ${size * 0.85}px`, borderRadius: 999, background: glow ? B.red : B.white, color: glow ? B.white : B.ink, fontFamily: F, fontSize: size, fontWeight: 600, whiteSpace: "nowrap", boxShadow: glow ? "0 20px 50px rgba(211,9,50,0.5), 0 0 40px rgba(211,9,50,0.35)" : "0 24px 60px rgba(0,0,0,0.4)" }}>
       {kind === "yes" ? <Check s={size * 0.9} c={glow ? "#fff" : B.red} /> : <Cross s={size * 0.85} />}
-      {text}
+      {T(text)}
       {strike && <div style={{ position: "absolute", left: 24, right: 24, top: "50%", height: 5, background: B.red, borderRadius: 3, transformOrigin: "left", transform: `scaleX(${st}) rotate(-2deg)` }} />}
     </div>
   );
@@ -70,12 +71,12 @@ export const DocCard: React.FC<{ icon: React.ReactNode; title: string; lines: st
   return (
     <Card style={{ width: w, padding: "38px 38px 34px", display: "flex", flexDirection: "column", gap: 20, position: "relative", overflow: "hidden" }}>
       {icon}
-      <div style={{ fontSize: 44, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{title}</div>
+      <div style={{ fontSize: 44, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{T(title)}</div>
       {lines.map((l, i) => {
         const p = prog(t, at + 0.6 + i * 0.5, at + 1.0 + i * 0.5);
         return (
           <div key={i} style={{ display: "flex", gap: 12, alignItems: "flex-start", opacity: p, transform: `translateY(${(1 - p) * 10}px)`, fontSize: 26, fontWeight: 500, color: B.muted, lineHeight: 1.3 }}>
-            <span style={{ marginTop: 2 }}><Check s={26} /></span>{l}
+            <span style={{ marginTop: 2 }}><Check s={26} /></span>{T(l)}
           </div>
         );
       })}
@@ -115,8 +116,8 @@ export const Node: React.FC<{ label: string; sub?: string; flag?: React.ReactNod
     <div style={{ width: 150, height: 150, borderRadius: 75, background: dim ? "#1A2234" : B.white, border: dim ? "2px dashed rgba(255,255,255,0.35)" : "none", display: "grid", placeItems: "center", boxShadow: dim ? "none" : "0 20px 50px rgba(0,0,0,0.4)" }}>
       {flag}
     </div>
-    <div style={{ fontSize: 36, fontWeight: 600, color: B.white, letterSpacing: "-0.02em" }}>{label}</div>
-    {sub && <div style={{ fontSize: 24, fontWeight: 500, color: "#AEB9CD" }}>{sub}</div>}
+    <div style={{ fontSize: 36, fontWeight: 600, color: B.white, letterSpacing: "-0.02em" }}>{T(label)}</div>
+    {sub && <div style={{ fontSize: 24, fontWeight: 500, color: "#AEB9CD" }}>{T(sub)}</div>}
   </div>
 );
 

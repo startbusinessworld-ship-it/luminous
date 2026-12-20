@@ -1,4 +1,5 @@
 import React from "react";
+import { T as TR_, W as WR_ } from "../v15/i18n5";
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
 /** Luminos brand tokens, taken from luminoscorp.com (fintech.css). */
@@ -22,18 +23,23 @@ export const B = {
   green: "#1E8E5A",
   greenSoft: "#D7ECE3",
 };
-export const F = "'DM Sans Var', 'DM Sans', sans-serif";
+export const F = "'DM Sans Var', 'DM Sans', 'Noto Sans SC', sans-serif";
 export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 export const EASE = Easing.bezier(0.22, 1, 0.36, 1); // expo-out feel
 export const EASE_IO = Easing.bezier(0.65, 0, 0.35, 1);
 
 /** While t < freeze, children see time = freeze (used to show the first scene fully built from frame 0). */
 export const FreezeCtx = React.createContext<number | null>(null);
+/** Optional time warp (seconds -> seconds): used by translated versions so EN-timed animations follow a dubbed voice. */
+export type Warp = { fwd: (s: number) => number; inv: (s: number) => number };
+export const WarpCtx = React.createContext<Warp | null>(null);
 export const useT = () => {
   const raw = useCurrentFrame();
   const { fps } = useVideoConfig();
   const fz = React.useContext(FreezeCtx);
-  const frame = fz !== null && raw < Math.round(fz * fps) ? Math.round(fz * fps) : raw;
+  const wp = React.useContext(WarpCtx);
+  let frame = fz !== null && raw < Math.round(fz * fps) ? Math.round(fz * fps) : raw;
+  if (wp) frame = wp.fwd(frame / fps) * fps;
   return { frame, fps, t: frame / fps };
 };
 /** 0..1 progress between two times, eased. */
@@ -89,6 +95,7 @@ export const Eyebrow: React.FC<{ children: React.ReactNode; at: number; color?: 
   const { t } = useT();
   const p = prog(t, at, at + 0.5);
   const pulse = 6 + Math.sin(t * 4) * 3;
+  if (typeof children === "string") children = TR_(children);
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 18, fontFamily: F, fontSize: 25, fontWeight: 650, letterSpacing: "0.13em", color, opacity: p, transform: `translateX(${(1 - p) * -30}px)` }}>
       <span style={{ width: 12, height: 12, borderRadius: 6, background: B.red, boxShadow: `0 0 0 ${pulse}px rgba(205,18,56,0.16), 0 0 18px rgba(211,9,50,0.6)` }} />
@@ -108,7 +115,8 @@ export const hl: React.CSSProperties = {
 export type Tok = string | { w: string; hl?: boolean; node?: React.ReactNode };
 
 /** Kinetic headline: words rise out of a mask, staggered (site h1 style: weight 550, tight tracking). */
-export const KHead: React.FC<{ at: number; words: Tok[]; size?: number; color?: string; out?: number; align?: "left" | "center"; stagger?: number }> = ({ at, words, size = 104, color = B.white, out, align = "left", stagger = 0.055 }) => {
+export const KHead: React.FC<{ at: number; words: Tok[]; size?: number; color?: string; out?: number; align?: "left" | "center"; stagger?: number }> = ({ at, words: words0, size = 104, color = B.white, out, align = "left", stagger = 0.055 }) => {
+  const words = WR_(words0);
   const { t } = useT();
   const ex = out !== undefined ? prog(t, out, out + 0.35, EASE_IO) : 0;
   return (
@@ -138,7 +146,7 @@ export const Card: React.FC<{ children: React.ReactNode; style?: React.CSSProper
 );
 
 export const Small: React.FC<{ children: React.ReactNode; color?: string; style?: React.CSSProperties }> = ({ children, color = B.muted, style }) => (
-  <div style={{ fontFamily: F, fontSize: 20, fontWeight: 650, letterSpacing: "0.12em", color, ...style }}>{children}</div>
+  <div style={{ fontFamily: F, fontSize: 20, fontWeight: 650, letterSpacing: "0.12em", color, ...style }}>{typeof children === "string" ? TR_(children) : children}</div>
 );
 
 export const Flag: React.FC<{ h?: number }> = ({ h = 60 }) => {

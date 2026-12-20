@@ -3,12 +3,17 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import { Arrow, B, Card, Check, EASE_IO, Eyebrow, F, Flag, HKFlag, hl, KHead, LogoLockup, prog, Small, useSpr, useT } from "../v14/brand";
 import { Clip, MediaFrame, Photo, Pop, SceneH } from "./yt";
+import { LANG, T } from "./i18n5";
+
+/** Text with [bracketed] parts in the highlight gradient, translated first. */
+const R: React.FC<{ s: string }> = ({ s }) => <>{T(s).split(/(\[[^\]]+\])/).map((p, i) => (p.startsWith("[") ? <span key={i} style={hl}>{p.slice(1, -1)}</span> : <React.Fragment key={i}>{p}</React.Fragment>))}</>;
 import { Bar, DocCard, EUFlagS, FRFlag, HeadBlock, I, IconBox, Link, ListCard, Node, Phone, PillMark, RevealRow } from "./parts";
 
 const CountUp: React.FC<{ at: number; to: number; dec?: number; suffix?: string; dur?: number }> = ({ at, to, dec = 0, suffix = "", dur = 0.9 }) => {
   const { t } = useT();
   const v = to * prog(t, at, at + dur, EASE_IO);
-  return <>{v.toFixed(dec)}{suffix}</>;
+  const txt = v.toFixed(dec) + suffix;
+  return <>{LANG.cur === "fr" || LANG.cur === "es" ? txt.replace(".", ",").replace("%", " %") : txt}</>;
 };
 
 const Num: React.FC<{ n: string }> = ({ n }) => (
@@ -22,7 +27,7 @@ export const C01: React.FC = () => (
       <HeadBlock at={0} eyebrow="CHAPTER 1" words={["So,", "why", { w: "Hong Kong?", hl: true }]} size={120} y={300} />
       <div style={{ position: "absolute", left: 160, top: 620, display: "flex", gap: 20 }}>
         {["Open to everyone", "The bridge to Asia", "Money moves easily", "Simple tax"].map((s, i) => (
-          <Pop key={i} at={0.4 + i * 0.25} x={0} y={0} inline><div style={{ position: "relative", padding: "16px 26px", borderRadius: 999, background: "rgba(255,255,255,0.08)", border: "1.5px solid rgba(255,255,255,0.18)", color: B.white, fontFamily: F, fontSize: 28, fontWeight: 550, whiteSpace: "nowrap" }}>{i + 1}. {s}</div></Pop>
+          <Pop key={i} at={0.4 + i * 0.25} x={0} y={0} inline><div style={{ position: "relative", padding: "16px 26px", borderRadius: 999, background: "rgba(255,255,255,0.08)", border: "1.5px solid rgba(255,255,255,0.18)", color: B.white, fontFamily: F, fontSize: 28, fontWeight: 550, whiteSpace: "nowrap" }}>{i + 1}. {T(s)}</div></Pop>
         ))}
       </div>
     </SceneH>
@@ -37,8 +42,8 @@ export const C01: React.FC = () => (
       <Pop at={9.8} x={1350} y={560} from="scale">
         <Card style={{ width: 620, padding: "46px 50px", display: "flex", flexDirection: "column", gap: 22, alignItems: "flex-start" }}>
           <IconBox>{I.laptop}</IconBox>
-          <div style={{ fontSize: 64, fontWeight: 600, letterSpacing: "-0.035em", lineHeight: 1.02 }}>100% <span style={hl}>remote</span></div>
-          <div style={{ fontSize: 30, color: B.muted, fontWeight: 500 }}>Your whole company is created online, from wherever you live.</div>
+          <div style={{ fontSize: 64, fontWeight: 600, letterSpacing: "-0.035em", lineHeight: 1.02 }}><R s="100% [remote]" /></div>
+          <div style={{ fontSize: 30, color: B.muted, fontWeight: 500 }}>{T("Your whole company is created online, from wherever you live.")}</div>
         </Card>
       </Pop>
     </SceneH>
@@ -50,7 +55,7 @@ export const C01: React.FC = () => (
       <Pop at={16.6} x={1270} y={600} from="scale"><Node label="Mainland China" sub="Your suppliers" flag={<Flag h={70} />} /></Pop>
       <Pop at={19.5} x={910} y={820} from="bottom">
         <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "18px 30px", borderRadius: 18, background: B.white, fontFamily: F, fontSize: 32, fontWeight: 600, color: B.ink, boxShadow: "0 20px 50px rgba(0,0,0,0.4)" }}>
-          <Check s={34} /> Work with them and pay them, easily
+          <Check s={34} /> {T("Work with them and pay them, easily")}
         </div>
       </Pop>
     </SceneH>
@@ -63,7 +68,7 @@ export const C01: React.FC = () => (
             <Card style={{ width: 300, padding: "30px 32px", display: "flex", flexDirection: "column", gap: 10 }}>
               <div style={{ fontSize: 56, fontWeight: 600, ...hl }}>{sym}</div>
               <div style={{ fontSize: 40, fontWeight: 650, letterSpacing: "-0.02em" }}>{c}</div>
-              <div style={{ fontSize: 24, color: B.muted, fontWeight: 500 }}>{n}</div>
+              <div style={{ fontSize: 24, color: B.muted, fontWeight: 500 }}>{T(n as string)}</div>
             </Card>
           </Pop>
         ))}
@@ -87,8 +92,8 @@ export const C01: React.FC = () => (
       <Pop at={44.5} x={1440} y={560} from="scale">
         <Card style={{ width: 560, padding: "44px 46px", border: `3px solid ${B.red}`, boxShadow: "0 30px 80px rgba(7,23,35,0.45), 0 0 60px rgba(211,9,50,0.45)" }}>
           <Small color={B.red}>THE BIG ONE</Small>
-          <div style={{ fontSize: 64, fontWeight: 600, letterSpacing: "-0.035em", lineHeight: 1.02, marginTop: 10 }}>The <span style={hl}>offshore</span> exemption</div>
-          <div style={{ fontSize: 26, color: B.muted, fontWeight: 500, marginTop: 14 }}>Explained in the next chapter.</div>
+          <div style={{ fontSize: 64, fontWeight: 600, letterSpacing: "-0.035em", lineHeight: 1.02, marginTop: 10 }}><R s="The [offshore] exemption" /></div>
+          <div style={{ fontSize: 26, color: B.muted, fontWeight: 500, marginTop: 14 }}>{T("Explained in the next chapter.")}</div>
         </Card>
       </Pop>
     </SceneH>
@@ -106,8 +111,8 @@ export const C02: React.FC = () => {
           <Card style={{ width: 1100, padding: "36px 44px", display: "flex", alignItems: "center", gap: 30 }}>
             <IconBox>{I.globe}</IconBox>
             <div>
-              <div style={{ fontSize: 40, fontWeight: 600, letterSpacing: "-0.02em" }}>Profits from Hong Kong: taxed.</div>
-              <div style={{ fontSize: 40, fontWeight: 600, letterSpacing: "-0.02em", color: B.muted }}>Profits from outside: can be exempt.</div>
+              <div style={{ fontSize: 40, fontWeight: 600, letterSpacing: "-0.02em" }}>{T("Profits from Hong Kong: taxed.")}</div>
+              <div style={{ fontSize: 40, fontWeight: 600, letterSpacing: "-0.02em", color: B.muted }}>{T("Profits from outside: can be exempt.")}</div>
             </div>
           </Card>
         </Pop>
@@ -115,9 +120,9 @@ export const C02: React.FC = () => {
       </SceneH>
       <SceneH from={8.2} to={14.3}>
         <AbsoluteFill style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", paddingBottom: 90 }}>
-          <div style={{ fontFamily: F, fontSize: 34, fontWeight: 550, color: "#C9D2E3" }}>Business really done outside Hong Kong?</div>
+          <div style={{ fontFamily: F, fontSize: 34, fontWeight: 550, color: "#C9D2E3" }}>{T("Business really done outside Hong Kong?")}</div>
           <div style={{ fontFamily: F, fontSize: 320, fontWeight: 550, letterSpacing: "-0.06em", lineHeight: 1, ...hl, opacity: prog(t, 12.8, 13.1), transform: `scale(${0.75 + 0.25 * prog(t, 12.8, 13.4)})` }}>0%</div>
-          <div style={{ fontFamily: F, fontSize: 30, fontWeight: 500, color: "#AEB9CD", opacity: prog(t, 13.4, 13.8) }}>Hong Kong profits tax, if the offshore conditions are met</div>
+          <div style={{ fontFamily: F, fontSize: 30, fontWeight: 500, color: "#AEB9CD", opacity: prog(t, 13.4, 13.8) }}>{T("Hong Kong profits tax, if the offshore conditions are met")}</div>
         </AbsoluteFill>
       </SceneH>
       <SceneH from={14.3} to={26.4}>
@@ -147,13 +152,13 @@ export const C02: React.FC = () => {
           <Pop at={39.4} x={0} y={0} inline>
             <Card style={{ width: 760, padding: "40px 44px", display: "flex", gap: 28, alignItems: "center" }}>
               <IconBox>{I.doc}</IconBox>
-              <div><Small color={B.red}>STEP 1</Small><div style={{ fontSize: 40, fontWeight: 600, letterSpacing: "-0.02em", marginTop: 6 }}>Claim offshore with your tax return</div></div>
+              <div><Small color={B.red}>STEP 1</Small><div style={{ fontSize: 40, fontWeight: 600, letterSpacing: "-0.02em", marginTop: 6 }}>{T("Claim offshore with your tax return")}</div></div>
             </Card>
           </Pop>
           <Pop at={42.1} x={0} y={0} inline>
             <Card style={{ width: 760, padding: "40px 44px", display: "flex", gap: 28, alignItems: "center" }}>
               <IconBox>{I.shield}</IconBox>
-              <div><Small color={B.red}>STEP 2</Small><div style={{ fontSize: 40, fontWeight: 600, letterSpacing: "-0.02em", marginTop: 6 }}>Keep invoices, contracts and emails as proof</div></div>
+              <div><Small color={B.red}>STEP 2</Small><div style={{ fontSize: 40, fontWeight: 600, letterSpacing: "-0.02em", marginTop: 6 }}>{T("Keep invoices, contracts and emails as proof")}</div></div>
             </Card>
           </Pop>
         </div>
@@ -164,13 +169,13 @@ export const C02: React.FC = () => {
           <Pop at={50.0} x={0} y={0} inline>
             <Card style={{ width: 700, padding: "44px 50px" }}>
               <div style={{ fontSize: 120, fontWeight: 600, letterSpacing: "-0.05em", ...hl }}><CountUp at={50.0} to={8.25} dec={2} suffix="%" dur={1.2} /></div>
-              <div style={{ fontSize: 32, fontWeight: 550, color: B.muted }}>on the first HKD 2 million of profit</div>
+              <div style={{ fontSize: 32, fontWeight: 550, color: B.muted }}>{T("on the first HKD 2 million of profit")}</div>
             </Card>
           </Pop>
           <Pop at={54.2} x={0} y={0} inline>
             <Card style={{ width: 700, padding: "44px 50px" }}>
               <div style={{ fontSize: 120, fontWeight: 600, letterSpacing: "-0.05em", ...hl }}><CountUp at={54.2} to={16.5} dec={1} suffix="%" dur={1.2} /></div>
-              <div style={{ fontSize: 32, fontWeight: 550, color: B.muted }}>on the rest</div>
+              <div style={{ fontSize: 32, fontWeight: 550, color: B.muted }}>{T("on the rest")}</div>
             </Card>
           </Pop>
         </div>
@@ -183,13 +188,13 @@ export const C02: React.FC = () => {
           <Pop at={57.4} x={0} y={0} inline from="right">
             <Card style={{ padding: "36px 42px", display: "flex", gap: 26, alignItems: "center" }}>
               <IconBox>{I.person}</IconBox>
-              <div style={{ fontSize: 38, fontWeight: 600, letterSpacing: "-0.02em" }}>Your personal tax depends on the country where you live.</div>
+              <div style={{ fontSize: 38, fontWeight: 600, letterSpacing: "-0.02em" }}>{T("Your personal tax depends on the country where you live.")}</div>
             </Card>
           </Pop>
           <Pop at={60.4} x={0} y={0} inline from="right">
             <Card style={{ padding: "36px 42px", display: "flex", gap: 26, alignItems: "center", border: `3px solid ${B.red}` }}>
               <IconBox>{I.shield}</IconBox>
-              <div style={{ fontSize: 38, fontWeight: 600, letterSpacing: "-0.02em" }}>We look at your project first, and tell you <span style={hl}>honestly</span> if offshore fits.</div>
+              <div style={{ fontSize: 38, fontWeight: 600, letterSpacing: "-0.02em" }}><R s="We look at your project first, and tell you [honestly] if offshore fits." /></div>
             </Card>
           </Pop>
         </div>
@@ -201,14 +206,14 @@ export const C02: React.FC = () => {
 /* ======================= C03 HOW IT WORKS ======================= */
 const StepTag: React.FC<{ n: number; label: string; at: number }> = ({ n, label, at }) => (
   <div style={{ position: "absolute", left: 160, top: 150 }}>
-    <Eyebrow at={at}>{`STEP ${n} OF 4`}</Eyebrow>
+    <Eyebrow at={at}>{T(`STEP ${n} OF 4`)}</Eyebrow>
     <div style={{ height: 18 }} />
-    <KHead at={at + 0.05} size={78} words={label.split(" ").map((w, i, a) => (i >= a.length - 2 ? { w, hl: true } : w))} />
+    <KHead at={at + 0.05} size={78} words={T(label).split(" ").map((w, i, a) => (i >= a.length - 2 ? { w, hl: true } : w))} />
   </div>
 );
 
 const Bubble: React.FC<{ text: string; me?: boolean }> = ({ text, me }) => (
-  <div style={{ alignSelf: me ? "flex-end" : "flex-start", maxWidth: 330, background: me ? "#DCF8C6" : B.white, color: B.ink, padding: "14px 18px", borderRadius: 18, fontSize: 22, fontWeight: 500, lineHeight: 1.3, boxShadow: "0 2px 6px rgba(0,0,0,0.08)" }}>{text}</div>
+  <div style={{ alignSelf: me ? "flex-end" : "flex-start", maxWidth: 330, background: me ? "#DCF8C6" : B.white, color: B.ink, padding: "14px 18px", borderRadius: 18, fontSize: 22, fontWeight: 500, lineHeight: 1.3, boxShadow: "0 2px 6px rgba(0,0,0,0.08)" }}>{T(text)}</div>
 );
 
 export const C03: React.FC = () => {
@@ -230,7 +235,7 @@ export const C03: React.FC = () => {
           <Phone w={440} h={800}>
             <div style={{ height: 96, background: "#075E54", color: "#fff", display: "flex", alignItems: "center", gap: 14, padding: "26px 22px 0" }}>
               <div style={{ width: 46, height: 46, borderRadius: 23, background: B.night, display: "grid", placeItems: "center" }}><LogoLockup h={22} /></div>
-              <div><div style={{ fontSize: 22, fontWeight: 600 }}>Luminos</div><div style={{ fontSize: 16, opacity: 0.8 }}>WhatsApp · online</div></div>
+              <div><div style={{ fontSize: 22, fontWeight: 600 }}>Luminos</div><div style={{ fontSize: 16, opacity: 0.8 }}>{T("WhatsApp · online")}</div></div>
             </div>
             <div style={{ padding: 18, display: "flex", flexDirection: "column", gap: 12, background: "#ECE5DD", height: "100%" }}>
               {t > 8.6 && <Bubble me text="Hi! I sell clothes online. My suppliers are in China, my clients in Europe." />}
@@ -246,7 +251,7 @@ export const C03: React.FC = () => {
           <Phone w={440} h={800}>
             <div style={{ padding: "60px 28px 0" }}>
               <Small>CLIENT PORTAL</Small>
-              <div style={{ fontSize: 32, fontWeight: 600, marginTop: 8, letterSpacing: "-0.02em" }}>Your documents</div>
+              <div style={{ fontSize: 32, fontWeight: 600, marginTop: 8, letterSpacing: "-0.02em" }}>{T("Your documents")}</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 18, marginTop: 30 }}>
                 {[["Passport", 19.4], ["Proof of address", 20.1], ["Business description", 20.8]].map(([n, a]) => {
                   const p = prog(t, a as number, (a as number) + 0.9);
@@ -254,7 +259,7 @@ export const C03: React.FC = () => {
                     <div key={n as string} style={{ background: B.white, borderRadius: 18, padding: 18, display: "flex", gap: 14, alignItems: "center", boxShadow: "0 4px 14px rgba(0,0,0,0.06)" }}>
                       <IconBox s={54}>{I.doc}</IconBox>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: 22, fontWeight: 600 }}>{n}</div>
+                        <div style={{ fontSize: 22, fontWeight: 600 }}>{T(n as string)}</div>
                         <div style={{ marginTop: 8 }}><Bar p={p} w={220} /></div>
                       </div>
                       {p >= 1 && <Check s={30} />}
@@ -322,8 +327,8 @@ export const C04: React.FC = () => (
           <Pop key={ti as string} at={a as number} x={0} y={0} inline>
             <Card style={{ width: 500, padding: "34px 38px", display: "flex", flexDirection: "column", gap: 16 }}>
               <IconBox>{icon as React.ReactNode}</IconBox>
-              <div style={{ fontSize: 40, fontWeight: 600, letterSpacing: "-0.03em" }}>{ti as string}</div>
-              <div style={{ fontSize: 26, color: B.muted, fontWeight: 500 }}>{sub as string}</div>
+              <div style={{ fontSize: 40, fontWeight: 600, letterSpacing: "-0.03em" }}>{T(ti as string)}</div>
+              <div style={{ fontSize: 26, color: B.muted, fontWeight: 500 }}>{T(sub as string)}</div>
             </Card>
           </Pop>
         ))}
@@ -354,9 +359,9 @@ export const C05: React.FC = () => {
             <IconBox s={110}>{I.clock}</IconBox>
             <div style={{ flex: 1 }}>
               <Small>HONG KONG COMPANIES REGISTRY</Small>
-              <div style={{ fontSize: 40, fontWeight: 600, letterSpacing: "-0.02em", marginTop: 6 }}>A simple electronic application</div>
+              <div style={{ fontSize: 40, fontWeight: 600, letterSpacing: "-0.02em", marginTop: 6 }}>{T("A simple electronic application")}</div>
             </div>
-            <div style={{ fontSize: 66, fontWeight: 600, letterSpacing: "-0.04em", ...hl, opacity: prog(t, 7.8, 8.2) }}>≈ 1 hour</div>
+            <div style={{ fontSize: 66, fontWeight: 600, letterSpacing: "-0.04em", ...hl, opacity: prog(t, 7.8, 8.2) }}>{T("≈ 1 hour")}</div>
           </Card>
         </Pop>
       </SceneH>
@@ -370,7 +375,7 @@ export const C05: React.FC = () => {
             return (
               <div key={l as string} style={{ position: "absolute", left: `${(x as number) * 100}%`, top: -27, transform: `translateX(-50%) scale(${0.6 + 0.4 * p})`, opacity: p, display: "flex", flexDirection: "column", alignItems: "center", gap: 18, fontFamily: F }}>
                 <div style={{ width: 60, height: 60, borderRadius: 30, background: B.red, display: "grid", placeItems: "center", boxShadow: "0 0 30px rgba(211,9,50,0.7)" }}><Check s={34} c="#fff" /></div>
-                <div style={{ fontSize: 30, fontWeight: 600, color: B.white, whiteSpace: "nowrap" }}>{l as string}</div>
+                <div style={{ fontSize: 30, fontWeight: 600, color: B.white, whiteSpace: "nowrap" }}>{T(l as string)}</div>
               </div>
             );
           })}
@@ -381,8 +386,8 @@ export const C05: React.FC = () => {
         <Pop at={17.75} x={960} y={480} from="scale">
           <Card style={{ width: 1080, padding: "56px 64px", display: "flex", flexDirection: "column", gap: 22 }}>
             <div style={{ fontSize: 44, color: "#F5B301", letterSpacing: 6 }}>★★★★★</div>
-            <div style={{ fontSize: 66, fontWeight: 600, letterSpacing: "-0.035em", lineHeight: 1.1 }}>“Company opened in <span style={hl}>5 days</span>. Excellent follow-up.”</div>
-            <div style={{ fontSize: 28, color: B.muted, fontWeight: 500 }}>A Luminos client · review translated from French</div>
+            <div style={{ fontSize: 66, fontWeight: 600, letterSpacing: "-0.035em", lineHeight: 1.1 }}><R s="“Company opened in [5 days]. Excellent follow-up.”" /></div>
+            <div style={{ fontSize: 28, color: B.muted, fontWeight: 500 }}>{T("A Luminos client · review translated from French")}</div>
           </Card>
         </Pop>
       </SceneH>
@@ -393,14 +398,14 @@ export const C05: React.FC = () => {
           <Phone w={440} h={800}>
             <div style={{ padding: "60px 28px 0" }}>
               <Small>CLIENT PORTAL</Small>
-              <div style={{ fontSize: 32, fontWeight: 600, marginTop: 8, letterSpacing: "-0.02em" }}>Your company</div>
+              <div style={{ fontSize: 32, fontWeight: 600, marginTop: 8, letterSpacing: "-0.02em" }}>{T("Your company")}</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 30 }}>
                 {[["Documents received", 23.0], ["Documents checked", 24.4], ["Forms signed", 25.8], ["Filed with the Registry", 26.9], ["Company incorporated", 27.9]].map(([n, a]) => {
                   const on = t >= (a as number);
                   return (
                     <div key={n as string} style={{ display: "flex", gap: 14, alignItems: "center", background: B.white, padding: "16px 18px", borderRadius: 16, opacity: on ? 1 : 0.45 }}>
                       <div style={{ width: 34, height: 34, borderRadius: 17, background: on ? B.red : "#E2E8F2", display: "grid", placeItems: "center" }}>{on && <Check s={22} c="#fff" />}</div>
-                      <div style={{ fontSize: 22, fontWeight: 600 }}>{n as string}</div>
+                      <div style={{ fontSize: 22, fontWeight: 600 }}>{T(n as string)}</div>
                     </div>
                   );
                 })}
@@ -415,7 +420,7 @@ export const C05: React.FC = () => {
             <IconBox s={120}>{I.bank}</IconBox>
             <div>
               <Small color={B.red}>GOOD TO KNOW</Small>
-              <div style={{ fontSize: 50, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.1, marginTop: 8 }}>Your business account is a <span style={hl}>separate step</span>, decided by the bank.</div>
+              <div style={{ fontSize: 50, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.1, marginTop: 8 }}><R s="Your business account is a [separate step], decided by the bank." /></div>
             </div>
           </Card>
         </Pop>
@@ -455,7 +460,7 @@ export const C06: React.FC = () => {
             <div>COMPANY<br />SEAL<br /><span style={{ fontFamily: "'Luminos Han', sans-serif", fontSize: 44 }}>公司印章</span></div>
           </div>
         </div>
-        <Pop at={16.5} x={1570} y={760} from="bottom"><div style={{ fontFamily: F, fontSize: 30, color: "#C9D2E3", fontWeight: 500, width: 420, textAlign: "center" }}>Still used in Asia to sign some documents</div></Pop>
+        <Pop at={16.5} x={1570} y={760} from="bottom"><div style={{ fontFamily: F, fontSize: 30, color: "#C9D2E3", fontWeight: 500, width: 420, textAlign: "center" }}>{T("Still used in Asia to sign some documents")}</div></Pop>
       </SceneH>
       <SceneH from={19.1} to={28.1}>
         <Pop at={19.15} x={480} y={520} from="left">
@@ -466,8 +471,8 @@ export const C06: React.FC = () => {
           <Card style={{ width: 880, padding: "34px 40px", display: "flex", gap: 26, alignItems: "center" }}>
             <IconBox>{I.laptop}</IconBox>
             <div>
-              <div style={{ fontSize: 36, fontWeight: 600, letterSpacing: "-0.02em" }}>Digital copies in your client portal</div>
-              <div style={{ fontSize: 26, color: B.muted, fontWeight: 500, marginTop: 4 }}>Start working right away</div>
+              <div style={{ fontSize: 36, fontWeight: 600, letterSpacing: "-0.02em" }}>{T("Digital copies in your client portal")}</div>
+              <div style={{ fontSize: 26, color: B.muted, fontWeight: 500, marginTop: 4 }}>{T("Start working right away")}</div>
             </div>
           </Card>
         </Pop>
@@ -484,7 +489,7 @@ export const C07: React.FC = () => {
       <SceneH from={0.25} to={10.7}>
         <HeadBlock at={0} eyebrow="STEP AFTER INCORPORATION" words={["Your", { w: "business", hl: true }, { w: "account.", hl: true }]} size={100} y={160} w={1000} />
         <div style={{ position: "absolute", left: 160, top: 470, display: "flex", flexDirection: "column", gap: 22 }}>
-          <Pop at={5.2} x={0} y={0} inline from="left"><div style={{ display: "flex", alignItems: "center", gap: 16 }}><PillMark at={5.2} text="Airwallex" size={38} /><span style={{ fontFamily: F, fontSize: 26, color: B.pink, fontWeight: 600 }}>our partner</span></div></Pop>
+          <Pop at={5.2} x={0} y={0} inline from="left"><div style={{ display: "flex", alignItems: "center", gap: 16 }}><PillMark at={5.2} text="Airwallex" size={38} /><span style={{ fontFamily: F, fontSize: 26, color: B.pink, fontWeight: 600 }}>{T("our partner")}</span></div></Pop>
           <Pop at={7.1} x={0} y={0} inline from="left"><PillMark at={7.1} text="Wise" size={38} /></Pop>
           <Pop at={8.6} x={0} y={0} inline from="left"><PillMark at={8.6} text="Traditional Hong Kong banks" size={38} /></Pop>
         </div>
@@ -496,7 +501,7 @@ export const C07: React.FC = () => {
         <HeadBlock at={10.75} words={["The", "bank", "decides.", "It", "will", { w: "ask:", hl: true }]} size={84} y={150} />
         <div style={{ position: "absolute", left: 160, top: 360, display: "flex", gap: 24 }}>
           {[["Your activity?", 13.0], ["Your clients?", 13.8], ["Your suppliers?", 14.6]].map(([q, a]) => (
-            <Pop key={q as string} at={a as number} x={0} y={0} inline><Card style={{ padding: "26px 36px", fontSize: 40, fontWeight: 600, letterSpacing: "-0.02em", display: "flex", gap: 16, alignItems: "center" }}><span style={{ width: 50, height: 50, borderRadius: 14, background: B.red, color: "#fff", display: "grid", placeItems: "center", fontSize: 30 }}>?</span>{q as string}</Card></Pop>
+            <Pop key={q as string} at={a as number} x={0} y={0} inline><Card style={{ padding: "26px 36px", fontSize: 40, fontWeight: 600, letterSpacing: "-0.02em", display: "flex", gap: 16, alignItems: "center" }}><span style={{ width: 50, height: 50, borderRadius: 14, background: B.red, color: "#fff", display: "grid", placeItems: "center", fontSize: 30 }}>?</span>{T(q as string)}</Card></Pop>
           ))}
         </div>
         <Pop at={15.7} x={160} y={560} center={false} from="left"><PillMark at={15.7} text="A clear, real business gets approved more easily" size={36} /></Pop>
@@ -506,23 +511,23 @@ export const C07: React.FC = () => {
         <HeadBlock at={23.45} words={["Once", "it's", { w: "open:", hl: true }]} size={90} y={150} w={800} />
         <div style={{ position: "absolute", left: 160, top: 360, width: 780, display: "flex", flexDirection: "column", gap: 26 }}>
           <RevealRow at={24.9} text="Receive payments in several currencies" dark size={36} />
-          <RevealRow at={27.0} text={<>Pay your suppliers in China <span style={{ display: "inline-block", verticalAlign: "middle", marginLeft: 8 }}><Flag h={30} /></span></>} sub="In dollars or yuan" dark size={36} />
+          <RevealRow at={27.0} text={<>{T("Pay your suppliers in China")} <span style={{ display: "inline-block", verticalAlign: "middle", marginLeft: 8 }}><Flag h={30} /></span></>} sub="In dollars or yuan" dark size={36} />
           <RevealRow at={30.4} text="Connect your payment tools, like Stripe" dark size={36} />
         </div>
         <Pop at={24.0} x={1400} y={540} from="right">
           <Phone w={440} h={800}>
             <div style={{ padding: "60px 26px 0" }}>
               <Small>BUSINESS ACCOUNT</Small>
-              <div style={{ fontSize: 30, fontWeight: 600, marginTop: 8, letterSpacing: "-0.02em" }}>Your wallets</div>
+              <div style={{ fontSize: 30, fontWeight: 600, marginTop: 8, letterSpacing: "-0.02em" }}>{T("Your wallets")}</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 26 }}>
                 {[["USD", "$", 25.2], ["EUR", "€", 25.6], ["HKD", "HK$", 25.9], ["CNY", "¥", 26.2]].map(([c, s, a]) => (
                   <div key={c as string} style={{ display: "flex", alignItems: "center", gap: 14, background: B.white, padding: "16px 18px", borderRadius: 16, opacity: prog(t, a as number, (a as number) + 0.3) }}>
                     <div style={{ width: 46, height: 46, borderRadius: 23, background: B.night, color: B.pink, display: "grid", placeItems: "center", fontWeight: 700, fontSize: 18 }}>{s as string}</div>
                     <div style={{ fontSize: 24, fontWeight: 650 }}>{c as string}</div>
-                    <div style={{ marginLeft: "auto", color: B.green, fontWeight: 650, fontSize: 18 }}>Active</div>
+                    <div style={{ marginLeft: "auto", color: B.green, fontWeight: 650, fontSize: 18 }}>{T("Active")}</div>
                   </div>
                 ))}
-                {t > 30.4 && <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8, padding: "14px 18px", borderRadius: 16, background: "#EEF0FF", fontSize: 22, fontWeight: 600 }}><Check s={26} /> Stripe connected</div>}
+                {t > 30.4 && <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8, padding: "14px 18px", borderRadius: 16, background: "#EEF0FF", fontSize: 22, fontWeight: 600 }}><Check s={26} /> {T("Stripe connected")}</div>}
               </div>
             </div>
           </Phone>
@@ -540,11 +545,11 @@ export const C08: React.FC = () => (
       <div style={{ position: "absolute", left: 160, top: 380, display: "grid", gridTemplateColumns: "780px 780px", gap: 26 }}>
         {[[I.doc, "Annual return", 5.0], [I.calendar, "Business Registration renewal", 6.2], [I.note, "Accounts + audit", 8.1], [I.shield, "Profits tax return", 9.5]].map(([icon, l, a]) => (
           <Pop key={l as string} at={a as number} x={0} y={0} inline>
-            <Card style={{ padding: "30px 36px", display: "flex", gap: 24, alignItems: "center" }}><IconBox s={76}>{icon as React.ReactNode}</IconBox><div style={{ fontSize: 38, fontWeight: 600, letterSpacing: "-0.02em" }}>{l as string}</div></Card>
+            <Card style={{ padding: "30px 36px", display: "flex", gap: 24, alignItems: "center" }}><IconBox s={76}>{icon as React.ReactNode}</IconBox><div style={{ fontSize: 38, fontWeight: 600, letterSpacing: "-0.02em" }}>{T(l as string)}</div></Card>
           </Pop>
         ))}
       </div>
-      <Pop at={11.1} x={1360} y={760} from="bottom"><div style={{ fontFamily: F, fontSize: 28, fontWeight: 600, color: B.pink }}>↑ where the offshore claim is made</div></Pop>
+      <Pop at={11.1} x={1360} y={760} from="bottom"><div style={{ fontFamily: F, fontSize: 28, fontWeight: 600, color: B.pink }}>{T("↑ where the offshore claim is made")}</div></Pop>
     </SceneH>
     <SceneH from={12.9} to={25.2}>
       <Pop at={12.95} x={480} y={520} from="left">
@@ -576,7 +581,7 @@ export const C09: React.FC = () => (
       {FAQ.map(([q, a, qa, aa]) => (
         <Pop key={q} at={qa} x={0} y={0} inline from="left">
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: 1600, padding: "22px 30px", borderRadius: 22, background: "rgba(255,255,255,0.06)", border: "1.5px solid rgba(255,255,255,0.14)", fontFamily: F }}>
-            <div style={{ fontSize: 38, fontWeight: 600, color: B.white, letterSpacing: "-0.02em" }}>{q}</div>
+            <div style={{ fontSize: 38, fontWeight: 600, color: B.white, letterSpacing: "-0.02em" }}>{T(q)}</div>
             <Pop at={aa} x={0} y={0} inline from="scale"><PillMark at={aa} text={a} kind={a.startsWith("No,") && q.includes("offshore") ? "no" : "yes"} size={30} glow={!q.includes("offshore")} /></Pop>
           </div>
         </Pop>
@@ -601,7 +606,7 @@ export const C10: React.FC = () => {
       <SceneH from={14.5} to={17.0}>
         <AbsoluteFill style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 40, paddingBottom: 80 }}>
           {[["Simple.", 14.6], ["Remote.", 15.2], ["Done with you.", 15.8]].map(([w, a], i) => (
-            <div key={w as string} style={{ fontFamily: F, fontSize: 104, fontWeight: 550, letterSpacing: "-0.045em", color: B.white, opacity: prog(t, a as number, (a as number) + 0.3), transform: `translateY(${(1 - prog(t, a as number, (a as number) + 0.4)) * 40}px)`, ...(i === 2 ? hl : {}) }}>{w as string}</div>
+            <div key={w as string} style={{ fontFamily: F, fontSize: 104, fontWeight: 550, letterSpacing: "-0.045em", color: B.white, opacity: prog(t, a as number, (a as number) + 0.3), transform: `translateY(${(1 - prog(t, a as number, (a as number) + 0.4)) * 40}px)`, ...(i === 2 ? hl : {}) }}>{T(w as string)}</div>
           ))}
         </AbsoluteFill>
       </SceneH>
@@ -619,7 +624,7 @@ export const C10: React.FC = () => {
               <div style={{ display: "inline-flex", alignItems: "center", gap: 16, background: B.white, color: B.ink, padding: "26px 40px", borderRadius: 12, fontFamily: F, fontSize: 40, fontWeight: 600 }}>luminoscorp.com <Arrow s={34} c={B.ink} /></div>
             </Pop>
           </div>
-          <div style={{ position: "absolute", top: 730, left: 0, right: 0, textAlign: "center", fontFamily: F, fontSize: 30, color: "#AEB9CD", fontWeight: 500, opacity: prog(t, 21.5, 22) }}>We look at your project and tell you exactly how it works for you.</div>
+          <div style={{ position: "absolute", top: 730, left: 0, right: 0, textAlign: "center", fontFamily: F, fontSize: 30, color: "#AEB9CD", fontWeight: 500, opacity: prog(t, 21.5, 22) }}>{T("We look at your project and tell you exactly how it works for you.")}</div>
         </AbsoluteFill>
       </SceneH>
     </>
