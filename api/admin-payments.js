@@ -28,6 +28,9 @@ module.exports = async function adminPayments(req, res) {
     for (const p of payments) if (!p.country && countries.get(p.stripe_session_id)) p.country = countries.get(p.stripe_session_id);
     const recorded = new Set(payments.map(p => p.stripe_session_id));
     for (const order of history.payments) if (!recorded.has(order.stripe_session_id)) payments.push(order);
+    // Older payment links carry no plan: tell HK renewals (990 USD) and 2-year formations apart by amount.
+    const byAmount = {99000: 'renewal', 149000: 'formation-1', 249000: 'formation-2'};
+    for (const p of payments) if (!p.plan && String(p.currency || 'usd').toLowerCase() === 'usd' && byAmount[p.amount_paid]) p.plan = byAmount[p.amount_paid];
     if(req.query?.acquisition==='1') {
       const sources=new Map(history.payments.map(order=>[order.stripe_session_id,order.acquisition_source]));
       const orders=payments.map(p=>({stripe_session_id:p.stripe_session_id,recorded_at:p.recorded_at,acquisition_source:sources.get(p.stripe_session_id)}));

@@ -101,6 +101,7 @@
     // Clients list
     'Exporter (CSV)': ['Export (CSV)', '导出（CSV）'], 'En cours': ['In progress', '进行中'], 'Prospects': ['Leads', '潜在客户'], 'Clients payants': ['Paying clients', '付费客户'],
     'Terminés': ['Done', '已完成'], 'Perdus': ['Lost', '已流失'], 'Tous': ['All', '全部'], 'Archivés': ['Archived', '已归档'],
+    'Renouvellements payés': ['Paid renewals', '已付续期'],
     '🌍 Tous les pays': ['🌍 All countries', '🌍 所有国家'], 'Tous les pays': ['All countries', '所有国家'], 'Pays inconnu': ['Unknown country', '国家未知'],
     'Activité récente': ['Recent activity', '最近动态'], 'Plus récents': ['Newest', '最新'], 'Nom': ['Name', '姓名'],
     'Nom, email, société, téléphone…': ['Name, email, company, phone…', '姓名、邮箱、公司、电话…'],
@@ -188,6 +189,7 @@
     [/^Nouvelle demande « (.+) » : répondre$/, m => tr(0, `New request “${word(m[1])}”: reply`, `新咨询“${word(m[1])}”：请回复`)],
     [/^Anciennes versions remplacées \((\d+)\)$/, m => tr(0, `Older versions replaced (${m[1]})`, `已被替换的旧版本（${m[1]}）`)],
     [/^Tout valider \((\d+)\)$/, m => tr(0, `Approve all (${m[1]})`, `全部通过（${m[1]}）`)],
+    [/^Comptées depuis le (.+)$/, m => tr(0, `Counted since ${m[1]}`, `自 ${m[1]} 起统计`)],
     [/^Modifié le (.+)\. Le changer déconnecte tous les employés\.$/, m => tr(0, `Changed on ${m[1]}. Changing it signs every employee out.`, `修改于 ${m[1]}。更改后所有员工都会被登出。`)],
     [/^Demande (Société Hong Kong|Société Chine|Visa Chine)(.*)$/, m => tr(0, `Request: ${word(m[1])}${m[2]}`, `咨询：${word(m[1])}${m[2]}`)],
     [/^Document envoyé par le client : (.+) \(remplacé depuis\)$/, m => tr(0, `Document uploaded by the client: ${word(m[1])} (replaced since)`, `客户上传了文件：${word(m[1])}（已被替换）`)],

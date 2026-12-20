@@ -82,7 +82,7 @@ HEADER = ('<header class="unified-header"><a class="brand" href="/" aria-label="
 FOOTER = ('<footer class="unified-footer"><a class="brand" href="/" aria-label="Luminos, home">' + LOGO + '</a>'
           '<p>Company formation · Banking assistance · Annual support</p><div><a href="/blog">Guides</a><a href="/affiliate">Partners</a>'
           '<a href="/login?mode=login">Client portal</a><a href="/#contact">Contact</a></div><small>© 2026 Luminos</small></footer>'
-          '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token":"405e7a50c48740ff94e74d1f76deb676"}\'></script>')
+          '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token":"405e7a50c48740ff94e74d1f76deb676"}\'></script><script defer src="/visit.js"></script>')
 
 
 def figure(name, alt):
