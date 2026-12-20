@@ -29,6 +29,12 @@ Back|Retour|Volver|返回
 How can we help?|Quel est votre projet ?|¿Cómo podemos ayudarle?|您需要哪项服务？
 Choose your project to see what’s included.|Choisissez votre projet pour découvrir les prestations.|Elija su proyecto para ver qué incluye.|请选择项目以查看所含服务。
 Create a company|Créer une société|Crear una sociedad|成立公司
+Create a company in Hong Kong|Créer une société à Hong Kong|Crear una sociedad en Hong Kong|在香港成立公司
+Start online, from anywhere|En ligne, depuis n’importe où|En línea, desde cualquier lugar|在线办理，不受地点限制
+Create a company in mainland China|Créer une société en Chine continentale|Crear una sociedad en China continental|在中国内地成立公司
+Tailored quote|Devis sur mesure|Presupuesto a medida|按项目报价
+Get a China visa|Obtenir un visa pour la Chine|Obtener un visado para China|办理中国签证
+Business, tourism or family|Affaires, tourisme ou famille|Negocios, turismo o familia|商务、旅游或探亲
 Renewal price on request|Tarif sur demande|Precio a solicitud|联系询价
 Ask for the renewal price on WhatsApp|Demander le tarif du renouvellement sur WhatsApp|Consultar el precio de la renovación por WhatsApp|通过 WhatsApp 咨询年审费用
 Renew via WhatsApp|Renouveler sur WhatsApp|Renovar por WhatsApp|通过 WhatsApp 办理年审

@@ -609,9 +609,6 @@
     <lastmod>2026-12-12</lastmod>
   </url>
   <url>
-    <loc>https://www.luminoscorp.com/china-mainland</loc>
-  </url>
-  <url>
     <loc>https://www.luminoscorp.com/articles/hong-kong-sans-impot</loc>
     <lastmod>2026-12-12</lastmod>
   </url>
@@ -857,9 +854,6 @@
   <url><loc>https://www.luminoscorp.com/fr/our-team</loc></url>
   <url><loc>https://www.luminoscorp.com/es/our-team</loc></url>
   <url><loc>https://www.luminoscorp.com/zh/our-team</loc></url>
-  <url><loc>https://www.luminoscorp.com/fr/china-mainland</loc></url>
-  <url><loc>https://www.luminoscorp.com/es/china-mainland</loc></url>
-  <url><loc>https://www.luminoscorp.com/zh/china-mainland</loc></url>
   <url><loc>https://www.luminoscorp.com/fr/blog</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://www.luminoscorp.com/es/blog</loc></url>
   <url><loc>https://www.luminoscorp.com/zh/blog</loc></url>
@@ -914,4 +908,16 @@
   <url><loc>https://www.luminoscorp.com/articles/open-stripe-account-hong-kong</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://www.luminoscorp.com/affiliate</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://www.luminoscorp.com/fr/partenaires</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://www.luminoscorp.com/hong-kong</loc></url>
+  <url><loc>https://www.luminoscorp.com/fr/hong-kong</loc></url>
+  <url><loc>https://www.luminoscorp.com/es/hong-kong</loc></url>
+  <url><loc>https://www.luminoscorp.com/zh/hong-kong</loc></url>
+  <url><loc>https://www.luminoscorp.com/china</loc></url>
+  <url><loc>https://www.luminoscorp.com/fr/china</loc></url>
+  <url><loc>https://www.luminoscorp.com/es/china</loc></url>
+  <url><loc>https://www.luminoscorp.com/zh/china</loc></url>
+  <url><loc>https://www.luminoscorp.com/china-visa</loc></url>
+  <url><loc>https://www.luminoscorp.com/fr/china-visa</loc></url>
+  <url><loc>https://www.luminoscorp.com/es/china-visa</loc></url>
+  <url><loc>https://www.luminoscorp.com/zh/china-visa</loc></url>
 </urlset>

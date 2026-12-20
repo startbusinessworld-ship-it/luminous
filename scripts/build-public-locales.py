@@ -16,7 +16,7 @@ NAMES = {'en':'English','fr':'Français','es':'Español','zh':'中文'}
 FLAGS = {'en':'gb','fr':'fr','es':'es','zh':'cn'}
 LABELS = {'en':'Language','fr':'Langue','es':'Idioma','zh':'语言'}
 PAGES = ['/', '/why-hong-kong', '/solutions', '/how-it-works', '/pricing', '/our-team',
-         '/china-mainland','/hong-kong-business-accounts','/blog','/articles/create-company-hong-kong','/articles/hong-kong-company-renewal']
+         '/hong-kong','/china','/china-visa','/hong-kong-business-accounts','/blog','/articles/create-company-hong-kong','/articles/hong-kong-company-renewal']
 RENEW = '/articles/hong-kong-company-renewal'
 RENEW_FR = '/articles/renouvellement-societe-hong-kong'
 LANG_MENU = re.compile(r'<details class="public-locales"[\s\S]*?</details>')
@@ -333,9 +333,9 @@ def catalog(doc,lang):
 def main():
     updated=[]
     for path in PAGES:
-        # The homepage and pricing are independently authored in all four languages.
-        # Their local copy, metadata and plan links must not be replaced from English.
-        if path in ('/', '/pricing'):
+        # The homepage, pricing and the three service pages are independently authored in all
+        # four languages. Their local copy, metadata and plan links must not be replaced from English.
+        if path in ('/', '/pricing', '/hong-kong', '/china', '/china-visa'):
             updated.extend(localized(path, lang) for lang in LANGS[1:])
             continue
         base=build_base(path)

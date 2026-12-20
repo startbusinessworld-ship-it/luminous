@@ -64,7 +64,7 @@ test('renewal never starts a Stripe session or forwards application details',asy
 });
 
 test('the homepage introduces formation without a price in the hero or page description',()=>{
-  for (const path of ['index.html','fr.html','es.html','zh.html']) {
+  for (const path of ['hong-kong.html','fr/hong-kong.html','es/hong-kong.html','zh/hong-kong.html']) {
     const html = read(path);
     const lead = html.match(/<section class="hero"[^>]*>[\s\S]*?<p class="lead">([^<]+)<\/p>/)[1];
     const descriptions = [...html.matchAll(/<meta (?:name="description"|property="og:description") content="([^"]+)"/g)];
@@ -79,7 +79,7 @@ test('the two-year plan compares the total with twice the one-year price',()=>{
   const oneYear = 1490, twoYears = 2490;
   const reference = oneYear * 2, savings = reference - twoYears;
   const amounts = html => html.replace(/<[^>]*>/g,' ').replace(/(\d)[,.\s](?=\d{3})/g,'$1').match(/\d{3,}/g).map(Number);
-  for (const path of ['index.html','fr.html','es.html','zh.html','pricing.html','fr/pricing.html','es/pricing.html','zh/pricing.html','formation.html']) {
+  for (const path of ['hong-kong.html','fr/hong-kong.html','es/hong-kong.html','zh/hong-kong.html','pricing.html','fr/pricing.html','es/pricing.html','zh/pricing.html','formation.html']) {
     const html = read(path);
     const plans = html.match(/<fieldset class="plan-bundle">[\s\S]*?<\/fieldset>/)[0];
     for (const n of [1,2]) assert(plans.includes('formation-'+n),path);
