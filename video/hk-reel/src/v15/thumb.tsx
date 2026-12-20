@@ -178,3 +178,24 @@ export const YT7Thumb: React.FC = () => (
     </div>
   </AbsoluteFill>
 );
+
+import { ICONS as IC8 } from "./icons6";
+const L8: React.FC<{ k: string; s: number }> = ({ k, s }) => k === "amazon"
+  ? <div style={{ width: s * 1.5, height: s * 1.5, borderRadius: s * 0.3, background: "#FF9900", display: "grid", placeItems: "center", fontSize: s * 0.3, fontWeight: 800, color: "#131A22" }}>amazon</div>
+  : <div style={{ width: s * 1.5, height: s * 1.5, borderRadius: s * 0.3, background: IC8[k].hex, display: "grid", placeItems: "center" }}><svg width={s} height={s} viewBox="0 0 24 24"><path d={IC8[k].path} fill="#fff" /></svg></div>;
+export const YT8Thumb: React.FC = () => (
+  <AbsoluteFill style={{ background: B.night, overflow: "hidden", fontFamily: F }}>
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse 60% 80% at 0% 0%, rgba(211,9,50,0.35) 0%, rgba(211,9,50,0) 60%), linear-gradient(180deg, #0C1425 0%, #111B30 100%)" }} />
+    <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)", backgroundSize: "96px 96px" }} />
+    <div style={{ position: "absolute", left: -200, top: 930, width: 1600, height: 4, transform: "rotate(-10deg)", background: `linear-gradient(90deg, transparent, ${B.beam} 45%, ${B.blush} 65%, transparent)`, boxShadow: "0 0 18px #ef386c" }} />
+    <div style={{ position: "absolute", left: 90, top: 70 }}><LogoLockup h={86} /></div>
+    <div style={{ position: "absolute", left: 90, top: 250, fontSize: 140, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 1, color: B.white }}>Sell online</div>
+    <div style={{ position: "absolute", left: 90, top: 400, fontSize: 140, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 1, ...hl, paddingRight: 24 }}>worldwide</div>
+    <div style={{ position: "absolute", left: 90, top: 580, display: "flex", alignItems: "center", gap: 26 }}>
+      <HKFlag h={90} /><div style={{ fontSize: 80, fontWeight: 600, letterSpacing: "-0.04em", color: "#C9D2E3" }}>with a Hong Kong company</div>
+    </div>
+    <div style={{ position: "absolute", left: 90, top: 740, display: "flex", gap: 30 }}>
+      {["stripe", "paypal", "shopify", "amazon"].map((k) => <div key={k} style={{ boxShadow: "0 20px 50px rgba(0,0,0,0.45)", borderRadius: 40 }}><L8 k={k} s={150 / 1.5 * 1.0} /></div>)}
+    </div>
+  </AbsoluteFill>
+);
