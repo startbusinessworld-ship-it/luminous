@@ -39,7 +39,7 @@ C = {
       ('How do I contact Luminos?', 'Write to us on WhatsApp at +852 6645 5426 or use the form below. Your enquiry opens in WhatsApp so you can review it before sending.')],
  options=['Set up a company in Hong Kong', 'Set up a company in China', 'Get a China visa', 'Open a business account', 'Ask a question'],
  ch_title='What would you like to do?', ch=['Set up a company in Hong Kong', 'Set up a company in mainland China', 'Prepare a China visa'],
- ch_sub=['Start online, from anywhere', 'Tailored quote', 'Business, tourism or family'], close='Close', pricing='Pricing',
+ ch_sub=['Plans, steps and video guide', 'Tailored quote', 'Business, tourism or family'], close='Close', pricing='Pricing',
  foot=['Hong Kong', 'China', 'China visas'], bottom='Company formation · China visas',
 ),
 'fr': dict(
@@ -70,7 +70,7 @@ C = {
       ('Comment contacter Luminos ?', 'Écrivez-nous sur WhatsApp au +852 6645 5426 ou utilisez le formulaire ci-dessous. Votre demande s’ouvre dans WhatsApp pour que vous puissiez la relire avant l’envoi.')],
  options=['Créer une société à Hong Kong', 'Créer une société en Chine', 'Obtenir un visa pour la Chine', 'Ouvrir un compte professionnel', 'Poser une question'],
  ch_title='Que souhaitez-vous faire ?', ch=['Créer une société à Hong Kong', 'Créer une société en Chine continentale', 'Préparer un visa pour la Chine'],
- ch_sub=['En ligne, depuis n’importe où', 'Devis sur mesure', 'Affaires, tourisme ou famille'], close='Fermer', pricing='Tarifs',
+ ch_sub=['Formules, étapes et guide vidéo', 'Devis sur mesure', 'Affaires, tourisme ou famille'], close='Fermer', pricing='Tarifs',
  foot=['Hong Kong', 'Chine', 'Visas Chine'], bottom='Création de société · Visas Chine',
 ),
 'es': dict(
@@ -101,7 +101,7 @@ C = {
       ('¿Cómo contacto con Luminos?', 'Escríbanos por WhatsApp al +852 6645 5426 o use el formulario de abajo. Su solicitud se abre en WhatsApp para que pueda revisarla antes de enviarla.')],
  options=['Crear una empresa en Hong Kong', 'Crear una empresa en China', 'Obtener un visado para China', 'Abrir una cuenta empresarial', 'Hacer una pregunta'],
  ch_title='¿Qué desea hacer?', ch=['Crear una empresa en Hong Kong', 'Crear una empresa en China continental', 'Preparar un visado para China'],
- ch_sub=['En línea, desde cualquier lugar', 'Presupuesto a medida', 'Negocios, turismo o familia'], close='Cerrar', pricing='Precios',
+ ch_sub=['Planes, pasos y guía en vídeo', 'Presupuesto a medida', 'Negocios, turismo o familia'], close='Cerrar', pricing='Precios',
  foot=['Hong Kong', 'China', 'Visados China'], bottom='Constitución de empresas · Visados para China',
 ),
 'zh': dict(
@@ -132,12 +132,12 @@ C = {
       ('如何联系 Luminos？', '请通过 WhatsApp +852 6645 5426 联系我们，或使用下方表单。您的咨询会在 WhatsApp 中打开，发送前可以先查看。')],
  options=['在香港成立公司', '在中国成立公司', '办理中国签证', '开立商业账户', '咨询问题'],
  ch_title='您想办理什么？', ch=['在香港注册公司', '在中国内地注册公司', '准备中国签证'],
- ch_sub=['在线办理，不受地点限制', '按项目报价', '商务、旅游或探亲'], close='关闭', pricing='价格',
+ ch_sub=['方案、步骤和视频指南', '按项目报价', '商务、旅游或探亲'], close='关闭', pricing='价格',
  foot=['香港', '中国内地', '中国签证'], bottom='公司注册 · 中国签证',
 ),
 }
 
-IMG = {'hk': ('/photos/luminos-hong-kong-port-skyline.webp', 'Hong Kong'), 'cn': ('/photos/guangzhou.jpg', 'Guangzhou'), 'visa': ('/photos/china-arrivals.jpg', 'China')}
+IMG = {'hk': ('/kit.jpg', 'Hong Kong company kit'), 'cn': ('/photos/china/business-licence-v2.webp', 'Chinese business licence'), 'visa': ('/photos/china-arrivals.jpg', 'China')}
 LINK = {'hk': '/hong-kong', 'cn': '/china', 'visa': '/china-visa'}
 FLAG = {'hk': '🇭🇰', 'cn': '🇨🇳', 'visa': '🛂'}
 
@@ -196,11 +196,11 @@ def build(lg):
                 + f'<a href="{P(lg,"/our-team")}">{n[4]}</a><a href="{P(lg,"/blog")}">{n[5]}</a>')
     header = re.sub(r'(<nav id="navigation"[^>]*>)[\s\S]*?(</nav>)', lambda m: m.group(1) + navlinks + m.group(2), header, count=1)
     header = re.sub(r'<a href="[^"]*" class="button small account-cta">[^<]*</a>',
-                    f'<a href="#choose" class="button small account-cta" data-open-chooser>{c["cta"]}</a>', header, count=1)
+                    f'<a href="{P(lg,"/hong-kong")}" class="button small account-cta">{c["cta"]}</a>', header, count=1)
     # hero
     hero = (f'<section class="hero hub-hero" id="hero"><div class="hero-copy"><p class="eyebrow"><span class="status-dot"></span> {c["eyebrow"]}</p>'
             f'<h1>{c["h1a"]}<br><span>{c["h1b"]}</span></h1><p class="lead">{c["lead"]}</p>'
-            f'<div class="actions"><a class="button" href="#choose" data-open-chooser>{c["cta"]} <span>↗</span></a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
+            f'<div class="actions"><a class="button" href="{P(lg,"/hong-kong")}">{c["cta"]} <span>↗</span></a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
             f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div>'
             f'<div class="hero-art"><img src="/photos/coffret-retouche.jpeg" alt="{e(c["alt"])}" width="946" height="1663" fetchpriority="high">'
             f'<div class="city-label"><span>🇭🇰</span> HONG KONG <span class="city-line"></span> <span>🇨🇳</span> CHINA</div>'
@@ -233,8 +233,8 @@ def build(lg):
     tail = re.sub(r'<a href="#hong-kong">[^<]*</a><a href="/(?:[a-z]{2}/)?china-mainland">[^<]*</a>',
                   f'<a href="{P(lg,"/hong-kong")}">{f[0]}</a><a href="{P(lg,"/china")}">{f[1]}</a><a href="{P(lg,"/china-visa")}">{f[2]}</a>', tail, count=1)
     tail = re.sub(r'(<div class="wrap footer-bottom"><span>[^<]*</span><span>)[^<]*(</span>)', lambda m: m.group(1) + c['bottom'] + m.group(2), tail, count=1)
-    tail = re.sub(r'<a class="floating-start" href="[^"]*"', '<a class="floating-start" href="#choose" data-open-chooser', tail, count=1)
-    chooser_links = [f'/start?service=formation&amp;lang={lg}', P(lg, '/china') + '#contact', P(lg, '/china-visa') + '#contact']
+    tail = re.sub(r'<a class="floating-start" href="[^"]*"', '<a class="floating-start" href="' + P(lg, '/hong-kong') + '"', tail, count=1)
+    chooser_links = [P(lg, '/hong-kong'), P(lg, '/china'), P(lg, '/china-visa')]
     flags = ['🇭🇰', '🇨🇳', '🛂']
     opts_html = ''.join(f'<a class="chooser-option" href="{u}"><span class="chooser-flag" aria-hidden="true">{fl}</span><span><strong>{t}</strong><small>{sub}</small></span><span aria-hidden="true">↗</span></a>'
                         for u, fl, t, sub in zip(chooser_links, flags, c['ch'], c['ch_sub']))

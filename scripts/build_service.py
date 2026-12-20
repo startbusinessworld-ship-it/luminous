@@ -101,7 +101,7 @@ def china(lg):
     why = (f'<section class="section why" id="about"><div class="wrap">{heading(c["w_eyebrow"], c["w_h2"], c["w_p"])}<div class="why-grid">'
            f'<div class="hk-picture service-picture">{img("tax-service-center", c["g_cap"][0])}<div><span>{c["pic_tag"]}</span><strong>{c["pic"]}</strong></div></div>'
            f'<div class="benefits">{ben}</div></div></div></section>')
-    photos = ['business-licence', 'tax-bureau-yuexiu', 'company-seals', 'tax-service-center']
+    photos = ['business-licence-v2', 'tax-bureau-yuexiu', 'company-seals', 'tax-service-center']
     cards = ''.join(f'<article class="solution-card{" featured" if i==0 else ""}"><div class="solution-heading"><span class="number">{n}</span><span class="solution-icon">↗</span></div><h3>{t}</h3>'
                     f'<figure class="approach-photo">{img(photos[i])}</figure><p>{d}</p><a href="#contact" class="text-link">{c["cta"]} <span>↗</span></a></article>'
                     for i, (n, t, d) in enumerate(c['cards']))
@@ -111,20 +111,20 @@ def china(lg):
                  f'<div class="kit-copy"><p class="eyebrow">{c["s_eyebrow"]}</p><h3>{c["cards"][1][1]}</h3><p>{c["cards"][1][2]}</p><a class="text-link" href="#contact">{c["cta"]} <span>↗</span></a></div>', 'ground')
     items = ''.join(f'<li><strong>{t}</strong>{d}</li>' for t, d in c['k_items'])
     docs = kit(c['k_eyebrow'], c['k_h3'].replace('<br>', ' '), c['k_p'],
-               [(img('business-licence', c['k_cap'][0]), c['k_cap'][0]), (img('company-seals', c['k_cap'][1]), c['k_cap'][1])],
+               [(img('business-licence-v2', c['k_cap'][0]), c['k_cap'][0]), (img('company-seals', c['k_cap'][1]), c['k_cap'][1])],
                f'<div class="kit-copy"><ul>{items}</ul><a class="text-link" href="#contact">{c["cta"]} <span>↗</span></a></div>', 'documents')
     main = '\n'.join([h, why, sol, ground, docs, steps(c), faq(c), contact])
     out = R / (P(lg, '/china').lstrip('/') + '.html'); out.write_text(top + '\n<main id="main">\n' + main + '\n</main>' + tail); print(out)
 
 def visa(lg):
     c = VISA[lg]; top, contact, tail = shell(lg, '/china-visa', c)
-    h = hero(c, f'<img src="/photos/china/foreigner-application.webp" alt="{H.escape(c["g_cap"][1])}" width="1200" height="1600" fetchpriority="high">')
+    h = hero(c, f'<img src="/photos/china/foreigner-application-v2.webp" alt="{H.escape(c["g_cap"][1])}" width="1200" height="1600" fetchpriority="high">')
     cards = ''.join(f'<article class="solution-card"><div class="solution-heading"><span class="number">{tag}</span><span class="solution-icon">↗</span></div><h3>{t}</h3><p>{d}</p>'
                     f'<a href="#contact" class="text-link">{c["cta"]} <span>↗</span></a></article>' for i, (tag, t, d) in enumerate(c['types']))
     types = f'<section class="section solutions visa-types" id="about"><div class="wrap">{heading(c["t_eyebrow"], c["t_h2"], c["t_p"])}<div class="solution-grid">{cards}</div></div></section>'
     ground = kit(c['g_eyebrow'], c['g_h2'], c['g_p'],
                  [(video('/media/china/visa-client-support.mp4', '/media/china/visa-client-support.jpg', c['g_cap'][0]), c['g_cap'][0]),
-                  (f'<img src="/photos/china/foreigner-application.webp" alt="{H.escape(c["g_cap"][1])}" width="1200" height="1600" loading="lazy">', c['g_cap'][1])],
+                  (f'<img src="/photos/china/foreigner-application-v2.webp" alt="{H.escape(c["g_cap"][1])}" width="1200" height="1600" loading="lazy">', c['g_cap'][1])],
                  f'<div class="kit-copy"><p class="eyebrow">{c["g_eyebrow"]}</p><h3>{c["card"]}</h3><p>{c["assure"]}</p><a class="text-link" href="#contact">{c["cta"]} <span>↗</span></a></div>', 'ground')
     main = '\n'.join([h, types, ground, steps(c), faq(c), contact])
     out = R / (P(lg, '/china-visa').lstrip('/') + '.html'); out.write_text(top + '\n<main id="main">\n' + main + '\n</main>' + tail); print(out)
