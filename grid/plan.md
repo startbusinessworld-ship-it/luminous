@@ -23,3 +23,8 @@ Mix covers use frame mode (photo top, navy bottom). Pool: repo photos + story ph
 Dec30 11:30 475862639 M chinese name 13590377801508201527 | 19:30 475863152 R stripe/paypal video/3376650/202612/43a34c62ce244561
 Dec31 09:00 S06 476423429 M | 11:30 475863164 (+TT twin 475863172 file-10436297394792692073) M four steps 16933297065433768384 cover3700 | 19:30 476439422 R why HK video/3376650/202612/573417931c114be9
 (statics: S04=476423393 on Dec27, S06=476423429 on Dec31, S07 Jan2, S08 Jan4, S09 Jan6, S10 Jan8 ids TBD)
+COVERS DONE (Metricool updated): Dec20 m,r; Dec21 m,r; Dec22 m,r; Dec23 m,r
+COVERS DONE: Dec24 m,r; Dec25 m,r; Dec26 m,r
+COVERS DONE: Dec27 m,r; Dec28 m,r; Dec29 a(11:30 R),r
+COVERS DONE: Dec30 m,r; Dec31 m,r  => ALL Dec reels covered. NEXT: statics moves + P1/P2 posts, highlights HK/China in Chrome, then Jan 1-20
+STATICS MOVED + P1 (476495188 Dec27 10:00) + P2 (476495203 Dec31 10:00) CREATED. Jan 2,4,6,8 09:00 now empty. Jan6 10:00 old IG carousel 454850773 (registry queue, mtr images) still there -> handle in Jan phase.

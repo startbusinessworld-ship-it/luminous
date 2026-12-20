@@ -309,5 +309,21 @@
 ],
 "fmt": "post",
 "lead": "Our wish for your business in 2027."
+},
+{
+"key": "p1220",
+"kind": "r",
+"eyebrow": "Official documents",
+"title": "Your certificate, <span class=\"hl\">in real hands.</span>",
+"frame": "/home/user/luminous/photos/certificat.jpeg",
+"logo": true,
+"frh": 1350,
+"fade": [
+44,
+60,
+70
+],
+"fmt": "post",
+"lead": "Prepared by our team, for every company we form."
 }
 ]
