@@ -198,8 +198,6 @@ def build(lg):
                 + re.search(r'<a class="bank-nav"[^>]*>[^<]*</a>', header).group(0).replace('>' + re.search(r'<a class="bank-nav"[^>]*>([^<]*)</a>', header).group(1) + '<', '>' + n[3] + '<')
                 + f'<a href="{P(lg,"/our-team")}">{n[4]}</a><a href="{P(lg,"/blog")}">{n[5]}</a>')
     header = re.sub(r'(<nav id="navigation"[^>]*>)[\s\S]*?(</nav>)', lambda m: m.group(1) + navlinks + m.group(2), header, count=1)
-    header = re.sub(r'<a href="[^"]*" class="button small account-cta">[^<]*</a>',
-                    f'<a href="{P(lg,"/hong-kong")}" class="button small account-cta" data-open-chooser>{c["cta"]}</a>', header, count=1)
     # hero
     hero = (f'<section class="hero hub-hero" id="hero"><div class="hero-copy"><p class="eyebrow"><span class="status-dot"></span> {c["eyebrow"]}</p>'
             f'<h1>{c["h1a"]}<br><span>{c["h1b"]}</span></h1>'
