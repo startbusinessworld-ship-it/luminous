@@ -1,0 +1,11 @@
+/* /china and /china-visa: video media inside the shared landing layout. */
+.hero-art>video{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.service-kit .kit-grid figure video{display:block;width:100%;aspect-ratio:869/1536;object-fit:cover;border-radius:inherit}
+.service-kit .kit-grid figure img{object-fit:cover}
+.service-picture{position:relative;overflow:hidden}
+.service-picture>img{width:100%;height:100%;object-fit:cover;display:block}
+.visa-types .solution-card h3{margin-bottom:12px}
+.service-cards .approach-photo{margin:18px 0;border-radius:10px;overflow:hidden}
+.service-cards .approach-photo img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block}
+.faq-grid h2+.text-link{display:inline-flex;margin-top:24px}
+@media(min-width:1081px){.visa-types .solution-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
