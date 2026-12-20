@@ -286,7 +286,8 @@
       hong_kong: {count: formations.length, revenue: sum(formations), requests: reqs.filter(q => q.service === 'hong_kong').length},
       renewal: {count: renewals.length, revenue: sum(renewals)},
       china: {count: reqs.filter(q => q.service === 'china').length},
-      china_visa: {count: reqs.filter(q => q.service === 'china_visa').length}
+      china_visa: {count: reqs.filter(q => q.service === 'china_visa').length},
+      whatsapp: {count: reqs.filter(q => q.topic === 'WhatsApp').length}
     };
   }
 

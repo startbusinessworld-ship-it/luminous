@@ -31,7 +31,7 @@
     'Qui utilise le dashboard ?': ['Who is using the dashboard?', '谁在使用后台？'],
     "Ton prénom signe les notes, les tâches et les changements d'étape, pour que l'équipe sache qui a fait quoi.": ['Your first name signs notes, tasks and stage changes, so the team knows who did what.', '你的名字会标注在备注、任务和阶段变更上，方便团队知道是谁做的。'],
     'Équipe et accès': ['Team and access', '团队与权限'], 'Créations de société HK': ['HK company formations', '香港公司注册'], 'Renouvellements HK': ['HK renewals', '香港续期'],
-    'Demandes société Chine': ['China company requests', '中国公司咨询'], 'Demandes de visa Chine': ['China visa requests', '中国签证咨询'],
+    'Demandes société Chine': ['China company requests', '中国公司咨询'], 'Demandes de visa Chine': ['China visa requests', '中国签证咨询'], 'Contacts via WhatsApp': ['WhatsApp contacts', 'WhatsApp 联系人'], 'reçus': ['received', '已收到'], 'au total, e-mail et numéro enregistrés': ['in total, email and number saved', '总计，已保存邮箱和号码'],
     'payées': ['paid', '已付款'], 'payés': ['paid', '已付款'], 'reçues': ['received', '已收到'], 'Statistiques': ['Statistics', '统计数据'],
     'Tout valider': ['Approve all', '全部通过'], 'Employé': ['Employee', '员工'], "Réservé à l'admin": ['Admin only', '仅限管理员'],
     'Demandes reçues': ['Requests received', '收到的咨询'], 'Remplacé': ['Replaced', '已替换'], 'Documents validés': ['Documents approved', '文件已通过'],
