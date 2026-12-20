@@ -2,6 +2,8 @@
    before WhatsApp opens. The contact is saved as an enquiry (topic "WhatsApp") for the admin,
    then WhatsApp opens with the message and the Google Ads "WhatsApp click" conversion fires. */
 (function () {
+  if (window.luminosWaForm) return;
+  window.luminosWaForm = true;
   var NUMBER = '85266455426';
   var lang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
   var path = location.pathname.replace(/^\/(fr|es|zh)(?=\/|$)/, '') || '/';
@@ -85,10 +87,13 @@
     form.addEventListener('submit', submit);
   }
   var opener;
-  function open(e) {
+  function open(e, link) {
     e.preventDefault();
-    opener = e.currentTarget;
+    opener = link;
     if (!root) build();
+    var preset = '';
+    try { preset = (new URL(link.href).searchParams.get('text') || '').replace(/^\[[^\]]*\]\s*/, ''); } catch (x) {}
+    root.querySelector('#waf-msg').value = preset || L.m[generic ? 'generic' : service];
     root.hidden = false;
     var first = root.querySelector('#waf-email');
     (first.value ? root.querySelector('#waf-msg') : first).focus();
@@ -123,13 +128,17 @@
     if (!win) location.href = url;
   }
 
-  function init() {
-    var links = document.querySelectorAll('a.floating-contact');
-    for (var i = 0; i < links.length; i++) {
-      links[i].setAttribute('data-wa-form', '');
-      links[i].setAttribute('aria-haspopup', 'dialog');
-      links[i].addEventListener('click', open);
-    }
+  // Every link to the Luminos WhatsApp number opens the form first.
+  var OURS = /^https?:\/\/(wa\.me|api\.whatsapp\.com)\//i;
+  function isOurs(a) {
+    if (!a || a.hasAttribute('data-wa-direct') || a.closest('#form-status')) return false;
+    var href = a.getAttribute('href') || '';
+    return OURS.test(href) && href.indexOf(NUMBER) !== -1;
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  window.luminosWaFormHandles = isOurs;
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (isOurs(a)) open(e, a);
+  });
 })();
