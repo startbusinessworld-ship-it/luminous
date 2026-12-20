@@ -138,6 +138,7 @@ C = {
 }
 
 VIDEO_LABEL = {'en': 'Watch the video: who Luminos is and how we can help you', 'fr': 'Regarder la vidéo : qui est Luminos et comment nous vous accompagnons', 'es': 'Ver el vídeo: quién es Luminos y cómo podemos ayudarle', 'zh': '观看视频：了解 Luminos 以及我们如何为您提供帮助'}
+OFFSHORE = {'en': 'Offshore company', 'fr': 'Société offshore', 'es': 'Sociedad offshore', 'zh': '离岸公司'}
 IMG = {'hk': ('/kit.jpg', 'Hong Kong company kit'), 'cn': ('/photos/china/business-licence-v2.webp', 'Chinese business licence'), 'visa': ('/photos/china-arrivals.jpg', 'China')}
 LINK = {'hk': '/hong-kong', 'cn': '/china', 'visa': '/china-visa'}
 FLAG = {'hk': '🇭🇰', 'cn': '🇨🇳', 'visa': '🛂'}
@@ -185,7 +186,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=3"><script src="/home-hub.js?v=1" defer></script></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=4"><script src="/home-hub.js?v=1" defer></script></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -213,7 +214,7 @@ def build(lg):
     for i, (k, tag, t, d, items, more) in enumerate(c['services']):
         src, _ = IMG[k]
         lis = ''.join(f'<li>{x}</li>' for x in items)
-        cards += (f'<article class="hub-card hub-{k}"><a class="hub-photo" href="{P(lg, LINK[k])}" tabindex="-1" aria-hidden="true"><img src="{src}" alt="" loading="lazy" decoding="async" width="960" height="640"><span>{tag}</span>' + ('<i class="hub-bubble"><img src="/photos/china/visa-stamp-bubble.webp" alt="" loading="lazy" decoding="async" width="400" height="400"></i>' if k == 'visa' else '') + '</a>'
+        cards += (f'<article class="hub-card hub-{k}"><a class="hub-photo" href="{P(lg, LINK[k])}" tabindex="-1" aria-hidden="true"><img src="{src}" alt="" loading="lazy" decoding="async" width="960" height="640"><span>{tag}</span>' + ('<b class="hub-badge">' + OFFSHORE[lg] + '</b>' if k == 'hk' else '') + ('<i class="hub-bubble"><img src="/photos/china/visa-stamp-bubble.webp" alt="" loading="lazy" decoding="async" width="400" height="400"></i>' if k == 'visa' else '') + '</a>'
                   f'<div class="hub-body"><span class="number">0{i+1}</span><h3><a href="{P(lg, LINK[k])}">{t}</a></h3><p>{d}</p><ul>{lis}</ul>'
                   f'<a class="button hub-more" href="{P(lg, LINK[k])}">{more} <span>↗</span></a></div></article>')
     services = (f'<section class="section hub-services" id="services"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{c["s_eyebrow"]}</p><h2>{c["s_h2"]}</h2></div><p>{c["s_p"]}</p></div>'

@@ -34,3 +34,5 @@
 .service-chooser form{background:none;border:0;padding:0;margin:0;box-shadow:none;min-height:0;width:auto;display:block}
 .hub-bubble{position:absolute;right:14px;bottom:14px;width:42%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 14px 30px -10px #0c1425aa;background:#fff}
 .hub-photo .hub-bubble img{width:100%;height:100%;object-fit:cover;transform:none!important}
+.hub-badge{position:absolute;top:14px;right:14px;display:inline-flex;align-items:center;gap:7px;background:#d91e43;color:#fff;font-size:11px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;padding:7px 12px;border-radius:999px;box-shadow:0 10px 24px -10px #0c1425aa}
+.hub-badge:before{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
