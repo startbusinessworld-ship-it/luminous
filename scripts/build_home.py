@@ -137,6 +137,7 @@ C = {
 ),
 }
 
+VSUF = {'en': '', 'fr': '-fr', 'es': '-es', 'zh': '-zh'}
 VIDEO_LABEL = {'en': 'Watch the video: who Luminos is and how we can help you', 'fr': 'Regarder la vidéo : qui est Luminos et comment nous vous accompagnons', 'es': 'Ver el vídeo: quién es Luminos y cómo podemos ayudarle', 'zh': '观看视频：了解 Luminos 以及我们如何为您提供帮助'}
 OFFSHORE = {'en': 'Offshore company', 'fr': 'Société offshore', 'es': 'Sociedad offshore', 'zh': '离岸公司'}
 IMG = {'hk': ('/kit.jpg', 'Hong Kong company kit'), 'cn': ('/photos/china/business-licence-v2.webp', 'Chinese business licence'), 'visa': ('/photos/china-arrivals.jpg', 'China')}
@@ -201,7 +202,7 @@ def build(lg):
     # hero
     hero = (f'<section class="hero hub-hero" id="hero"><div class="hero-copy"><p class="eyebrow"><span class="status-dot"></span> {c["eyebrow"]}</p>'
             f'<h1>{c["h1a"]}<br><span>{c["h1b"]}</span></h1>'
-            f'<div class="hero-video-wrap"><div class="hero-art hero-video"><video controls preload="none" playsinline poster="/media/youtube/luminos-your-base-in-asia.webp" aria-label="{e(VIDEO_LABEL[lg])}"><source src="/media/youtube/luminos-your-base-in-asia.mp4" type="video/mp4"></video></div></div>'
+            f'<div class="hero-video-wrap"><div class="hero-art hero-video"><video controls preload="none" playsinline poster="/media/youtube/luminos-your-base-in-asia{VSUF[lg]}.webp" aria-label="{e(VIDEO_LABEL[lg])}"><source src="/media/youtube/luminos-your-base-in-asia{VSUF[lg]}.mp4" type="video/mp4"></video></div></div>'
             f'<p class="lead">{c["lead"]}</p>'
             f'<div class="actions"><a class="button" href="{P(lg,"/hong-kong")}" data-open-chooser>{c["cta"]} <span>↗</span></a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
             f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div>'
