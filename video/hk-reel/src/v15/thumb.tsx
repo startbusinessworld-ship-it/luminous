@@ -35,3 +35,23 @@ export const YT1Thumb: React.FC = () => (
     </div>
   </AbsoluteFill>
 );
+
+export const YT2Thumb: React.FC = () => (
+  <AbsoluteFill style={{ background: B.night, overflow: "hidden", fontFamily: F }}>
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse 60% 80% at 0% 0%, rgba(211,9,50,0.35) 0%, rgba(211,9,50,0) 60%), linear-gradient(180deg, #0C1425 0%, #111B30 100%)" }} />
+    <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)", backgroundSize: "96px 96px" }} />
+    <div style={{ position: "absolute", left: -200, top: 900, width: 2400, height: 4, transform: "rotate(-8deg)", background: `linear-gradient(90deg, transparent, ${B.beam} 45%, ${B.blush} 65%, transparent)`, boxShadow: "0 0 18px #ef386c" }} />
+    <div style={{ position: "absolute", left: 90, top: 70 }}><LogoLockup h={86} /></div>
+    <div style={{ position: "absolute", left: 90, top: 210, display: "flex", alignItems: "center", gap: 22 }}>
+      <HKFlag h={64} />
+      <div style={{ fontSize: 46, fontWeight: 700, letterSpacing: "0.12em", color: "#C9D2E3" }}>HONG KONG COMPANY</div>
+    </div>
+    <div style={{ position: "absolute", left: 70, top: 280, fontSize: 470, fontWeight: 650, letterSpacing: "-0.07em", lineHeight: 1, ...hl, paddingRight: 60 }}>0%</div>
+    <div style={{ position: "absolute", left: 100, top: 745, fontSize: 130, fontWeight: 650, letterSpacing: "-0.05em", color: B.white }}>TAX?</div>
+    <div style={{ position: "absolute", right: 110, top: 300, display: "flex", flexDirection: "column", gap: 50, alignItems: "center" }}>
+      {[["TRUE", "#22C55E"], ["or", ""], ["FALSE", B.red]].map(([w, c], i) => c ? (
+        <div key={w} style={{ display: "flex", alignItems: "center", gap: 20, padding: "16px 44px", border: `9px solid ${c}`, borderRadius: 22, color: c, fontSize: 130, fontWeight: 750, letterSpacing: "0.03em", transform: `rotate(${i ? 5 : -6}deg)`, background: "rgba(12,20,37,0.7)", boxShadow: `0 0 50px ${c}66` }}>{w}</div>
+      ) : <div key={w} style={{ fontSize: 60, fontWeight: 650, color: B.white, margin: "-30px 0" }}>or</div>)}
+    </div>
+  </AbsoluteFill>
+);
