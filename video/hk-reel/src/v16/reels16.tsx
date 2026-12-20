@@ -780,9 +780,74 @@ const MIX: Record<string, Record<number, SceneSpec>> = {
 const INSERT: Record<string, { before: number; sc: SceneSpec }> = {
   "f35-whatsapp": { before: 1, sc: real("Got", X("wall_talk2b.mp4"), ["Got", "another", h("one?")], [["Ask us on WhatsApp", "another"]], "LUMINOS TEAM") },
 };
+/* Mix pass 2 (user, Dec 20 21:38): more real footage, ALWAYS full screen, 1 real / 1 motion.
+   Every odd scene (after the motion hook, before the CTA) becomes a full-screen real shot; its on-screen
+   text is carried over as pills. Cards are no longer used. */
+const ALT: Record<string, string[]> = {
+  "f13-new-year": ["yiwu.jpg", "office_pan.mp4"],
+  "f14-roles": ["young_desk.jpg", "wall_present.mp4"],
+  "f15-name": ["cert.jpg", "docs_hand.jpg"],
+  "f16-audit": ["advisor.jpg", "papers.mp4"],
+  "f17-latam": ["gz_night.jpg", "hk_port.jpg"],
+  "f18-mainland": ["hk_street.jpg", "cn_tax_hall.mp4"],
+  "f19-visa": ["airport.jpg", "cn_visa.mp4"],
+  "f20-outgrown": ["docs_hand.jpg", "team_desks.jpg"],
+  "f21-supplier": ["office_wide.mp4", "kit.jpg"],
+  "f22-glossary": ["cert.jpg", "papers.mp4", "wall_talk3.mp4"],
+  "f23-pov": ["kit.jpg", "hsbc.jpg"],
+  "f24-pay-yourself": ["boss_desk.jpg", "hk_street.jpg"],
+  "f25-not-hiding": ["hk_night.jpg", "reviews.jpg"],
+  "f26-renew": ["office_room.jpg", "wall_close.mp4"],
+  "f27-private-label": ["yiwu.jpg", "wall_pan.mp4"],
+  "f28-foshan": ["gz_night.jpg", "office_pan.mp4"],
+  "f29-shenzhen": ["office_view.mp4", "wall_present2.mp4"],
+  "f30-factories-back": ["yiwu.jpg", "box_lift.mp4"],
+  "f31-bank-platform": ["hsbc.jpg", "bank_wall.mp4"],
+  "f32-partner": ["young_desk.jpg", "advisor.jpg"],
+  "f33-numbers": ["hk_street.jpg", "hk_night.jpg", "hk_port.jpg"],
+  "f34-habits": ["papers.mp4"],
+  "f36-2028": ["office_wide.mp4", "team_desks.jpg"],
+};
+const EXTRA: Record<string, Record<number, string>> = { "f34-habits": { 2: "desk_staff.jpg" } };
+const txt = (x: React.ReactNode) => (typeof x === "string" ? x : "");
+const pillsOf = (sc: SceneSpec): P[] => {
+  if (sc.k !== "std") return [];
+  const out: P[] = [];
+  for (const it of sc.items) {
+    if (it.k === "list") it.items.forEach((x) => out.push([x.text, x.at]));
+    else if (it.k === "steps") it.steps.forEach((x) => out.push([x.text, x.at]));
+    else if (it.k === "rows") it.rows.forEach((x) => out.push([[txt(x.l), txt(x.r)].filter((v) => v && v !== "\u2713").join(" \u00b7 "), x.at]));
+    else if (it.k === "nodes") it.nodes.forEach((x) => out.push([x.label, x.at]));
+    else if (it.k === "notif") out.push([it.text, it.at]);
+    else if (it.k === "pill") out.push([it.text, it.at]);
+    else if (it.k === "tiles") it.tiles.forEach((x) => out.push([`${x.big} \u00b7 ${x.label}`, x.at]));
+    else if (it.k === "bignum") out.push([`${it.n} \u00b7 ${it.text}`, it.at]);
+    else if (it.k === "chips") it.chips.forEach((x) => out.push([x.code, x.at]));
+    else if (it.k === "flip") out.push([it.back, it.flipAt]);
+    else if (it.k === "quiz") it.items.forEach((x) => out.push([x.text, x.at]));
+    else if (it.k === "cert") out.push([it.sub, it.at]);
+    else if (it.k === "split") it.right.rows.forEach((x) => out.push([x.text, x.at]));
+  }
+  return out.slice(-3);
+};
+const toReal = (sc: SceneSpec, src: string, eyebrow?: string): SceneSpec => {
+  if (sc.k === "std") return { ...real(sc.from, X(src), sc.head, pillsOf(sc), sc.eyebrow ?? eyebrow) };
+  if (sc.k === "statement") return real(sc.from, X(src), [...sc.lead, ...sc.big], [], sc.eyebrow);
+  if (sc.k === "real") return { ...sc, src: X(src), video: src.endsWith(".mp4") };
+  return sc;
+};
 const mixed = (s: Omit<ReelSpec, "words">): Omit<ReelSpec, "words"> => {
-  const m = MIX[s.id] ?? {};
-  const scenes = s.scenes.map((sc, i) => m[i] ?? sc);
+  const base = s.scenes.map((sc, i) => (MIX[s.id]?.[i]?.k === "real" ? MIX[s.id][i] : sc));
+  const srcs = ALT[s.id] ?? [];
+  let k = 0;
+  const scenes = s.scenes.map((orig, i) => {
+    const sc = orig; // pills/heads come from the original motion scene
+    if (i === 0 || sc.k === "cta") return sc;
+    if (EXTRA[s.id]?.[i]) return toReal(sc, EXTRA[s.id][i]);
+    if (i % 2 === 1 && k < srcs.length) return toReal(sc, srcs[k++]);
+    return sc;
+  });
+  void base;
   const ins = INSERT[s.id];
   if (ins) scenes.splice(ins.before, 0, ins.sc);
   return { ...s, scenes };
