@@ -490,5 +490,293 @@
    430,
    1160
   ]
+ },
+ {
+  "key": "c0108m",
+  "kind": "m",
+  "eyebrow": "Getting started",
+  "title": "What documents do you need? <span class=\"hl\">Less than you think.</span>"
+ },
+ {
+  "key": "c0108r",
+  "kind": "r",
+  "eyebrow": "Meet the team",
+  "title": "Who's behind <span class=\"hl\">your Hong Kong company?</span>",
+  "frame": "/mnt/project-files/office-visuals/post_04_team.jpg",
+  "logo": true,
+  "frh": 1200,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "crop": [
+   140,
+   880
+  ]
+ },
+ {
+  "key": "c0109m",
+  "kind": "m",
+  "eyebrow": "Yearly filings",
+  "title": "What happens <span class=\"hl\">every year</span> with your company?"
+ },
+ {
+  "key": "c0109r",
+  "kind": "r",
+  "eyebrow": "Business tip",
+  "title": "Agree the <span class=\"hl\">invoice currency.</span>",
+  "frame": "/home/user/luminous/photos/au-bureau-retouche.jpeg",
+  "logo": true,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ]
+ },
+ {
+  "key": "c0110m",
+  "kind": "m",
+  "eyebrow": "Mainland China",
+  "title": "Your next chapter: <span class=\"emo\">🇨🇳</span> <span class=\"hl\">a company in mainland China.</span>"
+ },
+ {
+  "key": "c0110r",
+  "kind": "r",
+  "eyebrow": "Business tip",
+  "title": "Bookkeeping starts <span class=\"hl\">with the first invoice.</span>",
+  "frame": "/mnt/project-files/stories-authentiques/lot1/J2_2_R24_certificate.jpg",
+  "logo": true,
+  "frh": 1200,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "crop": [
+   560,
+   1700
+  ]
+ },
+ {
+  "key": "c0111m",
+  "kind": "m",
+  "eyebrow": "Online business",
+  "title": "6 tools every online business <span class=\"hl\">should unlock.</span>"
+ },
+ {
+  "key": "c0111r",
+  "kind": "r",
+  "eyebrow": "Selling online",
+  "title": "Plan refunds <span class=\"hl\">before the first one.</span>",
+  "frame": "/mnt/project-files/office-visuals/post_05_workspace.jpg",
+  "logo": true,
+  "frh": 1200,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "crop": [
+   140,
+   880
+  ]
+ },
+ {
+  "key": "c0112m",
+  "kind": "m",
+  "eyebrow": "Myth or fact",
+  "title": "4 myths about <span class=\"hl\">Hong Kong companies.</span>"
+ },
+ {
+  "key": "c0112r",
+  "kind": "r",
+  "eyebrow": "Hong Kong + mainland China",
+  "title": "Hong Kong <span class=\"emo\">🇭🇰</span> and China <span class=\"emo\">🇨🇳</span> <span class=\"hl\">two different setups.</span>",
+  "frame": "/home/user/luminous/photos/luminos-guide-hong-kong-street-flag.webp",
+  "logo": true,
+  "frh": 1300,
+  "fade": [
+   38,
+   52,
+   60
+  ]
+ },
+ {
+  "key": "c0113m",
+  "kind": "m",
+  "eyebrow": "Tax",
+  "title": "Taxes Hong Kong <span class=\"hl\">simply doesn't have.</span>"
+ },
+ {
+  "key": "c0113r",
+  "kind": "r",
+  "eyebrow": "Company name",
+  "title": "A company name is <span class=\"hl\">not a trade mark.</span>",
+  "frame": "/home/user/luminous/photos/accompagnement.jpeg",
+  "logo": true,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ]
+ },
+ {
+  "key": "c0114m",
+  "kind": "m",
+  "eyebrow": "Trading",
+  "title": "Buy in one country. <span class=\"hl\">Sell in another.</span>"
+ },
+ {
+  "key": "c0114r",
+  "kind": "r",
+  "eyebrow": "China business visit",
+  "title": "Preparing a <span class=\"hl\">China business visit?</span> <span class=\"emo\">🇨🇳</span>",
+  "frame": "/home/user/luminous/photos/luminos-bureaux-retouche.jpeg",
+  "logo": true,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ]
+ },
+ {
+  "key": "c0115m",
+  "kind": "m",
+  "eyebrow": "Avoid this",
+  "title": "5 mistakes when opening <span class=\"hl\">a company abroad.</span>"
+ },
+ {
+  "key": "c0115r",
+  "kind": "r",
+  "eyebrow": "Business banking",
+  "title": "From your company <span class=\"hl\">to your bank account.</span>",
+  "frame": "/mnt/project-files/stories-authentiques/lot1/J5_6_R18_hsbc.jpg",
+  "logo": true,
+  "frh": 1200,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "crop": [
+   420,
+   1300
+  ]
+ },
+ {
+  "key": "c0116m",
+  "kind": "m",
+  "eyebrow": "100% remote",
+  "title": "Wait… you have a company <span class=\"hl\">in Hong Kong?</span>"
+ },
+ {
+  "key": "c0116r",
+  "kind": "r",
+  "eyebrow": "China accounting",
+  "title": "China <span class=\"emo\">🇨🇳</span> keep <span class=\"hl\">the right invoice.</span>",
+  "frame": "/mnt/project-files/office-visuals/post_01_certificate.jpg",
+  "logo": true,
+  "frh": 1200,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "crop": [
+   140,
+   880
+  ]
+ },
+ {
+  "key": "c0117m",
+  "kind": "m",
+  "eyebrow": "Young founders",
+  "title": "You're 20. <span class=\"hl\">You can own a company.</span>"
+ },
+ {
+  "key": "c0117r",
+  "kind": "r",
+  "eyebrow": "E-commerce",
+  "title": "Dropshipping? <span class=\"hl\">Use a Hong Kong company.</span>",
+  "frame": "/home/user/luminous/photos/luminos-hong-kong-port-skyline.webp",
+  "logo": true,
+  "frh": 1300,
+  "fade": [
+   38,
+   52,
+   60
+  ]
+ },
+ {
+  "key": "c0118m",
+  "kind": "m",
+  "eyebrow": "Compare",
+  "title": "Without a company <span class=\"hl\">vs with one.</span>"
+ },
+ {
+  "key": "c0118r",
+  "kind": "r",
+  "eyebrow": "Mainland China",
+  "title": "Your China <span class=\"emo\">🇨🇳</span> <span class=\"hl\">business scope matters.</span>",
+  "frame": "/mnt/project-files/office-visuals/post_03_office.jpg",
+  "logo": true,
+  "frh": 1200,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "crop": [
+   140,
+   880
+  ]
+ },
+ {
+  "key": "c0119m",
+  "kind": "m",
+  "eyebrow": "Quick quiz",
+  "title": "Answer yes to 3? <span class=\"hl\">You need a Hong Kong company.</span>"
+ },
+ {
+  "key": "c0119r",
+  "kind": "r",
+  "eyebrow": "Your documents",
+  "title": "Two certificates. <span class=\"hl\">Different purposes.</span>",
+  "frame": "/home/user/luminous/photos/certificat.jpeg",
+  "logo": true,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ]
+ },
+ {
+  "key": "c0120m",
+  "kind": "m",
+  "eyebrow": "Import",
+  "title": "Importing from China <span class=\"emo\">🇨🇳</span> <span class=\"hl\">to Africa?</span>"
+ },
+ {
+  "key": "c0120r",
+  "kind": "r",
+  "eyebrow": "Business account",
+  "title": "Business changed? <span class=\"hl\">Update the story.</span>",
+  "frame": "/mnt/project-files/office-visuals/post_02_company-kit.jpg",
+  "logo": true,
+  "frh": 1200,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "crop": [
+   140,
+   880
+  ]
  }
 ]
