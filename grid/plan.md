@@ -28,3 +28,12 @@ COVERS DONE: Dec24 m,r; Dec25 m,r; Dec26 m,r
 COVERS DONE: Dec27 m,r; Dec28 m,r; Dec29 a(11:30 R),r
 COVERS DONE: Dec30 m,r; Dec31 m,r  => ALL Dec reels covered. NEXT: statics moves + P1/P2 posts, highlights HK/China in Chrome, then Jan 1-20
 STATICS MOVED + P1 (476495188 Dec27 10:00) + P2 (476495203 Dec31 10:00) CREATED. Jan 2,4,6,8 09:00 now empty. Jan6 10:00 old IG carousel 454850773 (registry queue, mtr images) still there -> handle in Jan phase.
+PARITY FIX: last published grid tile was motion ('Why convert twice?') -> added real photo post p1220 Dec20 10:00 (476496003). Grid on web shows 4 cols.
+
+## JAN phase (started Dec 20 02:15)
+HIGHLIGHTS DONE: HK bubble + China flag, order Start here, Hong Kong, China, Kit, Banking, Office, Reviews, FAQ.
+Jan extras found: Jan1 19:00 AI carousel 462102205 (M) | Jan5 20:00 AI image 427075083 (M) | Jan6 10:00 registry carousel 454850773 (real photo, R, IG only) | Jan6 20:00 Ailoun portrait 427096223 (R)
+PLAN moves: 462102205 -> Jan1 09:00 ; 454850773 -> Jan1 10:00 ; 427075083 -> Jan5 09:00 ; 427096223 -> Jan5 10:00
+Jan reels 11:30 (IG+YT id / TT twin): J1 476436089/476436093 payment link | J2 476436102/476436110 suppliers | J3 476436574/476436586 UK pounds | J4 476436605 (all nets) Asia | J5 476436615/476436632 company kit | J6 476436642/476436653 business account | J7 476436665/476437329 fly to HK
+Jan reels 19:30 (all nets, video/3376650 = mix): J1 476439429 HK or China | J2 476439437 US LLC/Dubai | J3 476439443 importing China | J4 476439457 step by step | J5 476439465 5 myths | J6 476439477 freelancer | J7 475865049 Amazon/Shopify
+MOVES DONE: carousel Jan1 09:00 (476507837), registry Jan1 10:00 (476507851), AI image Jan5 09:00 (476507863), Ailoun Jan5 10:00 (476507878). Jan1-7 now alternates.

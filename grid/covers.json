@@ -1,330 +1,494 @@
 [
-{
-"key": "c1220m",
-"kind": "m",
-"eyebrow": "Sourcing agents",
-"title": "You find the factories in China <span class=\"emo\">🇨🇳</span>. <span class=\"hl\">Who pays you?</span>"
-},
-{
-"key": "c1220r",
-"kind": "r",
-"eyebrow": "Hong Kong company",
-"title": "What's <span class=\"hl\">really included</span> in year one.",
-"frame": "/home/user/luminous/photos/coffret-retouche.jpeg",
-"logo": true,
-"frh": 1920,
-"fade": [
-38,
-52,
-60
-]
-},
-{
-"key": "c1221m",
-"kind": "m",
-"eyebrow": "Meet Mehdi",
-"title": "His bank <span class=\"hl\">froze his account.</span>"
-},
-{
-"key": "c1221r",
-"kind": "r",
-"eyebrow": "Luminos · China",
-"title": "Inside our <span class=\"hl\">Guangzhou office.</span> <span class=\"emo\">🇨🇳</span>",
-"frame": "/tmp/v/fr_d21r.jpg",
-"logo": false,
-"frh": 1920,
-"fade": [
-38,
-52,
-60
-],
-"blur": [
-860,
-1500
-]
-},
-{
-"key": "c1222m",
-"kind": "m",
-"eyebrow": "Hong Kong tax, honestly",
-"title": "“0% tax” in Hong Kong: <span class=\"hl\">what it really means.</span>"
-},
-{
-"key": "c1222r",
-"kind": "r",
-"eyebrow": "Company in China",
-"title": "Company in China <span class=\"emo\">🇨🇳</span>? <span class=\"hl\">The licence is not the finish line.</span>",
-"frame": "/tmp/v/fr_d22r.jpg",
-"logo": false,
-"frh": 1920,
-"fade": [
-38,
-52,
-60
-],
-"blur": [
-860,
-1500
-]
-},
-{
-"key": "c1223m",
-"kind": "m",
-"eyebrow": "Meet Daan",
-"title": "What your accountant <span class=\"hl\">won’t tell you.</span>"
-},
-{
-"key": "c1223r",
-"kind": "r",
-"eyebrow": "Business in China",
-"title": "Day one in China <span class=\"emo\">🇨🇳</span>. <span class=\"hl\">The paperwork starts.</span>",
-"frame": "/tmp/v/fr_d23r.jpg",
-"logo": false,
-"frh": 1920,
-"fade": [
-38,
-52,
-60
-],
-"blur": [
-880,
-1500
-]
-},
-{
-"key": "c1224m",
-"kind": "m",
-"eyebrow": "SaaS & app founders",
-"title": "Users in 40 countries. <span class=\"hl\">Is your company global?</span>"
-},
-{
-"key": "c1224r",
-"kind": "r",
-"eyebrow": "100% remote",
-"title": "A Hong Kong company <span class=\"hl\">without living there?</span>",
-"frame": "/home/user/luminous/photos/luminos-bureaux-retouche.jpeg",
-"logo": true,
-"frh": 1920,
-"fade": [
-38,
-52,
-60
-]
-},
-{
-"key": "c1225m",
-"kind": "m",
-"eyebrow": "Side hustle",
-"title": "Your side hustle makes money. <span class=\"hl\">Make it official.</span>"
-},
-{
-"key": "c1225r",
-"kind": "r",
-"eyebrow": "Business banking",
-"title": "Can your company <span class=\"hl\">open a bank account?</span>",
-"frame": "/home/user/luminous/photos/au-bureau-retouche.jpeg",
-"logo": true,
-"frh": 1920,
-"fade": [
-38,
-52,
-60
-]
-},
-{
-"key": "c1226m",
-"kind": "m",
-"eyebrow": "Limited company",
-"title": "Business debts. <span class=\"hl\">Your savings?</span>"
-},
-{
-"key": "c1226r",
-"kind": "r",
-"eyebrow": "Hong Kong tax",
-"title": "Do you pay tax <span class=\"hl\">with a Hong Kong company?</span>",
-"frame": "/home/user/luminous/photos/hong-kong.jpg",
-"logo": true,
-"frh": 1920,
-"fade": [
-38,
-52,
-60
-]
-},
-{
-"key": "c1227m",
-"kind": "m",
-"eyebrow": "E-commerce",
-"title": "Sell online in <span class=\"hl\">your company’s name.</span>"
-},
-{
-"key": "c1227r",
-"kind": "r",
-"eyebrow": "Your company kit",
-"title": "What you get <span class=\"hl\">with your company.</span>",
-"frame": "/home/user/luminous/photos/certificat.jpeg",
-"logo": true,
-"frh": 1920,
-"fade": [
-38,
-52,
-60
-]
-},
-{
-"key": "c1228m",
-"kind": "m",
-"eyebrow": "Agency owners",
-"title": "Pay your remote team <span class=\"hl\">as a company.</span>"
-},
-{
-"key": "c1228r",
-"kind": "r",
-"eyebrow": "Checklist",
-"title": "What you need <span class=\"hl\">to get started.</span>",
-"frame": "/home/user/luminous/photos/accompagnement.jpeg",
-"logo": true,
-"frh": 1920,
-"fade": [
-38,
-52,
-60
-]
-},
-{
-"key": "c1229a",
-"kind": "r",
-"eyebrow": "Hong Kong tax",
-"title": "0% tax? <span class=\"hl\">Not automatic.</span>",
-"frame": "/tmp/v/fr_d29m.jpg",
-"logo": false,
-"frh": 1920,
-"fade": [
-38,
-52,
-60
-],
-"blur": [
-860,
-1500
-]
-},
-{
-"key": "c1229r",
-"kind": "r",
-"eyebrow": "Every year",
-"title": "Keeping your company <span class=\"hl\">in good standing.</span>",
-"frame": "/mnt/project-files/stories-authentiques/lot1/J3_6_R19_staff-desk.jpg",
-"logo": true,
-"frh": 1920,
-"fade": [
-38,
-52,
-60
-],
-"blur": [
-1150,
-1500
-]
-},
-{
-"key": "c1230m",
-"kind": "m",
-"eyebrow": "Chinese company name",
-"title": "Your brand needs <span class=\"hl\">a Chinese name.</span> <span class=\"emo\">🇨🇳</span>"
-},
-{
-"key": "c1230r",
-"kind": "r",
-"eyebrow": "Get paid worldwide",
-"title": "Stripe and PayPal <span class=\"hl\">with your company.</span>",
-"frame": "/mnt/project-files/stories-authentiques/lot1/J1_6_R20_staff-smile.jpg",
-"logo": true,
-"frh": 1920,
-"fade": [
-38,
-52,
-60
-],
-"blur": [
-1150,
-1500
-]
-},
-{
-"key": "c1231m",
-"kind": "m",
-"eyebrow": "How it works",
-"title": "A Hong Kong company <span class=\"hl\">in four steps.</span>"
-},
-{
-"key": "c1231r",
-"kind": "r",
-"eyebrow": "Why Hong Kong",
-"title": "Why entrepreneurs <span class=\"hl\">choose Hong Kong.</span>",
-"frame": "/mnt/project-files/stories-authentiques/lot1/J6_2_R26_two-staff.jpg",
-"logo": true,
-"frh": 1920,
-"fade": [
-38,
-52,
-60
-],
-"blur": [
-1150,
-1500
-]
-},
-{
-"key": "p1227",
-"kind": "r",
-"eyebrow": "Our team",
-"title": "Real people answer <span class=\"hl\">your WhatsApp.</span>",
-"frame": "/home/user/luminous/photos/ailoun-office-portrait-polished.webp",
-"logo": true,
-"frh": 1350,
-"fade": [
-44,
-60,
-70
-],
-"fmt": "post"
-},
-{
-"key": "p1231",
-"kind": "r",
-"eyebrow": "Our office · 財源廣進",
-"title": "May wealth flow in <span class=\"hl\">from every side.</span>",
-"frame": "/mnt/project-files/stories-authentiques/lot1/J3_2_R23_calligraphy.jpg",
-"logo": true,
-"frh": 1350,
-"fade": [
-44,
-60,
-70
-],
-"blur": [
-1100,
-1500
-],
-"fmt": "post",
-"lead": "Our wish for your business in 2027."
-},
-{
-"key": "p1220",
-"kind": "r",
-"eyebrow": "Official documents",
-"title": "Your certificate, <span class=\"hl\">in real hands.</span>",
-"frame": "/home/user/luminous/photos/certificat.jpeg",
-"logo": true,
-"frh": 1350,
-"fade": [
-52,
-66,
-74
-],
-"fmt": "post",
-"lead": "Prepared by our team, for every company we form.",
-"pos": "center 58%"
-}
+ {
+  "key": "c1220m",
+  "kind": "m",
+  "eyebrow": "Sourcing agents",
+  "title": "You find the factories in China <span class=\"emo\">🇨🇳</span>. <span class=\"hl\">Who pays you?</span>"
+ },
+ {
+  "key": "c1220r",
+  "kind": "r",
+  "eyebrow": "Hong Kong company",
+  "title": "What's <span class=\"hl\">really included</span> in year one.",
+  "frame": "/home/user/luminous/photos/coffret-retouche.jpeg",
+  "logo": true,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ]
+ },
+ {
+  "key": "c1221m",
+  "kind": "m",
+  "eyebrow": "Meet Mehdi",
+  "title": "His bank <span class=\"hl\">froze his account.</span>"
+ },
+ {
+  "key": "c1221r",
+  "kind": "r",
+  "eyebrow": "Luminos · China",
+  "title": "Inside our <span class=\"hl\">Guangzhou office.</span> <span class=\"emo\">🇨🇳</span>",
+  "frame": "/tmp/v/fr_d21r.jpg",
+  "logo": false,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "blur": [
+   860,
+   1500
+  ]
+ },
+ {
+  "key": "c1222m",
+  "kind": "m",
+  "eyebrow": "Hong Kong tax, honestly",
+  "title": "“0% tax” in Hong Kong: <span class=\"hl\">what it really means.</span>"
+ },
+ {
+  "key": "c1222r",
+  "kind": "r",
+  "eyebrow": "Company in China",
+  "title": "Company in China <span class=\"emo\">🇨🇳</span>? <span class=\"hl\">The licence is not the finish line.</span>",
+  "frame": "/tmp/v/fr_d22r.jpg",
+  "logo": false,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "blur": [
+   860,
+   1500
+  ]
+ },
+ {
+  "key": "c1223m",
+  "kind": "m",
+  "eyebrow": "Meet Daan",
+  "title": "What your accountant <span class=\"hl\">won’t tell you.</span>"
+ },
+ {
+  "key": "c1223r",
+  "kind": "r",
+  "eyebrow": "Business in China",
+  "title": "Day one in China <span class=\"emo\">🇨🇳</span>. <span class=\"hl\">The paperwork starts.</span>",
+  "frame": "/tmp/v/fr_d23r.jpg",
+  "logo": false,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "blur": [
+   880,
+   1500
+  ]
+ },
+ {
+  "key": "c1224m",
+  "kind": "m",
+  "eyebrow": "SaaS & app founders",
+  "title": "Users in 40 countries. <span class=\"hl\">Is your company global?</span>"
+ },
+ {
+  "key": "c1224r",
+  "kind": "r",
+  "eyebrow": "100% remote",
+  "title": "A Hong Kong company <span class=\"hl\">without living there?</span>",
+  "frame": "/home/user/luminous/photos/luminos-bureaux-retouche.jpeg",
+  "logo": true,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ]
+ },
+ {
+  "key": "c1225m",
+  "kind": "m",
+  "eyebrow": "Side hustle",
+  "title": "Your side hustle makes money. <span class=\"hl\">Make it official.</span>"
+ },
+ {
+  "key": "c1225r",
+  "kind": "r",
+  "eyebrow": "Business banking",
+  "title": "Can your company <span class=\"hl\">open a bank account?</span>",
+  "frame": "/home/user/luminous/photos/au-bureau-retouche.jpeg",
+  "logo": true,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ]
+ },
+ {
+  "key": "c1226m",
+  "kind": "m",
+  "eyebrow": "Limited company",
+  "title": "Business debts. <span class=\"hl\">Your savings?</span>"
+ },
+ {
+  "key": "c1226r",
+  "kind": "r",
+  "eyebrow": "Hong Kong tax",
+  "title": "Do you pay tax <span class=\"hl\">with a Hong Kong company?</span>",
+  "frame": "/home/user/luminous/photos/hong-kong.jpg",
+  "logo": true,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ]
+ },
+ {
+  "key": "c1227m",
+  "kind": "m",
+  "eyebrow": "E-commerce",
+  "title": "Sell online in <span class=\"hl\">your company’s name.</span>"
+ },
+ {
+  "key": "c1227r",
+  "kind": "r",
+  "eyebrow": "Your company kit",
+  "title": "What you get <span class=\"hl\">with your company.</span>",
+  "frame": "/home/user/luminous/photos/certificat.jpeg",
+  "logo": true,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ]
+ },
+ {
+  "key": "c1228m",
+  "kind": "m",
+  "eyebrow": "Agency owners",
+  "title": "Pay your remote team <span class=\"hl\">as a company.</span>"
+ },
+ {
+  "key": "c1228r",
+  "kind": "r",
+  "eyebrow": "Checklist",
+  "title": "What you need <span class=\"hl\">to get started.</span>",
+  "frame": "/home/user/luminous/photos/accompagnement.jpeg",
+  "logo": true,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ]
+ },
+ {
+  "key": "c1229a",
+  "kind": "r",
+  "eyebrow": "Hong Kong tax",
+  "title": "0% tax? <span class=\"hl\">Not automatic.</span>",
+  "frame": "/tmp/v/fr_d29m.jpg",
+  "logo": false,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "blur": [
+   860,
+   1500
+  ]
+ },
+ {
+  "key": "c1229r",
+  "kind": "r",
+  "eyebrow": "Every year",
+  "title": "Keeping your company <span class=\"hl\">in good standing.</span>",
+  "frame": "/mnt/project-files/stories-authentiques/lot1/J3_6_R19_staff-desk.jpg",
+  "logo": true,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "blur": [
+   1150,
+   1500
+  ]
+ },
+ {
+  "key": "c1230m",
+  "kind": "m",
+  "eyebrow": "Chinese company name",
+  "title": "Your brand needs <span class=\"hl\">a Chinese name.</span> <span class=\"emo\">🇨🇳</span>"
+ },
+ {
+  "key": "c1230r",
+  "kind": "r",
+  "eyebrow": "Get paid worldwide",
+  "title": "Stripe and PayPal <span class=\"hl\">with your company.</span>",
+  "frame": "/mnt/project-files/stories-authentiques/lot1/J1_6_R20_staff-smile.jpg",
+  "logo": true,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "blur": [
+   1150,
+   1500
+  ]
+ },
+ {
+  "key": "c1231m",
+  "kind": "m",
+  "eyebrow": "How it works",
+  "title": "A Hong Kong company <span class=\"hl\">in four steps.</span>"
+ },
+ {
+  "key": "c1231r",
+  "kind": "r",
+  "eyebrow": "Why Hong Kong",
+  "title": "Why entrepreneurs <span class=\"hl\">choose Hong Kong.</span>",
+  "frame": "/mnt/project-files/stories-authentiques/lot1/J6_2_R26_two-staff.jpg",
+  "logo": true,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "blur": [
+   1150,
+   1500
+  ]
+ },
+ {
+  "key": "p1227",
+  "kind": "r",
+  "eyebrow": "Our team",
+  "title": "Real people answer <span class=\"hl\">your WhatsApp.</span>",
+  "frame": "/home/user/luminous/photos/ailoun-office-portrait-polished.webp",
+  "logo": true,
+  "frh": 1350,
+  "fade": [
+   44,
+   60,
+   70
+  ],
+  "fmt": "post"
+ },
+ {
+  "key": "p1231",
+  "kind": "r",
+  "eyebrow": "Our office · 財源廣進",
+  "title": "May wealth flow in <span class=\"hl\">from every side.</span>",
+  "frame": "/mnt/project-files/stories-authentiques/lot1/J3_2_R23_calligraphy.jpg",
+  "logo": true,
+  "frh": 1350,
+  "fade": [
+   44,
+   60,
+   70
+  ],
+  "blur": [
+   1100,
+   1500
+  ],
+  "fmt": "post",
+  "lead": "Our wish for your business in 2027."
+ },
+ {
+  "key": "p1220",
+  "kind": "r",
+  "eyebrow": "Official documents",
+  "title": "Your certificate, <span class=\"hl\">in real hands.</span>",
+  "frame": "/home/user/luminous/photos/certificat.jpeg",
+  "logo": true,
+  "frh": 1350,
+  "fade": [
+   52,
+   66,
+   74
+  ],
+  "fmt": "post",
+  "lead": "Prepared by our team, for every company we form.",
+  "pos": "center 58%"
+ },
+ {
+  "key": "c0101m",
+  "kind": "m",
+  "eyebrow": "Get paid by card",
+  "title": "No online store? <span class=\"hl\">Take card payments anyway.</span>"
+ },
+ {
+  "key": "c0101r",
+  "kind": "r",
+  "eyebrow": "Hong Kong + mainland China",
+  "title": "Hong Kong <span class=\"emo\">🇭🇰</span> or China <span class=\"emo\">🇨🇳</span>? <span class=\"hl\">Why not both.</span>",
+  "logo": true,
+  "frh": 1200,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "frame": "/mnt/project-files/stories-authentiques/lot2/J1_2_P02_office-wide.jpg",
+  "crop": [
+   430,
+   1160
+  ]
+ },
+ {
+  "key": "c0102m",
+  "kind": "m",
+  "eyebrow": "Pay suppliers",
+  "title": "Pay your suppliers <span class=\"hl\">in their currency.</span>"
+ },
+ {
+  "key": "c0102r",
+  "kind": "r",
+  "eyebrow": "Compare",
+  "title": "US LLC, Dubai or <span class=\"hl\">Hong Kong?</span>",
+  "logo": true,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "frame": "/mnt/project-files/stories-authentiques/lot2/J1_6_P05_team-work.jpg",
+  "blur": [
+   1150,
+   1500
+  ]
+ },
+ {
+  "key": "c0103m",
+  "kind": "m",
+  "eyebrow": "UK clients",
+  "title": "Your client wants to pay <span class=\"hl\">in pounds.</span>"
+ },
+ {
+  "key": "c0103r",
+  "kind": "r",
+  "eyebrow": "Importing from China",
+  "title": "Suppliers in China <span class=\"emo\">🇨🇳</span>? <span class=\"hl\">Your company in Hong Kong.</span>",
+  "logo": true,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "frame": "/home/user/luminous/photos/guangzhou.jpg"
+ },
+ {
+  "key": "c0104m",
+  "kind": "m",
+  "eyebrow": "Expand to Asia",
+  "title": "Your next clients <span class=\"hl\">are in Asia.</span>"
+ },
+ {
+  "key": "c0104r",
+  "kind": "r",
+  "eyebrow": "Step by step",
+  "title": "How we open <span class=\"hl\">your Hong Kong company.</span>",
+  "logo": true,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "frame": "/mnt/project-files/stories-authentiques/lot2/J5_2_P04_kit-presented.jpg",
+  "blur": [
+   1200,
+   1520
+  ]
+ },
+ {
+  "key": "c0105m",
+  "kind": "m",
+  "eyebrow": "Your company kit",
+  "title": "The documents that <span class=\"hl\">prove your company.</span>"
+ },
+ {
+  "key": "c0105r",
+  "kind": "r",
+  "eyebrow": "Myths",
+  "title": "Five myths about <span class=\"hl\">Hong Kong companies.</span>",
+  "logo": true,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "frame": "/mnt/project-files/stories-authentiques/lot2/J2_6_P01_staff-typing.jpg",
+  "blur": [
+   1150,
+   1500
+  ]
+ },
+ {
+  "key": "c0106m",
+  "kind": "m",
+  "eyebrow": "Business account",
+  "title": "Your business account, <span class=\"hl\">prepared right.</span>"
+ },
+ {
+  "key": "c0106r",
+  "kind": "r",
+  "eyebrow": "Freelancers",
+  "title": "Invoice your clients <span class=\"hl\">with a Hong Kong company.</span>",
+  "logo": true,
+  "frh": 1920,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "frame": "/mnt/project-files/stories-authentiques/lot2/J3_2_P03_desk-front.jpg",
+  "blur": [
+   1150,
+   1560
+  ]
+ },
+ {
+  "key": "c0107m",
+  "kind": "m",
+  "eyebrow": "100% remote",
+  "title": "Do you need to <span class=\"hl\">fly to Hong Kong?</span>"
+ },
+ {
+  "key": "c0107r",
+  "kind": "r",
+  "eyebrow": "E-commerce",
+  "title": "Amazon or Shopify? <span class=\"hl\">Sell with a Hong Kong company.</span>",
+  "logo": true,
+  "frh": 1200,
+  "fade": [
+   38,
+   52,
+   60
+  ],
+  "frame": "/mnt/project-files/stories-authentiques/lot1/J5_2_R25_office-sign.jpg",
+  "crop": [
+   430,
+   1160
+  ]
+ }
 ]
