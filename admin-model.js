@@ -135,7 +135,7 @@
     return items.filter(i => i.at).sort((a, b) => b.at - a.at);
   }
 
-  const money = (n, currency = 'USD') => new Intl.NumberFormat('fr-FR', {style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0}).format(n || 0);
+  const money = (n, currency = 'USD') => new Intl.NumberFormat(api.locale || 'fr-FR', {style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0}).format(n || 0);
   const planLabel = plan => ({'formation-1': 'Création HK 1 an', 'formation-2': 'Création HK 2 ans', renewal: 'Renouvellement'})[plan] || plan;
 
   // Automatic + manual to-do items, most urgent first.
@@ -155,7 +155,7 @@
       if (c.stage === 'lead' && c.lead && now - time(c.lead.created_at) < 21 * DAY && !c.notes.length)
         push({type: 'lead', priority: 2, client: c, at: time(c.lead.created_at), title: 'Nouveau contact à rappeler'});
       if (c.renewalAt && c.renewalAt - now < 60 * DAY && c.renewalAt - now > -90 * DAY && c.stage !== 'lead')
-        push({type: 'renewal', priority: c.renewalAt < now ? 1 : 2, client: c, at: c.renewalAt, title: (c.renewalAt < now ? 'Renouvellement dépassé depuis le ' : 'Renouvellement le ') + new Date(c.renewalAt).toLocaleDateString('fr-FR') + (c.renewalEstimated ? ' (estimé)' : '')});
+        push({type: 'renewal', priority: c.renewalAt < now ? 1 : 2, client: c, at: c.renewalAt, title: (c.renewalAt < now ? 'Renouvellement dépassé depuis le ' : 'Renouvellement le ') + new Date(c.renewalAt).toLocaleDateString(api.locale || 'fr-FR') + (c.renewalEstimated ? ' (estimé)' : '')});
     }
     const affiliates = new Map((data.affiliates || []).map(a => [a.id, a]));
     const profiles = new Map((data.profiles || []).map(p => [p.id, p]));
@@ -258,7 +258,7 @@
     return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
   }
 
-  const api = {countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, todos, periodStats, bucket, change, money, planLabel, stageLabel, matches, normalizeStage, startOfDay};
+  const api = {locale: 'fr-FR', countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, todos, periodStats, bucket, change, money, planLabel, stageLabel, matches, normalizeStage, startOfDay};
   root.LuminosAdminModel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

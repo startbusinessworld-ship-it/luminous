@@ -3,19 +3,34 @@
 (() => {
   'use strict';
   const M = window.LuminosAdminModel;
+  const I18N = window.LuminosI18n || {lang: 'fr', locale: LOC, translate: s => s, apply() {}};
+  const LOC = I18N.locale, LANG = I18N.lang;
+  M.locale = LOC;
+  const T = s => I18N.translate(s);
+  const dshort = n => LANG === 'fr' ? n + ' j' : LANG === 'zh' ? n + ' 天' : n + ' d';
+  const regionNames = LANG === 'fr' ? null : (() => { try { return new Intl.DisplayNames([LOC], {type: 'region'}); } catch { return null; } })();
+  const countryName = code => { if (!code) return ''; if (regionNames) { try { return regionNames.of(code); } catch {} } return S.world?.names?.[code] || code; };
   const DAY = M.DAY;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const enc = encodeURIComponent;
-  const fmtDate = t => t ? new Date(t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short', year: 'numeric'}) : '—';
-  const fmtShort = t => new Date(t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'});
-  const fmtDT = t => t ? new Date(t).toLocaleString('fr-FR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '—';
-  const num = n => n === null || n === undefined ? '—' : Math.round(n).toLocaleString('fr-FR');
-  const pct = n => n === null || n === undefined ? '—' : (n * 100).toLocaleString('fr-FR', {maximumFractionDigits: 1}) + ' %';
+  const fmtDate = t => t ? new Date(t).toLocaleDateString(LOC, {day: 'numeric', month: 'short', year: 'numeric'}) : '—';
+  const fmtShort = t => new Date(t).toLocaleDateString(LOC, {day: 'numeric', month: 'short'});
+  const fmtDT = t => t ? new Date(t).toLocaleString(LOC, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '—';
+  const num = n => n === null || n === undefined ? '—' : Math.round(n).toLocaleString(LOC);
+  const pct = n => n === null || n === undefined ? '—' : (n * 100).toLocaleString(LOC, {maximumFractionDigits: 1}) + ' %';
   const money = n => M.money(n || 0);
+  const rtf = LANG === 'fr' ? null : new Intl.RelativeTimeFormat(LOC, {numeric: 'auto'});
   function ago(t) {
     if (!t) return '—';
+    if (rtf) {
+      const m = Math.round((t - Date.now()) / 60000);
+      if (Math.abs(m) < 60) return rtf.format(m, 'minute');
+      const h = Math.round(m / 60); if (Math.abs(h) < 24) return rtf.format(h, 'hour');
+      const j = Math.round(h / 24); if (Math.abs(j) < 31) return rtf.format(j, 'day');
+      return fmtDate(t);
+    }
     const d = Date.now() - t, m = Math.round(d / 60000);
     if (m < 1) return "à l'instant"; if (m < 60) return 'il y a ' + m + ' min';
     const h = Math.round(m / 60); if (h < 24) return 'il y a ' + h + ' h';
@@ -241,7 +256,7 @@
     return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#cd1238" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
   }
   function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
-  function axisLabel(t, unit) { return unit === 'month' ? new Date(t).toLocaleDateString('fr-FR', {month: 'short'}) : fmtShort(t); }
+  function axisLabel(t, unit) { return unit === 'month' ? new Date(t).toLocaleDateString(LOC, {month: 'short'}) : fmtShort(t); }
   function lineChart(el, {cur, prev, fmt, unit}) {
     if (!el) return;
     const W = 760, H = 250, L = 56, R = 12, T = 12, B = 28;
@@ -265,7 +280,7 @@
       $('#hl', el).setAttribute('x1', x(i)); $('#hl', el).setAttribute('x2', x(i)); $('#hl', el).setAttribute('opacity', '.25');
       $('#hd', el).setAttribute('cx', x(i)); $('#hd', el).setAttribute('cy', y(p.v)); $('#hd', el).setAttribute('opacity', '1');
       tip.hidden = false; tip.style.left = (x(i) / W * 100) + '%'; tip.style.top = (y(p.v) / H * box.height - 8) + 'px';
-      tip.innerHTML = `<span class="muted">${esc(unit === 'month' ? new Date(p.t).toLocaleDateString('fr-FR', {month: 'long', year: 'numeric'}) : unit === 'week' ? 'Semaine du ' + fmtShort(p.t) : fmtDate(p.t))}</span><b>${esc(fmt(p.v))}</b>${q ? `<span class="muted">Avant : ${esc(fmt(q.v))}</span>` : ''}`;
+      tip.innerHTML = `<span class="muted">${esc(unit === 'month' ? new Date(p.t).toLocaleDateString(LOC, {month: 'long', year: 'numeric'}) : unit === 'week' ? 'Semaine du ' + fmtShort(p.t) : fmtDate(p.t))}</span><b>${esc(fmt(p.v))}</b>${q ? `<span class="muted">Avant : ${esc(fmt(q.v))}</span>` : ''}`;
     };
     hz.addEventListener('pointermove', move); hz.addEventListener('pointerleave', () => { tip.hidden = true; $('#hl', el).setAttribute('opacity', '0'); $('#hd', el).setAttribute('opacity', '0'); });
   }
@@ -286,7 +301,7 @@
     const st = stats();
     const rows = M.countryStats(S.visits?.countries, S.payments || [], st.from, st.end).filter(r => r.code !== 'XX' && r.code !== 'T1');
     const table = $('#globe-table');
-    const name = c => S.world.names[c] || c;
+    const name = c => countryName(c);
     const totalV = rows.reduce((s, r) => s + r.visits, 0) || 1;
     if (table) table.innerHTML = rows.length ? `<table class="t"><thead><tr><th>Pays</th><th class="num">Visites</th><th class="num">Paiements</th></tr></thead><tbody>${rows.slice(0, 10).map(r => `<tr><td>${flag(r.code)}${esc(name(r.code))}</td><td class="num">${num(r.visits)}<div class="faint small">${pct(r.visits / totalV)}</div></td><td class="num">${r.orders ? '<b>' + r.orders + '</b> · ' + money(r.revenue) : '—'}</td></tr>`).join('')}</tbody></table>`
       : `<div class="empty">${S.visits?.countries ? 'Aucune visite sur la période.' : 'Le détail par pays arrive avec la prochaine mise à jour des statistiques Cloudflare.'}</div>`;
@@ -358,8 +373,8 @@
     else if (t.type === 'task') actions = `<button class="btn sm" data-task-done="${t.task.id}">Fait ✓</button>`;
     else if (c) actions = `<a class="btn sm" href="#/client/${enc(c.key)}">Ouvrir</a>`;
     if (c?.phone && ['activation', 'lead', 'renewal', 'stuck'].includes(t.type)) actions = waLink(c.phone, 'WhatsApp') + actions;
-    const due = t.type === 'task' && t.task.due_date ? ' · échéance ' + fmtDate(M.time(t.task.due_date)) : t.at && t.type !== 'renewal' ? ' · ' + ago(t.at) : '';
-    return `<div class="todo prio${t.priority}"><div class="ic">${icon(TODO_ICONS[t.type] || 'check')}</div><div class="tx"><div>${esc(t.title)}</div><div class="s">${who}${esc(due)}${t.type === 'task' && t.task.assigned_to ? ' · pour ' + esc(t.task.assigned_to) : ''}</div></div><div class="act">${actions}</div></div>`;
+    const due = t.type === 'task' && t.task.due_date ? ' · ' + T('échéance') + ' ' + fmtDate(M.time(t.task.due_date)) : t.at && t.type !== 'renewal' ? ' · ' + ago(t.at) : '';
+    return `<div class="todo prio${t.priority}"><div class="ic">${icon(TODO_ICONS[t.type] || 'check')}</div><div class="tx"><div>${esc(t.title)}</div><div class="s">${who}${esc(due)}${t.type === 'task' && t.task.assigned_to ? ' · ' + T('pour') + ' ' + esc(t.task.assigned_to) : ''}</div></div><div class="act">${actions}</div></div>`;
   }
   const waLink = (phone, label) => { const n = String(phone).replace(/[^\d]/g, ''); return n.length >= 8 ? `<a class="btn sm" href="https://wa.me/${n}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : ''; };
   function viewTodo() {
@@ -397,7 +412,7 @@
   function tile(c) {
     const days = c.stageChangedAt ? Math.floor((Date.now() - c.stageChangedAt) / DAY) : null;
     const late = M.ACTIVE.has(c.stage) && days > 10;
-    return `<div class="tile ${late ? 'late' : ''}" draggable="true" data-key="${esc(c.key)}" data-go="#/client/${enc(c.key)}"><b>${flag(c.country)}${esc(c.name || c.email)}</b><div class="s">${esc(c.company || c.email)}</div><div class="meta">${c.service ? `<span class="badge">${esc(M.SERVICES[c.service] || c.service)}</span>` : ''}${c.docsToReview ? `<span class="badge red">${c.docsToReview} doc à vérifier</span>` : ''}${c.openTasks ? `<span class="badge blue">${c.openTasks} tâche</span>` : ''}${days !== null ? `<span class="badge ${late ? 'amber' : ''}">${days} j</span>` : ''}${c.assigned ? `<span class="badge">👤 ${esc(c.assigned)}</span>` : ''}</div></div>`;
+    return `<div class="tile ${late ? 'late' : ''}" draggable="true" data-key="${esc(c.key)}" data-go="#/client/${enc(c.key)}"><b>${flag(c.country)}${esc(c.name || c.email)}</b><div class="s">${esc(c.company || c.email)}</div><div class="meta">${c.service ? `<span class="badge">${esc(M.SERVICES[c.service] || c.service)}</span>` : ''}${c.docsToReview ? `<span class="badge red">${c.docsToReview} doc à vérifier</span>` : ''}${c.openTasks ? `<span class="badge blue">${c.openTasks} tâche</span>` : ''}${days !== null ? `<span class="badge ${late ? 'amber' : ''}">${dshort(days)}</span>` : ''}${c.assigned ? `<span class="badge">👤 ${esc(c.assigned)}</span>` : ''}</div></div>`;
   }
   async function setStage(c, stage) {
     await act('set_stage', {email: c.email, dossier_id: c.dossier?.id || null, stage, label: M.stageLabel(stage)}, (c.name || c.email) + ' → ' + M.stageLabel(stage));
@@ -426,9 +441,9 @@
   }
   function stageBadge(key) { const s = M.STAGES[M.STAGE_INDEX[key]] || M.STAGES[0]; return `<span class="badge"><span class="dot" style="background:${s.color}"></span>${esc(s.short)}</span>`; }
   function exportCSV(list) {
-    const cols = [['Nom', c => c.name], ['Email', c => c.email], ['Téléphone', c => c.phone], ['Pays', c => c.country], ['Société', c => c.company], ['Service', c => M.SERVICES[c.service] || ''], ['Étape', c => M.stageLabel(c.stage)], ['CA (USD)', c => c.revenue], ['Premier paiement', c => c.firstPaidAt ? M.isoDay(c.firstPaidAt) : ''], ['Renouvellement', c => c.renewalAt ? M.isoDay(c.renewalAt) : ''], ['Responsable', c => c.assigned]];
+    const cols = [['Nom', c => c.name], ['Email', c => c.email], ['Téléphone', c => c.phone], ['Pays', c => c.country], ['Société', c => c.company], ['Service', c => T(M.SERVICES[c.service] || '')], ['Étape', c => T(M.stageLabel(c.stage))], ['CA (USD)', c => c.revenue], ['Premier paiement', c => c.firstPaidAt ? M.isoDay(c.firstPaidAt) : ''], ['Renouvellement', c => c.renewalAt ? M.isoDay(c.renewalAt) : ''], ['Responsable', c => c.assigned]];
     const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-    const csv = '\ufeff' + [cols.map(c => cell(c[0])).join(';'), ...list.map(c => cols.map(([, f]) => cell(f(c))).join(';'))].join('\n');
+    const csv = '\ufeff' + [cols.map(c => cell(T(c[0]))).join(';'), ...list.map(c => cols.map(([, f]) => cell(f(c))).join(';'))].join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = 'clients-luminos-' + M.isoDay(Date.now()) + '.csv'; a.click();
   }
 
@@ -449,16 +464,16 @@
       });
       $('#edit-client').addEventListener('click', () => clientForm(c));
       $('#client-task').addEventListener('click', () => taskForm(c));
-      const inv = $('#invoices'); if (inv && typeof loadPaymentInvoices === 'function') loadPaymentInvoices(inv, '/api/admin-payments?invoices=1&email=' + enc(c.email), null, 'fr');
+      const inv = $('#invoices'); if (inv && typeof loadPaymentInvoices === 'function') loadPaymentInvoices(inv, '/api/admin-payments?invoices=1&email=' + enc(c.email), null, LANG);
     });
     const stages = M.STAGES;
     const curIdx = M.STAGE_INDEX[c.stage];
     const docs = c.documents.slice().sort((a, b) => M.time(b.uploaded_at) - M.time(a.uploaded_at));
     return `<div class="client-hd"><a class="btn ghost sm" href="#/clients">← Clients</a></div>
-      <div class="client-hd"><div class="avatar">${esc((c.name || c.email).slice(0, 1))}</div><div style="flex:1;min-width:200px"><h1>${esc(c.name || c.email)}</h1><div class="muted">${flag(c.country)}${esc([c.company, M.SERVICES[c.service], c.country && S.world?.names?.[c.country]].filter(Boolean).join(' · ') || c.email)}</div></div>
+      <div class="client-hd"><div class="avatar">${esc((c.name || c.email).slice(0, 1))}</div><div style="flex:1;min-width:200px"><h1>${esc(c.name || c.email)}</h1><div class="muted">${flag(c.country)}${[c.company, M.SERVICES[c.service], c.country && countryName(c.country)].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join(' · ') || esc(c.email)}</div></div>
         <div class="row">${c.phone ? waLink(c.phone, 'WhatsApp') : ''}<a class="btn sm" href="mailto:${esc(c.email)}">Email</a><button class="btn sm" id="client-task" type="button">+ Tâche</button><button class="btn sm primary" id="edit-client" type="button">Modifier</button></div></div>
       <section class="card" style="margin-bottom:16px"><div class="bd"><div class="stepper">${stages.map((s, i) => `<button type="button" class="step ${s.key === 'lost' ? 'lost' : ''} ${s.key === c.stage ? 'cur' : (c.stage !== 'lost' && i < curIdx ? 'done' : '')}" data-stage-set="${s.key}" title="Passer à : ${esc(s.label)}">${esc(s.short)}</button>`).join('')}</div>
-        <p class="small muted" style="margin:8px 0 0">Étape actuelle : <b>${esc(M.stageLabel(c.stage))}</b>${c.stageChangedAt ? ' depuis ' + esc(ago(c.stageChangedAt).replace('il y a ', '')) : ''}. ${c.dossier ? 'Le client voit cette étape dans son espace.' : 'Pas d\'espace client sur le site : étape suivie dans le CRM.'}</p></div></section>
+        <p class="small muted" style="margin:8px 0 0">Étape actuelle : <b>${esc(M.stageLabel(c.stage))}</b>${c.stageChangedAt ? ' <span>depuis ' + Math.floor((Date.now() - c.stageChangedAt) / DAY) + ' j. ' + (c.dossier ? 'Le client voit cette étape dans son espace.' : 'Pas d\'espace client sur le site : étape suivie dans le CRM.') + '</span>' : ''}</p></div></section>
       <div class="grid g-main">
         <div class="grid" style="align-content:start">
           <section class="card"><div class="hd"><h2>Historique et notes</h2></div><div class="bd">
@@ -468,7 +483,7 @@
         </div>
         <div class="grid" style="align-content:start">
           <section class="card"><div class="hd"><h2>Informations</h2></div><div class="bd"><dl class="kv">
-            <dt>Email</dt><dd>${esc(c.email)}</dd><dt>Téléphone</dt><dd>${esc(c.phone || '—')}</dd><dt>Pays</dt><dd>${c.country ? flag(c.country) + esc(S.world?.names?.[c.country] || c.country) : '—'}</dd>
+            <dt>Email</dt><dd>${esc(c.email)}</dd><dt>Téléphone</dt><dd>${esc(c.phone || '—')}</dd><dt>Pays</dt><dd>${c.country ? flag(c.country) + esc(countryName(c.country)) : '—'}</dd>
             <dt>Société</dt><dd>${esc(c.company || '—')}${c.dossier?.company_name_2 ? `<div class="small muted">2e choix : ${esc(c.dossier.company_name_2)}<br>3e choix : ${esc(c.dossier.company_name_3 || '—')}</div>` : ''}</dd>
             ${c.dossier?.business_activity ? `<dt>Activité</dt><dd>${esc(c.dossier.business_activity)}</dd>` : ''}
             <dt>Service</dt><dd>${esc(M.SERVICES[c.service] || '—')}</dd><dt>Responsable</dt><dd>${esc(c.assigned || '—')}</dd>
@@ -511,7 +526,7 @@
     const list = S.clients.filter(c => c.renewalAt && c.stage !== 'lead' && !c.archived).sort((a, b) => a.renewalAt - b.renewalAt);
     const buckets = [['En retard', c => c.renewalAt < now], ['Dans les 30 jours', c => c.renewalAt >= now && c.renewalAt < now + 30 * DAY], ['Dans 30 à 90 jours', c => c.renewalAt >= now + 30 * DAY && c.renewalAt < now + 90 * DAY], ['Plus tard', c => c.renewalAt >= now + 90 * DAY]];
     return `<div class="ph"><div><h1>Renouvellements</h1><p>Date de renouvellement annuel de chaque société. « Estimé » = calculé depuis la date de paiement : renseigne la vraie date d'immatriculation dans la fiche pour l'affiner.</p></div></div>
-      ${buckets.map(([title, f]) => { const items = list.filter(f); return items.length ? `<section class="card" style="margin-bottom:16px"><div class="hd"><h2>${title} <span class="faint">${items.length}</span></h2></div><div class="tablewrap"><table class="t" style="margin-top:8px"><tbody>${items.map(c => `<tr class="click" data-go="#/client/${enc(c.key)}"><td><b>${esc(c.name || c.email)}</b><div class="small muted">${esc(c.company || c.email)}</div></td><td>${esc(fmtDate(c.renewalAt))} ${c.renewalEstimated ? '<span class="badge amber">estimé</span>' : ''}</td><td class="small muted hide-sm">${Math.round((c.renewalAt - now) / DAY)} j</td><td class="num">${c.phone ? waLink(c.phone, 'Relancer') : ''}</td></tr>`).join('')}</tbody></table></div></section>` : ''; }).join('') || '<div class="card empty">Aucune date de renouvellement connue.</div>'}`;
+      ${buckets.map(([title, f]) => { const items = list.filter(f); return items.length ? `<section class="card" style="margin-bottom:16px"><div class="hd"><h2>${title} <span class="faint">${items.length}</span></h2></div><div class="tablewrap"><table class="t" style="margin-top:8px"><tbody>${items.map(c => `<tr class="click" data-go="#/client/${enc(c.key)}"><td><b>${esc(c.name || c.email)}</b><div class="small muted">${esc(c.company || c.email)}</div></td><td>${esc(fmtDate(c.renewalAt))} ${c.renewalEstimated ? '<span class="badge amber">estimé</span>' : ''}</td><td class="small muted hide-sm">${dshort(Math.round((c.renewalAt - now) / DAY))}</td><td class="num">${c.phone ? waLink(c.phone, 'Relancer') : ''}</td></tr>`).join('')}</tbody></table></div></section>` : ''; }).join('') || '<div class="card empty">Aucune date de renouvellement connue.</div>'}`;
   }
 
   // ---------- Affiliates ----------
