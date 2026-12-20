@@ -55,3 +55,25 @@ export const YT2Thumb: React.FC = () => (
     </div>
   </AbsoluteFill>
 );
+
+export const YT3Thumb: React.FC = () => (
+  <AbsoluteFill style={{ background: B.night, overflow: "hidden", fontFamily: F }}>
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse 60% 80% at 0% 0%, rgba(211,9,50,0.35) 0%, rgba(211,9,50,0) 60%), linear-gradient(180deg, #0C1425 0%, #111B30 100%)" }} />
+    <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)", backgroundSize: "96px 96px" }} />
+    <div style={{ position: "absolute", right: 0, top: 0, width: 700, height: 1080, overflow: "hidden" }}>
+      <Img src={staticFile("yt/thumb_staff.jpg")} style={{ position: "absolute", width: 700, height: 1244, top: -120, objectFit: "cover" }} />
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, #0E172A 0%, rgba(14,23,42,0.55) 18%, rgba(14,23,42,0) 40%)" }} />
+    </div>
+    <div style={{ position: "absolute", left: -200, top: 900, width: 1700, height: 4, transform: "rotate(-9deg)", background: `linear-gradient(90deg, transparent, ${B.beam} 45%, ${B.blush} 65%, transparent)`, boxShadow: "0 0 18px #ef386c" }} />
+    <div style={{ position: "absolute", left: 90, top: 70 }}><LogoLockup h={86} /></div>
+    <div style={{ position: "absolute", left: 96, top: 230, width: 1200 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 22, marginBottom: 18 }}>
+        <HKFlag h={64} />
+        <div style={{ fontSize: 44, fontWeight: 700, letterSpacing: "0.14em", color: "#C9D2E3" }}>HONG KONG</div>
+      </div>
+      <div style={{ fontSize: 150, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 0.98, color: B.white }}>Business</div>
+      <div style={{ fontSize: 150, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 1.02, color: B.white }}>account</div>
+      <div style={{ fontSize: 112, fontWeight: 650, letterSpacing: "-0.045em", lineHeight: 1.1, marginTop: 10, ...hl, paddingRight: 20, display: "inline-block" }}>without living there?</div>
+    </div>
+  </AbsoluteFill>
+);

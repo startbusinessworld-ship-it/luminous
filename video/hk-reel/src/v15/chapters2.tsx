@@ -6,7 +6,7 @@ import { Clip, MediaFrame, Photo, Pop, SceneH } from "./yt";
 import { EUFlagS, HeadBlock, I, IconBox, Link, Node, PillMark, RevealRow } from "./parts";
 
 /* ---------- local parts ---------- */
-const Stamp: React.FC<{ at: number; kind: "true" | "false"; size?: number; light?: boolean }> = ({ at, kind, size = 90, light }) => {
+export const Stamp: React.FC<{ at: number; kind: "true" | "false"; size?: number; light?: boolean }> = ({ at, kind, size = 90, light }) => {
   const { t } = useT();
   const s = useSpr(at, { damping: 11, stiffness: 220 });
   if (t < at - 0.05) return null;
@@ -19,7 +19,7 @@ const Stamp: React.FC<{ at: number; kind: "true" | "false"; size?: number; light
   );
 };
 
-const Myth: React.FC<{ at: number; strikeAt: number; text: string; n: string }> = ({ at, strikeAt, text, n }) => {
+export const Myth: React.FC<{ at: number; strikeAt: number; text: string; n: string }> = ({ at, strikeAt, text, n }) => {
   const { t } = useT();
   const st = prog(t, strikeAt, strikeAt + 0.35);
   return (
@@ -31,11 +31,11 @@ const Myth: React.FC<{ at: number; strikeAt: number; text: string; n: string }> 
   );
 };
 
-const Chip: React.FC<{ children: React.ReactNode; dark?: boolean; size?: number }> = ({ children, dark, size = 32 }) => (
+export const Chip: React.FC<{ children: React.ReactNode; dark?: boolean; size?: number }> = ({ children, dark, size = 32 }) => (
   <div style={{ display: "inline-flex", alignItems: "center", gap: 14, padding: `${size * 0.45}px ${size * 0.85}px`, borderRadius: 999, background: dark ? "rgba(255,255,255,0.08)" : B.white, border: dark ? "1.5px solid rgba(255,255,255,0.2)" : "none", color: dark ? B.white : B.ink, fontFamily: F, fontSize: size, fontWeight: 600, whiteSpace: "nowrap", boxShadow: dark ? "none" : "0 20px 50px rgba(0,0,0,0.35)" }}>{children}</div>
 );
 
-const InfoCard: React.FC<{ icon: React.ReactNode; title: React.ReactNode; sub?: string; w?: number }> = ({ icon, title, sub, w = 440 }) => (
+export const InfoCard: React.FC<{ icon: React.ReactNode; title: React.ReactNode; sub?: string; w?: number }> = ({ icon, title, sub, w = 440 }) => (
   <Card style={{ width: w, padding: "36px 38px", display: "flex", flexDirection: "column", gap: 18 }}>
     <IconBox>{icon}</IconBox>
     <div style={{ fontSize: 44, fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{title}</div>
@@ -312,7 +312,7 @@ export const D06: React.FC = () => (
 );
 
 /* ======================= D07 KEEP IT CLEAN ======================= */
-const SampleDoc: React.FC<{ title: string; rot: number }> = ({ title, rot }) => (
+export const SampleDoc: React.FC<{ title: string; rot: number }> = ({ title, rot }) => (
   <div style={{ width: 280, height: 360, borderRadius: 18, background: B.white, transform: `rotate(${rot}deg)`, boxShadow: "0 30px 70px rgba(0,0,0,0.45)", padding: "28px 26px", display: "flex", flexDirection: "column", gap: 14, fontFamily: F, position: "relative" }}>
     <IconBox s={64}>{I.doc}</IconBox>
     <div style={{ fontSize: 34, fontWeight: 600, color: B.ink, letterSpacing: "-0.02em" }}>{title}</div>

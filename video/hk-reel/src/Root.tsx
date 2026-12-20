@@ -1,4 +1,5 @@
-import { YT1Thumb, YT2Thumb } from "./v15/thumb";
+import { YT1Thumb, YT2Thumb, YT3Thumb } from "./v15/thumb";
+import { YT3, YT3_S } from "./v15/main3";
 import { YT2, YT2_S } from "./v15/main2";
 import React from "react";
 import { Composition } from "remotion";
@@ -58,6 +59,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="HKReel" component={HKReel} durationInFrames={Math.round(DURATION_S * FPS)} fps={FPS} width={1080} height={1920} />
         <Composition id="YT2-full" component={YT2} durationInFrames={Math.round(YT2_S * 30)} fps={30} width={1920} height={1080} />
         <Composition id="YT2-thumb" component={YT2Thumb} durationInFrames={1} fps={30} width={1920} height={1080} />
+        <Composition id="YT3-full" component={YT3} durationInFrames={Math.round(YT3_S * 30)} fps={30} width={1920} height={1080} />
+        <Composition id="YT3-thumb" component={YT3Thumb} durationInFrames={1} fps={30} width={1920} height={1080} />
         <Composition id="YT1-thumb" component={YT1Thumb} durationInFrames={1} fps={30} width={1920} height={1080} />
     </>
 );
