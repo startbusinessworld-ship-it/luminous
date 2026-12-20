@@ -1,5 +1,5 @@
 .public-locales{position:relative;display:inline-block;flex:0 0 auto;font:600 .82rem/1.4 system-ui,sans-serif;color:#243447;text-align:start;z-index:15}
-.public-locales summary{display:flex;align-items:center;gap:.35rem;min-height:40px;min-width:44px;justify-content:center;padding:.3rem .55rem;cursor:pointer;background:#fff;color:#25384a;border:1px solid #cfd9e0;border-radius:7px;list-style:none}
+.public-locales summary{display:flex;align-items:center;gap:.35rem;min-height:40px;min-width:44px;justify-content:center;padding:.3rem .55rem;cursor:pointer;background:transparent;color:inherit;border:1px solid transparent;border-radius:7px;list-style:none}
 .public-locales .locale-flag{display:block;width:24px;height:16px;flex:none;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px #16233324}
 .public-locales summary:focus-visible,.public-locales a:focus-visible{outline:2px solid #315382;outline-offset:2px}
 .public-locales summary::-webkit-details-marker{display:none}.public-locales summary::after{content:"▾";font-size:.7rem}

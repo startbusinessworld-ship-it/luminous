@@ -47,7 +47,6 @@ def shell(lg, path, c):
     nav = (f'<a href="{P(lg,"/hong-kong")}">🇭🇰 {n[0]}</a><a href="{P(lg,"/china")}"{cur("/china")}>🇨🇳 {n[1]}</a><a href="{P(lg,"/china-visa")}"{cur("/china-visa")}>{n[2]}</a>'
            f'{bank}{n[3]}</a><a href="{P(lg,"/our-team")}">{n[4]}</a><a href="{P(lg,"/blog")}">{n[5]}</a>')
     header = re.sub(r'(<nav id="navigation"[^>]*>)[\s\S]*?(</nav>)', lambda m: m.group(1) + nav + m.group(2), header, count=1)
-    header = re.sub(r'<a href="[^"]*" class="button small account-cta">[^<]*</a>', f'<a href="#contact" class="button small account-cta">{c["cta"]}</a>', header, count=1)
     i = s.index('<section class="contact section"'); contact = s[i:s.index('</section>', i) + 10]
     opts = ''.join(f'<option>{o}</option>' for o in c['options'])
     contact = re.sub(r'(<select id="project-service" name="service">)[\s\S]*?(</select>)', lambda m: m.group(1) + opts + m.group(2), contact)
