@@ -413,6 +413,17 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
         <div class="psub"><span data-t="dash.aff.sub">Share your unique link — earn $150 to $250 per confirmed referral</span></div>
       </div>
 
+      <!-- JOIN (affiliates are opt-in) -->
+      <div class="scard" id="aff-join" hidden style="margin-bottom:18px;">
+        <div class="scard-body" style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:240px;">
+            <div style="font-size:1.05rem;font-weight:600;color:var(--wh);margin-bottom:6px;"><span data-t="dash.aff.join.title">Become a Luminos affiliate</span></div>
+            <div style="font-size:.85rem;color:var(--sv);line-height:1.6;"><span data-t="dash.aff.join.sub">Recommend Luminos and earn a commission on every company formation paid through your link. Create your personal link in one click.</span></div>
+          </div>
+          <button class="copy-btn" id="aff-join-btn" onclick="joinAffiliate()"><span data-t="dash.aff.join.btn">Create my referral link</span></button>
+        </div>
+      </div>
+      <div id="aff-content" hidden>
       <!-- STATS -->
       <div class="aff-stats">
         <div class="as"><div class="as-num" id="a-clicks">0</div><div class="as-lbl"><span data-t="dash.aff.clicks">Link clicks</span></div></div>
@@ -528,8 +539,9 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
         </div>
       </div>
 
+      </div><!-- /aff-content -->
     <!-- Affiliate earnings -->
-    <div>
+    <div id="aff-earnings" hidden>
       <div class="ph">
         <div class="pey"><span data-t="dash.revenue">Revenue</span></div>
         <div class="ptitle"><span data-t="dash.revenue.title">My Earnings</span></div>
@@ -555,6 +567,9 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 <script>
 const T = {
 en: {
+  "dash.aff.join.btn": "Create my referral link",
+  "dash.aff.join.sub": "Recommend Luminos and earn a commission on every company formation paid through your link. Create your personal link in one click.",
+  "dash.aff.join.title": "Become a Luminos affiliate",
   "dash.tab.file":"File","dash.tab.docs":"Docs",
   // NAV
   "nav.back": "Back to site",
@@ -697,8 +712,8 @@ en: {
   "dash.stripe.connect.sub": "Connect once — get paid instantly every time you request a payout.",
   "dash.stripe.connect.btn": "Connect Stripe",
   "dash.stripe.connected.title": "Stripe connected ✓",
-  "dash.payout.pending.title": "Transfer in progress",
-  "dash.payout.pending.sub": "Your payment is being processed by Stripe.",
+  "dash.payout.pending.title": "Payout requested",
+  "dash.payout.pending.sub": "Luminos reviews it and sends the transfer through Stripe within a few business days.",
   "dash.payout.paid.title": "Payment sent!",
   "dash.payout.history": "Payout history",
   "dash.payout.edit": "Update",
@@ -757,6 +772,9 @@ en: {
 },
 
 fr: {
+  "dash.aff.join.btn": "Créer mon lien d'affiliation",
+  "dash.aff.join.sub": "Recommandez Luminos et touchez une commission sur chaque création de société payée via votre lien. Créez votre lien personnel en un clic.",
+  "dash.aff.join.title": "Devenez affilié Luminos",
   "dash.tab.file":"Dossier","dash.tab.docs":"Documents",
   "nav.back": "Retour au site",
   "nav.login": "Connexion",
@@ -894,8 +912,8 @@ fr: {
   "dash.stripe.connect.sub": "Connectez-vous une fois — recevez instantanément à chaque demande.",
   "dash.stripe.connect.btn": "Connecter Stripe",
   "dash.stripe.connected.title": "Stripe connecté ✓",
-  "dash.payout.pending.title": "Transfert en cours",
-  "dash.payout.pending.sub": "Votre paiement est en cours de traitement par Stripe.",
+  "dash.payout.pending.title": "Paiement demandé",
+  "dash.payout.pending.sub": "Luminos vérifie la demande et envoie le virement via Stripe sous quelques jours ouvrés.",
   "dash.payout.paid.title": "Paiement envoyé !",
   "dash.payout.history": "Historique des virements",
   "dash.payout.edit": "Modifier",
@@ -954,6 +972,9 @@ fr: {
 },
 
 es: {
+  "dash.aff.join.btn": "Crear mi enlace de afiliado",
+  "dash.aff.join.sub": "Recomienda Luminos y gana una comisión por cada constitución de empresa pagada con tu enlace. Crea tu enlace personal en un clic.",
+  "dash.aff.join.title": "Hazte afiliado de Luminos",
   "dash.tab.file":"Expediente","dash.tab.docs":"Documentos",
   "nav.back": "Volver al sitio",
   "nav.login": "Iniciar sesión",
@@ -1091,8 +1112,8 @@ es: {
   "dash.stripe.connect.sub": "Conéctate una vez — cobra al instante cada vez que lo solicites.",
   "dash.stripe.connect.btn": "Conectar Stripe",
   "dash.stripe.connected.title": "Stripe conectado ✓",
-  "dash.payout.pending.title": "Transferencia en curso",
-  "dash.payout.pending.sub": "Tu pago está siendo procesado por Stripe.",
+  "dash.payout.pending.title": "Pago solicitado",
+  "dash.payout.pending.sub": "Luminos lo revisa y envía la transferencia por Stripe en pocos días hábiles.",
   "dash.payout.paid.title": "¡Pago enviado!",
   "dash.payout.history": "Historial de cobros",
   "dash.payout.edit": "Modificar",
@@ -1151,6 +1172,9 @@ es: {
 },
 
 zh: {
+  "dash.aff.join.btn": "创建我的推广链接",
+  "dash.aff.join.sub": "推荐 Luminos，每笔通过您的链接支付的公司注册都可获得佣金。一键创建您的专属链接。",
+  "dash.aff.join.title": "成为 Luminos 推广伙伴",
   "dash.tab.file":"档案","dash.tab.docs":"文件",
   "nav.back": "返回网站",
   "nav.login": "登录",
@@ -1288,8 +1312,8 @@ zh: {
   "dash.stripe.connect.sub": "一次连接 — 每次申请提现即时到账。",
   "dash.stripe.connect.btn": "连接Stripe",
   "dash.stripe.connected.title": "Stripe已连接 ✓",
-  "dash.payout.pending.title": "转账处理中",
-  "dash.payout.pending.sub": "您的付款正在由Stripe处理。",
+  "dash.payout.pending.title": "已申请付款",
+  "dash.payout.pending.sub": "Luminos 审核后会在几个工作日内通过 Stripe 转账给您。",
   "dash.payout.paid.title": "付款已发送！",
   "dash.payout.history": "提现记录",
   "dash.payout.edit": "修改",
@@ -1458,25 +1482,9 @@ async function init() {
   document.getElementById('file-form').hidden = false;
   renderProcess();
 
-  // Load affiliate — create if doesn't exist
-  const {data:a} = await SB.from('affiliates').select('*').eq('user_id', currentUser.id).maybeSingle();
-  affiliate = a;
-  if (!affiliate) {
-    const baseName = (profile?.full_name || currentUser.email.split('@')[0])
-      .replace(/\s+/g,'').toUpperCase().slice(0,8);
-    const code = baseName + Math.random().toString(36).slice(2,6).toUpperCase();
-    const {data:na} = await SB.from('affiliates').insert({
-      user_id: currentUser.id,
-      referral_code: code,
-      total_earned: 0,
-      pending_payout: 0,
-      conversions: 0,
-      created_at: new Date().toISOString()
-    }).select().single();
-    affiliate = na;
-  }
-  renderAffiliate();
-  initPayout();
+  // Load affiliate: only people who chose to join the programme are affiliates
+  await loadAffiliate();
+
 
   // Check goto — URL param ?tab=uploads (from Stripe redirect) or sessionStorage
   const urlParams = new URLSearchParams(window.location.search);
@@ -1496,6 +1504,40 @@ function renderProcess() {
   const {hasSubmittedDocs} = getProgressState(dossier?.status || 'pending');
   document.getElementById('p-processing-banner').style.display = hasSubmittedDocs ? 'block' : 'none';
   if (document.getElementById('panel-documents').classList.contains('act')) loadOfficialDocs();
+}
+
+let affiliateState = null;
+async function affApi(action, extra) {
+  const {data:{session}} = await SB.auth.getSession();
+  const res = await fetch('/api/affiliate', action ? {
+    method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+session.access_token},
+    body: JSON.stringify({action, ...(extra||{})})
+  } : {headers:{Authorization:'Bearer '+session.access_token}, cache:'no-store'});
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Error');
+  return data;
+}
+async function loadAffiliate() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('stripe') === 'success') {
+      affiliateState = await affApi('stripe_refresh');
+      window.history.replaceState({}, '', location.pathname);
+      setTimeout(() => show('affiliate'), 100);
+    } else affiliateState = await affApi();
+  } catch (err) { console.error('Affiliate load error', err); affiliateState = null; }
+  affiliate = affiliateState?.affiliate || null;
+  document.getElementById('aff-join').hidden = !!affiliate;
+  document.getElementById('aff-content').hidden = !affiliate;
+  document.getElementById('aff-earnings').hidden = !affiliate;
+  if (affiliate) { renderAffiliate(); initPayout(); }
+}
+async function joinAffiliate() {
+  const btn = document.getElementById('aff-join-btn');
+  btn.disabled = true;
+  try { await affApi('join'); await loadAffiliate(); }
+  catch (err) { alert(err.message); }
+  btn.disabled = false;
 }
 
 function renderAffiliate() {
@@ -1763,19 +1805,8 @@ async function initPayout() {
   const el = document.getElementById('payout-amount-display');
   if (el) el.textContent = '$' + pending;
 
-  // Retour depuis Stripe
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('stripe') === 'success') {
-    await SB.from('payout_info').upsert({
-      user_id: currentUser.id, stripe_onboarded: true, updated_at: new Date().toISOString()
-    }, { onConflict: 'user_id' });
-    window.history.replaceState({}, '', 'dashboard.html');
-    setTimeout(() => show('affiliate'), 100);
-  }
-
-  const { data: pi } = await SB.from('payout_info')
-    .select('stripe_account_id,stripe_onboarded').eq('user_id', currentUser.id).maybeSingle();
-  stripeOnboarded = pi?.stripe_onboarded || false;
+  stripeOnboarded = !!affiliateState?.stripe?.onboarded;
+  const stripeConnected = !!affiliateState?.stripe?.connected;
 
   const elConn = document.getElementById('payout-stripe-connected');
   const elDisc = document.getElementById('payout-connect-stripe');
@@ -1785,10 +1816,10 @@ async function initPayout() {
   } else {
     if (elDisc) elDisc.style.display = 'block';
     if (elConn) elConn.style.display = 'none';
+    if (stripeConnected) { const t = elDisc?.querySelector('[data-t="dash.stripe.connect.sub"]'); if (t) t.textContent = 'Your Stripe account is not fully verified yet. Click to finish the Stripe setup.'; }
   }
 
-  const { data: req } = await SB.from('payout_requests').select('*')
-    .eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(1).maybeSingle();
+  const req = affiliateState?.requests?.[0] || null;
   updatePayoutUI(pending, stripeOnboarded, req);
   loadPayoutHistory();
 }
@@ -1831,29 +1862,11 @@ async function handlePayoutClick() {
   const btn = document.getElementById('payout-request-btn');
   const orig = btn.textContent; btn.textContent = '...'; btn.disabled = true;
   try {
-    const res = await fetch('/api/stripe-payout', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ user_id: currentUser.id, affiliate_id: affiliate.id, amount: pending })
-    });
-    const data = await res.json();
-    if (data.success) {
-      await SB.from('payout_requests').insert({
-        user_id: currentUser.id, affiliate_id: affiliate.id, amount: pending,
-        status: 'paid', stripe_transfer_id: data.transfer_id,
-        processed_at: new Date().toISOString(), created_at: new Date().toISOString()
-      });
-      affiliate.pending_payout = 0;
-      document.getElementById('payout-amount-display').textContent = '$0';
-      document.getElementById('a-pending-amt').textContent = '$0';
-      document.getElementById('r-pending').textContent = '0';
-      updatePayoutUI(0, true, { status: 'paid', processed_at: new Date().toISOString() });
-      loadPayoutHistory();
-    } else {
-      alert('Payout error: ' + (data.error || 'Unknown error'));
-      btn.textContent = orig; btn.disabled = false;
-    }
+    affiliateState = await affApi('request_payout');
+    updatePayoutUI(affiliate.pending_payout || 0, true, affiliateState.requests?.[0]);
+    loadPayoutHistory();
   } catch (err) {
-    alert('Network error: ' + err.message);
+    alert('Payout request: ' + err.message);
     btn.textContent = orig; btn.disabled = false;
   }
 }
@@ -1862,11 +1875,7 @@ async function connectStripe() {
   const btn = document.getElementById('connect-stripe-btn');
   if (btn) { btn.textContent = '...'; btn.disabled = true; }
   try {
-    const res = await fetch('/api/stripe-connect', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ user_id: currentUser.id, email: currentUser.email })
-    });
-    const data = await res.json();
+    const data = await affApi('connect').catch(err => ({error: err.message}));
     if (data.url) { window.location.href = data.url; }
     else { alert('Error: ' + (data.error || 'Could not create Stripe link')); if (btn) { btn.textContent = 'Connect Stripe'; btn.disabled = false; } }
   } catch (err) {
@@ -1876,8 +1885,7 @@ async function connectStripe() {
 }
 
 async function loadPayoutHistory() {
-  const { data } = await SB.from('payout_requests').select('*')
-    .eq('user_id', currentUser.id).order('created_at', { ascending: false });
+  const data = affiliateState?.requests || [];
   const wrap = document.getElementById('payout-history-wrap');
   const tbody = document.getElementById('payout-history-body');
   if (!data?.length || !wrap || !tbody) return;

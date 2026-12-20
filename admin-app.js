@@ -1,0 +1,697 @@
+// Luminos admin app: statistics dashboard + CRM. Data comes only from the server
+// (/api/admin and /api/admin-payments) behind the admin session cookie.
+(() => {
+  'use strict';
+  const M = window.LuminosAdminModel;
+  const DAY = M.DAY;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const enc = encodeURIComponent;
+  const fmtDate = t => t ? new Date(t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short', year: 'numeric'}) : '—';
+  const fmtShort = t => new Date(t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'});
+  const fmtDT = t => t ? new Date(t).toLocaleString('fr-FR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '—';
+  const num = n => n === null || n === undefined ? '—' : Math.round(n).toLocaleString('fr-FR');
+  const pct = n => n === null || n === undefined ? '—' : (n * 100).toLocaleString('fr-FR', {maximumFractionDigits: 1}) + ' %';
+  const money = n => M.money(n || 0);
+  function ago(t) {
+    if (!t) return '—';
+    const d = Date.now() - t, m = Math.round(d / 60000);
+    if (m < 1) return "à l'instant"; if (m < 60) return 'il y a ' + m + ' min';
+    const h = Math.round(m / 60); if (h < 24) return 'il y a ' + h + ' h';
+    const j = Math.round(h / 24); if (j < 31) return 'il y a ' + j + ' j';
+    return fmtDate(t);
+  }
+  const flag = code => code && /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map(c => 127397 + c.charCodeAt(0))) + '\u00a0' : '';
+
+  const I = {
+    home: '<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    todo: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+    board: '<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
+    users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/>',
+    renew: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+    pay: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+    alert: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+    phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>'
+  };
+  const icon = (name, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${I[name] || ''}</svg>`;
+
+  const S = {raw: null, payments: null, visits: null, acquisition: null, world: null, clients: [], todos: [], period: 30, metric: 'revenue',
+    me: localStorage.getItem('lum_admin_name') || '', pipe: {service: '', who: '', q: ''}, list: {filter: 'active', q: '', sort: 'activity'}, docsFilter: 'received', affTab: 'payouts'};
+
+  // ---------- Server ----------
+  async function getJSON(url) {
+    const r = await fetch(url, {cache: 'no-store', credentials: 'same-origin'});
+    if (r.status === 401) { showLogin(); throw new Error('session'); }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }
+  async function post(action, body = {}) {
+    const r = await fetch('/api/admin', {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action, author: S.me, ...body})});
+    const data = await r.json().catch(() => ({}));
+    if (r.status === 401) { showLogin(); throw new Error('Session expirée'); }
+    if (!r.ok) throw new Error(data.error || 'Erreur ' + r.status);
+    return data;
+  }
+  async function act(action, body, okText) {
+    try { const res = await post(action, body); if (okText) toast(okText); await reload(); return res; }
+    catch (e) { toast(e.message, true); throw e; }
+  }
+
+  async function loadAll() {
+    const [raw, pay, visits] = await Promise.allSettled([getJSON('/api/admin?r=data'), getJSON('/api/admin-payments'), getJSON('/api/admin-payments?visits=1')]);
+    if (raw.status !== 'fulfilled') throw raw.reason;
+    S.raw = raw.value;
+    S.payments = pay.status === 'fulfilled' ? pay.value.payments : null;
+    S.leadsRecent = pay.status === 'fulfilled' ? pay.value.leads : null;
+    S.visits = visits.status === 'fulfilled' && visits.value.available ? visits.value : null;
+    rebuild();
+  }
+  async function reload() { try { S.raw = await getJSON('/api/admin?r=data'); rebuild(); render(); } catch (e) { if (e.message !== 'session') toast('Actualisation impossible', true); } }
+  function rebuild() {
+    const payments = S.payments || S.raw.payments;
+    S.clients = M.buildClients(S.raw, payments);
+    S.byKey = new Map(S.clients.map(c => [c.key, c]));
+    S.todos = M.todos(S.clients, S.raw);
+    S.team = [...new Set([S.me, ...S.clients.map(c => c.assigned), ...S.raw.notes.map(n => n.author), ...S.raw.tasks.map(t => t.assigned_to)].filter(Boolean))].sort();
+  }
+
+  // ---------- Login ----------
+  function showLogin() { $('#app').hidden = true; $('#login').hidden = false; $('#pwd').focus(); }
+  $('#login-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = $('#login-err'); err.textContent = '';
+    try {
+      const r = await fetch('/api/admin-payments', {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({password: $('#pwd').value})});
+      if (!r.ok) { err.textContent = r.status === 401 ? 'Mot de passe incorrect' : 'Connexion indisponible'; return; }
+      $('#pwd').value = ''; start();
+    } catch { err.textContent = 'Connexion indisponible'; }
+  });
+  $('#logout').addEventListener('click', async () => { await fetch('/api/admin-payments', {method: 'DELETE', credentials: 'same-origin'}); location.reload(); });
+
+  async function start() {
+    $('#login').hidden = true; $('#app').hidden = false;
+    $('#page').innerHTML = '<div class="loading">Chargement des données…</div>';
+    try { await loadAll(); } catch (e) { if (e.message !== 'session') $('#page').innerHTML = '<div class="empty">Impossible de charger les données. Réessaie dans un instant.</div>'; return; }
+    if (!S.me) askName(); else setMe();
+    render();
+  }
+  (async () => { try { const r = await fetch('/api/admin-payments?session=1', {credentials: 'same-origin'}); if (r.ok) return start(); } catch {} showLogin(); })();
+
+  function setMe() { $('#me-name').textContent = S.me || '—'; $('#me-avatar').textContent = (S.me || '?').slice(0, 1); }
+  function askName() {
+    dialog({title: 'Qui utilise le dashboard ?', body: '<p class="muted" style="margin:0">Ton prénom signe les notes, les tâches et les changements d\'étape, pour que l\'équipe sache qui a fait quoi.</p><label class="field">Prénom<input class="input" name="me" value="' + esc(S.me) + '" required maxlength="40"></label>',
+      ok: 'Enregistrer', onOk: f => { S.me = f.me.value.trim(); localStorage.setItem('lum_admin_name', S.me); setMe(); rebuild(); }});
+  }
+  $('#me-change').addEventListener('click', askName);
+
+  // ---------- Navigation ----------
+  const ROUTES = [
+    {id: 'accueil', label: 'Tableau de bord', icon: 'home'},
+    {id: 'a-faire', label: 'À faire', icon: 'todo', count: () => S.todos.filter(t => t.priority === 1).length},
+    {id: 'dossiers', label: 'Dossiers', icon: 'board', count: () => S.clients.filter(c => M.ACTIVE.has(c.stage) && !c.archived).length, grey: true},
+    {id: 'clients', label: 'Clients', icon: 'users'},
+    {id: 'documents', label: 'Documents', icon: 'doc', count: () => S.raw.documents.filter(d => (d.status || 'received') === 'received').length},
+    {id: 'renouvellements', label: 'Renouvellements', icon: 'renew', count: () => S.clients.filter(c => c.renewalAt && c.renewalAt - Date.now() < 60 * DAY && c.renewalAt - Date.now() > -90 * DAY && c.stage !== 'lead' && !c.archived).length, grey: true},
+    {sep: 'Partenaires'},
+    {id: 'affilies', label: 'Affiliés', icon: 'link', count: () => S.raw.payoutRequests.filter(r => r.status === 'pending').length + S.raw.referrals.filter(r => r.status === 'pending').length},
+    {id: 'activite', label: 'Activité', icon: 'bell', count: () => S.raw.notifications.filter(n => !n.read).length, grey: true}
+  ];
+  function renderNav(current) {
+    $('#nav').innerHTML = ROUTES.map(r => r.sep ? `<div class="sep"></div><div class="label">${esc(r.sep)}</div>` : (() => {
+      const n = r.count ? r.count() : 0;
+      return `<a class="nav ${current === r.id ? 'on' : ''}" href="#/${r.id}">${icon(r.icon)}${esc(r.label)}${n ? `<span class="count ${r.grey ? 'grey' : ''}">${n}</span>` : ''}</a>`;
+    })()).join('');
+  }
+  $('#menu').addEventListener('click', () => $('#side').classList.toggle('open'));
+  window.addEventListener('hashchange', () => { $('#side').classList.remove('open'); render(); window.scrollTo(0, 0); });
+
+  function render() {
+    if (!S.raw) return;
+    const [route, ...rest] = (location.hash.replace(/^#\/?/, '') || 'accueil').split('/');
+    renderNav(route === 'client' ? 'clients' : route);
+    const page = $('#page');
+    const banner = S.raw.missing.length ? `<div class="banner"><b>Une étape reste à faire :</b> lancer le script <code>SUPABASE-ADMIN-CRM.sql</code> dans Supabase (SQL Editor). Sans lui, les notes, tâches, fiches CRM et le programme d'affiliation volontaire ne sont pas enregistrés.</div>` : '';
+    const views = {accueil: viewDashboard, 'a-faire': viewTodo, dossiers: viewPipeline, clients: viewClients, client: () => viewClient(decodeURIComponent(rest.join('/'))), documents: viewDocuments, renouvellements: viewRenewals, affilies: viewAffiliates, activite: viewActivity};
+    page.innerHTML = banner + (views[route] || viewDashboard)();
+    after.splice(0).forEach(f => f());
+  }
+  const after = [];
+
+  // ---------- Dashboard ----------
+  const METRICS = [
+    {key: 'revenue', label: "Chiffre d'affaires", fmt: money},
+    {key: 'orders', label: 'Commandes', fmt: num},
+    {key: 'visits', label: 'Visites du site', fmt: num},
+    {key: 'conversion', label: 'Taux de conversion', fmt: pct, derived: true},
+    {key: 'leads', label: 'Nouveaux contacts', fmt: num},
+    {key: 'aov', label: 'Panier moyen', fmt: money, derived: true}
+  ];
+  function stats() {
+    return M.periodStats({payments: S.payments || S.raw.payments, visits: S.visits?.days, visitsFrom: S.visits?.from, leads: S.raw.leads, profiles: S.raw.profiles}, S.period);
+  }
+  function delta(cur, prev) {
+    const d = M.change(cur, prev);
+    if (d === null) return '';
+    const cls = Math.abs(d) < 0.005 ? 'flat' : d > 0 ? 'up' : 'down';
+    return `<span class="delta ${cls}">${d > 0 ? '↑' : d < 0 ? '↓' : ''} ${Math.abs(Math.round(d * 100))} %</span>`;
+  }
+  function viewDashboard() {
+    const st = stats();
+    const unit = S.period <= 31 ? 'day' : S.period <= 120 ? 'week' : 'month';
+    const metric = METRICS.find(m => m.key === S.metric) || METRICS[0];
+    const series = key => {
+      if (key === 'conversion' || key === 'aov') {
+        const a = key === 'conversion' ? 'orders' : 'revenue', b = key === 'conversion' ? 'visits' : 'orders';
+        const top = M.bucket(st.cur[a], st.from, unit), bottom = M.bucket(st.cur[b], st.from, unit);
+        const ptop = M.bucket(st.prev[a], st.from - st.days * DAY, unit), pbottom = M.bucket(st.prev[b], st.from - st.days * DAY, unit);
+        return [top.map((p, i) => ({t: p.t, v: bottom[i].v ? p.v / bottom[i].v : 0})), ptop.map((p, i) => ({t: p.t, v: pbottom[i]?.v ? p.v / pbottom[i].v : 0}))];
+      }
+      return [M.bucket(st.cur[key], st.from, unit), M.bucket(st.prev[key], st.from - st.days * DAY, unit)];
+    };
+    const kpis = METRICS.map(m => {
+      const [cur] = series(m.key);
+      return `<button class="kpi" type="button" data-metric="${m.key}" aria-pressed="${m.key === metric.key}"><span class="l">${esc(m.label)}</span><div class="v">${m.key === 'visits' && !S.visits ? '—' : m.fmt(st.totals[m.key])} ${delta(st.totals[m.key], st.previous[m.key])}</div>${spark(cur.map(p => p.v))}</button>`;
+    }).join('');
+    after.push(() => {
+      $$('.kpi').forEach(b => b.addEventListener('click', () => { S.metric = b.dataset.metric; render(); }));
+      $$('[data-period]').forEach(b => b.addEventListener('click', () => { S.period = Number(b.dataset.period); render(); }));
+      const [cur, prev] = series(metric.key);
+      lineChart($('#main-chart'), {cur, prev, fmt: metric.fmt, unit});
+      const [vcur] = series('visits');
+      if (S.visits) barChart($('#visits-chart'), {cur: vcur, unit});
+      globe($('#globe'));
+      loadAcquisition();
+    });
+
+    const active = S.clients.filter(c => M.ACTIVE.has(c.stage) && !c.archived);
+    const stagesCount = M.STAGES.filter(s => M.ACTIVE.has(s.key)).map(s => ({s, n: active.filter(c => c.stage === s.key).length}));
+    const maxStage = Math.max(1, ...stagesCount.map(x => x.n));
+    const services = Object.entries(M.SERVICES).map(([k, label]) => ({label, n: S.clients.filter(c => c.isPaid && c.service === k && c.firstPaidAt >= st.from).length})).filter(x => x.n);
+    const urgent = S.todos.filter(t => t.priority === 1).slice(0, 6);
+    const recentPay = (S.payments || S.raw.payments).slice().sort((a, b) => M.time(b.recorded_at) - M.time(a.recorded_at)).slice(0, 6);
+    const funnel = [['Visites', st.totals.visits, !S.visits], ['Contacts', st.totals.leads], ['Comptes créés', st.totals.accounts], ['Paiements', st.totals.orders]];
+
+    return `<div class="ph"><div><h1>Bonjour${S.me ? ' ' + esc(S.me) : ''} 👋</h1><p>Vue d'ensemble de Luminos, ${esc(periodLabel())} comparés à la période précédente.</p></div>
+      <div class="seg" role="group" aria-label="Période">${[[7, '7 jours'], [30, '30 jours'], [90, '90 jours'], [365, '12 mois']].map(([d, l]) => `<button type="button" data-period="${d}" aria-pressed="${S.period === d}">${l}</button>`).join('')}</div></div>
+      ${S.payments ? '' : '<div class="banner">Les paiements Stripe sont momentanément indisponibles : le chiffre d\'affaires affiché ne compte que les commandes enregistrées sur le site.</div>'}
+      <div class="kpis">${kpis}</div>
+      <div class="grid g-main">
+        <section class="card"><div class="hd"><h2>${esc(metric.label)}</h2><div class="legend"><span><i style="background:var(--red)"></i>${esc(periodLabel())}</span><span><i style="background:#b9c0cc"></i>Période précédente</span></div></div>
+          <div class="bd"><div class="bigv">${metric.key === 'visits' && !S.visits ? '—' : metric.fmt(st.totals[metric.key])}</div><div class="chart" id="main-chart"></div></div></section>
+        <section class="card"><div class="hd"><h2>À traiter en priorité</h2><a class="btn sm" href="#/a-faire">Tout voir</a></div>
+          <div>${urgent.length ? urgent.map(todoRow).join('') : '<div class="empty">Rien d\'urgent. Bravo 🎉</div>'}</div></section>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <section class="card"><div class="hd"><h2>Visiteurs par pays</h2><span class="small muted">${esc(periodLabel())}</span></div><div class="bd globe-wrap"><div class="globe" id="globe"></div><div id="globe-table"></div></div></section>
+        <section class="card"><div class="hd"><h2>Visites du site</h2><span class="small muted">Cloudflare</span></div><div class="bd">${S.visits ? `<div class="bigv">${num(st.totals.visits)}</div><div class="chart" id="visits-chart"></div>` : '<div class="empty">Statistiques Cloudflare indisponibles.</div>'}
+          <h3 style="font-size:14px;margin:18px 0 8px">Entonnoir</h3><div class="funnel">${funnel.map(([l, v, off], i) => `<div class="st"><span class="small muted">${l}</span><b>${off ? '—' : num(v)}</b><span class="pc">${i && funnel[0][1] && !funnel[0][2] ? pct(v / funnel[0][1]) + ' des visites' : '&nbsp;'}</span></div>`).join('')}</div></div></section>
+      </div>
+      <div class="grid g3" style="margin-top:16px">
+        <section class="card"><div class="hd"><h2>Dossiers en cours</h2><a class="btn sm" href="#/dossiers">Pipeline</a></div><div class="bd bars">${stagesCount.map(x => `<div class="b"><span>${esc(x.s.short)}</span><div class="track"><div class="fill" style="width:${x.n / maxStage * 100}%;background:${x.s.color}"></div></div><span class="num">${x.n}</span></div>`).join('')}<p class="small muted" style="margin:10px 0 0">${active.length} dossiers actifs au total.</p></div></section>
+        <section class="card"><div class="hd"><h2>Sources des clients</h2><span class="small muted">28 derniers jours</span></div><div class="bd" id="acq"><div class="muted small">Chargement…</div></div></section>
+        <section class="card"><div class="hd"><h2>Derniers paiements</h2></div><div>${recentPay.length ? `<table class="t"><tbody>${recentPay.map(p => { const c = S.byKey.get(M.norm(p.email)); return `<tr class="click" data-go="#/client/${enc(M.norm(p.email))}"><td>${flag(p.country)}<b>${esc(c?.name || p.email)}</b><div class="small muted">${esc(fmtDate(M.time(p.recorded_at)))}${p.plan ? ' · ' + esc(M.planLabel(p.plan)) : ''}</div></td><td class="num"><b>${p.amount_paid ? money(p.amount_paid / 100) : '—'}</b></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Aucun paiement.</div>'}
+          ${services.length ? `<div class="bd small muted">Nouveaux clients payants sur la période : ${services.map(s => esc(s.label) + ' ' + s.n).join(' · ')}</div>` : ''}</div></section>
+      </div>`;
+  }
+  const periodLabel = () => ({7: '7 derniers jours', 30: '30 derniers jours', 90: '90 derniers jours', 365: '12 derniers mois'})[S.period];
+
+  async function loadAcquisition() {
+    const box = $('#acq'); if (!box) return;
+    const names = {instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube', tiktok: 'TikTok', google: 'Google (naturel)', google_ads: 'Google Ads', meta_ads: 'Meta Ads', partner: 'Partenaires', linkedin: 'LinkedIn', email: 'E-mail', bing: 'Bing', unknown: 'Direct / autres'};
+    try {
+      S.acquisition = S.acquisition || await getJSON('/api/admin-payments?acquisition=1');
+      const rows = Object.entries(S.acquisition.bySource).sort((a, b) => b[1].paid - a[1].paid || b[1].visits - a[1].visits).slice(0, 8);
+      const max = Math.max(1, ...rows.map(r => r[1].visits));
+      if (!$('#acq')) return;
+      $('#acq').innerHTML = rows.length ? `<div class="bars">${rows.map(([k, v]) => `<div class="b"><span>${esc(names[k] || names.unknown)}</span><div class="track"><div class="fill" style="width:${v.visits / max * 100}%"></div></div><span class="num small">${num(v.visits)} · <b>${v.paid}</b>💳</span></div>`).join('')}</div><p class="small muted" style="margin:8px 0 0">Visites par site d'origine · 💳 = paiements attribués.</p>` : '<div class="muted small">Pas encore de données.</div>';
+    } catch { if ($('#acq')) $('#acq').innerHTML = '<div class="muted small">Rapport indisponible.</div>'; }
+  }
+
+  // ---------- Charts ----------
+  const NS = 'http://www.w3.org/2000/svg';
+  function spark(values) {
+    if (!values.length) return '';
+    const max = Math.max(...values, 0) || 1, w = 120, h = 34;
+    const pts = values.map((v, i) => [values.length === 1 ? w / 2 : i * w / (values.length - 1), h - 3 - (h - 6) * v / max]);
+    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#cd1238" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+  function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
+  function axisLabel(t, unit) { return unit === 'month' ? new Date(t).toLocaleDateString('fr-FR', {month: 'short'}) : fmtShort(t); }
+  function lineChart(el, {cur, prev, fmt, unit}) {
+    if (!el) return;
+    const W = 760, H = 250, L = 56, R = 12, T = 12, B = 28;
+    const max = niceMax(Math.max(...cur.map(p => p.v), ...(prev || []).map(p => p.v), 0));
+    const x = i => L + (cur.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (cur.length - 1));
+    const y = v => T + (H - T - B) * (1 - v / max);
+    const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(p.v).toFixed(1)).join('');
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graphique"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cd1238" stop-opacity=".18"/><stop offset="1" stop-color="#cd1238" stop-opacity="0"/></linearGradient></defs>`;
+    for (let i = 0; i <= 4; i++) { const v = max * i / 4; svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f3"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#9aa2b1">${esc(fmt(v))}</text>`; }
+    const every = Math.max(1, Math.ceil(cur.length / 7));
+    cur.forEach((p, i) => { if (i % every === 0 || i === cur.length - 1) svg += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#9aa2b1">${esc(axisLabel(p.t, unit))}</text>`; });
+    if (prev?.length) svg += `<path d="${path(prev.slice(0, cur.length))}" fill="none" stroke="#b9c0cc" stroke-width="2" stroke-dasharray="5 5"/>`;
+    svg += `<path d="${path(cur)}L${x(cur.length - 1)},${y(0)}L${x(0)},${y(0)}Z" fill="url(#g1)"/><path d="${path(cur)}" fill="none" stroke="#cd1238" stroke-width="2.4" stroke-linejoin="round"/>`;
+    svg += `<line id="hl" y1="${T}" y2="${H - B}" stroke="#303a4b" stroke-width="1" opacity="0"/><circle id="hd" r="4.5" fill="#cd1238" stroke="#fff" stroke-width="2" opacity="0"/><rect x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent" id="hz"/></svg><div class="tip" hidden></div>`;
+    el.innerHTML = svg;
+    const s = $('svg', el), tip = $('.tip', el), hz = $('#hz', el);
+    const move = e => {
+      const box = s.getBoundingClientRect(), px = (e.clientX - box.left) / box.width * W;
+      const i = Math.max(0, Math.min(cur.length - 1, Math.round((px - L) / ((W - L - R) / Math.max(1, cur.length - 1)))));
+      const p = cur[i], q = prev?.[i];
+      $('#hl', el).setAttribute('x1', x(i)); $('#hl', el).setAttribute('x2', x(i)); $('#hl', el).setAttribute('opacity', '.25');
+      $('#hd', el).setAttribute('cx', x(i)); $('#hd', el).setAttribute('cy', y(p.v)); $('#hd', el).setAttribute('opacity', '1');
+      tip.hidden = false; tip.style.left = (x(i) / W * 100) + '%'; tip.style.top = (y(p.v) / H * box.height - 8) + 'px';
+      tip.innerHTML = `<span class="muted">${esc(unit === 'month' ? new Date(p.t).toLocaleDateString('fr-FR', {month: 'long', year: 'numeric'}) : unit === 'week' ? 'Semaine du ' + fmtShort(p.t) : fmtDate(p.t))}</span><b>${esc(fmt(p.v))}</b>${q ? `<span class="muted">Avant : ${esc(fmt(q.v))}</span>` : ''}`;
+    };
+    hz.addEventListener('pointermove', move); hz.addEventListener('pointerleave', () => { tip.hidden = true; $('#hl', el).setAttribute('opacity', '0'); $('#hd', el).setAttribute('opacity', '0'); });
+  }
+  function barChart(el, {cur, unit}) {
+    if (!el) return;
+    const W = 560, H = 150, B = 22, max = niceMax(Math.max(...cur.map(p => p.v), 0)), bw = W / cur.length;
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Visites">${cur.map((p, i) => { const h = (H - B - 6) * p.v / max; return `<rect x="${i * bw + bw * .15}" y="${H - B - h}" width="${bw * .7}" height="${Math.max(h, 1)}" rx="2" fill="${p.v ? '#303a4b' : '#e3e6eb'}"><title>${esc(axisLabel(p.t, unit))} · ${num(p.v)} visites</title></rect>`; }).join('')}
+      ${cur.map((p, i) => i % Math.max(1, Math.ceil(cur.length / 6)) === 0 ? `<text x="${i * bw + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#9aa2b1">${esc(axisLabel(p.t, unit))}</text>` : '').join('')}</svg>`;
+  }
+
+  // ---------- Globe (visits per country) ----------
+  let globeStop = null;
+  async function globe(el) {
+    if (globeStop) globeStop();
+    if (!el) return;
+    if (!S.world) { try { S.world = await (await fetch('/admin-world.json')).json(); } catch { el.textContent = 'Carte indisponible.'; return; } }
+    if (!document.body.contains(el)) return;
+    const st = stats();
+    const rows = M.countryStats(S.visits?.countries, S.payments || [], st.from, st.end).filter(r => r.code !== 'XX' && r.code !== 'T1');
+    const table = $('#globe-table');
+    const name = c => S.world.names[c] || c;
+    const totalV = rows.reduce((s, r) => s + r.visits, 0) || 1;
+    if (table) table.innerHTML = rows.length ? `<table class="t"><thead><tr><th>Pays</th><th class="num">Visites</th><th class="num">Paiements</th></tr></thead><tbody>${rows.slice(0, 10).map(r => `<tr><td>${flag(r.code)}${esc(name(r.code))}</td><td class="num">${num(r.visits)}<div class="faint small">${pct(r.visits / totalV)}</div></td><td class="num">${r.orders ? '<b>' + r.orders + '</b> · ' + money(r.revenue) : '—'}</td></tr>`).join('')}</tbody></table>`
+      : `<div class="empty">${S.visits?.countries ? 'Aucune visite sur la période.' : 'Le détail par pays arrive avec la prochaine mise à jour des statistiques Cloudflare.'}</div>`;
+    const canvas = document.createElement('canvas'); el.replaceChildren(canvas);
+    const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.append(tip);
+    const ctx = canvas.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const rad = Math.PI / 180, dots = S.world.dots, cent = S.world.centroids;
+    const maxV = Math.max(1, ...rows.map(r => r.visits));
+    const top = rows[0] && cent[rows[0].code];
+    let lon0 = top ? -top[1] + 20 : -10, lat0 = top ? Math.max(-30, Math.min(40, top[0] - 10)) : 20, drag = null, hover = null, running = true, last = 0, size = 0;
+    const markers = rows.filter(r => cent[r.code]).map(r => ({...r, lat: cent[r.code][0], lon: cent[r.code][1]}));
+    function project(lat, lon, R, c) {
+      const φ = lat * rad, λ = (lon + lon0) * rad, φ0 = lat0 * rad;
+      const cosc = Math.sin(φ0) * Math.sin(φ) + Math.cos(φ0) * Math.cos(φ) * Math.cos(λ);
+      return [c + R * Math.cos(φ) * Math.sin(λ), c - R * (Math.cos(φ0) * Math.sin(φ) - Math.sin(φ0) * Math.cos(φ) * Math.cos(λ)), cosc];
+    }
+    function draw(ts) {
+      if (!running) return;
+      const w = el.clientWidth; if (w !== size) { size = w; canvas.width = canvas.height = w * dpr; }
+      if (!drag && ts && last) lon0 += (ts - last) * 0.004;
+      last = ts || 0;
+      const c = size * dpr / 2, R = c * 0.92;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const g = ctx.createRadialGradient(c - R * .35, c - R * .35, R * .1, c, c, R);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#e4e8ee');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c, c, R, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#d5dae2'; ctx.lineWidth = dpr; ctx.stroke();
+      ctx.fillStyle = '#7d8696';
+      const ds = 2.1 * dpr * (size / 380);
+      for (let i = 0; i < dots.length; i += 2) {
+        const [x, y, z] = project(dots[i], dots[i + 1], R, c);
+        if (z > 0) { ctx.globalAlpha = 0.35 + 0.6 * z; ctx.fillRect(x - ds / 2, y - ds / 2, ds, ds); }
+      }
+      ctx.globalAlpha = 1;
+      for (const m of markers) {
+        const [x, y, z] = project(m.lat, m.lon, R, c); m.screen = z > 0.05 ? [x / dpr, y / dpr] : null;
+        if (!m.screen) continue;
+        const r = (4 + 16 * Math.sqrt(m.visits / maxV)) * dpr * (size / 380);
+        const pulse = 1 + 0.25 * Math.sin((ts || 0) / 500 + m.lat);
+        ctx.fillStyle = 'rgba(205,18,56,.16)'; ctx.beginPath(); ctx.arc(x, y, r * 1.6 * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = m === hover ? '#161e2b' : '#cd1238'; ctx.beginPath(); ctx.arc(x, y, Math.max(3 * dpr, r * .55), 0, Math.PI * 2); ctx.fill();
+        if (m.orders) { ctx.strokeStyle = '#1f8a4c'; ctx.lineWidth = 2.5 * dpr; ctx.beginPath(); ctx.arc(x, y, Math.max(3 * dpr, r * .55) + 3 * dpr, 0, Math.PI * 2); ctx.stroke(); }
+      }
+      requestAnimationFrame(draw);
+    }
+    canvas.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, lon: lon0, lat: lat0}; canvas.setPointerCapture(e.pointerId); el.style.cursor = 'grabbing'; });
+    canvas.addEventListener('pointerup', () => { drag = null; el.style.cursor = ''; });
+    canvas.addEventListener('pointermove', e => {
+      if (drag) { lon0 = drag.lon + (e.clientX - drag.x) * 0.4; lat0 = Math.max(-60, Math.min(60, drag.lat + (e.clientY - drag.y) * 0.4)); return; }
+      const b = canvas.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top;
+      hover = markers.find(m => m.screen && Math.hypot(m.screen[0] - px, m.screen[1] - py) < 14) || null;
+      tip.hidden = !hover;
+      if (hover) { tip.style.left = hover.screen[0] + 'px'; tip.style.top = hover.screen[1] + 'px'; tip.innerHTML = `${flag(hover.code)} <b>${esc(name(hover.code))}</b><br>${num(hover.visits)} visites${hover.orders ? ' · ' + hover.orders + ' paiement' + (hover.orders > 1 ? 's' : '') : ''}`; }
+    });
+    canvas.addEventListener('pointerleave', () => { hover = null; tip.hidden = true; });
+    requestAnimationFrame(draw);
+    globeStop = () => { running = false; globeStop = null; };
+  }
+
+  // ---------- To-do ----------
+  const TODO_ICONS = {document: 'doc', activation: 'alert', dossier: 'board', stuck: 'alert', lead: 'phone', renewal: 'renew', payout: 'pay', referral: 'link', task: 'check'};
+  function todoRow(t) {
+    const c = t.client;
+    const who = c ? `<a href="#/client/${enc(c.key)}"><b>${esc(c.name || c.email)}</b></a>${c.company ? ' · ' + esc(c.company) : ''}` : '';
+    let actions = '';
+    if (t.type === 'document') actions = `<button class="btn sm" data-view-doc="${t.doc.id}" data-table="documents">Voir</button><button class="btn sm" data-doc="${t.doc.id}" data-status="verified" data-email="${esc(c.email)}">Valider</button><button class="btn sm" data-doc="${t.doc.id}" data-status="rejected" data-email="${esc(c.email)}">Refuser</button>`;
+    else if (t.type === 'payout') actions = `<button class="btn sm red" data-pay="${t.payout.id}">Payer via Stripe</button>`;
+    else if (t.type === 'referral') actions = `<button class="btn sm" data-ref="${t.referral.id}" data-status="approved">Valider</button><button class="btn sm" data-ref="${t.referral.id}" data-status="rejected">Refuser</button>`;
+    else if (t.type === 'task') actions = `<button class="btn sm" data-task-done="${t.task.id}">Fait ✓</button>`;
+    else if (c) actions = `<a class="btn sm" href="#/client/${enc(c.key)}">Ouvrir</a>`;
+    if (c?.phone && ['activation', 'lead', 'renewal', 'stuck'].includes(t.type)) actions = waLink(c.phone, 'WhatsApp') + actions;
+    const due = t.type === 'task' && t.task.due_date ? ' · échéance ' + fmtDate(M.time(t.task.due_date)) : t.at && t.type !== 'renewal' ? ' · ' + ago(t.at) : '';
+    return `<div class="todo prio${t.priority}"><div class="ic">${icon(TODO_ICONS[t.type] || 'check')}</div><div class="tx"><div>${esc(t.title)}</div><div class="s">${who}${esc(due)}${t.type === 'task' && t.task.assigned_to ? ' · pour ' + esc(t.task.assigned_to) : ''}</div></div><div class="act">${actions}</div></div>`;
+  }
+  const waLink = (phone, label) => { const n = String(phone).replace(/[^\d]/g, ''); return n.length >= 8 ? `<a class="btn sm" href="https://wa.me/${n}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : ''; };
+  function viewTodo() {
+    const groups = [['Urgent', S.todos.filter(t => t.priority === 1)], ['À faire', S.todos.filter(t => t.priority === 2)], ['Tâches planifiées', S.todos.filter(t => t.priority === 3)]];
+    return `<div class="ph"><div><h1>À faire</h1><p>Tout ce qui attend l'équipe : documents à vérifier, clients à relancer, renouvellements, commissions et tâches.</p></div><button class="btn primary" type="button" data-new-task="">+ Nouvelle tâche</button></div>
+      ${groups.map(([title, list]) => list.length ? `<section class="card" style="margin-bottom:16px"><div class="hd"><h2>${title} <span class="faint">${list.length}</span></h2></div><div style="margin-top:6px">${list.map(todoRow).join('')}</div></section>` : '').join('') || '<div class="card empty">Tout est à jour 🎉</div>'}`;
+  }
+
+  // ---------- Pipeline ----------
+  function viewPipeline() {
+    const f = S.pipe;
+    const list = S.clients.filter(c => !c.archived && c.stage !== 'lost' && (c.stage !== 'lead' || c.crm || c.lead && Date.now() - M.time(c.lead.created_at) < 45 * DAY) && (c.stage !== 'completed' || (c.stageChangedAt && Date.now() - c.stageChangedAt < 60 * DAY))
+      && (!f.service || c.service === f.service) && (!f.who || c.assigned === f.who) && M.matches(c, f.q));
+    after.push(() => {
+      $('#pipe-q').addEventListener('input', e => { S.pipe.q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#pipe-q'); i.focus(); i.setSelectionRange(pos, pos); });
+      $('#pipe-service').addEventListener('change', e => { S.pipe.service = e.target.value; render(); });
+      $('#pipe-who').addEventListener('change', e => { S.pipe.who = e.target.value; render(); });
+      $$('.tile').forEach(t => {
+        t.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', t.dataset.key); t.classList.add('drag'); });
+        t.addEventListener('dragend', () => t.classList.remove('drag'));
+      });
+      $$('.col').forEach(col => {
+        col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('over'); });
+        col.addEventListener('dragleave', () => col.classList.remove('over'));
+        col.addEventListener('drop', e => { e.preventDefault(); col.classList.remove('over'); const c = S.byKey.get(e.dataTransfer.getData('text/plain')); if (c && c.stage !== col.dataset.stage) setStage(c, col.dataset.stage); });
+      });
+    });
+    const cols = M.STAGES.filter(s => s.key !== 'lost');
+    return `<div class="ph"><div><h1>Dossiers</h1><p>Glisse une carte d'une colonne à l'autre pour changer l'étape. Le client voit l'avancement dans son espace.</p></div>
+      <div class="row"><input class="input" id="pipe-q" placeholder="Filtrer…" value="${esc(f.q)}" style="width:180px">
+      <select class="input" id="pipe-service" style="width:auto"><option value="">Tous les services</option>${Object.entries(M.SERVICES).map(([k, l]) => `<option value="${k}" ${f.service === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
+      <select class="input" id="pipe-who" style="width:auto"><option value="">Toute l'équipe</option>${S.team.map(n => `<option ${f.who === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div></div>
+      <div class="board">${cols.map(s => { const items = list.filter(c => c.stage === s.key).sort((a, b) => (a.stageChangedAt || 0) - (b.stageChangedAt || 0)); return `<div class="col" data-stage="${s.key}"><h3><span class="dot" style="background:${s.color}"></span>${esc(s.label)}<span class="n">${items.length}</span></h3>${items.map(tile).join('') || '<div class="small faint" style="padding:8px">—</div>'}</div>`; }).join('')}</div>`;
+  }
+  function tile(c) {
+    const days = c.stageChangedAt ? Math.floor((Date.now() - c.stageChangedAt) / DAY) : null;
+    const late = M.ACTIVE.has(c.stage) && days > 10;
+    return `<div class="tile ${late ? 'late' : ''}" draggable="true" data-key="${esc(c.key)}" data-go="#/client/${enc(c.key)}"><b>${flag(c.country)}${esc(c.name || c.email)}</b><div class="s">${esc(c.company || c.email)}</div><div class="meta">${c.service ? `<span class="badge">${esc(M.SERVICES[c.service] || c.service)}</span>` : ''}${c.docsToReview ? `<span class="badge red">${c.docsToReview} doc à vérifier</span>` : ''}${c.openTasks ? `<span class="badge blue">${c.openTasks} tâche</span>` : ''}${days !== null ? `<span class="badge ${late ? 'amber' : ''}">${days} j</span>` : ''}${c.assigned ? `<span class="badge">👤 ${esc(c.assigned)}</span>` : ''}</div></div>`;
+  }
+  async function setStage(c, stage) {
+    await act('set_stage', {email: c.email, dossier_id: c.dossier?.id || null, stage, label: M.stageLabel(stage)}, (c.name || c.email) + ' → ' + M.stageLabel(stage));
+  }
+
+  // ---------- Clients ----------
+  const LIST_FILTERS = [['active', 'En cours', c => M.ACTIVE.has(c.stage)], ['leads', 'Prospects', c => c.stage === 'lead'], ['paid', 'Clients payants', c => c.isPaid], ['completed', 'Terminés', c => c.stage === 'completed'], ['lost', 'Perdus', c => c.stage === 'lost'], ['all', 'Tous', () => true]];
+  function viewClients() {
+    const l = S.list;
+    const base = S.clients.filter(c => l.filter === 'archived' ? c.archived : !c.archived);
+    const fn = (LIST_FILTERS.find(f => f[0] === l.filter) || LIST_FILTERS[5])[2];
+    const sorters = {activity: (a, b) => (b.lastActivity || 0) - (a.lastActivity || 0), revenue: (a, b) => b.revenue - a.revenue, name: (a, b) => (a.name || a.email).localeCompare(b.name || b.email), created: (a, b) => (b.createdAt || 0) - (a.createdAt || 0)};
+    const list = base.filter(c => fn(c) && M.matches(c, l.q)).sort(sorters[l.sort]);
+    after.push(() => {
+      $('#list-q').addEventListener('input', e => { S.list.q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#list-q'); i.focus(); i.setSelectionRange(pos, pos); });
+      $$('[data-filter]').forEach(b => b.addEventListener('click', () => { S.list.filter = b.dataset.filter; render(); }));
+      $('#list-sort').addEventListener('change', e => { S.list.sort = e.target.value; render(); });
+      $('#export').addEventListener('click', () => exportCSV(list));
+    });
+    return `<div class="ph"><div><h1>Clients</h1><p>${S.clients.length} contacts : comptes du site, paiements Stripe, formulaires et clients ajoutés à la main.</p></div><button class="btn" id="export" type="button">Exporter (CSV)</button></div>
+      <div class="row" style="margin-bottom:12px;justify-content:space-between"><div class="chips">${[...LIST_FILTERS, ['archived', 'Archivés', c => c.archived]].map(([k, label, f]) => `<button class="chip" type="button" data-filter="${k}" aria-pressed="${l.filter === k}">${label}<span class="n">${S.clients.filter(c => (k === 'archived' ? c.archived : !c.archived) && f(c)).length}</span></button>`).join('')}</div>
+      <div class="row"><input class="input" id="list-q" placeholder="Nom, email, société, téléphone…" value="${esc(l.q)}" style="width:240px"><select class="input" id="list-sort" style="width:auto">${[['activity', 'Activité récente'], ['created', 'Plus récents'], ['revenue', 'Chiffre d\'affaires'], ['name', 'Nom']].map(([k, t]) => `<option value="${k}" ${l.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+      <div class="card tablewrap"><table class="t"><thead><tr><th>Client</th><th class="hide-sm">Société</th><th>Étape</th><th class="hide-sm">Service</th><th class="num">CA</th><th class="hide-sm">Dernière activité</th></tr></thead><tbody>
+      ${list.slice(0, 500).map(c => `<tr class="click" data-go="#/client/${enc(c.key)}"><td>${flag(c.country)}<b>${esc(c.name || '—')}</b><div class="small muted">${esc(c.email)}${c.phone ? ' · ' + esc(c.phone) : ''}</div></td><td class="hide-sm">${esc(c.company || '—')}</td><td>${stageBadge(c.stage)}${c.docsToReview ? ' <span class="badge red">docs</span>' : ''}</td><td class="hide-sm">${esc(M.SERVICES[c.service] || '—')}</td><td class="num">${c.revenue ? money(c.revenue) : '—'}</td><td class="hide-sm small muted">${esc(ago(c.lastActivity))}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">Aucun client dans cette vue.</td></tr>'}
+      </tbody></table></div>${list.length > 500 ? '<p class="small muted">500 premiers résultats affichés. Affine la recherche.</p>' : ''}`;
+  }
+  function stageBadge(key) { const s = M.STAGES[M.STAGE_INDEX[key]] || M.STAGES[0]; return `<span class="badge"><span class="dot" style="background:${s.color}"></span>${esc(s.short)}</span>`; }
+  function exportCSV(list) {
+    const cols = [['Nom', c => c.name], ['Email', c => c.email], ['Téléphone', c => c.phone], ['Pays', c => c.country], ['Société', c => c.company], ['Service', c => M.SERVICES[c.service] || ''], ['Étape', c => M.stageLabel(c.stage)], ['CA (USD)', c => c.revenue], ['Premier paiement', c => c.firstPaidAt ? M.isoDay(c.firstPaidAt) : ''], ['Renouvellement', c => c.renewalAt ? M.isoDay(c.renewalAt) : ''], ['Responsable', c => c.assigned]];
+    const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const csv = '\ufeff' + [cols.map(c => cell(c[0])).join(';'), ...list.map(c => cols.map(([, f]) => cell(f(c))).join(';'))].join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = 'clients-luminos-' + M.isoDay(Date.now()) + '.csv'; a.click();
+  }
+
+  // ---------- Client file ----------
+  const OFFICIAL = [['certificate', 'Certificate of Incorporation'], ['articles', 'Articles of Association'], ['br_certificate', 'Business Registration Certificate'], ['directors_register', 'Register of Directors'], ['payment_confirmation', 'Payment Confirmation']];
+  const NOTE_ICONS = {note: '📝', call: '📞', whatsapp: '💬', email: '✉️', meeting: '🤝', status: '➡️', document: '📄', payment: '💳', affiliate: '🔗', system: '•'};
+  function viewClient(key) {
+    const c = S.byKey.get(key);
+    if (!c) return `<div class="card empty">Client introuvable. <a href="#/clients">Retour à la liste</a></div>`;
+    const tl = M.timeline(c);
+    after.push(() => {
+      $$('[data-stage-set]').forEach(b => b.addEventListener('click', () => { if (b.dataset.stageSet !== c.stage) setStage(c, b.dataset.stageSet); }));
+      $('#note-form').addEventListener('submit', async e => {
+        e.preventDefault(); const f = e.target;
+        if (!f.body.value.trim()) return;
+        f.querySelector('button').disabled = true;
+        try { await act('add_note', {email: c.email, kind: f.kind.value, body: f.body.value}, 'Note ajoutée'); } catch { f.querySelector('button').disabled = false; }
+      });
+      $('#edit-client').addEventListener('click', () => clientForm(c));
+      $('#client-task').addEventListener('click', () => taskForm(c));
+      const inv = $('#invoices'); if (inv && typeof loadPaymentInvoices === 'function') loadPaymentInvoices(inv, '/api/admin-payments?invoices=1&email=' + enc(c.email), null, 'fr');
+    });
+    const stages = M.STAGES;
+    const curIdx = M.STAGE_INDEX[c.stage];
+    const docs = c.documents.slice().sort((a, b) => M.time(b.uploaded_at) - M.time(a.uploaded_at));
+    return `<div class="client-hd"><a class="btn ghost sm" href="#/clients">← Clients</a></div>
+      <div class="client-hd"><div class="avatar">${esc((c.name || c.email).slice(0, 1))}</div><div style="flex:1;min-width:200px"><h1>${esc(c.name || c.email)}</h1><div class="muted">${flag(c.country)}${esc([c.company, M.SERVICES[c.service], c.country && S.world?.names?.[c.country]].filter(Boolean).join(' · ') || c.email)}</div></div>
+        <div class="row">${c.phone ? waLink(c.phone, 'WhatsApp') : ''}<a class="btn sm" href="mailto:${esc(c.email)}">Email</a><button class="btn sm" id="client-task" type="button">+ Tâche</button><button class="btn sm primary" id="edit-client" type="button">Modifier</button></div></div>
+      <section class="card" style="margin-bottom:16px"><div class="bd"><div class="stepper">${stages.map((s, i) => `<button type="button" class="step ${s.key === 'lost' ? 'lost' : ''} ${s.key === c.stage ? 'cur' : (c.stage !== 'lost' && i < curIdx ? 'done' : '')}" data-stage-set="${s.key}" title="Passer à : ${esc(s.label)}">${esc(s.short)}</button>`).join('')}</div>
+        <p class="small muted" style="margin:8px 0 0">Étape actuelle : <b>${esc(M.stageLabel(c.stage))}</b>${c.stageChangedAt ? ' depuis ' + esc(ago(c.stageChangedAt).replace('il y a ', '')) : ''}. ${c.dossier ? 'Le client voit cette étape dans son espace.' : 'Pas d\'espace client sur le site : étape suivie dans le CRM.'}</p></div></section>
+      <div class="grid g-main">
+        <div class="grid" style="align-content:start">
+          <section class="card"><div class="hd"><h2>Historique et notes</h2></div><div class="bd">
+            <form id="note-form" class="grid" style="gap:8px;margin-bottom:10px"><textarea class="input" name="body" placeholder="Ajouter une note : appel, échange WhatsApp, décision…" maxlength="4000"></textarea>
+              <div class="row" style="justify-content:space-between"><select class="input" name="kind" style="width:auto">${[['note', '📝 Note'], ['call', '📞 Appel'], ['whatsapp', '💬 WhatsApp'], ['email', '✉️ Email'], ['meeting', '🤝 Rendez-vous']].map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select><button class="btn primary sm">Ajouter</button></div></form>
+            <ul class="tl">${tl.map(i => `<li><div class="ic">${NOTE_ICONS[i.kind] || '•'}</div><div><div class="body">${esc(i.text)}</div><div class="when">${esc(fmtDT(i.at))}${i.author ? ' · ' + esc(i.author) : ''}${i.editable ? ` · <button class="linkbtn" data-del-note="${i.id}">supprimer</button>` : ''}</div></div></li>`).join('') || '<li><div></div><div class="muted">Aucun historique.</div></li>'}</ul></div></section>
+        </div>
+        <div class="grid" style="align-content:start">
+          <section class="card"><div class="hd"><h2>Informations</h2></div><div class="bd"><dl class="kv">
+            <dt>Email</dt><dd>${esc(c.email)}</dd><dt>Téléphone</dt><dd>${esc(c.phone || '—')}</dd><dt>Pays</dt><dd>${c.country ? flag(c.country) + esc(S.world?.names?.[c.country] || c.country) : '—'}</dd>
+            <dt>Société</dt><dd>${esc(c.company || '—')}${c.dossier?.company_name_2 ? `<div class="small muted">2e choix : ${esc(c.dossier.company_name_2)}<br>3e choix : ${esc(c.dossier.company_name_3 || '—')}</div>` : ''}</dd>
+            ${c.dossier?.business_activity ? `<dt>Activité</dt><dd>${esc(c.dossier.business_activity)}</dd>` : ''}
+            <dt>Service</dt><dd>${esc(M.SERVICES[c.service] || '—')}</dd><dt>Responsable</dt><dd>${esc(c.assigned || '—')}</dd>
+            <dt>Renouvellement</dt><dd>${c.renewalAt ? esc(fmtDate(c.renewalAt)) + (c.renewalEstimated ? ' <span class="badge amber">estimé</span>' : '') : '—'}</dd>
+            <dt>Client depuis</dt><dd>${esc(fmtDate(c.createdAt))}</dd><dt>Chiffre d'affaires</dt><dd><b>${money(c.revenue)}</b></dd>
+            <dt>Origine</dt><dd>${esc([c.crm?.source, c.referredBy ? 'Parrainé (code ' + c.referredBy.referral_code + ')' : '', c.sources.map(s => ({account: 'compte site', payment: 'paiement Stripe', lead: 'formulaire', crm: 'ajout manuel'})[s]).join(', ')].filter(Boolean).join(' · '))}</dd>
+          </dl></div></section>
+          <section class="card"><div class="hd"><h2>Tâches</h2></div><div class="bd">${c.tasks.length ? c.tasks.sort((a, b) => !!a.done_at - !!b.done_at || (M.time(a.due_date) || Infinity) - (M.time(b.due_date) || Infinity)).map(taskRow).join('') : '<div class="muted small">Aucune tâche.</div>'}</div></section>
+          <section class="card"><div class="hd"><h2>Documents du client</h2></div><div class="bd">${docs.length ? docs.map(d => docRow(d, c)).join('') : `<div class="muted small">${c.profile ? 'Aucun document envoyé.' : 'Le client n\'a pas encore d\'espace sur le site.'}</div>`}</div></section>
+          ${c.profile ? `<section class="card"><div class="hd"><h2>Documents officiels envoyés</h2></div><div class="bd">${OFFICIAL.map(([k, label]) => { const d = c.official.find(o => o.doc_type === k); return `<div class="doc"><div class="tx"><b>${esc(label)}</b><div class="s">${d ? '✓ ' + esc(d.file_name || '') + ' · ' + esc(fmtDate(M.time(d.created_at))) : 'Pas encore envoyé'}</div></div>${d ? `<button class="btn sm" data-view-doc="${d.id}" data-table="official_documents">Voir</button><button class="btn sm ghost" data-del-official="${d.id}">Retirer</button>` : `<button class="btn sm" data-upload="${k}" data-label="${esc(label)}" data-user="${c.profile.id}" data-email="${esc(c.email)}">Envoyer</button>`}</div>`; }).join('')}</div></section>` : ''}
+          <section class="card"><div class="hd"><h2>Paiements et factures</h2></div><div class="bd">${c.payments.length ? c.payments.slice().reverse().map(p => `<div class="doc"><div class="tx"><b>${money((p.amount_paid || 0) / 100)}</b> · ${esc(M.planLabel(p.plan) || 'Commande')}<div class="s">${esc(fmtDate(M.time(p.recorded_at)))}${p.country ? ' · ' + flag(p.country) : ''}</div></div></div>`).join('') : '<div class="muted small">Aucun paiement.</div>'}<div id="invoices" class="small" style="margin-top:8px"></div></div></section>
+        </div>
+      </div>`;
+  }
+  function docRow(d, c) {
+    const st = d.status || 'received';
+    return `<div class="doc"><div class="tx"><b>${esc(M.DOC_LABELS[d.type] || d.name || 'Document')}</b> ${st === 'verified' ? '<span class="badge green">Validé</span>' : st === 'rejected' ? '<span class="badge red">Refusé</span>' : '<span class="badge amber">À vérifier</span>'}<div class="s">${esc(d.file_name || '')} · ${d.file_size ? Math.round(d.file_size / 1024) + ' Ko · ' : ''}${esc(fmtDate(M.time(d.uploaded_at)))}</div></div>
+      <button class="btn sm" data-view-doc="${d.id}" data-table="documents">Voir</button>${st !== 'verified' ? `<button class="btn sm" data-doc="${d.id}" data-status="verified" data-email="${esc(c.email)}">Valider</button>` : ''}${st !== 'rejected' ? `<button class="btn sm ghost" data-doc="${d.id}" data-status="rejected" data-email="${esc(c.email)}">Refuser</button>` : ''}</div>`;
+  }
+  function taskRow(t) {
+    const due = M.time(t.due_date), late = !t.done_at && due && due < M.startOfDay(Date.now());
+    return `<div class="task ${t.done_at ? 'done' : ''}"><input type="checkbox" data-task-toggle="${t.id}" ${t.done_at ? 'checked' : ''} aria-label="Terminer"><span class="tt">${esc(t.title)}<div class="small ${late ? '' : 'muted'}" style="${late ? 'color:var(--red)' : ''}">${due ? 'Échéance ' + esc(fmtDate(due)) : 'Sans échéance'}${t.assigned_to ? ' · ' + esc(t.assigned_to) : ''}</div></span><button class="linkbtn" data-del-task="${t.id}">supprimer</button></div>`;
+  }
+
+  // ---------- Documents ----------
+  function viewDocuments() {
+    const byUser = new Map(S.clients.filter(c => c.profile).map(c => [c.profile.id, c]));
+    const f = S.docsFilter;
+    const docs = S.raw.documents.filter(d => f === 'all' || (d.status || 'received') === f).sort((a, b) => M.time(b.uploaded_at) - M.time(a.uploaded_at));
+    after.push(() => $$('[data-dfilter]').forEach(b => b.addEventListener('click', () => { S.docsFilter = b.dataset.dfilter; render(); })));
+    const count = s => S.raw.documents.filter(d => s === 'all' || (d.status || 'received') === s).length;
+    return `<div class="ph"><div><h1>Documents</h1><p>Passeports, selfies et justificatifs envoyés par les clients depuis leur espace.</p></div></div>
+      <div class="chips" style="margin-bottom:12px">${[['received', 'À vérifier'], ['verified', 'Validés'], ['rejected', 'Refusés'], ['all', 'Tous']].map(([k, l]) => `<button class="chip" type="button" data-dfilter="${k}" aria-pressed="${f === k}">${l}<span class="n">${count(k)}</span></button>`).join('')}</div>
+      <section class="card"><div class="bd">${docs.length ? docs.map(d => { const c = byUser.get(d.user_id); return c ? `<div class="small" style="margin-top:6px"><a href="#/client/${enc(c.key)}"><b>${esc(c.name || c.email)}</b></a> <span class="muted">${esc(c.company || '')}</span></div>${docRow(d, c)}` : ''; }).join('') : '<div class="empty">Aucun document dans cette vue.</div>'}</div></section>`;
+  }
+
+  // ---------- Renewals ----------
+  function viewRenewals() {
+    const now = Date.now();
+    const list = S.clients.filter(c => c.renewalAt && c.stage !== 'lead' && !c.archived).sort((a, b) => a.renewalAt - b.renewalAt);
+    const buckets = [['En retard', c => c.renewalAt < now], ['Dans les 30 jours', c => c.renewalAt >= now && c.renewalAt < now + 30 * DAY], ['Dans 30 à 90 jours', c => c.renewalAt >= now + 30 * DAY && c.renewalAt < now + 90 * DAY], ['Plus tard', c => c.renewalAt >= now + 90 * DAY]];
+    return `<div class="ph"><div><h1>Renouvellements</h1><p>Date de renouvellement annuel de chaque société. « Estimé » = calculé depuis la date de paiement : renseigne la vraie date d'immatriculation dans la fiche pour l'affiner.</p></div></div>
+      ${buckets.map(([title, f]) => { const items = list.filter(f); return items.length ? `<section class="card" style="margin-bottom:16px"><div class="hd"><h2>${title} <span class="faint">${items.length}</span></h2></div><div class="tablewrap"><table class="t" style="margin-top:8px"><tbody>${items.map(c => `<tr class="click" data-go="#/client/${enc(c.key)}"><td><b>${esc(c.name || c.email)}</b><div class="small muted">${esc(c.company || c.email)}</div></td><td>${esc(fmtDate(c.renewalAt))} ${c.renewalEstimated ? '<span class="badge amber">estimé</span>' : ''}</td><td class="small muted hide-sm">${Math.round((c.renewalAt - now) / DAY)} j</td><td class="num">${c.phone ? waLink(c.phone, 'Relancer') : ''}</td></tr>`).join('')}</tbody></table></div></section>` : ''; }).join('') || '<div class="card empty">Aucune date de renouvellement connue.</div>'}`;
+  }
+
+  // ---------- Affiliates ----------
+  function viewAffiliates() {
+    const raw = S.raw, profiles = new Map(raw.profiles.map(p => [p.id, p]));
+    const joined = raw.affiliates.filter(a => !('joined_at' in a) || a.joined_at);
+    const inactive = raw.affiliates.length - joined.length;
+    const info = new Map(raw.payoutInfo.map(p => [p.user_id, p]));
+    const affById = new Map(raw.affiliates.map(a => [a.id, a]));
+    const who = a => { const p = profiles.get(a?.user_id); return p?.full_name || p?.email || '—'; };
+    const tab = S.affTab;
+    after.push(() => $$('[data-afftab]').forEach(b => b.addEventListener('click', () => { S.affTab = b.dataset.afftab; render(); })));
+    const tot = k => joined.reduce((s, a) => s + (Number(a[k]) || 0), 0);
+    let body = '';
+    if (tab === 'payouts') {
+      const reqs = raw.payoutRequests.slice().sort((a, b) => (a.status === 'pending' ? -1 : 0) - (b.status === 'pending' ? -1 : 0) || M.time(b.created_at) - M.time(a.created_at));
+      body = `<table class="t"><thead><tr><th>Affilié</th><th>Demandé le</th><th class="num">Montant</th><th>Stripe</th><th>Statut</th><th></th></tr></thead><tbody>${reqs.map(r => { const a = affById.get(r.affiliate_id), i = info.get(r.user_id); return `<tr><td><b>${esc(who(a) || profiles.get(r.user_id)?.email)}</b><div class="small muted">${esc(a?.referral_code || '')}</div></td><td>${esc(fmtDate(M.time(r.created_at)))}</td><td class="num"><b>${money(r.amount)}</b></td><td>${i?.stripe_onboarded ? '<span class="badge green">Connecté</span>' : i?.stripe_account_id ? '<span class="badge amber">Incomplet</span>' : '<span class="badge red">Non connecté</span>'}</td><td>${r.status === 'paid' ? '<span class="badge green">Payé ' + esc(fmtDate(M.time(r.processed_at))) + '</span>' : r.status === 'rejected' ? '<span class="badge">Refusé</span>' : '<span class="badge amber">En attente</span>'}</td><td class="num">${r.status === 'pending' ? `<button class="btn sm red" data-pay="${r.id}">Payer via Stripe</button> <button class="btn sm ghost" data-reject-payout="${r.id}">Refuser</button>` : r.stripe_transfer_id ? `<span class="small faint">${esc(r.stripe_transfer_id)}</span>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">Aucune demande de paiement.</td></tr>'}</tbody></table>`;
+    } else if (tab === 'commissions') {
+      const refs = raw.referrals.slice().sort((a, b) => M.time(b.created_at) - M.time(a.created_at));
+      const label = {registered: ['Inscrit', ''], pending: ['Commande payée, à valider', 'amber'], approved: ['Validée', 'green'], paid: ['Payée', 'green'], rejected: ['Refusée', '']};
+      body = `<table class="t"><thead><tr><th>Client parrainé</th><th>Affilié</th><th>Date</th><th class="num">Commission</th><th>Statut</th><th></th></tr></thead><tbody>${refs.map(r => { const [l, cls] = label[r.status] || [r.status, '']; return `<tr><td><b>${esc(r.referred_email || '—')}</b>${r.amount_paid ? `<div class="small muted">Commande ${money(r.amount_paid / 100)}</div>` : ''}</td><td>${esc(who(affById.get(r.affiliate_id)))}</td><td>${esc(fmtDate(M.time(r.created_at)))}</td><td class="num">${money(r.commission)}</td><td><span class="badge ${cls}">${esc(l)}</span></td><td class="num">${['pending', 'registered'].includes(r.status) ? `<button class="btn sm" data-ref="${r.id}" data-status="approved">Valider</button> <button class="btn sm ghost" data-ref="${r.id}" data-status="rejected">Refuser</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">Aucun parrainage.</td></tr>'}</tbody></table>`;
+    } else {
+      body = `<table class="t"><thead><tr><th>Affilié</th><th>Code</th><th class="num">Clics</th><th class="num">Parrainages</th><th class="num">Gagné</th><th class="num">À payer</th><th class="num">Payé</th><th>Stripe</th></tr></thead><tbody>${joined.sort((a, b) => (b.total_earned || 0) - (a.total_earned || 0) || (b.clicks || 0) - (a.clicks || 0)).map(a => { const i = info.get(a.user_id), p = profiles.get(a.user_id); return `<tr ${p ? `class="click" data-go="#/client/${enc(M.norm(p.email))}"` : ''}><td><b>${esc(who(a))}</b><div class="small muted">${esc(p?.email || '')} · depuis ${esc(fmtDate(M.time(a.joined_at || a.created_at)))}</div></td><td><code>${esc(a.referral_code)}</code></td><td class="num">${num(a.clicks || 0)}</td><td class="num">${raw.referrals.filter(r => r.affiliate_id === a.id).length}</td><td class="num">${money(a.total_earned)}</td><td class="num"><b>${money(a.pending_payout)}</b></td><td class="num">${money(a.paid_out)}</td><td>${i?.stripe_onboarded ? '<span class="badge green">OK</span>' : i?.stripe_account_id ? '<span class="badge amber">Incomplet</span>' : '<span class="badge">—</span>'}</td></tr>`; }).join('') || '<tr><td colspan="8" class="empty">Aucun affilié actif pour le moment.</td></tr>'}</tbody></table>`;
+    }
+    return `<div class="ph"><div><h1>Affiliés</h1><p>Seules les personnes qui ont créé leur lien d'affiliation apparaissent ici${inactive ? ` (${inactive} anciens comptes créés automatiquement restent inactifs)` : ''}.</p></div></div>
+      <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="kpi"><span class="l">Affiliés actifs</span><div class="v">${joined.length}</div></div><div class="kpi"><span class="l">Commissions gagnées</span><div class="v">${money(tot('total_earned'))}</div></div><div class="kpi"><span class="l">À payer</span><div class="v">${money(tot('pending_payout'))}</div></div><div class="kpi"><span class="l">Déjà payé</span><div class="v">${money(tot('paid_out'))}</div></div></div>
+      <div class="seg" role="group" style="margin-bottom:12px">${[['payouts', 'Demandes de paiement'], ['commissions', 'Commissions'], ['list', 'Affiliés']].map(([k, l]) => `<button type="button" data-afftab="${k}" aria-pressed="${tab === k}">${l}</button>`).join('')}</div>
+      <section class="card tablewrap">${body}</section>
+      <p class="small muted">Fonctionnement : le lien <code>luminoscorp.com/?ref=CODE</code> est retenu 30 jours. Quand la personne paie, une commission « à valider » apparaît ici. Une fois validée, elle s'ajoute au solde de l'affilié, qui demande son paiement depuis son espace. Le virement part via Stripe Connect quand tu cliques sur « Payer via Stripe ».</p>`;
+  }
+
+  // ---------- Activity ----------
+  function viewActivity() {
+    const list = S.raw.notifications;
+    after.push(() => $('#read-all')?.addEventListener('click', () => act('notifications_read', {}, 'Tout est marqué comme lu')));
+    return `<div class="ph"><div><h1>Activité</h1><p>Inscriptions, documents envoyés, dossiers soumis, parrainages et demandes de paiement.</p></div>${list.some(n => !n.read) ? '<button class="btn" id="read-all" type="button">Tout marquer comme lu</button>' : ''}</div>
+      <section class="card"><ul class="tl" style="padding:4px 16px">${list.map(n => { const c = n.user_id && S.clients.find(x => x.profile?.id === n.user_id); return `<li><div class="ic">${n.read ? '•' : '🔴'}</div><div><div><b>${esc(n.title || n.type || '')}</b> ${esc(n.message || '')}</div><div class="when">${esc(fmtDT(M.time(n.created_at)))}${c ? ` · <a href="#/client/${enc(c.key)}">Ouvrir la fiche</a>` : ''}</div></div></li>`; }).join('') || '<li><div></div><div class="muted">Aucune activité.</div></li>'}</ul></section>`;
+  }
+
+  // ---------- Dialogs ----------
+  function dialog({title, body, ok = 'Enregistrer', danger = false, onOk, wide = false}) {
+    const o = document.createElement('div'); o.className = 'overlay';
+    o.innerHTML = `<form class="dialog ${wide ? 'viewer' : ''}" novalidate><div class="dh"><h2>${esc(title)}</h2><button class="btn ghost sm" type="button" data-close>✕</button></div><div class="db">${body}</div>${onOk ? `<div class="df"><button class="btn" type="button" data-close>Annuler</button><button class="btn ${danger ? 'red' : 'primary'}" type="submit">${esc(ok)}</button></div>` : ''}</form>`;
+    const close = () => { o.remove(); document.removeEventListener('keydown', key); };
+    const key = e => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', key);
+    o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) close(); });
+    o.querySelector('form').addEventListener('submit', async e => {
+      e.preventDefault(); const f = e.target;
+      if (!f.checkValidity()) { f.reportValidity(); return; }
+      const b = f.querySelector('[type=submit]'); b.disabled = true;
+      try { await onOk(f.elements); close(); } catch { b.disabled = false; }
+    });
+    document.body.append(o);
+    setTimeout(() => o.querySelector('input,textarea,select')?.focus(), 30);
+    return {close, el: o};
+  }
+  const confirmBox = (title, text, ok, danger) => new Promise(res => dialog({title, body: `<p style="margin:0">${text}</p>`, ok, danger, onOk: () => res(true)}).el.addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target.classList.contains('overlay')) res(false); }));
+
+  function clientForm(c) {
+    const v = c || {};
+    const team = S.team.map(n => `<option value="${esc(n)}">`).join('');
+    dialog({title: c ? 'Modifier la fiche' : 'Nouveau client', ok: c ? 'Enregistrer' : 'Créer la fiche',
+      body: `<div class="grid g2" style="gap:10px">
+        <label class="field">Email *<input class="input" name="email" type="email" required value="${esc(v.email || '')}" ${c ? 'readonly' : ''}></label>
+        <label class="field">Nom complet<input class="input" name="full_name" value="${esc(v.name || '')}"></label>
+        <label class="field">Téléphone / WhatsApp<input class="input" name="phone" value="${esc(v.phone || '')}"></label>
+        <label class="field">Pays (code ISO, ex. FR)<input class="input" name="country" maxlength="2" value="${esc(v.country || '')}"></label>
+        <label class="field">Société<input class="input" name="company" value="${esc(v.company || '')}"></label>
+        <label class="field">Service<select class="input" name="service">${Object.entries(M.SERVICES).map(([k, l]) => `<option value="${k}" ${v.service === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+        <label class="field">Responsable<input class="input" name="assigned_to" list="team" value="${esc(v.assigned || '')}"><datalist id="team">${team}</datalist></label>
+        <label class="field">Origine (Instagram, bouche-à-oreille…)<input class="input" name="source" value="${esc(v.crm?.source || '')}"></label>
+        <label class="field">Date d'immatriculation<input class="input" type="date" name="incorporation_date" value="${esc(v.crm?.incorporation_date || v.dossier?.incorporation_date || '')}"></label>
+        <label class="field">Date de renouvellement<input class="input" type="date" name="renewal_date" value="${esc(v.crm?.renewal_date || v.dossier?.renewal_date || '')}"></label>
+        ${c ? '' : `<label class="field">Étape<select class="input" name="stage">${M.STAGES.map(s => `<option value="${s.key}">${esc(s.label)}</option>`).join('')}</select></label>`}
+        ${c ? `<label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="archived" ${c.archived ? 'checked' : ''}> Archiver ce contact</label>` : ''}
+      </div>`,
+      onOk: async f => {
+        const fields = {};
+        for (const k of ['full_name', 'phone', 'company', 'service', 'assigned_to', 'source', 'incorporation_date', 'renewal_date']) fields[k] = f[k].value;
+        fields.country = f.country.value.trim().toUpperCase();
+        if (f.stage) fields.stage = f.stage.value;
+        if (f.archived) fields.archived = f.archived.checked;
+        const email = f.email.value.trim().toLowerCase();
+        await act('save_client', {email, fields, created: !c, dossier_id: c?.dossier?.id || null}, c ? 'Fiche enregistrée' : 'Client créé');
+        if (!c) location.hash = '#/client/' + enc(email);
+      }});
+  }
+  function taskForm(c) {
+    dialog({title: 'Nouvelle tâche' + (c ? ' · ' + (c.name || c.email) : ''), ok: 'Ajouter',
+      body: `<label class="field">Tâche *<input class="input" name="title" required maxlength="300" placeholder="Ex. Envoyer les statuts signés"></label>
+        <div class="grid g2" style="gap:10px"><label class="field">Échéance<input class="input" type="date" name="due_date"></label><label class="field">Pour<input class="input" name="assigned_to" list="team2" value="${esc(S.me)}"><datalist id="team2">${S.team.map(n => `<option value="${esc(n)}">`).join('')}</datalist></label></div>
+        ${c ? '' : `<label class="field">Client (email, facultatif)<input class="input" name="email" type="email" list="emails"><datalist id="emails">${S.clients.slice(0, 400).map(x => `<option value="${esc(x.email)}">${esc(x.name)}</option>`).join('')}</datalist></label>`}`,
+      onOk: f => act('add_task', {email: c ? c.email : (f.email.value.trim() || null), title: f.title.value, due_date: f.due_date.value || null, assigned_to: f.assigned_to.value}, 'Tâche ajoutée')});
+  }
+  async function viewDoc(table, id) {
+    const d = dialog({title: 'Document', wide: true, body: '<div class="loading">Chargement…</div>'});
+    try {
+      const file = await getJSON('/api/admin?r=file&t=' + enc(table) + '&id=' + enc(id));
+      const data = String(file.file_data || '');
+      const m = data.match(/^data:([\w/+.-]+);base64,/);
+      if (!m) throw new Error();
+      const blob = await (await fetch(data)).blob();
+      const url = URL.createObjectURL(blob);
+      $('.db', d.el).innerHTML = (m[1].startsWith('image/') ? `<img src="${url}" alt="">` : m[1] === 'application/pdf' ? `<iframe src="${url}" title="Document"></iframe>` : '<p>Aperçu indisponible pour ce format.</p>') + `<a class="btn" href="${url}" download="${esc(file.file_name || 'document')}">Télécharger ${esc(file.file_name || '')}</a>`;
+    } catch { $('.db', d.el).innerHTML = '<div class="empty">Impossible d\'ouvrir ce document.</div>'; }
+  }
+  function upload({type, label, user, email}) {
+    const input = document.createElement('input'); input.type = 'file'; input.accept = 'application/pdf,image/png,image/jpeg,image/webp';
+    input.onchange = () => {
+      const file = input.files[0]; if (!file) return;
+      if (file.size > 3 * 1024 * 1024) { toast('Fichier trop lourd (3 Mo maximum)', true); return; }
+      const reader = new FileReader();
+      reader.onload = () => act('upload_official', {user_id: user, email, doc_type: type, name: label, file_name: file.name, file_size: file.size, file_data: reader.result}, label + ' envoyé au client');
+      reader.readAsDataURL(file);
+    };
+    input.click();
+  }
+
+  // ---------- Search (Ctrl K) ----------
+  function openSearch() {
+    if ($('.cmdk')) return;
+    const o = document.createElement('div'); o.className = 'overlay';
+    o.innerHTML = '<div class="dialog cmdk" role="dialog" aria-label="Recherche"><input placeholder="Rechercher un client, une société, un email, un téléphone…" aria-label="Recherche"><div class="res" role="listbox"></div></div>';
+    document.body.append(o);
+    const input = $('input', o), res = $('.res', o);
+    let items = [], sel = 0;
+    const draw = () => {
+      const q = input.value.trim();
+      items = q ? S.clients.filter(c => M.matches(c, q)).slice(0, 12) : S.clients.slice().sort((a, b) => (b.lastActivity || 0) - (a.lastActivity || 0)).slice(0, 8);
+      sel = Math.min(sel, Math.max(0, items.length - 1));
+      res.innerHTML = items.map((c, i) => `<div class="it" role="option" aria-selected="${i === sel}" data-i="${i}"><div class="avatar">${esc((c.name || c.email).slice(0, 1))}</div><div style="flex:1;min-width:0"><b>${esc(c.name || c.email)}</b><div class="small muted">${esc([c.email, c.company].filter(Boolean).join(' · '))}</div></div>${stageBadge(c.stage)}</div>`).join('') || '<div class="empty">Aucun résultat</div>';
+    };
+    const go = i => { const c = items[i]; if (!c) return; close(); location.hash = '#/client/' + enc(c.key); };
+    const close = () => o.remove();
+    input.addEventListener('input', () => { sel = 0; draw(); });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') { sel = Math.min(items.length - 1, sel + 1); draw(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); draw(); e.preventDefault(); }
+      else if (e.key === 'Enter') go(sel);
+      else if (e.key === 'Escape') close();
+    });
+    res.addEventListener('click', e => { const it = e.target.closest('.it'); if (it) go(Number(it.dataset.i)); });
+    o.addEventListener('click', e => { if (e.target === o) close(); });
+    draw(); input.focus();
+  }
+  $('#search-open').addEventListener('click', openSearch);
+  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !$('#app').hidden) { e.preventDefault(); openSearch(); } });
+  $('#new-client').addEventListener('click', () => clientForm(null));
+
+  // ---------- Delegated actions ----------
+  document.addEventListener('click', async e => {
+    const t = e.target.closest('[data-go],[data-doc],[data-view-doc],[data-ref],[data-pay],[data-reject-payout],[data-task-done],[data-del-task],[data-del-note],[data-upload],[data-del-official],[data-new-task]');
+    if (!t || t.closest('.overlay') && !t.closest('.dialog')) return;
+    const d = t.dataset;
+    if (d.go !== undefined) { if (e.target.closest('a,button,input,select')) return; location.hash = d.go; return; }
+    e.preventDefault();
+    if (d.viewDoc) return viewDoc(d.table, d.viewDoc);
+    if (d.doc) return act('doc_status', {id: d.doc, status: d.status, email: d.email}, d.status === 'verified' ? 'Document validé' : 'Document refusé').catch(() => {});
+    if (d.ref) return act('referral_status', {id: d.ref, status: d.status}, d.status === 'approved' ? 'Commission validée et ajoutée au solde' : 'Commission refusée').catch(() => {});
+    if (d.pay) {
+      const r = S.raw.payoutRequests.find(x => x.id === d.pay);
+      if (!await confirmBox('Payer cette commission ?', `Un virement Stripe de <b>${money(r?.amount)}</b> va partir vers le compte Stripe de l'affilié. Cette action est définitive.`, 'Payer maintenant', true)) return;
+      return act('pay_payout', {id: d.pay}, 'Virement envoyé').catch(() => {});
+    }
+    if (d.rejectPayout) { if (await confirmBox('Refuser la demande ?', 'Le solde reste sur le compte de l\'affilié, qui pourra refaire une demande.', 'Refuser', true)) act('reject_payout', {id: d.rejectPayout}, 'Demande refusée').catch(() => {}); return; }
+    if (d.taskDone) return act('toggle_task', {id: d.taskDone, done: true}, 'Tâche terminée').catch(() => {});
+    if (d.delTask) { if (await confirmBox('Supprimer la tâche ?', 'Elle sera définitivement retirée.', 'Supprimer', true)) act('delete_task', {id: d.delTask}).catch(() => {}); return; }
+    if (d.delNote) { if (await confirmBox('Supprimer la note ?', 'Elle sera définitivement retirée de l\'historique.', 'Supprimer', true)) act('delete_note', {id: d.delNote}).catch(() => {}); return; }
+    if (d.upload) return upload({type: d.upload, label: d.label, user: d.user, email: d.email});
+    if (d.delOfficial) { if (await confirmBox('Retirer ce document ?', 'Le client ne pourra plus le télécharger depuis son espace.', 'Retirer', true)) act('delete_official', {id: d.delOfficial}, 'Document retiré').catch(() => {}); return; }
+    if (d.newTask !== undefined) return taskForm(null);
+  });
+  document.addEventListener('change', e => {
+    const box = e.target.closest('[data-task-toggle]');
+    if (box) act('toggle_task', {id: box.dataset.taskToggle, done: box.checked}).catch(() => {});
+  });
+
+  function toast(text, bad) {
+    const t = document.createElement('div'); t.className = 'toast' + (bad ? ' bad' : ''); t.textContent = text; t.setAttribute('role', 'status');
+    document.body.append(t); setTimeout(() => t.remove(), bad ? 4200 : 2400);
+  }
+})();
