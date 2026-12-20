@@ -71,6 +71,26 @@
       "source": "/zh/services/hong-kong-company-formation",
       "destination": "/zh/pricing",
       "permanent": false
+    },
+    {
+      "source": "/china-mainland",
+      "destination": "/china",
+      "permanent": true
+    },
+    {
+      "source": "/fr/china-mainland",
+      "destination": "/fr/china",
+      "permanent": true
+    },
+    {
+      "source": "/es/china-mainland",
+      "destination": "/es/china",
+      "permanent": true
+    },
+    {
+      "source": "/zh/china-mainland",
+      "destination": "/zh/china",
+      "permanent": true
     }
   ]
 }

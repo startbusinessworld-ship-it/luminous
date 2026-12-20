@@ -149,3 +149,9 @@
     } catch { status.textContent='Checkout could not open. Please try again.'; buttons.forEach(b=>b.disabled=false); }
   });
 })();
+
+// Service links outside the Hong Kong flow open the page in the visitor's language.
+document.querySelectorAll('[data-local-path]').forEach(link => link.addEventListener('click', () => {
+  const lang = (document.documentElement.lang || 'en').slice(0, 2);
+  link.href = (['fr', 'es', 'zh'].includes(lang) ? '/' + lang : '') + link.dataset.localPath;
+}));

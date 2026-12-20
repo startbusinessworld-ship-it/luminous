@@ -64,7 +64,7 @@ for lang in langs:
         target = html.fromstring(disk(link.get('href')).read_bytes())
         assert link.get('hreflang', lang) == target.get('lang') == lang, link.get('href')
         assert host+link.get('href') in sitemap, link.get('href')
-    home = pages[family('/')[lang]]
+    home = pages[family('/hong-kong')[lang]]
     assert home.xpath('//a[@href="#stripe"]') and home.xpath('//*[@id="faq-stripe"]/summary')
     panel, = home.xpath('//article[@id="stripe"]')
     assert panel.xpath('.//img[@alt="Stripe"]')
