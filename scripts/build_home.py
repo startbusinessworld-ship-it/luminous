@@ -185,7 +185,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=2"><script src="/home-hub.js?v=1" defer></script></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=3"><script src="/home-hub.js?v=1" defer></script></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -213,7 +213,7 @@ def build(lg):
     for i, (k, tag, t, d, items, more) in enumerate(c['services']):
         src, _ = IMG[k]
         lis = ''.join(f'<li>{x}</li>' for x in items)
-        cards += (f'<article class="hub-card hub-{k}"><a class="hub-photo" href="{P(lg, LINK[k])}" tabindex="-1" aria-hidden="true"><img src="{src}" alt="" loading="lazy" decoding="async" width="960" height="640"><span>{tag}</span></a>'
+        cards += (f'<article class="hub-card hub-{k}"><a class="hub-photo" href="{P(lg, LINK[k])}" tabindex="-1" aria-hidden="true"><img src="{src}" alt="" loading="lazy" decoding="async" width="960" height="640"><span>{tag}</span>' + ('<i class="hub-bubble"><img src="/photos/china/visa-stamp-bubble.webp" alt="" loading="lazy" decoding="async" width="400" height="400"></i>' if k == 'visa' else '') + '</a>'
                   f'<div class="hub-body"><span class="number">0{i+1}</span><h3><a href="{P(lg, LINK[k])}">{t}</a></h3><p>{d}</p><ul>{lis}</ul>'
                   f'<a class="button hub-more" href="{P(lg, LINK[k])}">{more} <span>↗</span></a></div></article>')
     services = (f'<section class="section hub-services" id="services"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{c["s_eyebrow"]}</p><h2>{c["s_h2"]}</h2></div><p>{c["s_p"]}</p></div>'
@@ -245,7 +245,7 @@ def build(lg):
     chooser = (f'<dialog class="service-chooser" id="choose" aria-labelledby="chooser-title"><form method="dialog"><button class="chooser-close" aria-label="{c["close"]}">×</button></form>'
                f'<p class="eyebrow"><span class="status-dot"></span> LUMINOS</p><h2 id="chooser-title">{c["ch_title"]}</h2><div class="chooser-list">{opts_html}</div></dialog>')
     tail = tail.replace('</body>', chooser + '</body>', 1)
-    page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, services, process, office, people, reviews, faq, contact]) + '\n</main>' + tail
+    page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, services, office, people, process, reviews, faq, contact]) + '\n</main>' + tail
     (R / OUT[lg]).write_text(page)
     print(OUT[lg], len(page))
 
