@@ -226,3 +226,13 @@ names = sorted(S)
 for n in names: open(os.path.join(OUT, n + ".html"), "w").write(S[n])
 json.dump({"pages": names, "videos": V, "lot2": sorted(L2)}, open(os.path.join(ROOT, "manifest.json"), "w"), ensure_ascii=False, indent=1)
 print(len(names), "pages,", len(V), "videos")
+
+# ================= YouTube promo story (Dec 21) =================
+S["YT1_promo"] = slide(f'''<div class="eyebrow">New video · 7:36</div>
+<h1 class="s">How to open a Hong Kong company <span class="hl">in 2027</span> {HK}</h1>
+<div id="card" class="thumb" style="height:513px;background-image:url(file://{MEDIA}/yt1-thumb.jpg)"></div>
+<p class="lead" style="margin-top:44px">The complete guide: offshore rules, documents, timeline.</p>
+<div class="next" style="margin-top:40px;font-size:40px;color:#fff;font-weight:600">Tap the link below to watch 👇</div>''', "New on YouTube")
+names = sorted(S)
+for n in names: open(os.path.join(OUT, n + ".html"), "w").write(S[n])
+json.dump({"pages": names, "videos": V, "lot2": sorted(L2)}, open(os.path.join(ROOT, "manifest.json"), "w"), ensure_ascii=False, indent=1)
