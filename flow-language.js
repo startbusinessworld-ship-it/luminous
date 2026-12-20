@@ -112,6 +112,12 @@ Help preparing your business account application. The bank reviews and approves 
 From application to registration|De la demande à l’immatriculation|De la solicitud al registro|从申请到注册
 Prepare your ID, proof of address and a short description of your business. We review your file, prepare the forms and submit them. Once your company is registered, you receive its Certificate of Incorporation and Articles of Association.|Préparez votre pièce d’identité, un justificatif de domicile et une description de votre activité. Nous vérifions votre dossier, préparons et déposons les formulaires. Une fois la société immatriculée, vous recevez son certificat de constitution et ses statuts.|Prepare su identificación, justificante de domicilio y una descripción de su actividad. Revisamos su expediente, preparamos y presentamos los formularios. Tras el registro recibe el certificado de constitución y los estatutos.|请准备身份证明、地址证明及业务简介。我们审核资料、准备并递交表格。注册完成后，您将收到公司注册证书及组织章程。`.split('\n').map(row=>{const cells=row.split('|');return [cells[0],cells]}));
   for (const row of window.luminosHomeTranslations || []) dictionary.set(row[0], row);
+  // Links no longer show arrows (↗ → ↓ ←): also match the text without its arrow.
+  const noArrow = text => text.replace(/^[←↗→↓]\s*/, '').replace(/\s*[←↗→↓]$/, '');
+  for (const [key, row] of [...dictionary]) {
+    const bare = noArrow(key);
+    if (bare !== key && !dictionary.has(bare)) dictionary.set(bare, row.map(noArrow));
+  }
   let lang;
   try {lang=localStorage.getItem('lum_lang')} catch {}
   if(!languages.includes(lang)) lang=languages.includes(navigator.language.slice(0,2))?navigator.language.slice(0,2):'en';

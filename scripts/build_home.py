@@ -2,6 +2,7 @@
 Reads hong-kong.html and {lang}/hong-kong.html (the former homepages) and reuses their head,
 header, team, reviews, contact and footer blocks, with new hub sections in between."""
 import re, json, html as H
+import link_arrows
 from pathlib import Path
 R = Path(__file__).resolve().parents[1]; HOST = 'https://www.luminoscorp.com'
 SRC = {'en': 'hong-kong.html', 'fr': 'fr/hong-kong.html', 'es': 'es/hong-kong.html', 'zh': 'zh/hong-kong.html'}
@@ -187,7 +188,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=5"><script src="/home-hub.js?v=1" defer></script></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=6"><script src="/home-hub.js?v=1" defer></script></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -247,7 +248,7 @@ def build(lg):
                f'<p class="eyebrow"><span class="status-dot"></span> LUMINOS</p><h2 id="chooser-title">{c["ch_title"]}</h2><div class="chooser-list">{opts_html}</div></dialog>')
     tail = tail.replace('</body>', chooser + '</body>', 1)
     page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, services, office, people, process, reviews, faq, contact, resources]) + '\n</main>' + tail
-    (R / OUT[lg]).write_text(page)
+    (R / OUT[lg]).write_text(link_arrows.clean(page))
     print(OUT[lg], len(page))
 
 for lg in C: build(lg)

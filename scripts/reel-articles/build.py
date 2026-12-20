@@ -129,7 +129,7 @@ def build(a):
             body.append(figure(p2, alt2))
     faq = "".join(f"<h3>{e(q)}</h3><p>{e(ans)}</p>" for q, ans in a["faq"])
     body.append(f'<section class="guide-topic" id="faq"><h2>Frequently asked questions</h2>{faq}</section>')
-    body.append('<div class="luminos-action" data-position="closing"><a href="/start?service=formation">Set up my Hong Kong company →</a></div>')
+    body.append('<div class="luminos-action" data-position="closing"><a href="/start?service=formation">Set up my Hong Kong company</a></div>')
     live = {x["slug"] for x in ARTS if x["id"] in YT}
     rel = "".join(f'<li><a href="/articles/{r}">{e(title_of(r))}</a></li>' for r in a["related"]
                   if r in live or (r not in {x["slug"] for x in ARTS} and (ROOT / "articles" / f"{r}.html").exists()))
@@ -156,7 +156,7 @@ def build(a):
            + f'<span>{e(a["cat"])}</span></nav><p class="reel-kicker">LUMINOS · VIDEO GUIDE</p><h1>{e(title)}</h1><p class="reel-lead">{e(lead)}</p>'
            + '<aside class="formation-invite" data-position="intro" aria-labelledby="formation-invite-title"><strong class="formation-invite__title" id="formation-invite-title">Ready to set up your Hong Kong company?</strong>'
            + '<span class="formation-invite__copy">Start your company with Luminos. We prepare the registration and help you present the business when you apply for its account.</span>'
-           + '<a class="formation-invite__button" href="/start?service=formation">Set up my company<span class="formation-invite__arrow" aria-hidden="true">→</span></a></aside>'
+           + '<a class="formation-invite__button" href="/start?service=formation">Set up my company</a></aside>'
            + '<details class="reading-contents guide-contents"><summary>In this guide</summary><ol>' + "".join(f'<li><a href="#{i}">{e(t)}</a></li>' for i, t in toc) + '</ol></details>'
            + f'<p class="reel-byline">By Luminos · <time datetime="{date}">{d} {MONTHS[11]} 2026</time> · {round(secs)}-second video</p><a class="reel-text-link" href="#practical-guide">Read the practical guide ↓</a></div>\n'
            + player + '</section>\n<article class="reel-article" id="practical-guide">' + "".join(body) + '</article></main>' + FOOTER + '\n</body></html>\n')
