@@ -46,3 +46,7 @@ PAIR PLAN (09:00 M / 10:00 R): Jan9 e1+e2 | Jan12 e3+e5 | Jan13 f1+e4 | Jan16 f3
 Jan15-20 reels 11:30 (all nets): J15 476438050 5 mistakes | J16 476438062 wait you have a company | J17 476438076 you're 20 | J18 476438093 without vs with | J19 476438103 answer yes to 3 | J20 476438117 China to Africa
 Jan15-20 reels 19:30 (all nets): J15 475866438 bank account (3376650) | J16 475866461 China invoice | J17 475867087 dropshipping (3376650) | J18 475867119 China scope | J19 475867146 two certificates | J20 475867785 business changed
 MOVES DONE Jan8-20 extras: e1 476511408 Jan9 09 | e3 476511421 Jan12 09 | e5 476511428 Jan12 10 | f1 476511433 Jan13 09 | f3 476511443 Jan16 09 | f4 476511450 Jan20 09 | f5 476511458 Jan20 10
+COVERS DONE Jan8-10 (m+r). NEXT Jan11-20 covers in Metricool (images already pushed: c0111m..c0120r).
+COVERS DONE Jan11-13. NEXT Jan14-20.
+COVERS DONE Jan14-16. NEXT Jan17-20.
+ALL COVERS DONE Dec20-Jan20 + alternation fixed through Jan20. NEXT: preview mockup + reply.
