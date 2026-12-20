@@ -319,11 +319,12 @@
 "logo": true,
 "frh": 1350,
 "fade": [
-44,
-60,
-70
+52,
+66,
+74
 ],
 "fmt": "post",
-"lead": "Prepared by our team, for every company we form."
+"lead": "Prepared by our team, for every company we form.",
+"pos": "center 58%"
 }
 ]
