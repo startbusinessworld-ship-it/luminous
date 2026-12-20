@@ -154,3 +154,27 @@ export const YT6Thumb: React.FC = () => (
     <div style={{ position: "absolute", right: 90, top: 470, padding: "14px 44px", border: `12px solid ${B.red}`, borderRadius: 28, color: B.red, fontSize: 170, fontWeight: 800, letterSpacing: "0.04em", transform: "rotate(-10deg)", background: "rgba(12,20,37,0.6)", boxShadow: "0 0 80px rgba(211,9,50,0.6)" }}>STOP</div>
   </AbsoluteFill>
 );
+
+export const YT7Thumb: React.FC = () => (
+  <AbsoluteFill style={{ background: B.night, overflow: "hidden", fontFamily: F }}>
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse 60% 80% at 0% 0%, rgba(211,9,50,0.35) 0%, rgba(211,9,50,0) 60%), linear-gradient(180deg, #0C1425 0%, #111B30 100%)" }} />
+    <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)", backgroundSize: "96px 96px" }} />
+    <div style={{ position: "absolute", left: -200, top: 930, width: 1600, height: 4, transform: "rotate(-10deg)", background: `linear-gradient(90deg, transparent, ${B.beam} 45%, ${B.blush} 65%, transparent)`, boxShadow: "0 0 18px #ef386c" }} />
+    <div style={{ position: "absolute", left: 90, top: 70 }}><LogoLockup h={86} /></div>
+    <div style={{ position: "absolute", left: 90, top: 230, fontSize: 330, fontWeight: 650, letterSpacing: "-0.06em", lineHeight: 1, ...hl, paddingRight: 30 }}>10</div>
+    <div style={{ position: "absolute", left: 520, top: 255, fontSize: 130, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 1, color: B.white }}>mistakes</div>
+    <div style={{ position: "absolute", left: 520, top: 395, fontSize: 84, fontWeight: 600, letterSpacing: "-0.04em", lineHeight: 1, color: "#C9D2E3" }}>in your first year</div>
+    <div style={{ position: "absolute", left: 90, top: 610, display: "flex", alignItems: "center", gap: 30 }}>
+      <HKFlag h={110} />
+      <div style={{ fontSize: 110, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 1, color: B.white }}>Hong Kong company</div>
+    </div>
+    <div style={{ position: "absolute", left: 90, top: 790, display: "flex", gap: 22 }}>
+      {["Annual return", "Audit", "Bank"].map((c) => (
+        <div key={c} style={{ display: "flex", alignItems: "center", gap: 14, padding: "18px 30px", borderRadius: 999, background: B.white, color: B.ink, fontSize: 44, fontWeight: 650 }}>{c}</div>
+      ))}
+    </div>
+    <div style={{ position: "absolute", right: 110, top: 160, width: 300, height: 300, borderRadius: 150, background: B.red, display: "grid", placeItems: "center", boxShadow: "0 0 90px rgba(211,9,50,0.7)", transform: "rotate(-8deg)" }}>
+      <svg width={170} height={170} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round"><path d="M12 6 V13" /><circle cx={12} cy={17.5} r={0.6} fill="#fff" /></svg>
+    </div>
+  </AbsoluteFill>
+);
