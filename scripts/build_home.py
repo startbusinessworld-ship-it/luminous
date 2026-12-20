@@ -185,7 +185,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=1"><script src="/home-hub.js?v=1" defer></script></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=2"><script src="/home-hub.js?v=1" defer></script></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -198,13 +198,13 @@ def build(lg):
                 + f'<a href="{P(lg,"/our-team")}">{n[4]}</a><a href="{P(lg,"/blog")}">{n[5]}</a>')
     header = re.sub(r'(<nav id="navigation"[^>]*>)[\s\S]*?(</nav>)', lambda m: m.group(1) + navlinks + m.group(2), header, count=1)
     header = re.sub(r'<a href="[^"]*" class="button small account-cta">[^<]*</a>',
-                    f'<a href="{P(lg,"/hong-kong")}" class="button small account-cta">{c["cta"]}</a>', header, count=1)
+                    f'<a href="{P(lg,"/hong-kong")}" class="button small account-cta" data-open-chooser>{c["cta"]}</a>', header, count=1)
     # hero
     hero = (f'<section class="hero hub-hero" id="hero"><div class="hero-copy"><p class="eyebrow"><span class="status-dot"></span> {c["eyebrow"]}</p>'
             f'<h1>{c["h1a"]}<br><span>{c["h1b"]}</span></h1>'
             f'<div class="hero-video-wrap"><div class="hero-art hero-video"><video controls preload="none" playsinline poster="/media/youtube/luminos-your-base-in-asia.webp" aria-label="{e(VIDEO_LABEL[lg])}"><source src="/media/youtube/luminos-your-base-in-asia.mp4" type="video/mp4"></video></div></div>'
             f'<p class="lead">{c["lead"]}</p>'
-            f'<div class="actions"><a class="button" href="{P(lg,"/hong-kong")}">{c["cta"]} <span>↗</span></a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
+            f'<div class="actions"><a class="button" href="{P(lg,"/hong-kong")}" data-open-chooser>{c["cta"]} <span>↗</span></a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
             f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div>'
             f'<div class="hero-art"><img src="/photos/coffret-retouche.jpeg" alt="{e(c["alt"])}" width="946" height="1663" fetchpriority="high">'
             f'<div class="city-label"><span>🇭🇰</span> HONG KONG <span class="city-line"></span> <span>🇨🇳</span> CHINA</div>'
@@ -237,9 +237,9 @@ def build(lg):
     tail = re.sub(r'<a href="#hong-kong">[^<]*</a><a href="/(?:[a-z]{2}/)?china-mainland">[^<]*</a>',
                   f'<a href="{P(lg,"/hong-kong")}">{f[0]}</a><a href="{P(lg,"/china")}">{f[1]}</a><a href="{P(lg,"/china-visa")}">{f[2]}</a>', tail, count=1)
     tail = re.sub(r'(<div class="wrap footer-bottom"><span>[^<]*</span><span>)[^<]*(</span>)', lambda m: m.group(1) + c['bottom'] + m.group(2), tail, count=1)
-    tail = re.sub(r'<a class="floating-start" href="[^"]*"', '<a class="floating-start" href="' + P(lg, '/hong-kong') + '"', tail, count=1)
+    tail = re.sub(r'<a class="floating-start" href="[^"]*"', '<a class="floating-start" href="' + P(lg, '/hong-kong') + '" data-open-chooser', tail, count=1)
     chooser_links = [P(lg, '/hong-kong'), P(lg, '/china'), P(lg, '/china-visa')]
-    flags = ['🇭🇰', '🇨🇳', '🛂']
+    flags = ['🇭🇰', '🇨🇳', '🇨🇳']
     opts_html = ''.join(f'<a class="chooser-option" href="{u}"><span class="chooser-flag" aria-hidden="true">{fl}</span><span><strong>{t}</strong><small>{sub}</small></span><span aria-hidden="true">↗</span></a>'
                         for u, fl, t, sub in zip(chooser_links, flags, c['ch'], c['ch_sub']))
     chooser = (f'<dialog class="service-chooser" id="choose" aria-labelledby="chooser-title"><form method="dialog"><button class="chooser-close" aria-label="{c["close"]}">×</button></form>'
