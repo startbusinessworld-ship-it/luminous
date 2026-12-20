@@ -37,3 +37,4 @@ PLAN moves: 462102205 -> Jan1 09:00 ; 454850773 -> Jan1 10:00 ; 427075083 -> Jan
 Jan reels 11:30 (IG+YT id / TT twin): J1 476436089/476436093 payment link | J2 476436102/476436110 suppliers | J3 476436574/476436586 UK pounds | J4 476436605 (all nets) Asia | J5 476436615/476436632 company kit | J6 476436642/476436653 business account | J7 476436665/476437329 fly to HK
 Jan reels 19:30 (all nets, video/3376650 = mix): J1 476439429 HK or China | J2 476439437 US LLC/Dubai | J3 476439443 importing China | J4 476439457 step by step | J5 476439465 5 myths | J6 476439477 freelancer | J7 475865049 Amazon/Shopify
 MOVES DONE: carousel Jan1 09:00 (476507837), registry Jan1 10:00 (476507851), AI image Jan5 09:00 (476507863), Ailoun Jan5 10:00 (476507878). Jan1-7 now alternates.
+COVERS DONE Jan1-7 (m+r, Metricool videoThumbnailUrl). NEXT: Jan 8-14, then Jan 15-20.
