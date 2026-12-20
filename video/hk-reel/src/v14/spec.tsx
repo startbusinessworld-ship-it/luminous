@@ -83,6 +83,10 @@ export const FLAGS8: Record<string, React.ReactNode> = {
   sn: <><rect width={20} height={40} fill="#00853F" /><rect x={20} width={20} height={40} fill="#FDEF42" /><rect x={40} width={20} height={40} fill="#E31B23" /><polygon points={star(30, 20, 7)} fill="#00853F" /></>,
   ci: <><rect width={20} height={40} fill="#F77F00" /><rect x={20} width={20} height={40} fill="#fff" /><rect x={40} width={20} height={40} fill="#009E60" /></>,
   ma: <><rect width={60} height={40} fill="#C1272D" /><polygon points={star(30, 21, 11)} fill="none" stroke="#006233" strokeWidth={2} /></>,
+  mx: <><rect width={20} height={40} fill="#006847" /><rect x={20} width={20} height={40} fill="#fff" /><rect x={40} width={20} height={40} fill="#CE1126" /><circle cx={30} cy={20} r={5} fill="#8C5A2B" /></>,
+  co: <><rect width={60} height={20} fill="#FCD116" /><rect y={20} width={60} height={10} fill="#003893" /><rect y={30} width={60} height={10} fill="#CE1126" /></>,
+  br: <><rect width={60} height={40} fill="#009C3B" /><polygon points="30,5 55,20 30,35 5,20" fill="#FFDF00" /><circle cx={30} cy={20} r={8} fill="#002776" /></>,
+  cl: <><rect width={60} height={20} fill="#fff" /><rect y={20} width={60} height={20} fill="#D52B1E" /><rect width={20} height={20} fill="#0039A6" /><polygon points={star(10, 10, 6)} fill="#fff" /></>,
 };
 
 /* ---------- spec types ---------- */

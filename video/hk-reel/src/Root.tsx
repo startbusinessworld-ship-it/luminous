@@ -27,7 +27,8 @@ import { X4 } from "./v13/x4";
 import { X5 } from "./v13/x5";
 import { REELS14 } from "./v14/reels";
 import { buildReel as buildReel14 } from "./v14/spec";
-const BUILT14 = REELS14.map((s) => ({ id: s.id, ...buildReel14(s) }));
+import { REELS16 } from "./v16/reels16";
+const BUILT14 = REELS14.concat(REELS16).map((s) => ({ id: s.id, ...buildReel14(s) }));
 const MIX = [X1, X2, X3, X4, X5];
 const BUILT6 = REELS6.map((s) => ({ id: s.id, ...buildReel(s) }));
 
