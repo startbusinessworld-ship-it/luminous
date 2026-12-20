@@ -36,3 +36,12 @@
 .hub-photo .hub-bubble img{width:100%;height:100%;object-fit:cover;transform:none!important}
 .hub-badge{position:absolute;top:14px;right:14px;display:inline-flex;align-items:center;gap:7px;background:#d91e43;color:#fff;font-size:11px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;padding:7px 12px;border-radius:999px;box-shadow:0 10px 24px -10px #0c1425aa}
 .hub-badge:before{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+/* Home hero on desktop: text on the left, the Luminos video large on the right (no tall photo). */
+@media(min-width:951px){
+.hub-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);row-gap:0;align-content:center;min-height:620px}
+.hub-hero .hero-copy{display:contents}
+.hub-hero .hero-copy>*{grid-column:1}
+.hub-hero .hero-video-wrap{grid-column:2;grid-row:1 / span 6;align-self:center;max-width:none;margin:0}
+.hub-hero .hero-video-wrap .hero-video{box-shadow:0 40px 80px -30px #000c,0 0 0 1px #ffffff14}
+.hub-hero>.hero-art{display:none}
+}
