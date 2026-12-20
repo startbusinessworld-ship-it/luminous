@@ -32,3 +32,5 @@
 @media(max-width:980px){.hub-grid{grid-template-columns:1fr 1fr}.hub-process .steps{grid-template-columns:1fr}}
 @media(max-width:680px){.hub-grid{grid-template-columns:1fr}.hub-body{padding:22px}}
 .service-chooser form{background:none;border:0;padding:0;margin:0;box-shadow:none;min-height:0;width:auto;display:block}
+.hub-bubble{position:absolute;right:14px;bottom:14px;width:42%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 14px 30px -10px #0c1425aa;background:#fff}
+.hub-photo .hub-bubble img{width:100%;height:100%;object-fit:cover;transform:none!important}
