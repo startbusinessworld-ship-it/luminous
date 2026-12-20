@@ -549,9 +549,14 @@
         if (f.pwd.value !== f.pwd2.value) { toast('Les deux mots de passe ne sont pas identiques', true); return; }
         await act('set_staff_password', {password: f.pwd.value}, 'Accès employé enregistré').catch(() => {});
       });
+      $('#admin-form').addEventListener('submit', async e => {
+        e.preventDefault(); const f = e.target;
+        if (f.pwd.value !== f.pwd2.value) { toast('Les deux mots de passe ne sont pas identiques', true); return; }
+        try { await act('set_admin_password', {current: f.current.value, password: f.pwd.value}, 'Mot de passe admin modifié'); } catch {}
+      });
       $('#staff-off')?.addEventListener('click', async () => { if (await confirmBox('Couper l\'accès employé ?', 'Les employés connectés seront déconnectés et ne pourront plus se connecter.', 'Couper l\'accès', true)) act('set_staff_password', {password: null}, 'Accès employé coupé').catch(() => {}); });
     });
-    const can = [['Voir les clients, dossiers, documents et statistiques', 1, 1], ['Ajouter des notes et des tâches, changer les étapes', 1, 1], ['Valider ou refuser les documents', 1, 1], ['Exporter les contacts (CSV)', 1, 0], ['Valider les commissions et payer les affiliés', 1, 0], ['Gérer l\'accès employé', 1, 0]];
+    const can = [['Voir les clients, dossiers, documents et statistiques', 1, 1], ['Ajouter des notes et des tâches, changer les étapes', 1, 1], ['Valider ou refuser les documents', 1, 1], ['Exporter les contacts (CSV)', 1, 0], ['Valider les commissions et payer les affiliés', 1, 0], ['Gérer l\'accès employé', 1, 0], ['Changer le mot de passe admin', 1, 0]];
     return `<div class="ph"><div><h1>Équipe et accès</h1><p>Deux accès au dashboard : le tien (admin) et un accès employé.</p></div></div>
       <div class="grid g2">
         <section class="card"><div class="hd"><h2>Ce que chaque accès peut faire</h2></div><div class="bd"><table class="t"><thead><tr><th></th><th>Admin</th><th>Employé</th></tr></thead><tbody>
@@ -561,6 +566,10 @@
           <p class="small muted" style="margin-top:0">${st.enabled ? 'Modifié le ' + esc(fmtDate(M.time(st.updatedAt))) + '. Le changer déconnecte tous les employés.' : 'Choisis un mot de passe et donne-le à tes employés. Ils se connectent sur la même page que toi.'}</p>
           <form id="staff-form" class="grid" style="gap:8px"><label class="field">Nouveau mot de passe (10 caractères minimum)<input class="input" name="pwd" type="password" minlength="10" maxlength="200" required autocomplete="new-password"></label><label class="field">Confirmer<input class="input" name="pwd2" type="password" minlength="10" maxlength="200" required autocomplete="new-password"></label>
           <div class="row" style="justify-content:space-between">${st.enabled ? '<button class="btn ghost" type="button" id="staff-off">Couper l\'accès employé</button>' : '<span></span>'}<button class="btn primary">Enregistrer</button></div></form></div></section>
+        <section class="card"><div class="hd"><h2>Mon mot de passe admin</h2></div><div class="bd">
+          <p class="small muted" style="margin-top:0">${st.adminChangedAt ? 'Modifié le ' + esc(fmtDate(M.time(st.adminChangedAt))) + '.' : 'Toujours le mot de passe d\'origine.'} Seul l'admin peut le changer. Les autres sessions admin ouvertes seront déconnectées.</p>
+          <form id="admin-form" class="grid" style="gap:8px"><label class="field">Mot de passe actuel<input class="input" name="current" type="password" required autocomplete="current-password"></label><label class="field">Nouveau mot de passe (10 caractères minimum)<input class="input" name="pwd" type="password" minlength="10" maxlength="200" required autocomplete="new-password"></label><label class="field">Confirmer<input class="input" name="pwd2" type="password" minlength="10" maxlength="200" required autocomplete="new-password"></label>
+          <div class="row" style="justify-content:flex-end"><button class="btn primary">Changer mon mot de passe</button></div></form></div></section>
       </div>`;
   }
 
