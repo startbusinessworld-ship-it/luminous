@@ -1,0 +1,15 @@
+r01-remote 27.605000
+r02-china-europe 25.707000
+r03-currencies 26.005000
+r04-offshore 33.109000
+r05-ecommerce 27.200000
+r06-payment-links 26.005000
+r07-suppliers-cards 24.917000
+r08-uk-pounds 25.301000
+r09-four-steps 27.904000
+r10-company-kit 26.816000
+r11-business-account 25.600000
+r12-travel 24.811000
+r13-documents 22.400000
+r14-every-year 25.216000
+r15-mainland-china 25.003000
