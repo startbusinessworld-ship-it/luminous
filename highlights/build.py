@@ -208,6 +208,25 @@ H["faq"] = [
  cta("FAQ", 4, n, "Another question? <span class=\"hl\">Ask us.</span>"),
 ]
 
+n = 6
+H["hongkong"] = [
+ story(f"""<div class="spacer"></div><div class="eyebrow">Why Hong Kong {HK}</div>
+<h1 class="m">Asia's business hub, <span class="hl">open to the world.</span></h1>""", "Hong Kong", 0, n, photo="hong-kong.jpg", pos="center"),
+ story(f"""<div class="eyebrow">Simple tax</div><div class="spacer"></div>
+<h1 class="s">Tax only on profits <span class="hl">made in Hong Kong.</span></h1>
+{rows([("Profits tax 8.25%, then 16.5%","8.25% on the first HKD 2 million of profits, 16.5% above."),("Offshore profits can be exempt","If the offshore conditions are met and accepted."),("No VAT, no tax on dividends","Filings are still required every year.")])}<div class="spacer"></div>""", "Hong Kong", 1, n),
+ story(f"""<div class="eyebrow">Money moves freely</div><div class="spacer"></div>
+<h1 class="s">No currency controls. <span class="hl">Many currencies.</span></h1>
+{rows([("Free flow of capital","Send and receive money internationally."),("HKD pegged to the US dollar","A stable currency for your business."),("Multi-currency business accounts","USD, EUR, GBP, CNY and more, depending on the provider.")])}<div class="spacer"></div>""", "Hong Kong", 2, n),
+ story(f"""<div class="eyebrow">Next to China {CN}</div><div class="spacer"></div>
+<h1 class="s">Your door to <span class="hl">mainland China.</span></h1>
+<p class="lead">Shenzhen is right across the border. Many importers and sourcing agents use a Hong Kong company to pay Chinese suppliers in USD or CNY.</p><div class="spacer"></div>""", "Hong Kong", 3, n),
+ story(f"""<div class="eyebrow">Built for international business</div><div class="spacer"></div>
+<h1 class="s">English, common law, <span class="hl">a global reputation.</span></h1>
+{rows([("English is an official language","Your company documents are in English."),("Common law system","A legal framework clients and banks know."),("100% foreign ownership","No local partner or local director needed.")])}<div class="spacer"></div>""", "Hong Kong", 4, n),
+ cta("Hong Kong", 5, n, "Your Hong Kong company, <span class=\"hl\">set up remotely.</span>"),
+]
+
 ORDER = ["start", "kit", "banking", "china", "office", "reviews", "faq"]
 names = []
 for k in ORDER:
@@ -234,5 +253,7 @@ RC = {
 }
 for k,(p,pos,e,t) in RC.items():
     open(os.path.join(OUT, f"reelcover_{k}.html"), "w").write(reelcover(p,pos,e,t)); names.append(f"reelcover_{k}")
+for i, h in enumerate(H["hongkong"]):
+    nm = f"hongkong_{i+1:02d}"; open(os.path.join(OUT, nm + ".html"), "w").write(h); names.append(nm)
 json.dump(names, open(os.path.join(ROOT, "manifest.json"), "w"))
 print(len(names))
