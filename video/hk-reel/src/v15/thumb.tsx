@@ -5,7 +5,14 @@ import { B, Check, F, Flag, HKFlag, hl, LogoLockup } from "../v14/brand";
 import { AEFlag } from "./chapters2";
 import { SGFlag, UKFlag } from "./chapters4";
 
-export const YT1Thumb: React.FC = () => (
+const TH1: Record<string, { badge: string; l1: string; l2: string; l3: string; y: string; chips: string[] }> = {
+  en: { badge: "COMPLETE GUIDE", l1: "Open your", l2: "Hong Kong", l3: "company", y: "2027", chips: ["Offshore", "Documents", "Timeline"] },
+  fr: { badge: "GUIDE COMPLET", l1: "Créez votre", l2: "société à", l3: "Hong Kong", y: "2027", chips: ["Offshore", "Documents", "Délais"] },
+  es: { badge: "GUÍA COMPLETA", l1: "Abra su", l2: "empresa en", l3: "Hong Kong", y: "2027", chips: ["Offshore", "Documentos", "Plazos"] },
+  zh: { badge: "完整指南", l1: "注册您的", l2: "香港公司", l3: "指南", y: "2027", chips: ["离岸", "文件", "时间"] },
+};
+const Thumb1: React.FC<{ l: string }> = ({ l }) => { const c = TH1[l]; return (
+
   <AbsoluteFill style={{ background: B.night, overflow: "hidden", fontFamily: F }}>
     <AbsoluteFill style={{ background: "radial-gradient(ellipse 60% 80% at 0% 0%, rgba(211,9,50,0.35) 0%, rgba(211,9,50,0) 60%), linear-gradient(180deg, #0C1425 0%, #111B30 100%)" }} />
     <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)", backgroundSize: "96px 96px" }} />
@@ -20,15 +27,15 @@ export const YT1Thumb: React.FC = () => (
     <div style={{ position: "absolute", left: 96, top: 230, width: 1180 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 22, marginBottom: 18 }}>
         <HKFlag h={64} />
-        <div style={{ fontSize: 44, fontWeight: 700, letterSpacing: "0.14em", color: "#C9D2E3" }}>COMPLETE GUIDE</div>
+        <div style={{ fontSize: 44, fontWeight: 700, letterSpacing: "0.14em", color: "#C9D2E3" }}>{c.badge}</div>
       </div>
-      <div style={{ fontSize: 150, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 0.98, color: B.white }}>Open your</div>
-      <div style={{ fontSize: 150, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 0.98, color: B.white }}>Hong Kong</div>
+      <div style={{ fontSize: 150, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 0.98, color: B.white }}>{c.l1}</div>
+      <div style={{ fontSize: 150, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 0.98, color: B.white }}>{c.l2}</div>
       <div style={{ fontSize: 150, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 1.05, color: B.white }}>
-        company <span style={{ ...hl, paddingRight: 8 }}>2027</span>
+        {l === "zh" ? <><span style={{ ...hl, paddingRight: 8 }}>{c.y}</span> {c.l3}</> : <>{c.l3} <span style={{ ...hl, paddingRight: 8 }}>{c.y}</span></>}
       </div>
       <div style={{ display: "flex", gap: 18, marginTop: 40 }}>
-        {["Offshore", "Documents", "Timeline"].map((s) => (
+        {c.chips.map((s) => (
           <div key={s} style={{ display: "flex", alignItems: "center", gap: 10, background: "#FFFFFF", borderRadius: 14, padding: "14px 26px 14px 18px", fontSize: 44, fontWeight: 650, color: "#0A0A0A", letterSpacing: "-0.02em" }}>
             <Check s={44} />{s}
           </div>
@@ -36,7 +43,11 @@ export const YT1Thumb: React.FC = () => (
       </div>
     </div>
   </AbsoluteFill>
-);
+); };
+export const YT1Thumb: React.FC = () => <Thumb1 l="en" />;
+export const YT1FRThumb: React.FC = () => <Thumb1 l="fr" />;
+export const YT1ESThumb: React.FC = () => <Thumb1 l="es" />;
+export const YT1ZHThumb: React.FC = () => <Thumb1 l="zh" />;
 
 export const YT2Thumb: React.FC = () => (
   <AbsoluteFill style={{ background: B.night, overflow: "hidden", fontFamily: F }}>
