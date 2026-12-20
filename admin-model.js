@@ -38,7 +38,7 @@
     const get = (email) => {
       const key = norm(email);
       if (!key) return null;
-      if (!clients.has(key)) clients.set(key, {key, email: key, name: '', phone: '', country: '', company: '', payments: [], documents: [], official: [], notes: [], tasks: [], referrals: [], revenue: 0, createdAt: null, sources: new Set()});
+      if (!clients.has(key)) clients.set(key, {key, email: key, name: '', phone: '', country: '', company: '', payments: [], documents: [], official: [], enquiries: [], notes: [], tasks: [], referrals: [], revenue: 0, createdAt: null, sources: new Set()});
       return clients.get(key);
     };
     const touch = (c, t) => { if (t && (!c.createdAt || t < c.createdAt)) c.createdAt = t; };
@@ -71,6 +71,12 @@
       const c = get(lead.email); if (!c) continue;
       c.lead = lead; c.sources.add('lead'); touch(c, time(lead.created_at));
     }
+    for (const q of data.enquiries || []) {
+      const c = get(q.email); if (!c) continue;
+      c.enquiries.push(q); c.sources.add('enquiry');
+      c.name = c.name || q.name || ''; c.phone = c.phone || q.phone || '';
+      touch(c, time(q.created_at));
+    }
     for (const row of data.crmClients || []) {
       const c = get(row.email); if (!c) continue;
       c.crm = row; c.sources.add('crm');
@@ -93,6 +99,12 @@
 
     for (const c of clients.values()) {
       c.payments.sort((a, b) => time(a.recorded_at) - time(b.recorded_at));
+      c.enquiries.sort((a, b) => time(b.created_at) - time(a.created_at));
+      // A client can send the same kind of document several times: only the latest one of each kind counts.
+      c.documents.sort((a, b) => time(b.uploaded_at) - time(a.uploaded_at));
+      const kinds = new Set();
+      for (const d of c.documents) { const k = d.type || d.name || d.id; d.superseded = kinds.has(k); kinds.add(k); }
+      c.currentDocs = c.documents.filter(d => !d.superseded);
       c.company = c.company || c.dossier?.company_name || '';
       c.affiliate = c.profile ? affiliateByUser.get(c.profile.id) : null;
       c.isPaid = c.payments.length > 0 || (c.dossier && Number(c.dossier.amount_paid) > 0);
@@ -105,7 +117,7 @@
       const oldPaid = c.isPaid && !dossierStage && !crmStage && c.lastPaidAt && Date.now() - c.lastPaidAt > 90 * DAY;
       c.stage = crmStage === 'lost' ? 'lost' : dossierStage || crmStage || (oldPaid ? 'completed' : c.isPaid ? 'payment_confirmed' : 'lead');
       c.stageChangedAt = Math.max(time(c.dossier?.updated_at) || 0, time(c.crm?.updated_at) || 0, c.lastPaidAt || 0, c.createdAt || 0) || null;
-      c.service = c.crm?.service || c.dossier?.service || (c.payments.some(p => p.plan === 'renewal') && !c.payments.some(p => /^formation/.test(p.plan || '')) ? 'renewal' : (c.isPaid ? 'hong_kong' : ''));
+      c.service = c.crm?.service || c.dossier?.service || (c.payments.some(p => p.plan === 'renewal') && !c.payments.some(p => /^formation/.test(p.plan || '')) ? 'renewal' : (c.isPaid ? 'hong_kong' : c.enquiries[0]?.service || ''));
       c.assigned = c.crm?.assigned_to || c.dossier?.assigned_to || '';
       c.archived = !!c.crm?.archived;
       // Renewal: explicit date, else incorporation + 1 year, else first formation payment + plan length (estimated).
@@ -114,10 +126,11 @@
       const formation = c.payments.find(p => /^formation/.test(p.plan || '')) || (c.service === 'hong_kong' ? c.payments[0] : null);
       c.renewalEstimated = !explicit && !incorporated;
       c.renewalAt = explicit || (incorporated ? addYears(incorporated, 1) : formation ? addYears(time(formation.recorded_at), planYears(formation.plan)) : null);
-      const times = [c.createdAt, c.lastPaidAt, ...c.notes.map(n => time(n.created_at)), ...c.documents.map(d => time(d.uploaded_at)), time(c.dossier?.updated_at)].filter(Boolean);
+      const times = [c.createdAt, c.lastPaidAt, ...c.enquiries.map(q => time(q.created_at)), ...c.notes.map(n => time(n.created_at)), ...c.documents.map(d => time(d.uploaded_at)), time(c.dossier?.updated_at)].filter(Boolean);
       c.lastActivity = times.length ? Math.max(...times) : null;
       c.openTasks = c.tasks.filter(t => !t.done_at).length;
-      c.docsToReview = c.documents.filter(d => (d.status || 'received') === 'received').length;
+      c.toReview = c.currentDocs.filter(d => (d.status || 'received') === 'received');
+      c.docsToReview = c.toReview.length;
       c.sources = [...c.sources];
     }
     return [...clients.values()];
@@ -129,7 +142,8 @@
     if (c.profile?.created_at) items.push({at: time(c.profile.created_at), kind: 'system', text: 'Compte client créé sur le site'});
     if (c.lead?.created_at) items.push({at: time(c.lead.created_at), kind: 'system', text: 'Formulaire de contact rempli'});
     for (const p of c.payments) items.push({at: time(p.recorded_at), kind: 'payment', text: 'Paiement ' + money((Number(p.amount_paid) || 0) / 100) + (p.plan ? ' · ' + planLabel(p.plan) : '')});
-    for (const d of c.documents) items.push({at: time(d.uploaded_at), kind: 'document', text: 'Document envoyé par le client : ' + (DOC_LABELS[d.type] || d.name || 'document')});
+    for (const d of c.documents) items.push({at: time(d.uploaded_at), kind: 'document', text: 'Document envoyé par le client : ' + (DOC_LABELS[d.type] || d.name || 'document') + (d.superseded ? ' (remplacé depuis)' : '')});
+    for (const q of c.enquiries) items.push({at: time(q.created_at), kind: 'enquiry', text: 'Demande ' + (SERVICES[q.service] || '') + (q.topic ? ' (' + q.topic + ')' : '') + (q.message ? ' : ' + q.message : '')});
     for (const d of c.official) items.push({at: time(d.created_at), kind: 'document', text: 'Document officiel mis à disposition : ' + (d.name || d.doc_type)});
     if (c.dossier?.status === 'docs_submitted' && c.dossier.updated_at) items.push({at: time(c.dossier.updated_at), kind: 'system', text: 'Le client a soumis son dossier (noms de société et activité)'});
     return items.filter(i => i.at).sort((a, b) => b.at - a.at);
@@ -144,15 +158,24 @@
     const push = (o) => out.push({priority: 2, ...o});
     for (const c of clients) {
       if (c.archived || c.stage === 'lost') continue;
-      for (const d of c.documents) if ((d.status || 'received') === 'received')
-        push({type: 'document', priority: 1, client: c, at: time(d.uploaded_at), title: 'Vérifier le document « ' + (DOC_LABELS[d.type] || d.name || 'document') + ' »', doc: d});
+      // One line per client for everything it sent: documents (latest of each kind) and the submitted file.
+      const docs = c.toReview;
+      const submitted = c.stage === 'docs_submitted';
+      if (docs.length) {
+        const names = docs.map(d => DOC_LABELS[d.type] || d.name || 'document').join(', ');
+        push({type: 'review', priority: 1, client: c, at: Math.max(...docs.map(d => time(d.uploaded_at) || 0)), docs,
+          title: (submitted ? 'Dossier envoyé : ' : '') + (docs.length > 1 ? docs.length + ' documents à vérifier' : '1 document à vérifier') + ' (' + names + ')' + (submitted ? ' + noms de société' : '')});
+      }
       if (c.isPaid && !c.profile && c.lastPaidAt && now - c.lastPaidAt > DAY && now - c.lastPaidAt < 45 * DAY && !c.payments.every(p => p.historical) && !c.crm)
         push({type: 'activation', priority: 1, client: c, at: c.firstPaidAt, title: "A payé mais n'a pas encore activé son espace client : le relancer"});
-      if (c.stage === 'docs_submitted')
+      if (submitted && !docs.length)
         push({type: 'dossier', priority: 1, client: c, at: c.stageChangedAt, title: 'Dossier soumis : vérifier les noms de société et lancer la suite'});
       else if (ACTIVE.has(c.stage) && c.stageChangedAt && now - c.stageChangedAt > 10 * DAY)
         push({type: 'stuck', priority: 2, client: c, at: c.stageChangedAt, title: 'Dossier sans avancée depuis ' + Math.floor((now - c.stageChangedAt) / DAY) + ' jours (' + stageLabel(c.stage) + ')'});
-      if (c.stage === 'lead' && c.lead && now - time(c.lead.created_at) < 21 * DAY && !c.notes.length)
+      const q = c.enquiries[0];
+      if (q && c.stage === 'lead' && now - time(q.created_at) < 21 * DAY && !c.notes.some(n => time(n.created_at) > time(q.created_at)))
+        push({type: 'enquiry', priority: now - time(q.created_at) < 3 * DAY ? 1 : 2, client: c, at: time(q.created_at), title: 'Nouvelle demande « ' + (SERVICES[q.service] || q.service) + ' » : répondre'});
+      else if (c.stage === 'lead' && c.lead && now - time(c.lead.created_at) < 21 * DAY && !c.notes.length)
         push({type: 'lead', priority: 2, client: c, at: time(c.lead.created_at), title: 'Nouveau contact à rappeler'});
       if (c.renewalAt && c.renewalAt - now < 60 * DAY && c.renewalAt - now > -90 * DAY && c.stage !== 'lead')
         push({type: 'renewal', priority: c.renewalAt < now ? 1 : 2, client: c, at: c.renewalAt, title: (c.renewalAt < now ? 'Renouvellement dépassé depuis le ' : 'Renouvellement le ') + new Date(c.renewalAt).toLocaleDateString(api.locale || 'fr-FR') + (c.renewalEstimated ? ' (estimé)' : '')});
@@ -252,13 +275,28 @@
     return [...rows.values()].sort((a, b) => b.visits - a.visits || b.orders - a.orders);
   }
 
+  // What came in over [from, end): HK formations and renewals (Stripe payments), China and visa requests (contact form).
+  function serviceStats(payments, enquiries, from, end) {
+    const inRange = t => t !== null && t >= from && t < end;
+    const pays = unique(payments).filter(p => inRange(time(p.recorded_at)));
+    const reqs = (enquiries || []).filter(q => inRange(time(q.created_at)));
+    const sum = list => list.reduce((s, p) => s + (Number(p.amount_paid) || 0) / 100, 0);
+    const renewals = pays.filter(p => p.plan === 'renewal'), formations = pays.filter(p => p.plan !== 'renewal');
+    return {
+      hong_kong: {count: formations.length, revenue: sum(formations), requests: reqs.filter(q => q.service === 'hong_kong').length},
+      renewal: {count: renewals.length, revenue: sum(renewals)},
+      china: {count: reqs.filter(q => q.service === 'china').length},
+      china_visa: {count: reqs.filter(q => q.service === 'china_visa').length}
+    };
+  }
+
   function matches(c, q) {
     if (!q) return true;
     const hay = [c.name, c.email, c.company, c.phone, c.country, c.dossier?.company_name_2, c.dossier?.company_name_3, c.assigned].join(' ').toLowerCase();
     return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
   }
 
-  const api = {locale: 'fr-FR', countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, todos, periodStats, bucket, change, money, planLabel, stageLabel, matches, normalizeStage, startOfDay};
+  const api = {locale: 'fr-FR', serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, todos, periodStats, bucket, change, money, planLabel, stageLabel, matches, normalizeStage, startOfDay};
   root.LuminosAdminModel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

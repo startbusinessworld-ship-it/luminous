@@ -2,15 +2,18 @@
 // GET  /api/admin?r=data            → everything the admin screens need (no file contents)
 // GET  /api/admin?r=file&t=..&id=.. → one document's file (data URL)
 // POST /api/admin {action,...}      → CRM changes, document review, affiliate commissions and Stripe payouts
-const {hasSession} = require('../lib/admin-session');
+const {session} = require('../lib/admin-session');
+// Actions an employee (staff) session may not use.
+const ADMIN_ONLY = new Set(['pay_payout', 'reject_payout', 'referral_status', 'set_staff_password']);
 const crm = require('../lib/admin-crm');
 
 module.exports = async function admin(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return res.status(503).end();
-  if (!hasSession(req)) return res.status(401).json({error: 'session'});
+  const who = await session(req);
+  if (!who) return res.status(401).json({error: 'session'});
   try {
-    if (req.method === 'GET' && req.query?.r === 'data') return res.json(await crm.load());
+    if (req.method === 'GET' && req.query?.r === 'data') return res.json({...await crm.load(), role: who.role});
     if (req.method === 'GET' && req.query?.r === 'file') {
       const file = await crm.file(req.query.t, req.query.id);
       return file ? res.json(file) : res.status(404).end();
@@ -20,6 +23,7 @@ module.exports = async function admin(req, res) {
       const body = req.body || {};
       const action = crm.actions[body.action];
       if (!action) return res.status(400).json({error: 'Unknown action'});
+      if (ADMIN_ONLY.has(body.action) && who.role !== 'admin') return res.status(403).json({error: 'Réservé à l\'admin'});
       return res.json(await action(body) ?? {ok: true});
     }
     return res.status(405).end();

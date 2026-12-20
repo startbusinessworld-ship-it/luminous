@@ -144,4 +144,28 @@ create policy create_own on public.notifications for insert to anon, authenticat
   with check (user_id is null or user_id = auth.uid());
 create policy own_select on public.notifications for select to authenticated using (user_id = auth.uid());
 
+-- Requests sent from the contact form of /hong-kong, /china and /china-visa (written by the server only).
+create table if not exists public.enquiries (
+  id uuid primary key default gen_random_uuid(),
+  email text not null,
+  name text, phone text,
+  service text not null default 'hong_kong' check (service in ('hong_kong','china','china_visa')),
+  topic text, message text, page text, lang text,
+  created_at timestamptz not null default now()
+);
+create index if not exists enquiries_email_idx on public.enquiries (email);
+alter table public.enquiries enable row level security;
+revoke all privileges on public.enquiries from public, anon, authenticated;
+grant select, insert, update, delete on public.enquiries to service_role;
+
+-- Admin settings (employee password hash). Server only.
+create table if not exists public.admin_settings (
+  key text primary key,
+  value text not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.admin_settings enable row level security;
+revoke all privileges on public.admin_settings from public, anon, authenticated;
+grant select, insert, update, delete on public.admin_settings to service_role;
+
 commit;

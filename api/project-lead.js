@@ -8,6 +8,7 @@ module.exports = async function saveProjectLead(req, res) {
     try { return await reminders.handle(req,res); }
     catch { return res.status(503).end(); }
   }
+  if (req.body?.kind === 'enquiry') return saveEnquiry(req, res);
   const input = req.body?.email;
   const email = typeof input === 'string' ? input.trim().toLowerCase() : '';
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -26,3 +27,26 @@ module.exports = async function saveProjectLead(req, res) {
     return res.status(503).json({saved:false});
   }
 };
+
+// Contact form of the service pages (/hong-kong, /china, /china-visa): the message opens in WhatsApp,
+// and a copy is saved here so the team sees the request in the admin.
+const SERVICES = ['hong_kong', 'china', 'china_visa'];
+const field = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
+async function saveEnquiry(req, res) {
+  const body = req.body || {};
+  const email = field(body.email, 254).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({saved:false});
+  const row = {
+    email, name: field(body.name, 120) || null, phone: field(body.phone, 40) || null,
+    service: SERVICES.includes(body.service) ? body.service : 'hong_kong',
+    topic: field(body.topic, 120) || null, message: field(body.message, 2000) || null,
+    page: field(body.page, 120) || null, lang: field(body.lang, 8) || null
+  };
+  try {
+    const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {auth:{persistSession:false}});
+    const {error} = await client.from('enquiries').insert(row);
+    return res.status(error ? 503 : 200).json({saved:!error});
+  } catch {
+    return res.status(503).json({saved:false});
+  }
+}

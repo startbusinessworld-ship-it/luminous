@@ -4,7 +4,7 @@ const {createClient} = require('@supabase/supabase-js');
 
 module.exports = async function adminPayments(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
-  if (!authorize(req,res)) return;
+  if (!(await authorize(req,res))) return;
   try {
     if(req.query?.invoices==='1') {
       if(typeof req.query.email!=='string') return res.status(400).end();

@@ -8,8 +8,8 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/admin-app.css?v=2">
-<script src="/admin-i18n.js?v=2"></script>
+<link rel="stylesheet" href="/admin-app.css?v=3">
+<script src="/admin-i18n.js?v=3"></script>
 </head>
 <body>
 
@@ -31,7 +31,7 @@
     <a class="logo" href="#/accueil"><svg viewBox="0 0 60 50" aria-hidden="true"><ellipse cx="30" cy="28" rx="27" ry="9" transform="rotate(-25 30 28)" fill="none" stroke="currentColor" stroke-width="2"/><path d="M31 24V4a20 20 0 0 1 20 20ZM27 28v20A20 20 0 0 1 7 28Z" fill="currentColor"/></svg>Luminos <small>Admin</small></a>
     <nav id="nav" aria-label="Navigation admin"></nav>
     <div class="langs" data-no-i18n role="group" aria-label="Langue / Language / 语言"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="zh">中文</button></div>
-    <div class="me"><div class="avatar" id="me-avatar">?</div><div class="who"><b id="me-name">—</b><button class="linkbtn" id="me-change" type="button">Changer de nom</button></div><button class="btn ghost sm" id="logout" type="button" title="Se déconnecter">Sortir</button></div>
+    <div class="me"><div class="avatar" id="me-avatar">?</div><div class="who"><b id="me-name">—</b> <span class="badge" id="me-role"></span><button class="linkbtn" id="me-change" type="button">Changer de nom</button></div><button class="btn ghost sm" id="logout" type="button" title="Se déconnecter">Sortir</button></div>
   </aside>
   <div class="main">
     <header class="top">
@@ -44,9 +44,9 @@
   </div>
 </div>
 
-<script src="/admin-model.js?v=2"></script>
+<script src="/admin-model.js?v=3"></script>
 <script src="/invoice-list.js"></script>
-<script src="/admin-app.js?v=3"></script>
+<script src="/admin-app.js?v=4"></script>
 <script>for(const b of document.querySelectorAll("[data-lang]")){b.setAttribute("aria-pressed",String(b.dataset.lang===(window.LuminosI18n?.lang||"fr")));b.addEventListener("click",()=>window.LuminosI18n?.set(b.dataset.lang));}</script>
 </body>
 </html>

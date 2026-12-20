@@ -81,12 +81,13 @@
     const [raw, pay, visits] = await Promise.allSettled([getJSON('/api/admin?r=data'), getJSON('/api/admin-payments'), getJSON('/api/admin-payments?visits=1')]);
     if (raw.status !== 'fulfilled') throw raw.reason;
     S.raw = raw.value;
+    S.role = S.raw.role || 'admin';
     S.payments = pay.status === 'fulfilled' ? pay.value.payments : null;
     S.leadsRecent = pay.status === 'fulfilled' ? pay.value.leads : null;
     S.visits = visits.status === 'fulfilled' && visits.value.available ? visits.value : null;
     rebuild();
   }
-  async function reload() { try { S.raw = await getJSON('/api/admin?r=data'); rebuild(); render(); } catch (e) { if (e.message !== 'session') toast('Actualisation impossible', true); } }
+  async function reload() { try { S.raw = await getJSON('/api/admin?r=data'); S.role = S.raw.role || 'admin'; rebuild(); render(); } catch (e) { if (e.message !== 'session') toast('Actualisation impossible', true); } }
   function rebuild() {
     const payments = S.payments || S.raw.payments;
     S.clients = M.buildClients(S.raw, payments);
@@ -117,7 +118,8 @@
   }
   (async () => { try { const r = await fetch('/api/admin-payments?session=1', {credentials: 'same-origin'}); if (r.ok) return start(); } catch {} showLogin(); })();
 
-  function setMe() { $('#me-name').textContent = S.me || '—'; $('#me-avatar').textContent = (S.me || '?').slice(0, 1); }
+  const isAdmin = () => S.role === 'admin';
+  function setMe() { $('#me-role').textContent = isAdmin() ? 'Admin' : 'Employé'; $('#me-name').textContent = S.me || '—'; $('#me-avatar').textContent = (S.me || '?').slice(0, 1); }
   function askName() {
     dialog({title: 'Qui utilise le dashboard ?', body: '<p class="muted" style="margin:0">Ton prénom signe les notes, les tâches et les changements d\'étape, pour que l\'équipe sache qui a fait quoi.</p><label class="field">Prénom<input class="input" name="me" value="' + esc(S.me) + '" required maxlength="40"></label>',
       ok: 'Enregistrer', onOk: f => { S.me = f.me.value.trim(); localStorage.setItem('lum_admin_name', S.me); setMe(); rebuild(); }});
@@ -130,14 +132,15 @@
     {id: 'a-faire', label: 'À faire', icon: 'todo', count: () => S.todos.filter(t => t.priority === 1).length},
     {id: 'dossiers', label: 'Dossiers', icon: 'board', count: () => S.clients.filter(c => M.ACTIVE.has(c.stage) && !c.archived).length, grey: true},
     {id: 'clients', label: 'Clients', icon: 'users'},
-    {id: 'documents', label: 'Documents', icon: 'doc', count: () => S.raw.documents.filter(d => (d.status || 'received') === 'received').length},
+    {id: 'documents', label: 'Documents', icon: 'doc', count: () => S.clients.reduce((n, c) => n + c.docsToReview, 0)},
     {id: 'renouvellements', label: 'Renouvellements', icon: 'renew', count: () => S.clients.filter(c => c.renewalAt && c.renewalAt - Date.now() < 60 * DAY && c.renewalAt - Date.now() > -90 * DAY && c.stage !== 'lead' && !c.archived).length, grey: true},
     {sep: 'Partenaires'},
     {id: 'affilies', label: 'Affiliés', icon: 'link', count: () => S.raw.payoutRequests.filter(r => r.status === 'pending').length + S.raw.referrals.filter(r => r.status === 'pending').length},
-    {id: 'activite', label: 'Activité', icon: 'bell', count: () => S.raw.notifications.filter(n => !n.read).length, grey: true}
+    {id: 'activite', label: 'Activité', icon: 'bell', count: () => S.raw.notifications.filter(n => !n.read).length, grey: true},
+    {id: 'equipe', label: 'Équipe et accès', icon: 'users', admin: true}
   ];
   function renderNav(current) {
-    $('#nav').innerHTML = ROUTES.map(r => r.sep ? `<div class="sep"></div><div class="label">${esc(r.sep)}</div>` : (() => {
+    $('#nav').innerHTML = ROUTES.filter(r => !r.admin || isAdmin()).map(r => r.sep ? `<div class="sep"></div><div class="label">${esc(r.sep)}</div>` : (() => {
       const n = r.count ? r.count() : 0;
       return `<a class="nav ${current === r.id ? 'on' : ''}" href="#/${r.id}">${icon(r.icon)}${esc(r.label)}${n ? `<span class="count ${r.grey ? 'grey' : ''}">${n}</span>` : ''}</a>`;
     })()).join('');
@@ -151,7 +154,7 @@
     renderNav(route === 'client' ? 'clients' : route);
     const page = $('#page');
     const banner = S.raw.missing.length ? `<div class="banner"><b>Une étape reste à faire :</b> lancer le script <code>SUPABASE-ADMIN-CRM.sql</code> dans Supabase (SQL Editor). Sans lui, les notes, tâches, fiches CRM et le programme d'affiliation volontaire ne sont pas enregistrés.</div>` : '';
-    const views = {accueil: viewDashboard, 'a-faire': viewTodo, dossiers: viewPipeline, clients: viewClients, client: () => viewClient(decodeURIComponent(rest.join('/'))), documents: viewDocuments, renouvellements: viewRenewals, affilies: viewAffiliates, activite: viewActivity};
+    const views = {accueil: viewDashboard, 'a-faire': viewTodo, dossiers: viewPipeline, clients: viewClients, client: () => viewClient(decodeURIComponent(rest.join('/'))), documents: viewDocuments, renouvellements: viewRenewals, affilies: viewAffiliates, activite: viewActivity, equipe: () => isAdmin() ? viewTeam() : viewDashboard()};
     page.innerHTML = banner + (views[route] || viewDashboard)();
     after.splice(0).forEach(f => f());
   }
@@ -194,6 +197,7 @@
     }).join('');
     after.push(() => {
       $$('.kpi').forEach(b => b.addEventListener('click', () => { S.metric = b.dataset.metric; render(); }));
+      $$('[data-svc]').forEach(b => b.addEventListener('click', () => { S.pipe.service = b.dataset.svc; location.hash = '#/dossiers'; }));
       $$('[data-period]').forEach(b => b.addEventListener('click', () => { S.period = Number(b.dataset.period); render(); }));
       const [cur, prev] = series(metric.key);
       lineChart($('#main-chart'), {cur, prev, fmt: metric.fmt, unit});
@@ -208,19 +212,30 @@
     const maxStage = Math.max(1, ...stagesCount.map(x => x.n));
     const services = Object.entries(M.SERVICES).map(([k, label]) => ({label, n: S.clients.filter(c => c.isPaid && c.service === k && c.firstPaidAt >= st.from).length})).filter(x => x.n);
     const urgent = S.todos.filter(t => t.priority === 1).slice(0, 6);
+    const sv = M.serviceStats(S.payments || S.raw.payments, S.raw.enquiries, st.from, st.end);
+    const svPrev = M.serviceStats(S.payments || S.raw.payments, S.raw.enquiries, st.from - st.days * DAY, st.from);
+    const inProgress = k => S.clients.filter(c => !c.archived && c.service === k && (M.ACTIVE.has(c.stage) || c.stage === 'lead' && c.enquiries.length)).length;
+    const tiles = [
+      ['hong_kong', '🇭🇰', 'Créations de société HK', sv.hong_kong.count, svPrev.hong_kong.count, sv.hong_kong.revenue ? money(sv.hong_kong.revenue) : '', 'payées'],
+      ['renewal', '🔁', 'Renouvellements HK', sv.renewal.count, svPrev.renewal.count, sv.renewal.revenue ? money(sv.renewal.revenue) : '', 'payés'],
+      ['china', '🇨🇳', 'Demandes société Chine', sv.china.count, svPrev.china.count, '', 'reçues'],
+      ['china_visa', '🛂', 'Demandes de visa Chine', sv.china_visa.count, svPrev.china_visa.count, '', 'reçues']
+    ].map(([k, flagIcon, label, n, prev, amount, verb]) => `<button class="svc" type="button" data-svc="${k}"><span class="svc-h"><span class="svc-i">${flagIcon}</span>${esc(label)}</span><span class="svc-v">${num(n)} <small>${esc(verb)}</small> ${delta(n, prev)}</span><span class="svc-s">${amount ? esc(amount) + ' · ' : ''}${inProgress(k)} en cours</span></button>`).join('');
     const recentPay = (S.payments || S.raw.payments).slice().sort((a, b) => M.time(b.recorded_at) - M.time(a.recorded_at)).slice(0, 6);
     const funnel = [['Visites', st.totals.visits, !S.visits], ['Contacts', st.totals.leads], ['Comptes créés', st.totals.accounts], ['Paiements', st.totals.orders]];
 
     return `<div class="ph"><div><h1>Bonjour${S.me ? ' ' + esc(S.me) : ''} 👋</h1><p>Vue d'ensemble de Luminos, ${esc(periodLabel())} comparés à la période précédente.</p></div>
       <div class="seg" role="group" aria-label="Période">${[[7, '7 jours'], [30, '30 jours'], [90, '90 jours'], [365, '12 mois']].map(([d, l]) => `<button type="button" data-period="${d}" aria-pressed="${S.period === d}">${l}</button>`).join('')}</div></div>
       ${S.payments ? '' : '<div class="banner">Les paiements Stripe sont momentanément indisponibles : le chiffre d\'affaires affiché ne compte que les commandes enregistrées sur le site.</div>'}
-      <div class="kpis">${kpis}</div>
+      <div class="svcs">${tiles}</div>
       <div class="grid g-main">
-        <section class="card"><div class="hd"><h2>${esc(metric.label)}</h2><div class="legend"><span><i style="background:var(--red)"></i>${esc(periodLabel())}</span><span><i style="background:#b9c0cc"></i>Période précédente</span></div></div>
-          <div class="bd"><div class="bigv">${metric.key === 'visits' && !S.visits ? '—' : metric.fmt(st.totals[metric.key])}</div><div class="chart" id="main-chart"></div></div></section>
         <section class="card"><div class="hd"><h2>À traiter en priorité</h2><a class="btn sm" href="#/a-faire">Tout voir</a></div>
           <div>${urgent.length ? urgent.map(todoRow).join('') : '<div class="empty">Rien d\'urgent. Bravo 🎉</div>'}</div></section>
+        <section class="card"><div class="hd"><h2>${esc(metric.label)}</h2><div class="legend"><span><i style="background:var(--red)"></i>${esc(periodLabel())}</span><span><i style="background:#b9c0cc"></i>Période précédente</span></div></div>
+          <div class="bd"><div class="bigv">${metric.key === 'visits' && !S.visits ? '—' : metric.fmt(st.totals[metric.key])}</div><div class="chart" id="main-chart"></div></div></section>
       </div>
+      <h2 class="sec-t">Statistiques</h2>
+      <div class="kpis">${kpis}</div>
       <div class="grid g2" style="margin-top:16px">
         <section class="card"><div class="hd"><h2>Visiteurs par pays</h2><span class="small muted">${esc(periodLabel())}</span></div><div class="bd globe-wrap"><div class="globe" id="globe"></div><div id="globe-table"></div></div></section>
         <section class="card"><div class="hd"><h2>Visites du site</h2><span class="small muted">Cloudflare</span></div><div class="bd">${S.visits ? `<div class="bigv">${num(st.totals.visits)}</div><div class="chart" id="visits-chart"></div>` : '<div class="empty">Statistiques Cloudflare indisponibles.</div>'}
@@ -362,17 +377,19 @@
   }
 
   // ---------- To-do ----------
-  const TODO_ICONS = {document: 'doc', activation: 'alert', dossier: 'board', stuck: 'alert', lead: 'phone', renewal: 'renew', payout: 'pay', referral: 'link', task: 'check'};
+  const TODO_ICONS = {review: 'doc', enquiry: 'phone', document: 'doc', activation: 'alert', dossier: 'board', stuck: 'alert', lead: 'phone', renewal: 'renew', payout: 'pay', referral: 'link', task: 'check'};
   function todoRow(t) {
     const c = t.client;
     const who = c ? `<a href="#/client/${enc(c.key)}"><b>${esc(c.name || c.email)}</b></a>${c.company ? ' · ' + esc(c.company) : ''}` : '';
     let actions = '';
-    if (t.type === 'document') actions = `<button class="btn sm" data-view-doc="${t.doc.id}" data-table="documents">Voir</button><button class="btn sm" data-doc="${t.doc.id}" data-status="verified" data-email="${esc(c.email)}">Valider</button><button class="btn sm" data-doc="${t.doc.id}" data-status="rejected" data-email="${esc(c.email)}">Refuser</button>`;
-    else if (t.type === 'payout') actions = `<button class="btn sm red" data-pay="${t.payout.id}">Payer via Stripe</button>`;
+    if (t.type === 'review') actions = t.docs.map(x => `<button class="btn sm" data-view-doc="${x.id}" data-table="documents">👁 ${esc(M.DOC_LABELS[x.type] || x.name || 'Document')}</button>`).join('') + `<button class="btn sm" data-docs-all="${t.docs.map(x => x.id).join(',')}" data-email="${esc(c.email)}">Tout valider</button><a class="btn sm" href="#/client/${enc(c.key)}">Ouvrir</a>`;
+    else if (t.type === 'document') actions = `<button class="btn sm" data-view-doc="${t.doc.id}" data-table="documents">Voir</button><button class="btn sm" data-doc="${t.doc.id}" data-status="verified" data-email="${esc(c.email)}">Valider</button><button class="btn sm" data-doc="${t.doc.id}" data-status="rejected" data-email="${esc(c.email)}">Refuser</button>`;
+    else if (t.type === 'payout') actions = isAdmin() ? `<button class="btn sm red" data-pay="${t.payout.id}">Payer via Stripe</button>` : '<span class="small faint">Réservé à l\'admin</span>';
+    else if (t.type === 'referral' && !isAdmin()) actions = '<span class="small faint">Réservé à l\'admin</span>';
     else if (t.type === 'referral') actions = `<button class="btn sm" data-ref="${t.referral.id}" data-status="approved">Valider</button><button class="btn sm" data-ref="${t.referral.id}" data-status="rejected">Refuser</button>`;
     else if (t.type === 'task') actions = `<button class="btn sm" data-task-done="${t.task.id}">Fait ✓</button>`;
     else if (c) actions = `<a class="btn sm" href="#/client/${enc(c.key)}">Ouvrir</a>`;
-    if (c?.phone && ['activation', 'lead', 'renewal', 'stuck'].includes(t.type)) actions = waLink(c.phone, 'WhatsApp') + actions;
+    if (c?.phone && ['activation', 'lead', 'renewal', 'stuck', 'enquiry'].includes(t.type)) actions = waLink(c.phone, 'WhatsApp') + actions;
     const due = t.type === 'task' && t.task.due_date ? ' · ' + T('échéance') + ' ' + fmtDate(M.time(t.task.due_date)) : t.at && t.type !== 'renewal' ? ' · ' + ago(t.at) : '';
     return `<div class="todo prio${t.priority}"><div class="ic">${icon(TODO_ICONS[t.type] || 'check')}</div><div class="tx"><div>${esc(t.title)}</div><div class="s">${who}${esc(due)}${t.type === 'task' && t.task.assigned_to ? ' · ' + T('pour') + ' ' + esc(t.task.assigned_to) : ''}</div></div><div class="act">${actions}</div></div>`;
   }
@@ -386,7 +403,7 @@
   // ---------- Pipeline ----------
   function viewPipeline() {
     const f = S.pipe;
-    const list = S.clients.filter(c => !c.archived && c.stage !== 'lost' && (c.stage !== 'lead' || c.crm || c.lead && Date.now() - M.time(c.lead.created_at) < 45 * DAY) && (c.stage !== 'completed' || (c.stageChangedAt && Date.now() - c.stageChangedAt < 60 * DAY))
+    const list = S.clients.filter(c => !c.archived && c.stage !== 'lost' && (c.stage !== 'lead' || c.crm || c.lead && Date.now() - M.time(c.lead.created_at) < 45 * DAY || c.enquiries.length && Date.now() - M.time(c.enquiries[0].created_at) < 60 * DAY) && (c.stage !== 'completed' || (c.stageChangedAt && Date.now() - c.stageChangedAt < 60 * DAY))
       && (!f.service || c.service === f.service) && (!f.who || c.assigned === f.who) && M.matches(c, f.q));
     after.push(() => {
       $('#pipe-q').addEventListener('input', e => { S.pipe.q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#pipe-q'); i.focus(); i.setSelectionRange(pos, pos); });
@@ -430,9 +447,9 @@
       $('#list-q').addEventListener('input', e => { S.list.q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#list-q'); i.focus(); i.setSelectionRange(pos, pos); });
       $$('[data-filter]').forEach(b => b.addEventListener('click', () => { S.list.filter = b.dataset.filter; render(); }));
       $('#list-sort').addEventListener('change', e => { S.list.sort = e.target.value; render(); });
-      $('#export').addEventListener('click', () => exportCSV(list));
+      $('#export')?.addEventListener('click', () => exportCSV(list));
     });
-    return `<div class="ph"><div><h1>Clients</h1><p>${S.clients.length} contacts : comptes du site, paiements Stripe, formulaires et clients ajoutés à la main.</p></div><button class="btn" id="export" type="button">Exporter (CSV)</button></div>
+    return `<div class="ph"><div><h1>Clients</h1><p>${S.clients.length} contacts : comptes du site, paiements Stripe, formulaires et clients ajoutés à la main.</p></div>${isAdmin() ? '<button class="btn" id="export" type="button">Exporter (CSV)</button>' : ''}</div>
       <div class="row" style="margin-bottom:12px;justify-content:space-between"><div class="chips">${[...LIST_FILTERS, ['archived', 'Archivés', c => c.archived]].map(([k, label, f]) => `<button class="chip" type="button" data-filter="${k}" aria-pressed="${l.filter === k}">${label}<span class="n">${S.clients.filter(c => (k === 'archived' ? c.archived : !c.archived) && f(c)).length}</span></button>`).join('')}</div>
       <div class="row"><input class="input" id="list-q" placeholder="Nom, email, société, téléphone…" value="${esc(l.q)}" style="width:240px"><select class="input" id="list-sort" style="width:auto">${[['activity', 'Activité récente'], ['created', 'Plus récents'], ['revenue', 'Chiffre d\'affaires'], ['name', 'Nom']].map(([k, t]) => `<option value="${k}" ${l.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
       <div class="card tablewrap"><table class="t"><thead><tr><th>Client</th><th class="hide-sm">Société</th><th>Étape</th><th class="hide-sm">Service</th><th class="num">CA</th><th class="hide-sm">Dernière activité</th></tr></thead><tbody>
@@ -441,6 +458,7 @@
   }
   function stageBadge(key) { const s = M.STAGES[M.STAGE_INDEX[key]] || M.STAGES[0]; return `<span class="badge"><span class="dot" style="background:${s.color}"></span>${esc(s.short)}</span>`; }
   function exportCSV(list) {
+    if (!isAdmin()) return;
     const cols = [['Nom', c => c.name], ['Email', c => c.email], ['Téléphone', c => c.phone], ['Pays', c => c.country], ['Société', c => c.company], ['Service', c => T(M.SERVICES[c.service] || '')], ['Étape', c => T(M.stageLabel(c.stage))], ['CA (USD)', c => c.revenue], ['Premier paiement', c => c.firstPaidAt ? M.isoDay(c.firstPaidAt) : ''], ['Renouvellement', c => c.renewalAt ? M.isoDay(c.renewalAt) : ''], ['Responsable', c => c.assigned]];
     const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
     const csv = '\ufeff' + [cols.map(c => cell(T(c[0]))).join(';'), ...list.map(c => cols.map(([, f]) => cell(f(c))).join(';'))].join('\n');
@@ -449,7 +467,7 @@
 
   // ---------- Client file ----------
   const OFFICIAL = [['certificate', 'Certificate of Incorporation'], ['articles', 'Articles of Association'], ['br_certificate', 'Business Registration Certificate'], ['directors_register', 'Register of Directors'], ['payment_confirmation', 'Payment Confirmation']];
-  const NOTE_ICONS = {note: '📝', call: '📞', whatsapp: '💬', email: '✉️', meeting: '🤝', status: '➡️', document: '📄', payment: '💳', affiliate: '🔗', system: '•'};
+  const NOTE_ICONS = {enquiry: '📨', note: '📝', call: '📞', whatsapp: '💬', email: '✉️', meeting: '🤝', status: '➡️', document: '📄', payment: '💳', affiliate: '🔗', system: '•'};
   function viewClient(key) {
     const c = S.byKey.get(key);
     if (!c) return `<div class="card empty">Client introuvable. <a href="#/clients">Retour à la liste</a></div>`;
@@ -468,7 +486,7 @@
     });
     const stages = M.STAGES;
     const curIdx = M.STAGE_INDEX[c.stage];
-    const docs = c.documents.slice().sort((a, b) => M.time(b.uploaded_at) - M.time(a.uploaded_at));
+    const docs = c.currentDocs, olderDocs = c.documents.filter(d => d.superseded);
     return `<div class="client-hd"><a class="btn ghost sm" href="#/clients">← Clients</a></div>
       <div class="client-hd"><div class="avatar">${esc((c.name || c.email).slice(0, 1))}</div><div style="flex:1;min-width:200px"><h1>${esc(c.name || c.email)}</h1><div class="muted">${flag(c.country)}${[c.company, M.SERVICES[c.service], c.country && countryName(c.country)].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join(' · ') || esc(c.email)}</div></div>
         <div class="row">${c.phone ? waLink(c.phone, 'WhatsApp') : ''}<a class="btn sm" href="mailto:${esc(c.email)}">Email</a><button class="btn sm" id="client-task" type="button">+ Tâche</button><button class="btn sm primary" id="edit-client" type="button">Modifier</button></div></div>
@@ -489,17 +507,19 @@
             <dt>Service</dt><dd>${esc(M.SERVICES[c.service] || '—')}</dd><dt>Responsable</dt><dd>${esc(c.assigned || '—')}</dd>
             <dt>Renouvellement</dt><dd>${c.renewalAt ? esc(fmtDate(c.renewalAt)) + (c.renewalEstimated ? ' <span class="badge amber">estimé</span>' : '') : '—'}</dd>
             <dt>Client depuis</dt><dd>${esc(fmtDate(c.createdAt))}</dd><dt>Chiffre d'affaires</dt><dd><b>${money(c.revenue)}</b></dd>
-            <dt>Origine</dt><dd>${esc([c.crm?.source, c.referredBy ? 'Parrainé (code ' + c.referredBy.referral_code + ')' : '', c.sources.map(s => ({account: 'compte site', payment: 'paiement Stripe', lead: 'formulaire', crm: 'ajout manuel'})[s]).join(', ')].filter(Boolean).join(' · '))}</dd>
+            <dt>Origine</dt><dd>${esc([c.crm?.source, c.referredBy ? 'Parrainé (code ' + c.referredBy.referral_code + ')' : '', c.sources.map(s => ({account: 'compte site', payment: 'paiement Stripe', lead: 'formulaire', enquiry: 'demande via le site', crm: 'ajout manuel'})[s]).join(', ')].filter(Boolean).join(' · '))}</dd>
           </dl></div></section>
+          ${c.enquiries.length ? `<section class="card"><div class="hd"><h2>Demandes reçues</h2></div><div class="bd">${c.enquiries.map(q => `<div class="doc"><div class="tx"><b>${esc(M.SERVICES[q.service] || q.service)}</b>${q.topic ? ' · ' + esc(q.topic) : ''}<div class="s">${esc(fmtDT(M.time(q.created_at)))}${q.page ? ' · ' + esc(q.page) : ''}</div>${q.message ? `<p class="small" style="margin:6px 0 0;white-space:pre-wrap">${esc(q.message)}</p>` : ''}</div></div>`).join('')}</div></section>` : ''}
           <section class="card"><div class="hd"><h2>Tâches</h2></div><div class="bd">${c.tasks.length ? c.tasks.sort((a, b) => !!a.done_at - !!b.done_at || (M.time(a.due_date) || Infinity) - (M.time(b.due_date) || Infinity)).map(taskRow).join('') : '<div class="muted small">Aucune tâche.</div>'}</div></section>
-          <section class="card"><div class="hd"><h2>Documents du client</h2></div><div class="bd">${docs.length ? docs.map(d => docRow(d, c)).join('') : `<div class="muted small">${c.profile ? 'Aucun document envoyé.' : 'Le client n\'a pas encore d\'espace sur le site.'}</div>`}</div></section>
+          <section class="card"><div class="hd"><h2>Documents du client</h2>${c.docsToReview > 1 ? `<button class="btn sm" data-docs-all="${c.toReview.map(x => x.id).join(',')}" data-email="${esc(c.email)}">Tout valider</button>` : ''}</div><div class="bd">${docs.length ? docs.map(d => docRow(d, c)).join('') + (olderDocs.length ? `<details class="older"><summary class="small muted">Anciennes versions remplacées (${olderDocs.length})</summary>${olderDocs.map(d => docRow(d, c, true)).join('')}</details>` : '') : `<div class="muted small">${c.profile ? 'Aucun document envoyé.' : 'Le client n\'a pas encore d\'espace sur le site.'}</div>`}</div></section>
           ${c.profile ? `<section class="card"><div class="hd"><h2>Documents officiels envoyés</h2></div><div class="bd">${OFFICIAL.map(([k, label]) => { const d = c.official.find(o => o.doc_type === k); return `<div class="doc"><div class="tx"><b>${esc(label)}</b><div class="s">${d ? '✓ ' + esc(d.file_name || '') + ' · ' + esc(fmtDate(M.time(d.created_at))) : 'Pas encore envoyé'}</div></div>${d ? `<button class="btn sm" data-view-doc="${d.id}" data-table="official_documents">Voir</button><button class="btn sm ghost" data-del-official="${d.id}">Retirer</button>` : `<button class="btn sm" data-upload="${k}" data-label="${esc(label)}" data-user="${c.profile.id}" data-email="${esc(c.email)}">Envoyer</button>`}</div>`; }).join('')}</div></section>` : ''}
           <section class="card"><div class="hd"><h2>Paiements et factures</h2></div><div class="bd">${c.payments.length ? c.payments.slice().reverse().map(p => `<div class="doc"><div class="tx"><b>${money((p.amount_paid || 0) / 100)}</b> · ${esc(M.planLabel(p.plan) || 'Commande')}<div class="s">${esc(fmtDate(M.time(p.recorded_at)))}${p.country ? ' · ' + flag(p.country) : ''}</div></div></div>`).join('') : '<div class="muted small">Aucun paiement.</div>'}<div id="invoices" class="small" style="margin-top:8px"></div></div></section>
         </div>
       </div>`;
   }
-  function docRow(d, c) {
+  function docRow(d, c, old) {
     const st = d.status || 'received';
+    if (old) return `<div class="doc"><div class="tx"><b>${esc(M.DOC_LABELS[d.type] || d.name || 'Document')}</b> <span class="badge">Remplacé</span><div class="s">${esc(d.file_name || '')} · ${esc(fmtDate(M.time(d.uploaded_at)))}</div></div><button class="btn sm ghost" data-view-doc="${d.id}" data-table="documents">Voir</button></div>`;
     return `<div class="doc"><div class="tx"><b>${esc(M.DOC_LABELS[d.type] || d.name || 'Document')}</b> ${st === 'verified' ? '<span class="badge green">Validé</span>' : st === 'rejected' ? '<span class="badge red">Refusé</span>' : '<span class="badge amber">À vérifier</span>'}<div class="s">${esc(d.file_name || '')} · ${d.file_size ? Math.round(d.file_size / 1024) + ' Ko · ' : ''}${esc(fmtDate(M.time(d.uploaded_at)))}</div></div>
       <button class="btn sm" data-view-doc="${d.id}" data-table="documents">Voir</button>${st !== 'verified' ? `<button class="btn sm" data-doc="${d.id}" data-status="verified" data-email="${esc(c.email)}">Valider</button>` : ''}${st !== 'rejected' ? `<button class="btn sm ghost" data-doc="${d.id}" data-status="rejected" data-email="${esc(c.email)}">Refuser</button>` : ''}</div>`;
   }
@@ -510,14 +530,38 @@
 
   // ---------- Documents ----------
   function viewDocuments() {
-    const byUser = new Map(S.clients.filter(c => c.profile).map(c => [c.profile.id, c]));
     const f = S.docsFilter;
-    const docs = S.raw.documents.filter(d => f === 'all' || (d.status || 'received') === f).sort((a, b) => M.time(b.uploaded_at) - M.time(a.uploaded_at));
+    const pick = c => c.currentDocs.filter(d => f === 'all' || (d.status || 'received') === f);
+    const rows = S.clients.filter(c => pick(c).length).map(c => ({c, docs: pick(c), at: Math.max(...pick(c).map(d => M.time(d.uploaded_at) || 0))})).sort((a, b) => b.at - a.at);
     after.push(() => $$('[data-dfilter]').forEach(b => b.addEventListener('click', () => { S.docsFilter = b.dataset.dfilter; render(); })));
-    const count = s => S.raw.documents.filter(d => s === 'all' || (d.status || 'received') === s).length;
-    return `<div class="ph"><div><h1>Documents</h1><p>Passeports, selfies et justificatifs envoyés par les clients depuis leur espace.</p></div></div>
+    const count = st => S.clients.reduce((n, c) => n + c.currentDocs.filter(d => st === 'all' || (d.status || 'received') === st).length, 0);
+    return `<div class="ph"><div><h1>Documents</h1><p>Passeports, selfies et justificatifs envoyés par les clients, regroupés par client. Quand un client renvoie le même document, seule la dernière version compte.</p></div></div>
       <div class="chips" style="margin-bottom:12px">${[['received', 'À vérifier'], ['verified', 'Validés'], ['rejected', 'Refusés'], ['all', 'Tous']].map(([k, l]) => `<button class="chip" type="button" data-dfilter="${k}" aria-pressed="${f === k}">${l}<span class="n">${count(k)}</span></button>`).join('')}</div>
-      <section class="card"><div class="bd">${docs.length ? docs.map(d => { const c = byUser.get(d.user_id); return c ? `<div class="small" style="margin-top:6px"><a href="#/client/${enc(c.key)}"><b>${esc(c.name || c.email)}</b></a> <span class="muted">${esc(c.company || '')}</span></div>${docRow(d, c)}` : ''; }).join('') : '<div class="empty">Aucun document dans cette vue.</div>'}</div></section>`;
+      ${rows.length ? rows.map(({c, docs}) => { const todo = docs.filter(d => (d.status || 'received') === 'received'); return `<section class="card" style="margin-bottom:12px"><div class="hd"><h2><a href="#/client/${enc(c.key)}">${flag(c.country)}${esc(c.name || c.email)}</a> <span class="small muted" style="font-weight:400">${esc(c.company || '')}</span></h2>${todo.length > 1 ? `<button class="btn sm" data-docs-all="${todo.map(x => x.id).join(',')}" data-email="${esc(c.email)}">Tout valider (${todo.length})</button>` : ''}</div><div class="bd">${docs.map(d => docRow(d, c)).join('')}</div></section>`; }).join('') : '<div class="card empty">Aucun document dans cette vue.</div>'}`;
+  }
+
+  // ---------- Team and access ----------
+  function viewTeam() {
+    const st = S.raw.staff || {};
+    after.push(() => {
+      $('#staff-form').addEventListener('submit', async e => {
+        e.preventDefault(); const f = e.target;
+        if (f.pwd.value !== f.pwd2.value) { toast('Les deux mots de passe ne sont pas identiques', true); return; }
+        await act('set_staff_password', {password: f.pwd.value}, 'Accès employé enregistré').catch(() => {});
+      });
+      $('#staff-off')?.addEventListener('click', async () => { if (await confirmBox('Couper l\'accès employé ?', 'Les employés connectés seront déconnectés et ne pourront plus se connecter.', 'Couper l\'accès', true)) act('set_staff_password', {password: null}, 'Accès employé coupé').catch(() => {}); });
+    });
+    const can = [['Voir les clients, dossiers, documents et statistiques', 1, 1], ['Ajouter des notes et des tâches, changer les étapes', 1, 1], ['Valider ou refuser les documents', 1, 1], ['Exporter les contacts (CSV)', 1, 0], ['Valider les commissions et payer les affiliés', 1, 0], ['Gérer l\'accès employé', 1, 0]];
+    return `<div class="ph"><div><h1>Équipe et accès</h1><p>Deux accès au dashboard : le tien (admin) et un accès employé.</p></div></div>
+      <div class="grid g2">
+        <section class="card"><div class="hd"><h2>Ce que chaque accès peut faire</h2></div><div class="bd"><table class="t"><thead><tr><th></th><th>Admin</th><th>Employé</th></tr></thead><tbody>
+          ${can.map(([l, a, b]) => `<tr><td>${l}</td><td>${a ? '✅' : '—'}</td><td>${b ? '✅' : '🚫'}</td></tr>`).join('')}
+        </tbody></table></div></section>
+        <section class="card"><div class="hd"><h2>Mot de passe employé</h2>${st.enabled ? '<span class="badge green">Actif</span>' : '<span class="badge">Pas encore créé</span>'}</div><div class="bd">
+          <p class="small muted" style="margin-top:0">${st.enabled ? 'Modifié le ' + esc(fmtDate(M.time(st.updatedAt))) + '. Le changer déconnecte tous les employés.' : 'Choisis un mot de passe et donne-le à tes employés. Ils se connectent sur la même page que toi.'}</p>
+          <form id="staff-form" class="grid" style="gap:8px"><label class="field">Nouveau mot de passe (10 caractères minimum)<input class="input" name="pwd" type="password" minlength="10" maxlength="200" required autocomplete="new-password"></label><label class="field">Confirmer<input class="input" name="pwd2" type="password" minlength="10" maxlength="200" required autocomplete="new-password"></label>
+          <div class="row" style="justify-content:space-between">${st.enabled ? '<button class="btn ghost" type="button" id="staff-off">Couper l\'accès employé</button>' : '<span></span>'}<button class="btn primary">Enregistrer</button></div></form></div></section>
+      </div>`;
   }
 
   // ---------- Renewals ----------
@@ -543,11 +587,11 @@
     let body = '';
     if (tab === 'payouts') {
       const reqs = raw.payoutRequests.slice().sort((a, b) => (a.status === 'pending' ? -1 : 0) - (b.status === 'pending' ? -1 : 0) || M.time(b.created_at) - M.time(a.created_at));
-      body = `<table class="t"><thead><tr><th>Affilié</th><th>Demandé le</th><th class="num">Montant</th><th>Stripe</th><th>Statut</th><th></th></tr></thead><tbody>${reqs.map(r => { const a = affById.get(r.affiliate_id), i = info.get(r.user_id); return `<tr><td><b>${esc(who(a) || profiles.get(r.user_id)?.email)}</b><div class="small muted">${esc(a?.referral_code || '')}</div></td><td>${esc(fmtDate(M.time(r.created_at)))}</td><td class="num"><b>${money(r.amount)}</b></td><td>${i?.stripe_onboarded ? '<span class="badge green">Connecté</span>' : i?.stripe_account_id ? '<span class="badge amber">Incomplet</span>' : '<span class="badge red">Non connecté</span>'}</td><td>${r.status === 'paid' ? '<span class="badge green">Payé ' + esc(fmtDate(M.time(r.processed_at))) + '</span>' : r.status === 'rejected' ? '<span class="badge">Refusé</span>' : '<span class="badge amber">En attente</span>'}</td><td class="num">${r.status === 'pending' ? `<button class="btn sm red" data-pay="${r.id}">Payer via Stripe</button> <button class="btn sm ghost" data-reject-payout="${r.id}">Refuser</button>` : r.stripe_transfer_id ? `<span class="small faint">${esc(r.stripe_transfer_id)}</span>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">Aucune demande de paiement.</td></tr>'}</tbody></table>`;
+      body = `<table class="t"><thead><tr><th>Affilié</th><th>Demandé le</th><th class="num">Montant</th><th>Stripe</th><th>Statut</th><th></th></tr></thead><tbody>${reqs.map(r => { const a = affById.get(r.affiliate_id), i = info.get(r.user_id); return `<tr><td><b>${esc(who(a) || profiles.get(r.user_id)?.email)}</b><div class="small muted">${esc(a?.referral_code || '')}</div></td><td>${esc(fmtDate(M.time(r.created_at)))}</td><td class="num"><b>${money(r.amount)}</b></td><td>${i?.stripe_onboarded ? '<span class="badge green">Connecté</span>' : i?.stripe_account_id ? '<span class="badge amber">Incomplet</span>' : '<span class="badge red">Non connecté</span>'}</td><td>${r.status === 'paid' ? '<span class="badge green">Payé ' + esc(fmtDate(M.time(r.processed_at))) + '</span>' : r.status === 'rejected' ? '<span class="badge">Refusé</span>' : '<span class="badge amber">En attente</span>'}</td><td class="num">${r.status === 'pending' ? (isAdmin() ? `<button class="btn sm red" data-pay="${r.id}">Payer via Stripe</button> <button class="btn sm ghost" data-reject-payout="${r.id}">Refuser</button>` : '<span class="small faint">Réservé à l\'admin</span>') : r.stripe_transfer_id ? `<span class="small faint">${esc(r.stripe_transfer_id)}</span>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">Aucune demande de paiement.</td></tr>'}</tbody></table>`;
     } else if (tab === 'commissions') {
       const refs = raw.referrals.slice().sort((a, b) => M.time(b.created_at) - M.time(a.created_at));
       const label = {registered: ['Inscrit', ''], pending: ['Commande payée, à valider', 'amber'], approved: ['Validée', 'green'], paid: ['Payée', 'green'], rejected: ['Refusée', '']};
-      body = `<table class="t"><thead><tr><th>Client parrainé</th><th>Affilié</th><th>Date</th><th class="num">Commission</th><th>Statut</th><th></th></tr></thead><tbody>${refs.map(r => { const [l, cls] = label[r.status] || [r.status, '']; return `<tr><td><b>${esc(r.referred_email || '—')}</b>${r.amount_paid ? `<div class="small muted">Commande ${money(r.amount_paid / 100)}</div>` : ''}</td><td>${esc(who(affById.get(r.affiliate_id)))}</td><td>${esc(fmtDate(M.time(r.created_at)))}</td><td class="num">${money(r.commission)}</td><td><span class="badge ${cls}">${esc(l)}</span></td><td class="num">${['pending', 'registered'].includes(r.status) ? `<button class="btn sm" data-ref="${r.id}" data-status="approved">Valider</button> <button class="btn sm ghost" data-ref="${r.id}" data-status="rejected">Refuser</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">Aucun parrainage.</td></tr>'}</tbody></table>`;
+      body = `<table class="t"><thead><tr><th>Client parrainé</th><th>Affilié</th><th>Date</th><th class="num">Commission</th><th>Statut</th><th></th></tr></thead><tbody>${refs.map(r => { const [l, cls] = label[r.status] || [r.status, '']; return `<tr><td><b>${esc(r.referred_email || '—')}</b>${r.amount_paid ? `<div class="small muted">Commande ${money(r.amount_paid / 100)}</div>` : ''}</td><td>${esc(who(affById.get(r.affiliate_id)))}</td><td>${esc(fmtDate(M.time(r.created_at)))}</td><td class="num">${money(r.commission)}</td><td><span class="badge ${cls}">${esc(l)}</span></td><td class="num">${['pending', 'registered'].includes(r.status) && isAdmin() ? `<button class="btn sm" data-ref="${r.id}" data-status="approved">Valider</button> <button class="btn sm ghost" data-ref="${r.id}" data-status="rejected">Refuser</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">Aucun parrainage.</td></tr>'}</tbody></table>`;
     } else {
       body = `<table class="t"><thead><tr><th>Affilié</th><th>Code</th><th class="num">Clics</th><th class="num">Parrainages</th><th class="num">Gagné</th><th class="num">À payer</th><th class="num">Payé</th><th>Stripe</th></tr></thead><tbody>${joined.sort((a, b) => (b.total_earned || 0) - (a.total_earned || 0) || (b.clicks || 0) - (a.clicks || 0)).map(a => { const i = info.get(a.user_id), p = profiles.get(a.user_id); return `<tr ${p ? `class="click" data-go="#/client/${enc(M.norm(p.email))}"` : ''}><td><b>${esc(who(a))}</b><div class="small muted">${esc(p?.email || '')} · depuis ${esc(fmtDate(M.time(a.joined_at || a.created_at)))}</div></td><td><code>${esc(a.referral_code)}</code></td><td class="num">${num(a.clicks || 0)}</td><td class="num">${raw.referrals.filter(r => r.affiliate_id === a.id).length}</td><td class="num">${money(a.total_earned)}</td><td class="num"><b>${money(a.pending_payout)}</b></td><td class="num">${money(a.paid_out)}</td><td>${i?.stripe_onboarded ? '<span class="badge green">OK</span>' : i?.stripe_account_id ? '<span class="badge amber">Incomplet</span>' : '<span class="badge">—</span>'}</td></tr>`; }).join('') || '<tr><td colspan="8" class="empty">Aucun affilié actif pour le moment.</td></tr>'}</tbody></table>`;
     }
@@ -679,12 +723,13 @@
 
   // ---------- Delegated actions ----------
   document.addEventListener('click', async e => {
-    const t = e.target.closest('[data-go],[data-doc],[data-view-doc],[data-ref],[data-pay],[data-reject-payout],[data-task-done],[data-del-task],[data-del-note],[data-upload],[data-del-official],[data-new-task]');
+    const t = e.target.closest('[data-go],[data-docs-all],[data-doc],[data-view-doc],[data-ref],[data-pay],[data-reject-payout],[data-task-done],[data-del-task],[data-del-note],[data-upload],[data-del-official],[data-new-task]');
     if (!t || t.closest('.overlay') && !t.closest('.dialog')) return;
     const d = t.dataset;
     if (d.go !== undefined) { if (e.target.closest('a,button,input,select')) return; location.hash = d.go; return; }
     e.preventDefault();
     if (d.viewDoc) return viewDoc(d.table, d.viewDoc);
+    if (d.docsAll) return act('doc_status_bulk', {ids: d.docsAll.split(','), status: 'verified', email: d.email}, 'Documents validés').catch(() => {});
     if (d.doc) return act('doc_status', {id: d.doc, status: d.status, email: d.email}, d.status === 'verified' ? 'Document validé' : 'Document refusé').catch(() => {});
     if (d.ref) return act('referral_status', {id: d.ref, status: d.status}, d.status === 'approved' ? 'Commission validée et ajoutée au solde' : 'Commission refusée').catch(() => {});
     if (d.pay) {

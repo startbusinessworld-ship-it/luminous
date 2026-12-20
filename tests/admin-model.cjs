@@ -9,10 +9,11 @@ const DAY = M.DAY, now = Date.parse('2026-12-20T12:00:00Z'), iso = t => new Date
 const data = {
   profiles: [{id: 'u1', email: 'A@Example.com ', full_name: 'Alice', whatsapp: '+33600000000', created_at: iso(now - 20 * DAY)}],
   dossiers: [{id: 'd1', user_id: 'u1', status: 'documents_received', updated_at: iso(now - 2 * DAY), company_name: 'Alice Ltd'}],
-  documents: [{id: 'f1', user_id: 'u1', type: 'passport', status: 'received', uploaded_at: iso(now - DAY)}],
+  documents: [{id: 'f1', user_id: 'u1', type: 'passport', status: 'received', uploaded_at: iso(now - DAY)}, {id: 'f0', user_id: 'u1', type: 'passport', status: 'received', uploaded_at: iso(now - 2 * DAY)}, {id: 'f2', user_id: 'u1', type: 'selfie', status: 'received', uploaded_at: iso(now - DAY)}],
   official: [], affiliates: [], referrals: [], payoutRequests: [{id: 'p1', status: 'pending', amount: 149, user_id: 'u1', created_at: iso(now)}],
   leads: [{email: 'lead@example.com', created_at: iso(now - 3 * DAY)}],
   crmClients: [{email: 'china@example.com', full_name: 'Wang', service: 'china', stage: 'filing', updated_at: iso(now - 15 * DAY), created_at: iso(now - 30 * DAY)}],
+  enquiries: [{id: 'q1', email: 'Visa@Example.com', name: 'Li', service: 'china_visa', topic: 'Business visa', created_at: iso(now - DAY)}],
   notes: [], tasks: [{id: 't1', email: 'a@example.com', title: 'Call', due_date: '2026-12-20'}]
 };
 const payments = [
@@ -25,7 +26,9 @@ const by = Object.fromEntries(clients.map(c => [c.key, c]));
 assert.equal(by['a@example.com'].revenue, 1490, 'duplicate payments counted once');
 assert.equal(by['a@example.com'].stage, 'docs_submitted', 'legacy dossier status mapped');
 assert.equal(by['a@example.com'].country, 'FR');
-assert.equal(by['a@example.com'].docsToReview, 1);
+assert.equal(by['a@example.com'].docsToReview, 2, 'an older passport replaced by a newer one is not counted');
+assert.equal(by['visa@example.com'].service, 'china_visa', 'enquiry sets the service');
+assert.equal(by['visa@example.com'].name, 'Li');
 assert.equal(new Date(by['a@example.com'].renewalAt).toISOString().slice(0, 10), '2027-12-10', 'renewal = payment + 1 year');
 assert.equal(by['old@example.com'].stage, 'completed', 'old paid order without dossier is treated as done');
 assert.equal(new Date(by['old@example.com'].renewalAt).getUTCFullYear(), 2028, 'formation-2 renews after 2 years');
@@ -34,8 +37,14 @@ assert.equal(by['china@example.com'].stage, 'filing', 'manual CRM client keeps i
 
 const todo = M.todos(clients, data, now);
 const types = todo.map(t => t.type);
-for (const t of ['document', 'dossier', 'payout', 'task', 'lead', 'stuck']) assert.ok(types.includes(t), 'todo ' + t);
+for (const t of ['review', 'payout', 'task', 'lead', 'stuck', 'enquiry']) assert.ok(types.includes(t), 'todo ' + t);
 assert.ok(!types.includes('activation'), 'historical orders do not ask for activation');
+const review = todo.filter(t => t.type === 'review');
+assert.equal(review.length, 1, 'one grouped line per client');
+assert.equal(review[0].docs.length, 2);
+assert.ok(!types.includes('dossier'), 'submitted file is merged into the grouped line');
+const svc = M.serviceStats(payments.concat([{stripe_session_id: 's3', amount_paid: 50000, plan: 'renewal', recorded_at: iso(now - DAY)}]), data.enquiries, now - 30 * DAY, now + DAY);
+assert.deepEqual([svc.hong_kong.count, svc.hong_kong.revenue, svc.renewal.count, svc.china_visa.count, svc.china.count], [1, 1490, 1, 1, 0]);
 assert.equal(todo[0].priority, 1);
 
 const st = M.periodStats({payments, visits: {'2026-12-19': 100, '2026-12-01': 50}, leads: data.leads, profiles: data.profiles}, 30, now);
