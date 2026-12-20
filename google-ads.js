@@ -15,6 +15,11 @@
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (!a || !WA.test(a.getAttribute('href') || '')) return;
-    gtag('event', 'conversion', { send_to: WA_SEND_TO, transport_type: 'beacon' });
+    if (a.hasAttribute('data-wa-form')) return; // counted by whatsapp-form.js when WhatsApp opens
+    luminosWaConversion();
   }, true);
+  function luminosWaConversion() {
+    gtag('event', 'conversion', { send_to: WA_SEND_TO, transport_type: 'beacon' });
+  }
+  window.luminosWaConversion = luminosWaConversion;
 })();

@@ -186,7 +186,7 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere
 .g-main .todo{flex-wrap:wrap}.g-main .todo .act{flex-basis:100%;justify-content:flex-start;padding-left:42px}
 .langs{display:flex;gap:4px;margin:auto 6px 0;padding:8px 4px}.langs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 0;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted)}.langs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}.login .langs{margin:14px 0 0;padding:0}.side .langs+.me{margin-top:0}
 /* Service tiles (dashboard top) */
-.svcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.svcs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .svc{display:flex;flex-direction:column;gap:6px;padding:16px;text-align:left;background:var(--card);border:1px solid transparent;border-radius:var(--r);box-shadow:var(--shadow);cursor:pointer;font:inherit;color:inherit}
 .svc:hover{border-color:#c9ced6}
 .svc-h{display:flex;align-items:center;gap:8px;font-weight:650;font-size:14px}
@@ -198,4 +198,6 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere
 details.older{margin-top:8px}
 details.older summary{cursor:pointer;padding:4px 0}
 #me-role{font-size:10.5px;vertical-align:middle}
+@media (max-width:1200px){.svcs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:900px){.svcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+a.svc{color:inherit;text-decoration:none}

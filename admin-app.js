@@ -221,13 +221,15 @@
       ['china', '🇨🇳', 'Demandes société Chine', sv.china.count, svPrev.china.count, '', 'reçues'],
       ['china_visa', '🛂', 'Demandes de visa Chine', sv.china_visa.count, svPrev.china_visa.count, '', 'reçues']
     ].map(([k, flagIcon, label, n, prev, amount, verb]) => `<button class="svc" type="button" data-svc="${k}"><span class="svc-h"><span class="svc-i">${flagIcon}</span>${esc(label)}</span><span class="svc-v">${num(n)} <small>${esc(verb)}</small> ${delta(n, prev)}</span><span class="svc-s">${amount ? esc(amount) + ' · ' : ''}${inProgress(k)} en cours</span></button>`).join('');
+    const waAll = (S.raw.enquiries || []).filter(q => q.topic === 'WhatsApp').length;
+    const waTile = `<a class="svc svc-wa" href="#/clients"><span class="svc-h"><span class="svc-i">💬</span>${esc('Contacts via WhatsApp')}</span><span class="svc-v">${num(sv.whatsapp.count)} <small>${esc('reçus')}</small> ${delta(sv.whatsapp.count, svPrev.whatsapp.count)}</span><span class="svc-s">${num(waAll)} ${esc('au total, e-mail et numéro enregistrés')}</span></a>`;
     const recentPay = (S.payments || S.raw.payments).slice().sort((a, b) => M.time(b.recorded_at) - M.time(a.recorded_at)).slice(0, 6);
     const funnel = [['Visites', st.totals.visits, !S.visits], ['Contacts', st.totals.leads], ['Comptes créés', st.totals.accounts], ['Paiements', st.totals.orders]];
 
     return `<div class="ph"><div><h1>Bonjour${S.me ? ' ' + esc(S.me) : ''} 👋</h1><p>Vue d'ensemble de Luminos, ${esc(periodLabel())} comparés à la période précédente.</p></div>
       <div class="seg" role="group" aria-label="Période">${[[7, '7 jours'], [30, '30 jours'], [90, '90 jours'], [365, '12 mois']].map(([d, l]) => `<button type="button" data-period="${d}" aria-pressed="${S.period === d}">${l}</button>`).join('')}</div></div>
       ${S.payments ? '' : '<div class="banner">Les paiements Stripe sont momentanément indisponibles : le chiffre d\'affaires affiché ne compte que les commandes enregistrées sur le site.</div>'}
-      <div class="svcs">${tiles}</div>
+      <div class="svcs">${tiles}${waTile}</div>
       <div class="grid g-main">
         <section class="card"><div class="hd"><h2>À traiter en priorité</h2><a class="btn sm" href="#/a-faire">Tout voir</a></div>
           <div>${urgent.length ? urgent.map(todoRow).join('') : '<div class="empty">Rien d\'urgent. Bravo 🎉</div>'}</div></section>
