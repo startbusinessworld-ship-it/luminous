@@ -197,6 +197,7 @@
     }).join('');
     after.push(() => {
       $$('.kpi').forEach(b => b.addEventListener('click', () => { S.metric = b.dataset.metric; render(); }));
+      $('[data-wa-clients]')?.addEventListener('click', () => { S.list.filter = 'whatsapp'; S.list.q = ''; });
       $$('[data-svc]').forEach(b => b.addEventListener('click', () => { S.pipe.service = b.dataset.svc; location.hash = '#/dossiers'; }));
       $$('[data-period]').forEach(b => b.addEventListener('click', () => { S.period = Number(b.dataset.period); render(); }));
       const [cur, prev] = series(metric.key);
@@ -222,7 +223,7 @@
       ['china_visa', '🛂', 'Demandes de visa Chine', sv.china_visa.count, svPrev.china_visa.count, '', 'reçues']
     ].map(([k, flagIcon, label, n, prev, amount, verb]) => `<button class="svc" type="button" data-svc="${k}"><span class="svc-h"><span class="svc-i">${flagIcon}</span>${esc(label)}</span><span class="svc-v">${num(n)} <small>${esc(verb)}</small> ${delta(n, prev)}</span><span class="svc-s">${amount ? esc(amount) + ' · ' : ''}${inProgress(k)} en cours</span></button>`).join('');
     const waAll = (S.raw.enquiries || []).filter(q => q.topic === 'WhatsApp').length;
-    const waTile = `<a class="svc svc-wa" href="#/clients"><span class="svc-h"><span class="svc-i">💬</span>${esc('Contacts via WhatsApp')}</span><span class="svc-v">${num(sv.whatsapp.count)} <small>${esc('reçus')}</small> ${delta(sv.whatsapp.count, svPrev.whatsapp.count)}</span><span class="svc-s">${num(waAll)} ${esc('au total, e-mail et numéro enregistrés')}</span></a>`;
+    const waTile = `<a class="svc svc-wa" href="#/clients" data-wa-clients><span class="svc-h"><span class="svc-i">💬</span>${esc('Contacts via WhatsApp')}</span><span class="svc-v">${num(sv.whatsapp.count)} <small>${esc('reçus')}</small> ${delta(sv.whatsapp.count, svPrev.whatsapp.count)}</span><span class="svc-s">${num(waAll)} ${esc('au total, e-mail et numéro enregistrés')}</span></a>`;
     const recentPay = (S.payments || S.raw.payments).slice().sort((a, b) => M.time(b.recorded_at) - M.time(a.recorded_at)).slice(0, 6);
     const funnel = [['Visites', st.totals.visits, !S.visits], ['Contacts', st.totals.leads], ['Comptes créés', st.totals.accounts], ['Paiements', st.totals.orders]];
 
@@ -438,7 +439,7 @@
   }
 
   // ---------- Clients ----------
-  const LIST_FILTERS = [['active', 'En cours', c => M.ACTIVE.has(c.stage)], ['leads', 'Prospects', c => c.stage === 'lead'], ['paid', 'Clients payants', c => c.isPaid], ['completed', 'Terminés', c => c.stage === 'completed'], ['lost', 'Perdus', c => c.stage === 'lost'], ['all', 'Tous', () => true]];
+  const LIST_FILTERS = [['active', 'En cours', c => M.ACTIVE.has(c.stage)], ['leads', 'Prospects', c => c.stage === 'lead'], ['paid', 'Clients payants', c => c.isPaid], ['completed', 'Terminés', c => c.stage === 'completed'], ['lost', 'Perdus', c => c.stage === 'lost'], ['all', 'Tous', () => true], ['whatsapp', 'Via WhatsApp', c => c.enquiries.some(q => q.topic === 'WhatsApp')]];
   function viewClients() {
     const l = S.list;
     const base = S.clients.filter(c => l.filter === 'archived' ? c.archived : !c.archived);
