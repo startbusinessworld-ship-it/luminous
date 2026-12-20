@@ -1,3 +1,4 @@
+import { YT1Thumb } from "./v15/thumb";
 import React from "react";
 import { Composition } from "remotion";
 import "./fonts";
@@ -27,6 +28,7 @@ import { X4 } from "./v13/x4";
 import { X5 } from "./v13/x5";
 import { REELS14 } from "./v14/reels";
 import { YTIntro, INTRO_S } from "./v15/intro";
+import { YT1, YT1_S } from "./v15/main";
 import { buildReel as buildReel14 } from "./v14/spec";
 const BUILT14 = REELS14.map((s) => ({ id: s.id, ...buildReel14(s) }));
 const MIX = [X1, X2, X3, X4, X5];
@@ -34,6 +36,7 @@ const BUILT6 = REELS6.map((s) => ({ id: s.id, ...buildReel(s) }));
 
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="YT1-full" component={YT1} durationInFrames={Math.round(YT1_S * FPS)} fps={FPS} width={1920} height={1080} />
     <Composition id="YT1-intro" component={YTIntro} durationInFrames={Math.round(INTRO_S * FPS)} fps={FPS} width={1920} height={1080} />
     {BUILT14.map((b) => <Composition key={b.id} id={"F-" + b.id} component={b.Comp} durationInFrames={Math.round(b.dur * FPS)} fps={FPS} width={1080} height={1920} />)}
     {MIX.map((d) => <Composition key={d.id} id={"X-" + d.id} component={() => <MixReel d={d} />} durationInFrames={Math.round(mixDuration(d) * FPS)} fps={FPS} width={1080} height={1920} />)}
@@ -52,5 +55,6 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Reel" component={Reel} durationInFrames={Math.round(REEL_S * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="Sample" component={Sample} durationInFrames={Math.round(SAMPLE_S * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="HKReel" component={HKReel} durationInFrames={Math.round(DURATION_S * FPS)} fps={FPS} width={1080} height={1920} />
-  </>
+        <Composition id="YT1-thumb" component={YT1Thumb} durationInFrames={1} fps={30} width={1920} height={1080} />
+    </>
 );

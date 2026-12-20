@@ -94,11 +94,11 @@ const NoPill: React.FC<{ at: number; text: string }> = ({ at, text }) => {
   );
 };
 
-export const YTIntro: React.FC = () => {
+export const YTIntro: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
   const { t } = useT();
   return (
     <AbsoluteFill style={{ fontFamily: F }}>
-      <Stage16 />
+      {!embedded && <Stage16 />}
 
       {/* S1 hook */}
       <SceneH from={0} to={2.62} first>
@@ -190,7 +190,7 @@ export const YTIntro: React.FC = () => {
       </SceneH>
 
       {/* S9 chapter card */}
-      <SceneH from={39.2} to={INTRO_S} last>
+      <SceneH from={39.2} to={INTRO_S}>
         <AbsoluteFill style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 50 }}>
             <div style={{ fontSize: 230, fontWeight: 550, letterSpacing: "-0.06em", lineHeight: 1, ...hl }}>01</div>
@@ -203,11 +203,11 @@ export const YTIntro: React.FC = () => {
         </AbsoluteFill>
       </SceneH>
 
-      <Chrome tag="HONG KONG COMPANY · 2027 GUIDE" />
+      {!embedded && <Chrome tag="HONG KONG COMPANY · 2027 GUIDE" />}
       <Captions16 chunks={CH} />
 
       <Audio src={staticFile("yt/vo_intro.mp3")} />
-      <Bed src="yt/music4.mp3" dur={INTRO_S} vol={0.085} voEnd={38.3} />
+      {!embedded && <Bed src="yt/music4.mp3" dur={INTRO_S} vol={0.085} voEnd={38.3} />}
       {[2.62, 10.55, 15.4, 22.3, 28.1, 32.95, 35.5, 39.2].map((a) => <Sfx key={a} at={a - 0.25} src="sfx/whoosh.wav" vol={0.22} />)}
       {[2.72, 3.76, 5.52, 7.84, 15.9, 17.32, 18.32, 19.84, 30.64, 31.6].map((a) => <Sfx key={a} at={a} src="sfx/pop.wav" vol={0.25} />)}
       <Sfx at={34.25} src="sfx/boom.wav" vol={0.3} />

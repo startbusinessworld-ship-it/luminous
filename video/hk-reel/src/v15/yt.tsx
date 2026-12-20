@@ -99,7 +99,7 @@ export const Captions16: React.FC<{ chunks: Chunk[] }> = ({ chunks }) => {
 };
 
 /* ---------- pop-in wrapper ---------- */
-export const Pop: React.FC<{ at: number; x: number; y: number; from?: "bottom" | "left" | "right" | "scale" | "top"; children: React.ReactNode; out?: number; center?: boolean }> = ({ at, x, y, from = "bottom", children, out, center = true }) => {
+export const Pop: React.FC<{ at: number; x: number; y: number; from?: "bottom" | "left" | "right" | "scale" | "top"; children: React.ReactNode; out?: number; center?: boolean; inline?: boolean }> = ({ at, x, y, from = "bottom", children, out, center = true, inline }) => {
   const { t } = useT();
   const s = useSpr(at, { damping: 15, stiffness: 160, mass: 0.8 });
   if (t < at - 0.05) return null;
@@ -111,7 +111,7 @@ export const Pop: React.FC<{ at: number; x: number; y: number; from?: "bottom" |
   if (from === "right") tx = (1 - s) * 400;
   if (from === "scale") sc = 0.5 + 0.5 * s;
   return (
-    <div style={{ position: "absolute", left: x, top: y, transform: `${center ? "translate(-50%, -50%)" : ""} translate(${tx}px, ${ty}px) scale(${sc * (1 - o * 0.1)})`, opacity: Math.min(1, s * 2) * (1 - o) }}>
+    <div style={{ position: inline ? "relative" : "absolute", left: inline ? 0 : x, top: inline ? 0 : y, transform: `${center && !inline ? "translate(-50%, -50%)" : ""} translate(${tx}px, ${ty}px) scale(${sc * (1 - o * 0.1)})`, opacity: Math.min(1, s * 2) * (1 - o) }}>
       {children}
     </div>
   );
