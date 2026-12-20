@@ -19,6 +19,7 @@ module.exports = async function handler(req,res) {
   if (bookkeeping!=='none' && (!monthly || type!=='creation')) return res.status(400).json({error:'Invalid accounting plan'});
   const items=[{quantity:1,price_data:{currency:'usd',unit_amount:amount,product_data:{name}}}];
   if (monthly) items.push({quantity:1,price_data:{currency:'usd',unit_amount:monthly[1],recurring:{interval:'month'},product_data:{name:'Monthly accounting · '+monthly[0]}}});
+  const referral=await require('../lib/referral').checkoutCode(req.body.ref);
   const preview = process.env.VERCEL_ENV === 'preview';
   const secret = process.env.STRIPE_SECRET_KEY || '';
   if (preview && !/^(sk|rk)_test_/.test(secret)) {
@@ -34,7 +35,7 @@ module.exports = async function handler(req,res) {
       adaptive_pricing:{enabled:false},
       ...(monthly ? {subscription_data:{metadata:{bookkeeping,formation_plan:plan}}} : {}),
       custom_fields:[{key:'company_name',label:{type:'custom',custom:'Preferred company name'},type:'text'}],
-      metadata:{luminos_invoice:"v1",acquisition_source:require("../lib/marketing-channels").channel(req.body.source),product_type:type,plan,years:String(years),activity:activity.trim(),bookkeeping,...(type==='creation'?{registered_office:office}:{})},
+      metadata:{luminos_invoice:"v1",...(referral?{referral_code:referral}:{}),acquisition_source:require("../lib/marketing-channels").channel(req.body.source),product_type:type,plan,years:String(years),activity:activity.trim(),bookkeeping,...(type==='creation'?{registered_office:office}:{})},
       success_url:base+'/api/project-confirm?session_id={CHECKOUT_SESSION_ID}',cancel_url:base+cancelPath
     });
     if (session.livemode) {

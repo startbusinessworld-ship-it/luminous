@@ -42,7 +42,8 @@ export default async function handler(req, res) {
   // Account fully onboarded
   if (event.type === 'account.updated') {
     const account = event.data.object;
-    const isOnboarded = account.details_submitted && account.charges_enabled;
+    // Affiliate accounts only receive transfers: charges_enabled stays false for them.
+    const isOnboarded = account.details_submitted && account.capabilities?.transfers === 'active';
 
     if (isOnboarded) {
       // Mark as onboarded in Supabase

@@ -16,7 +16,7 @@ module.exports = async function adminPayments(req, res) {
     const payments = [];
     for (let offset = 0; ; offset += 500) {
       const page = await db.from('project_payments')
-        .select('stripe_session_id,email,company_name,claimed_by,recorded_at')
+        .select('stripe_session_id,email,company_name,claimed_by,recorded_at,amount_paid,currency,plan')
         .eq('live_mode',true).order('recorded_at',{ascending:false}).order('stripe_session_id')
         .range(offset,offset+499);
       if (page.error) return res.status(503).end();
@@ -24,6 +24,8 @@ module.exports = async function adminPayments(req, res) {
       if (page.data.length < 500) break;
     }
     const history = await stripeHistory();
+    const countries = new Map(history.payments.map(order => [order.stripe_session_id, order.country]));
+    for (const p of payments) if (!p.country && countries.get(p.stripe_session_id)) p.country = countries.get(p.stripe_session_id);
     const recorded = new Set(payments.map(p => p.stripe_session_id));
     for (const order of history.payments) if (!recorded.has(order.stripe_session_id)) payments.push(order);
     if(req.query?.acquisition==='1') {

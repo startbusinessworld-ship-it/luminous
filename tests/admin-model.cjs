@@ -1,0 +1,52 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const M = require('../admin-model.js');
+new vm.Script(fs.readFileSync(path.join(__dirname, '../admin-app.js'), 'utf8'));
+const DAY = M.DAY, now = Date.parse('2026-12-20T12:00:00Z'), iso = t => new Date(t).toISOString();
+
+const data = {
+  profiles: [{id: 'u1', email: 'A@Example.com ', full_name: 'Alice', whatsapp: '+33600000000', created_at: iso(now - 20 * DAY)}],
+  dossiers: [{id: 'd1', user_id: 'u1', status: 'documents_received', updated_at: iso(now - 2 * DAY), company_name: 'Alice Ltd'}],
+  documents: [{id: 'f1', user_id: 'u1', type: 'passport', status: 'received', uploaded_at: iso(now - DAY)}],
+  official: [], affiliates: [], referrals: [], payoutRequests: [{id: 'p1', status: 'pending', amount: 149, user_id: 'u1', created_at: iso(now)}],
+  leads: [{email: 'lead@example.com', created_at: iso(now - 3 * DAY)}],
+  crmClients: [{email: 'china@example.com', full_name: 'Wang', service: 'china', stage: 'filing', updated_at: iso(now - 15 * DAY), created_at: iso(now - 30 * DAY)}],
+  notes: [], tasks: [{id: 't1', email: 'a@example.com', title: 'Call', due_date: '2026-12-20'}]
+};
+const payments = [
+  {stripe_session_id: 's1', email: 'a@example.com', claimed_by: 'u1', amount_paid: 149000, plan: 'formation-1', recorded_at: iso(now - 10 * DAY), country: 'FR'},
+  {stripe_session_id: 's1', email: 'a@example.com', amount_paid: 149000, recorded_at: iso(now - 10 * DAY)}, // duplicate ignored
+  {stripe_session_id: 's2', email: 'old@example.com', amount_paid: 249000, plan: 'formation-2', recorded_at: iso(now - 200 * DAY), historical: true}
+];
+const clients = M.buildClients(data, payments);
+const by = Object.fromEntries(clients.map(c => [c.key, c]));
+assert.equal(by['a@example.com'].revenue, 1490, 'duplicate payments counted once');
+assert.equal(by['a@example.com'].stage, 'docs_submitted', 'legacy dossier status mapped');
+assert.equal(by['a@example.com'].country, 'FR');
+assert.equal(by['a@example.com'].docsToReview, 1);
+assert.equal(new Date(by['a@example.com'].renewalAt).toISOString().slice(0, 10), '2027-12-10', 'renewal = payment + 1 year');
+assert.equal(by['old@example.com'].stage, 'completed', 'old paid order without dossier is treated as done');
+assert.equal(new Date(by['old@example.com'].renewalAt).getUTCFullYear(), 2028, 'formation-2 renews after 2 years');
+assert.equal(by['lead@example.com'].stage, 'lead');
+assert.equal(by['china@example.com'].stage, 'filing', 'manual CRM client keeps its stage');
+
+const todo = M.todos(clients, data, now);
+const types = todo.map(t => t.type);
+for (const t of ['document', 'dossier', 'payout', 'task', 'lead', 'stuck']) assert.ok(types.includes(t), 'todo ' + t);
+assert.ok(!types.includes('activation'), 'historical orders do not ask for activation');
+assert.equal(todo[0].priority, 1);
+
+const st = M.periodStats({payments, visits: {'2026-12-19': 100, '2026-12-01': 50}, leads: data.leads, profiles: data.profiles}, 30, now);
+assert.equal(st.totals.revenue, 1490);
+assert.equal(st.totals.orders, 1);
+assert.equal(st.totals.visits, 150);
+assert.equal(st.cur.revenue.length, 30);
+assert.equal(M.bucket(st.cur.revenue, st.from, 'month').reduce((s, p) => s + p.v, 0), 1490);
+assert.equal(M.change(150, 100), 0.5);
+
+const countries = M.countryStats({'2026-12-19': {FR: 80, MA: 20}, '2025-01-01': {US: 999}}, payments, st.from, st.end);
+assert.deepEqual(countries.map(r => [r.code, r.visits, r.orders]), [['FR', 80, 1], ['MA', 20, 0]]);
+assert.ok(M.matches(by['a@example.com'], 'alice ltd'));
+console.log('PASS: admin model (clients merge, stages, renewals, to-do, period stats, countries) and admin app syntax.');

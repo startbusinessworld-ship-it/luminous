@@ -245,10 +245,9 @@ async function register(){
     const refCode=localStorage.getItem('lum_ref');
     const refTs=parseInt(localStorage.getItem('lum_ref_ts')||'0');
     if(refCode&&(Date.now()-refTs)<30*24*60*60*1000){
-      const {data:aff}=await SB.from('affiliates').select('id,user_id').eq('referral_code',refCode).single();
-      if(aff&&aff.user_id!==data.user.id){
-        await SB.from('referrals').insert({affiliate_id:aff.id,referred_user_id:data.user.id,referred_email:email,status:'registered',created_at:new Date().toISOString()});
-        await SB.from('profiles').update({referred_by:aff.id}).eq('id',data.user.id);
+      const token=data.session?.access_token;
+      if(token){
+        await fetch('/api/affiliate',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({action:'attach_referral',code:refCode})});
         localStorage.removeItem('lum_ref');localStorage.removeItem('lum_ref_ts');
       }
     }
