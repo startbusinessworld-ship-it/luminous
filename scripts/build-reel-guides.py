@@ -39,7 +39,7 @@ for i in items:
  if i['id']==33:extra='<p><a href="https://www.cr.gov.hk/en/faq/companies-ordinance/filing-requirement-change.htm">Companies Registry: notifications of changes and filing periods</a></p>'
  relatedhtml=''.join(f'<li><a href="/articles/{j["slug"]}">{esc(j["title"])}</a></li>' for j in related)
  s=f'''<!doctype html>
-<html lang="en"><head><script async src="/google-ads.js?v=2"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><script async src="/google-ads.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(i['title'])} | Luminos</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{url}"><link rel="icon" href="/favicon.svg">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Luminos"><meta property="og:title" content="{esc(i['title'])}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{poster}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(i['title'])}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{poster}"><meta property="article:published_time" content="{DATE}"><meta property="article:modified_time" content="{DATE}">
 <link rel="stylesheet" href="/site-design.css?v=1"><link rel="stylesheet" href="/reel-guides.css?v=1"><script src="/site-design.js?v=1" defer></script><script type="application/ld+json">{structured}</script><link rel="stylesheet" href="/article-actions.css"></head>
