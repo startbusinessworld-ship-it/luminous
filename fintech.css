@@ -89,3 +89,5 @@ body{background:#f6f8fc}.site-header{background:#0c1425f5;color:#fff;border-bott
 .price-top{gap:10px;flex-wrap:wrap;min-height:30px}
 .price-top .duration-label{font-size:12px;background:#d9f3e3;color:#125c33;letter-spacing:0;font-weight:650}
 @media(max-width:370px){.price-card .price{font-size:38px}}
+
+.banking-solo{grid-template-columns:minmax(0,760px)}
