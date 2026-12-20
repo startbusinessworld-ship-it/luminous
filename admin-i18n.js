@@ -50,6 +50,10 @@
     'Les employés connectés seront déconnectés et ne pourront plus se connecter.': ['Signed-in employees will be signed out and will not be able to sign in again.', '已登录的员工将被登出，且无法再登录。'],
     'Les deux mots de passe ne sont pas identiques': ['The two passwords do not match', '两次输入的密码不一致'], 'Accès employé enregistré': ['Employee access saved', '员工权限已保存'], 'Accès employé coupé': ['Employee access turned off', '员工权限已关闭'],
     'Au moins 10 caractères': ['At least 10 characters', '至少 10 个字符'],
+    'Mon mot de passe admin': ['My admin password', '我的管理员密码'], 'Mot de passe actuel': ['Current password', '当前密码'], 'Changer mon mot de passe': ['Change my password', '修改我的密码'],
+    'Changer le mot de passe admin': ['Change the admin password', '修改管理员密码'], 'Mot de passe admin modifié': ['Admin password changed', '管理员密码已修改'],
+    'Mot de passe actuel incorrect': ['Current password is wrong', '当前密码不正确'], "Choisis un mot de passe différent de celui des employés": ['Choose a password different from the employee one', '请设置与员工密码不同的密码'],
+    "Toujours le mot de passe d'origine.": ['Still the original password.', '仍是初始密码。'],
     'Prénom': ['First name', '名字'], 'Enregistrer': ['Save', '保存'], 'Annuler': ['Cancel', '取消'],
 
     // Dashboard
@@ -186,6 +190,7 @@
     [/^Modifié le (.+)\. Le changer déconnecte tous les employés\.$/, m => tr(0, `Changed on ${m[1]}. Changing it signs every employee out.`, `修改于 ${m[1]}。更改后所有员工都会被登出。`)],
     [/^Demande (Société Hong Kong|Société Chine|Visa Chine)(.*)$/, m => tr(0, `Request: ${word(m[1])}${m[2]}`, `咨询：${word(m[1])}${m[2]}`)],
     [/^Document envoyé par le client : (.+) \(remplacé depuis\)$/, m => tr(0, `Document uploaded by the client: ${word(m[1])} (replaced since)`, `客户上传了文件：${word(m[1])}（已被替换）`)],
+    [/^(Modifié le (.+)\.|Toujours le mot de passe d'origine\.) Seul l'admin peut le changer\. Les autres sessions admin ouvertes seront déconnectées\.$/, m => tr(0, `${m[2] ? 'Changed on ' + m[2] + '.' : 'Still the original password.'} Only the admin can change it. Other open admin sessions will be signed out.`, `${m[2] ? '修改于 ' + m[2] + '。' : '仍是初始密码。'}只有管理员可以修改。其他已登录的管理员会话将被登出。`)],
     [/^Document envoyé par le client : (.+)$/, m => tr(0, `Document uploaded by the client: ${word(m[1])}`, `客户上传了文件：${word(m[1])}`)],
     [/^Document officiel mis à disposition : (.+)$/, m => tr(0, `Official document made available: ${m[1]}`, `已提供正式文件：${m[1]}`)],
     [/^Document officiel envoyé au client : (.+)$/, m => tr(0, `Official document sent to the client: ${m[1]}`, `已向客户发送正式文件：${m[1]}`)],
