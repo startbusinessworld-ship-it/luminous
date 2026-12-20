@@ -1,11 +1,11 @@
-/* /hong-kong: the 2027 video guide replaces the hero photo; the kit photo follows below. */
-.hero-video-wrap{align-self:center;min-width:0}
-.hero-art.hero-video{min-height:0;height:auto;aspect-ratio:16/9;background:#0c1425;border-radius:14px}
+/* /hong-kong: the 2027 video guide sits in the hero copy, above "Set up my company". */
+.hero-video-wrap{margin:24px 0 8px;max-width:560px}
+.hero-art.hero-video{min-height:0;height:auto;aspect-ratio:16/9;background:#0c1425;border-radius:14px;align-self:auto}
 .hero-art.hero-video:before,.hero-art.hero-video:after{display:none}
 .hero-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0c1425}
-.hero-video-caption{margin-top:14px;font-size:13px;line-height:1.5;color:#b9c2d3}
+.hero-video-caption{margin-top:12px;font-size:13px;line-height:1.5;color:#b9c2d3}
 .hero-video-caption span{color:#fff;font-weight:650;letter-spacing:.08em;font-size:11px;margin-right:8px}
-.hk-kit-photo{padding:0 0 40px}
-.hk-kit-photo .hero-art{min-height:0;height:min(560px,62vw)}
-.hk-kit-photo .hero-art>img{object-position:50% 40%}
-@media(max-width:650px){.hk-kit-photo .hero-art{height:420px}}
+.why .hk-picture img{object-position:50% 30%}
+.hero-art>img[src="/kit.jpg"]{object-position:40% 50%}
+.hk-skyline{margin-top:48px}
+.hk-skyline img{width:100%;height:auto;aspect-ratio:16/7;object-fit:cover;border-radius:14px;display:block}
