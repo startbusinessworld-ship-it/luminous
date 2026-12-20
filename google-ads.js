@@ -15,11 +15,19 @@
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (!a || !WA.test(a.getAttribute('href') || '')) return;
-    if (a.hasAttribute('data-wa-form')) return; // counted by whatsapp-form.js when WhatsApp opens
+    if (window.luminosWaFormHandles && window.luminosWaFormHandles(a)) return; // counted by whatsapp-form.js when WhatsApp opens
     luminosWaConversion();
   }, true);
   function luminosWaConversion() {
     gtag('event', 'conversion', { send_to: WA_SEND_TO, transport_type: 'beacon' });
   }
   window.luminosWaConversion = luminosWaConversion;
+
+  // Load the WhatsApp contact form on every public page (not in the client area).
+  if (!/^\/(dashboard|admin)/.test(location.pathname) && !document.querySelector('script[src^="/whatsapp-form.js"]')) {
+    var f = document.createElement('script');
+    f.defer = true;
+    f.src = '/whatsapp-form.js?v=2';
+    (document.head || document.documentElement).appendChild(f);
+  }
 })();
