@@ -133,3 +133,24 @@ export const YT5Thumb: React.FC = () => <Thumb5 l="en" />;
 export const YT5FRThumb: React.FC = () => <Thumb5 l="fr" />;
 export const YT5ESThumb: React.FC = () => <Thumb5 l="es" />;
 export const YT5ZHThumb: React.FC = () => <Thumb5 l="zh" />;
+
+export const YT6Thumb: React.FC = () => (
+  <AbsoluteFill style={{ background: B.night, overflow: "hidden", fontFamily: F }}>
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse 60% 80% at 0% 0%, rgba(211,9,50,0.35) 0%, rgba(211,9,50,0) 60%), linear-gradient(180deg, #0C1425 0%, #111B30 100%)" }} />
+    <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)", backgroundSize: "96px 96px" }} />
+    <div style={{ position: "absolute", left: -200, top: 930, width: 1600, height: 4, transform: "rotate(-10deg)", background: `linear-gradient(90deg, transparent, ${B.beam} 45%, ${B.blush} 65%, transparent)`, boxShadow: "0 0 18px #ef386c" }} />
+    <div style={{ position: "absolute", left: 90, top: 70 }}><LogoLockup h={86} /></div>
+    <div style={{ position: "absolute", left: 90, top: 250, display: "flex", alignItems: "center", gap: 34 }}>
+      <Flag h={130} />
+      <div style={{ fontSize: 140, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 1, color: B.white }}>Buying from China?</div>
+    </div>
+    <div style={{ position: "absolute", left: 90, top: 450, fontSize: 150, fontWeight: 650, letterSpacing: "-0.05em", lineHeight: 1, ...hl, paddingRight: 24 }}>7 checks</div>
+    <div style={{ position: "absolute", left: 90, top: 620, fontSize: 96, fontWeight: 650, letterSpacing: "-0.04em", lineHeight: 1, color: B.white }}>before you pay</div>
+    <div style={{ position: "absolute", left: 90, top: 790, display: "flex", gap: 22 }}>
+      {["Real company?", "Samples", "Pay safely"].map((c) => (
+        <div key={c} style={{ display: "flex", alignItems: "center", gap: 14, padding: "18px 30px", borderRadius: 999, background: B.white, color: B.ink, fontSize: 44, fontWeight: 650 }}><Check s={40} />{c}</div>
+      ))}
+    </div>
+    <div style={{ position: "absolute", right: 90, top: 470, padding: "14px 44px", border: `12px solid ${B.red}`, borderRadius: 28, color: B.red, fontSize: 170, fontWeight: 800, letterSpacing: "0.04em", transform: "rotate(-10deg)", background: "rgba(12,20,37,0.6)", boxShadow: "0 0 80px rgba(211,9,50,0.6)" }}>STOP</div>
+  </AbsoluteFill>
+);
