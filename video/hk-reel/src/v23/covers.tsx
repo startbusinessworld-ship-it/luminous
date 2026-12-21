@@ -54,3 +54,27 @@ export const ChannelBanner: React.FC = () => (
     <div style={{ position: "absolute", left: 1640, top: 566, padding: "22px 34px", borderRadius: 14, background: B.red, fontSize: 38, fontWeight: 700 }}>luminoscorp.com</div>
   </AbsoluteFill>
 );
+
+/** Poster of the explainer video in the home "about" section, one per site language (1280x720). */
+const EXPLAINER: Record<string, [string, string, string, string, string]> = {
+  en: ["Hong Kong", "or China?", "Hong Kong company", "China company", "China visas"],
+  fr: ["Hong Kong", "ou Chine ?", "Société à Hong Kong", "Société en Chine", "Visas Chine"],
+  es: ["¿Hong Kong", "o China?", "Empresa en Hong Kong", "Empresa en China", "Visados China"],
+  zh: ["香港公司，", "内地公司？", "香港公司", "中国内地公司", "中国签证"],
+};
+export const ExplainerPoster: React.FC<{ l: string }> = ({ l }) => {
+  const x = EXPLAINER[l];
+  return (
+    <AbsoluteFill style={{ background: B.night, overflow: "hidden", fontFamily: F, color: "#fff" }}>
+      <Img src={staticFile("tr/w_team.jpg")} style={{ position: "absolute", right: -150, top: 0, height: 720 }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 60% 80% at 0% 0%, rgba(211,9,50,0.35) 0%, rgba(211,9,50,0) 60%), linear-gradient(90deg, #0C1425 0%, #0C1425 38%, rgba(12,20,37,0.35) 72%, rgba(12,20,37,0.05) 100%)" }} />
+      <div style={{ position: "absolute", left: 58, top: 40 }}><LogoLockup h={76} /></div>
+      <div style={{ position: "absolute", left: 60, top: 146, fontSize: 108, fontWeight: 700, letterSpacing: "-0.045em", lineHeight: 1.04 }}>{x[0]}<br /><span style={GRAD}>{x[1]}</span></div>
+      <div style={{ position: "absolute", left: 62, top: 402, display: "flex", flexDirection: "column", gap: 16 }}>
+        {[<HKFlag h={42} />, <Flag h={42} />, <Flag h={42} />].map((f, i) => (
+          <div key={i} style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 40, fontWeight: 650, letterSpacing: "-0.02em" }}>{f}{x[i + 2]}</div>
+        ))}
+      </div>
+    </AbsoluteFill>
+  );
+};
