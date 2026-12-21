@@ -52,6 +52,14 @@ footer{padding:18px 40px;text-align:center;font-size:.64rem;color:var(--g2);bord
 @media(max-width:480px){nav{padding:14px 16px;}.card-top{padding:24px 20px 20px;}.card-body{padding:20px;}.row2{grid-template-columns:1fr;}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.social{display:grid;gap:10px;margin-bottom:18px}.social[hidden],.or[hidden]{display:none}
+.social-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;border-radius:2px;font:inherit;font-size:.84rem;font-weight:550;cursor:pointer;transition:opacity .2s,border-color .2s}
+.social-btn:disabled{opacity:.6;cursor:not-allowed}
+.social-btn svg{width:18px;height:18px;flex-shrink:0}
+.social-google{background:#fff;color:#1f1f1f;border:1px solid #dadce0}.social-google:hover{border-color:#a8abb0}
+.social-apple{background:#000;color:#fff;border:1px solid #000}.social-apple:hover{opacity:.85}
+[data-theme="dark"] .social-apple{border-color:#3a3a3a}
+.or{display:flex;align-items:center;gap:12px;margin:4px 0 20px;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--sv)}.or::before,.or::after{content:'';flex:1;height:1px;background:var(--gr)}
 .account-link{display:block;margin:14px 0;background:none;border:0;padding:4px 0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}.tabs[hidden]{display:none}</style>
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet">
@@ -76,6 +84,18 @@ footer{padding:18px 40px;text-align:center;font-size:.64rem;color:var(--g2);bord
       <p class="sub" data-lk="login.sub">Register to access your client dashboard and proceed with your Hong Kong company.</p>
     </div>
     <div class="card-body">
+      <div id="oauth-alert" class="alert alert-err"></div>
+      <div class="social" id="social-auth">
+        <button type="button" class="social-btn social-google" onclick="oauth('google',this)">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span data-lk="login.google">Continue with Google</span>
+        </button>
+        <button type="button" class="social-btn social-apple" onclick="oauth('apple',this)">
+          <svg viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+          <span data-lk="login.apple">Continue with Apple</span>
+        </button>
+      </div>
+      <div class="or" id="social-or"><span data-lk="login.or">or with your email</span></div>
       <div class="tabs">
         <button class="tab active" id="tab-btn-register" onclick="switchTab('register')"><span data-lk="login.tab.register">Create account</span></button>
         <button class="tab" id="tab-btn-login" onclick="switchTab('login')"><span data-lk="login.tab.login">Already have an account</span></button>
@@ -138,6 +158,25 @@ footer{padding:18px 40px;text-align:center;font-size:.64rem;color:var(--g2);bord
         <button class="btn" data-lk="login.sendLink">Send reset link</button>
         <button type="button" class="account-link" onclick="switchTab('login')" data-lk="login.signin">Sign in</button>
       </form>
+      <form class="tab-panel" id="tab-complete" onsubmit="completeProfile(event)">
+        <div id="complete-alert" class="alert alert-err"></div>
+        <div class="row2">
+          <div class="fg">
+            <label class="flbl" for="cp-fname" data-lk="login.fname">First name</label>
+            <input class="finp" id="cp-fname" type="text" autocomplete="given-name" required>
+          </div>
+          <div class="fg">
+            <label class="flbl" for="cp-lname" data-lk="login.lname">Last name</label>
+            <input class="finp" id="cp-lname" type="text" autocomplete="family-name" required>
+          </div>
+        </div>
+        <div class="fg">
+          <label class="flbl" for="cp-whatsapp" data-lk="login.whatsapp">WhatsApp number</label>
+          <input class="finp" id="cp-whatsapp" type="tel" placeholder="+1 234 567 8900" autocomplete="tel" required minlength="8">
+        </div>
+        <div class="wa-hint"><span data-lk="login.whatsapp.hint">We'll contact you on WhatsApp to follow up on your file</span></div>
+        <button class="btn" id="cp-btn"><span class="btn-txt" data-lk="login.continue">Continue →</span><div class="spinner"></div></button>
+      </form>
       <form class="tab-panel" id="tab-reset" onsubmit="savePassword(event)">
         <label class="flbl" for="new-password" data-lk="login.password">Password</label>
         <input class="finp" id="new-password" type="password" autocomplete="new-password" minlength="8" required>
@@ -149,7 +188,7 @@ footer{padding:18px 40px;text-align:center;font-size:.64rem;color:var(--g2);bord
 </main>
 <footer>© 2025 Luminos · 徕米诺 · Hong Kong Corporate Services</footer>
 
-<script src="/lang.js?v=account-2"></script>
+<script src="/lang.js?v=account-3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SB=supabase.createClient(
@@ -188,10 +227,14 @@ function switchTab(tab){
     register:['login.eyebrow','login.title','login.sub'],
     login:['login.area','login.signin','login.signinSub'],
     forgot:['login.area','login.forgot','login.resetSub'],
-    reset:['login.area','login.newPwd','login.newSub']
+    reset:['login.area','login.newPwd','login.newSub'],
+    complete:['login.area','login.complete','login.completeSub']
   };
   document.querySelectorAll('.card-top [data-lk]').forEach((el,i)=>label(el,headings[tab][i]));
-  document.querySelector('.tabs').hidden=tab==='forgot'||tab==='reset';
+  const onlyForm=tab==='forgot'||tab==='reset'||tab==='complete';
+  document.querySelector('.tabs').hidden=onlyForm;
+  document.getElementById('social-auth').hidden=onlyForm;
+  document.getElementById('social-or').hidden=onlyForm;
   document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.id==='tab-btn-'+tab));
   document.querySelectorAll('.tab-panel').forEach(el=>el.classList.toggle('active',el.id==='tab-'+tab));
 }
@@ -228,10 +271,69 @@ switchTab(recoveryReturn?'forgot':mode==='login'?'login':'register');
 SB.auth.onAuthStateChange((event,session)=>{
   if(event==='PASSWORD_RECOVERY' && session){verifiedRecovery=true;switchTab('reset')}
 });
+// Google / Apple sign-in. Supabase sends the visitor to the provider, then back to /login?oauth=1.
+const OAUTH_PROVIDERS=['google','apple'];
+async function oauth(provider,btn){
+  hideError('oauth-alert');
+  document.querySelectorAll('.social-btn').forEach(b=>b.disabled=true);
+  try{sessionStorage.setItem('lum_next',NEXT_PAGE)}catch(e){}
+  const {error}=await SB.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+'/login?oauth=1'}});
+  if(error){
+    showError('oauth-alert',(LANG[getLang()]||LANG.en)['login.err.oauth']);
+    document.querySelectorAll('.social-btn').forEach(b=>b.disabled=false);
+  }
+}
+function afterOAuthPage(){
+  let n='';try{n=sessionStorage.getItem('lum_next')||'';sessionStorage.removeItem('lum_next')}catch(e){}
+  return /^\/[A-Za-z0-9\-\/]+$/.test(n)&&!n.startsWith('//')?n:NEXT_PAGE;
+}
+let oauthSession=null;
+// A new Google/Apple account has no WhatsApp number yet: ask for it once, then open the dashboard.
+async function finishOAuth(session){
+  const {data:p}=await SB.from('profiles').select('id,whatsapp,first_name,last_name').eq('id',session.user.id).maybeSingle();
+  if(p&&p.whatsapp){
+    await attachReferral(session);
+    location.replace(afterOAuthPage());
+    return;
+  }
+  oauthSession=session;
+  const m=session.user.user_metadata||{};
+  const parts=(m.full_name||m.name||'').trim().split(/\s+/);
+  document.getElementById('cp-fname').value=p?.first_name||m.given_name||m.first_name||parts[0]||'';
+  document.getElementById('cp-lname').value=p?.last_name||m.family_name||m.last_name||parts.slice(1).join(' ')||'';
+  switchTab('complete');
+  document.getElementById(document.getElementById('cp-fname').value?'cp-whatsapp':'cp-fname').focus();
+}
+async function completeProfile(event){
+  event.preventDefault();
+  hideError('complete-alert');
+  const d=LANG[getLang()]||LANG.en;
+  const fname=document.getElementById('cp-fname').value.trim();
+  const lname=document.getElementById('cp-lname').value.trim();
+  const whatsapp=document.getElementById('cp-whatsapp').value.trim();
+  if(!fname||!lname){showError('complete-alert',d['login.err.name']);return;}
+  if(whatsapp.length<8){showError('complete-alert',d['login.err.whatsapp']);return;}
+  const btn=document.getElementById('cp-btn');
+  setLoading(btn,true);
+  const session=oauthSession;
+  const email=session.user.email||'';
+  const full_name=fname+' '+lname;
+  const {error}=await SB.from('profiles').upsert({id:session.user.id,email,full_name,first_name:fname,last_name:lname,whatsapp,type:'client'});
+  if(error){showError('complete-alert',d['login.retry']);setLoading(btn,false);return;}
+  await SB.auth.updateUser({data:{full_name,first_name:fname,last_name:lname,whatsapp}}).catch(()=>{});
+  await attachReferral(session);
+  const via=session.user.app_metadata?.provider||'oauth';
+  await SB.from('notifications').insert({type:'new_lead',message:'New account ('+via+'): '+full_name+' — '+email+' — WhatsApp: '+whatsapp,read:false,created_at:new Date().toISOString()});
+  location.replace(afterOAuthPage());
+}
+const oauthReturn=new URLSearchParams(location.search).get('oauth')==='1';
+const oauthError=new URLSearchParams(location.search).get('error_description')||new URLSearchParams(location.hash.slice(1)).get('error_description');
+if(oauthError){switchTab('login');showError('oauth-alert',(LANG[getLang()]||LANG.en)['login.err.oauth'])}
 SB.auth.getSession().then(({data:{session}})=>{
   if(recoveryReturn){
     if(!verifiedRecovery)label(document.getElementById('forgot-status'),'login.expired');
-  }else if(session){location.replace(NEXT_PAGE)}
+  }else if(session&&(oauthReturn||OAUTH_PROVIDERS.includes(session.user.app_metadata?.provider))){finishOAuth(session)}
+  else if(session){location.replace(NEXT_PAGE)}
 });
 
 function setLoading(btn,loading){

@@ -10,6 +10,13 @@ const LANG = {
 //  ENGLISH
 // ══════════════════════════════════════════════
 en: {
+  'login.google': "Continue with Google",
+  'login.apple': "Continue with Apple",
+  'login.or': "or with your email",
+  'login.complete': "One last step",
+  'login.completeSub': "Add your WhatsApp number so our team can follow up on your file.",
+  'login.continue': "Continue →",
+  'login.err.oauth': "The sign-in could not be completed. Please try again or use your email.",
   'login.area': "Client account",
   'login.signin': "Sign in",
   'login.signinSub': "Enter your email and password to open your dashboard.",
@@ -203,6 +210,13 @@ en: {
 //  FRANÇAIS
 // ══════════════════════════════════════════════
 fr: {
+  'login.google': "Continuer avec Google",
+  'login.apple': "Continuer avec Apple",
+  'login.or': "ou avec votre e-mail",
+  'login.complete': "Dernière étape",
+  'login.completeSub': "Ajoutez votre numéro WhatsApp pour que notre équipe suive votre dossier.",
+  'login.continue': "Continuer →",
+  'login.err.oauth': "La connexion n’a pas abouti. Réessayez ou utilisez votre e-mail.",
   'login.area': "Espace client",
   'login.signin': "Se connecter",
   'login.signinSub': "Entrez votre adresse e-mail et votre mot de passe pour accéder à votre dossier.",
@@ -396,6 +410,13 @@ fr: {
 //  ESPAÑOL
 // ══════════════════════════════════════════════
 es: {
+  'login.google': "Continuar con Google",
+  'login.apple': "Continuar con Apple",
+  'login.or': "o con su correo electrónico",
+  'login.complete': "Último paso",
+  'login.completeSub': "Añada su número de WhatsApp para que nuestro equipo siga su expediente.",
+  'login.continue': "Continuar →",
+  'login.err.oauth': "No se pudo completar el inicio de sesión. Inténtelo de nuevo o use su correo.",
   'login.area': "Área de cliente",
   'login.signin': "Iniciar sesión",
   'login.signinSub': "Introduzca su correo y contraseña para acceder a su panel.",
@@ -589,6 +610,13 @@ es: {
 //  中文
 // ══════════════════════════════════════════════
 zh: {
+  'login.google': "使用 Google 继续",
+  'login.apple': "使用 Apple 继续",
+  'login.or': "或使用电子邮箱",
+  'login.complete': "最后一步",
+  'login.completeSub': "请填写您的 WhatsApp 号码，方便我们的团队跟进您的申请。",
+  'login.continue': "继续 →",
+  'login.err.oauth': "登录未完成，请重试或使用电子邮箱登录。",
   'login.area': "客户账户",
   'login.signin': "登录",
   'login.signinSub': "输入邮箱和密码即可进入客户中心。",
