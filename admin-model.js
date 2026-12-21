@@ -2,6 +2,7 @@
 // a to-do list and time series. Loaded in the browser and by tests/admin-model.cjs.
 (function (root) {
   const DAY = 86400000;
+  const F = root.LuminosFollowups || (typeof require === 'function' ? require('./followup-texts.js') : null);
 
   const STAGES = [
     {key: 'lead', label: 'Prospect', short: 'Prospect', color: '#8a94a6'},
@@ -90,6 +91,7 @@
     for (const doc of data.official || []) { const c = byUser.get(doc.user_id); if (c) c.official.push(doc); }
     for (const n of data.notes || []) { const c = clients.get(norm(n.email)); if (c) c.notes.push(n); }
     for (const t of data.tasks || []) { const c = clients.get(norm(t.email)); if (c) c.tasks.push(t); }
+    for (const f of data.followups || []) { const c = clients.get(norm(f.email)); if (c) c.followup = f; }
     const affiliateByUser = new Map((data.affiliates || []).map(a => [a.user_id, a]));
     const affiliateById = new Map((data.affiliates || []).map(a => [a.id, a]));
     for (const r of data.referrals || []) {
@@ -156,6 +158,21 @@
   const money = (n, currency = 'USD') => new Intl.NumberFormat(api.locale || 'fr-FR', {style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0}).format(n || 0);
   const planLabel = plan => ({'formation-1': 'Création HK 1 an', 'formation-2': 'Création HK 2 ans', renewal: 'Renouvellement'})[plan] || plan;
 
+  // Follow-up status of a client: which step is due on WhatsApp now (or null).
+  function followupTodo(c, settings, now = Date.now()) {
+    const since = time(settings?.since);
+    if (!F || !since || c.archived || c.stage === 'lost') return null;
+    const f = c.followup || {};
+    if (f.stopped_at || f.unsubscribed_at || !String(c.phone || '').replace(/[^\d]/g, '')) return null;
+    if (c.stage === 'lead' && !c.isPaid && !c.affiliate?.joined_at && c.createdAt >= since) {
+      const step = F.dueStep(c.createdAt, now, f.whatsapp_sent || {});
+      return step ? {type: 'followup', step, priority: 1, client: c, at: c.createdAt + F.STEPS.find(s => s.key === step).after, title: 'Relance WhatsApp J+' + step.slice(1) + ' (prospect)'} : null;
+    }
+    if (c.stage === 'completed' && settings.reviewUrl && !f.review_whatsapp_at && c.stageChangedAt >= since && now - c.stageChangedAt < 30 * DAY)
+      return {type: 'followup', step: 'review', priority: 2, client: c, at: c.stageChangedAt, title: 'Demander un avis client sur WhatsApp'};
+    return null;
+  }
+
   // Automatic + manual to-do items, most urgent first.
   function todos(clients, data, now = Date.now()) {
     const out = [];
@@ -176,8 +193,12 @@
         push({type: 'dossier', priority: 1, client: c, at: c.stageChangedAt, title: 'Dossier soumis : vérifier les noms de société et lancer la suite'});
       else if (ACTIVE.has(c.stage) && c.stageChangedAt && now - c.stageChangedAt > 10 * DAY)
         push({type: 'stuck', priority: 2, client: c, at: c.stageChangedAt, title: 'Dossier sans avancée depuis ' + Math.floor((now - c.stageChangedAt) / DAY) + ' jours (' + stageLabel(c.stage) + ')'});
+      // Prospect follow-ups by WhatsApp (D+1, D+3, D+7) and the review request once the file is complete.
+      const fu = followupTodo(c, data.followupSettings, now);
+      if (fu) push(fu);
       const q = c.enquiries[0];
-      if (q && c.stage === 'lead' && now - time(q.created_at) < 21 * DAY && !c.notes.some(n => time(n.created_at) > time(q.created_at)))
+      if (fu && fu.type === 'followup') { /* the follow-up replaces the "reply / call back" line */ }
+      else if (q && c.stage === 'lead' && now - time(q.created_at) < 21 * DAY && !c.notes.some(n => time(n.created_at) > time(q.created_at)))
         push({type: 'enquiry', priority: now - time(q.created_at) < 3 * DAY ? 1 : 2, client: c, at: time(q.created_at), title: 'Nouvelle demande « ' + (SERVICES[q.service] || q.service) + ' » : répondre'});
       else if (c.stage === 'lead' && c.lead && now - time(c.lead.created_at) < 21 * DAY && !c.notes.length)
         push({type: 'lead', priority: 2, client: c, at: time(c.lead.created_at), title: 'Nouveau contact à rappeler'});
@@ -301,7 +322,7 @@
     return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
   }
 
-  const api = {locale: 'fr-FR', serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, todos, periodStats, bucket, change, money, planLabel, stageLabel, matches, normalizeStage, startOfDay};
+  const api = {locale: 'fr-FR', serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, todos, followupTodo, periodStats, bucket, change, money, planLabel, stageLabel, matches, normalizeStage, startOfDay};
   root.LuminosAdminModel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

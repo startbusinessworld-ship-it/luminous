@@ -3,7 +3,15 @@ const { createClient } = require('@supabase/supabase-js');
 const reminders = require('../lib/application-reminders');
 
 module.exports = async function saveProjectLead(req, res) {
+  if (req.query?.action === 'unsubscribe' && ['GET','POST'].includes(req.method)) {
+    try { return await require('../lib/lead-followups').unsubscribe(req,res); }
+    catch { return res.status(503).end(); }
+  }
   if (req.method !== 'POST') return res.status(405).end();
+  if (req.query?.action === 'followups') {
+    try { return await require('../lib/lead-followups').handle(req,res); }
+    catch (error) { console.error('Follow-ups error', error); return res.status(503).end(); }
+  }
   if (['deliver','resume'].includes(req.query?.action)) {
     try { return await reminders.handle(req,res); }
     catch { return res.status(503).end(); }
