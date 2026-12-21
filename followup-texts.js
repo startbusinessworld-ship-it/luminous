@@ -151,28 +151,73 @@
 
   const esc = v => String(v).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 
+  // Extra words of the designed emails (labels, team card, trust points), per language.
+  const X = {
+    en: {eyebrow: {d1: 'Your project', d3: 'How it works', d7: 'Last message', review: 'Thank you'}, orReply: 'Or simply reply to this email.',
+      team: 'Ailoun and Lina from the Luminos team answer you personally on WhatsApp.', trust: ['100% remote', 'Real team on the ground', 'Company kit delivered'],
+      proof: 'Your certificate, your company kit, and a team you can reach every day.', stars: 'Your review takes one minute', site: 'Visit luminoscorp.com', tagline: 'Hong Kong & mainland China company formation'},
+    fr: {eyebrow: {d1: 'Votre projet', d3: 'Comment ça se passe', d7: 'Dernier message', review: 'Merci'}, orReply: 'Ou répondez simplement à cet email.',
+      team: 'Ailoun et Lina, de l’équipe Luminos, vous répondent personnellement sur WhatsApp.', trust: ['100 % à distance', 'Une vraie équipe sur place', 'Kit de société livré'],
+      proof: 'Votre certificat, votre kit de société, et une équipe joignable chaque jour.', stars: 'Votre avis prend une minute', site: 'Visiter luminoscorp.com', tagline: 'Création de société à Hong Kong et en Chine continentale'},
+    es: {eyebrow: {d1: 'Tu proyecto', d3: 'Cómo funciona', d7: 'Último mensaje', review: 'Gracias'}, orReply: 'O responde directamente a este email.',
+      team: 'Ailoun y Lina, del equipo de Luminos, te responden personalmente por WhatsApp.', trust: ['100 % a distancia', 'Un equipo real sobre el terreno', 'Kit de empresa entregado'],
+      proof: 'Tu certificado, tu kit de empresa y un equipo disponible cada día.', stars: 'Tu reseña lleva un minuto', site: 'Visitar luminoscorp.com', tagline: 'Creación de empresas en Hong Kong y China continental'},
+    zh: {eyebrow: {d1: '您的项目', d3: '办理流程', d7: '最后一封邮件', review: '感谢'}, orReply: '也可以直接回复此邮件。',
+      team: 'Luminos 团队的 Ailoun 和 Lina 会在 WhatsApp 上亲自为您解答。', trust: ['全程远程办理', '本地真实团队', '寄送公司套装'],
+      proof: '您的注册证书、公司套装，以及每天都能联系到的团队。', stars: '评价只需一分钟', site: '访问 luminoscorp.com', tagline: '香港及中国内地公司注册'}
+  };
+  const IMG = SITE + '/media/email/';
+  const NAVY = '#0C1425', RED = '#D91E43', INK = '#15233b', MUTED = '#59667B', GREEN = '#25D366';
+  const FONT = "'DM Sans','Helvetica Neue',Helvetica,Arial,sans-serif";
+
+  function heroFor(step, service) {
+    const china = service === 'china' || service === 'china_visa';
+    if (step === 'd1') return ['team-office.jpg', 600, 380];
+    if (step === 'd3') return china ? ['china-tax-bureau.jpg', 600, 380] : ['kit.jpg', 600, 380];
+    if (step === 'd7') return china ? ['guangzhou.jpg', 600, 320] : ['hong-kong.jpg', 600, 320];
+    return ['kit-delivery.jpg', 600, 400];
+  }
+  const button = (label, href, color, icon) => `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:26px 0 10px"><tr><td align="center" bgcolor="${color}" style="border-radius:10px;background:${color}">
+<a href="${esc(href)}" style="display:block;padding:17px 18px;font-family:${FONT};font-size:17px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:10px">${icon ? `<img src="${IMG}${icon}" width="20" height="20" alt="" style="vertical-align:-4px;margin-right:8px;border:0">` : ''}${esc(label)}&nbsp;&rarr;</a></td></tr></table>`;
+
   // Email for a step: {subject, html, text}. `unsubscribeUrl` goes in the footer.
   function email(step, {lang, name, service, reviewUrl, unsubscribeUrl} = {}) {
-    const l = pickLang(lang), t = T[l], m = t[step], n = firstName(name), [s, g, page, start] = svc(l, service);
+    const l = pickLang(lang), t = T[l], x = X[l], m = t[step], n = firstName(name), [s, g, page, start] = svc(l, service);
     const wa = `https://wa.me/${WHATSAPP}`;
-    let paragraphs, button;
-    if (step === 'd1') { paragraphs = [m.body(s)]; button = [m.button, wa]; }
-    else if (step === 'd3') { paragraphs = [m.body()]; button = [start, SITE + page]; }
-    else if (step === 'd7') { paragraphs = [m.body(g)]; button = [m.button, wa]; }
-    else { paragraphs = [m.body()]; button = [m.button, reviewUrl]; }
+    const body = step === 'd1' ? m.body(s) : step === 'd7' ? m.body(g) : m.body();
     const list = step === 'd3' ? (HOW[l][service] || HOW[l].hong_kong) : [];
     const subject = m.subject(s);
-    const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eff1f5;font-family:Arial,Helvetica,sans-serif"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background-color:#fff;border-top:6px solid #ac1535;border-radius:12px"><tr><td style="padding:28px;color:#15233b">
-<p style="margin:0;font-size:25px;font-weight:bold">Luminos</p><p lang="zh" style="margin:0;font-size:12px;letter-spacing:5px">徕米诺</p>
-<h1 style="margin:28px 0 14px;font-size:28px;line-height:34px;color:#15233b">${esc(m.title)}</h1>
-<p style="font-size:16px;line-height:25px;margin:0 0 12px">${esc(t.hi(n))}</p>
-${paragraphs.map(p => `<p style="font-size:16px;line-height:25px;margin:0 0 12px">${esc(p)}</p>`).join('')}
-${list.length ? `<ol style="font-size:16px;line-height:25px;padding-left:22px;margin:0 0 12px">${list.map(x => `<li style="margin:0 0 6px">${esc(x)}</li>`).join('')}</ol>` : ''}
-${button[1] ? `<a href="${esc(button[1])}" style="display:block;margin:24px 0;padding:17px 12px;background-color:#a51535;border:2px solid #89112c;border-radius:7px;color:#fff;font-weight:bold;font-size:18px;text-align:center;text-decoration:none">${esc(button[0])} &rarr;</a>` : ''}
-<p style="margin:0;color:#41516a;font-size:14px;line-height:21px">Luminos · WhatsApp +852 6645 5426 · <a href="${SITE}" style="color:#41516a">luminoscorp.com</a></p>
-<p style="margin:20px 0 0;color:#526175;font-size:12px">${esc(t.footer)}${unsubscribeUrl ? ` <a href="${esc(unsubscribeUrl)}" style="color:#526175">${esc(t.unsubscribe)}</a>` : ''}</p></td></tr></table></td></tr></table>`;
-    const text = [t.hi(n), '', ...paragraphs, ...list.map((x, i) => `${i + 1}. ${x}`), '', button[1] ? `${button[0]}: ${button[1]}` : '', '', 'Luminos · WhatsApp +852 6645 5426', '', t.footer + (unsubscribeUrl ? ' ' + t.unsubscribe + ': ' + unsubscribeUrl : '')].join('\n');
+    const [hero, hw, hh] = heroFor(step, service);
+    const p = txt => `<p style="margin:0 0 14px;font-family:${FONT};font-size:16px;line-height:26px;color:${INK}">${esc(txt)}</p>`;
+    let main = '';
+    if (step === 'd1' || step === 'd7') main = button(m.button, wa, GREEN, 'whatsapp.png') + `<p style="margin:0;text-align:center;font-family:${FONT};font-size:14px;color:${MUTED}">${esc(x.orReply)}</p>`;
+    else if (step === 'd3') main = button(start, SITE + page, RED) + `<p style="margin:0;text-align:center;font-family:${FONT};font-size:14px"><a href="${wa}" style="color:#128C4B;font-weight:bold;text-decoration:none"><img src="${IMG}whatsapp-green.png" width="16" height="16" alt="" style="vertical-align:-3px;margin-right:6px;border:0">WhatsApp +852 6645 5426</a></p>`;
+    else main = (reviewUrl ? button(m.button, reviewUrl, RED) : '');
+    const steps = list.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 4px">${list.map((item, i) => `<tr><td width="44" valign="top" style="padding:0 0 14px"><div style="width:32px;height:32px;line-height:32px;border-radius:16px;background:${RED};color:#fff;text-align:center;font-family:${FONT};font-weight:bold;font-size:15px">${i + 1}</div></td><td valign="top" style="padding:5px 0 14px;font-family:${FONT};font-size:16px;line-height:24px;color:${INK}">${esc(item)}</td></tr>`).join('')}</table>` : '';
+    const trust = step === 'd3' && (service || 'hong_kong') === 'hong_kong' ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 6px;background:#F6F8FC;border-radius:10px"><tr>${x.trust.map(w => `<td align="center" width="33%" style="padding:14px 6px;font-family:${FONT};font-size:13px;line-height:18px;color:${INK};font-weight:bold"><span style="color:${RED};font-size:16px">&#10003;</span><br>${esc(w)}</td>`).join('')}</tr></table>` : '';
+    const team = step === 'd1' || step === 'd7' ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:26px 0 0;border-top:1px solid #E4E8EF"><tr><td style="padding:20px 0 0" width="112" valign="middle"><img src="${IMG}ailoun.jpg" width="48" height="48" alt="Ailoun" style="border-radius:24px;border:2px solid #fff;display:inline-block;vertical-align:middle"><img src="${IMG}lina.jpg" width="48" height="48" alt="Lina" style="border-radius:24px;border:2px solid #fff;display:inline-block;vertical-align:middle;margin-left:-10px"></td><td style="padding:20px 0 0;font-family:${FONT};font-size:14px;line-height:21px;color:${MUTED}" valign="middle">${esc(x.team)}</td></tr></table>` : '';
+    const photos = step === 'd3' ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td width="50%" style="padding-right:6px"><img src="${IMG}certificate.jpg" width="262" alt="" style="width:100%;height:auto;border-radius:10px;display:block;border:0"></td><td width="50%" style="padding-left:6px"><img src="${IMG}office.jpg" width="262" alt="" style="width:100%;height:auto;border-radius:10px;display:block;border:0"></td></tr><tr><td colspan="2" style="padding-top:10px;font-family:${FONT};font-size:13px;line-height:19px;color:${MUTED};text-align:center">${esc(x.proof)}</td></tr></table>` : '';
+    const stars = step === 'review' ? `<p style="margin:4px 0 0;text-align:center;font-size:30px;letter-spacing:6px;color:#F5B301">&#9733;&#9733;&#9733;&#9733;&#9733;</p><p style="margin:2px 0 0;text-align:center;font-family:${FONT};font-size:13px;color:${MUTED}">${esc(x.stars)}</p>` : '';
+    const html = `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:0;background:#EEF1F6">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(body.slice(0, 110))}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF1F6"><tr><td align="center" style="padding:24px 10px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden">
+<tr><td align="center" bgcolor="${NAVY}" style="background:${NAVY};padding:22px 20px 18px;border-bottom:3px solid ${RED}"><a href="${SITE}"><img src="${IMG}logo-white.png" width="200" height="62" alt="Luminos 徕米诺" style="display:block;border:0"></a></td></tr>
+<tr><td style="padding:0;line-height:0"><img src="${IMG}${hero}" width="${hw}" alt="" style="display:block;width:100%;max-width:${hw}px;height:auto;border:0"></td></tr>
+<tr><td style="padding:30px 32px 32px">
+<p style="margin:0 0 10px;font-family:${FONT};font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:${RED};font-weight:bold"><span style="display:inline-block;width:7px;height:7px;border-radius:4px;background:${RED};vertical-align:1px;margin-right:7px"></span>${esc(x.eyebrow[step])}</p>
+<h1 style="margin:0 0 18px;font-family:${FONT};font-size:28px;line-height:34px;font-weight:600;letter-spacing:-0.4px;color:${INK}">${esc(m.title)}</h1>
+${p(t.hi(n))}${p(body)}${steps}${trust}${stars}${main}${photos}${team}
+</td></tr>
+<tr><td bgcolor="${NAVY}" style="background:${NAVY};padding:24px 32px;text-align:center">
+<p style="margin:0 0 6px;font-family:${FONT};font-size:14px;color:#ffffff;font-weight:bold">Luminos <span style="font-weight:normal;color:#9AA6BA">徕米诺</span></p>
+<p style="margin:0 0 12px;font-family:${FONT};font-size:13px;line-height:19px;color:#9AA6BA">${esc(x.tagline)}</p>
+<p style="margin:0 0 14px;font-family:${FONT};font-size:13px"><a href="${wa}" style="color:#ffffff;text-decoration:none">WhatsApp +852 6645 5426</a> <span style="color:#59667B">&nbsp;·&nbsp;</span> <a href="${SITE}" style="color:#ffffff;text-decoration:none">luminoscorp.com</a></p>
+<p style="margin:0;font-family:${FONT};font-size:11px;line-height:17px;color:#7D899C">${esc(t.footer)}${unsubscribeUrl ? ` <a href="${esc(unsubscribeUrl)}" style="color:#7D899C">${esc(t.unsubscribe)}</a>` : ''}</p>
+</td></tr></table></td></tr></table></body></html>`;
+    const cta = step === 'd3' ? `${start}: ${SITE}${page}` : step === 'review' ? (reviewUrl ? `${m.button}: ${reviewUrl}` : '') : `${m.button}: ${wa}`;
+    const text = [t.hi(n), '', body, ...list.map((item, i) => `${i + 1}. ${item}`), '', cta, '', 'Luminos · WhatsApp +852 6645 5426 · luminoscorp.com', '', t.footer + (unsubscribeUrl ? ' ' + t.unsubscribe + ': ' + unsubscribeUrl : '')].join('\n');
     return {subject, html, text};
   }
 
