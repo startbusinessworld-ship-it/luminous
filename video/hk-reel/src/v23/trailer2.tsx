@@ -19,8 +19,8 @@ const Pic: React.FC<{ src: string; a: number; b: number; z?: [number, number]; p
   const o = Math.min(fi ? prog(t, a, a + fi, EASE_IO) : 1, fo ? 1 - prog(t, b - fo, b, EASE_IO) : 1);
   return (
     <div style={{ position: "absolute", left: 0, top: BAR, width: 1920, height: IN_H, overflow: "hidden", opacity: o }}>
-      <Img src={staticFile(`tr/${src}`)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: pos, transform: `scale(${s}) translateX(${dx * p}px)`, filter: `contrast(1.14) saturate(0.72) brightness(${0.84 - dim})` }} />
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(10,16,32,0.25), rgba(10,16,32,0) 40%, rgba(10,16,32,0.35))" }} />
+      <Img src={staticFile(`tr/${src}`)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: pos, transform: `scale(${s}) translateX(${dx * p}px)`, filter: `contrast(1.05) saturate(1.0) brightness(${0.97 - dim})` }} />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(10,16,32,0.18), rgba(10,16,32,0) 40%, rgba(10,16,32,0.28))" }} />
     </div>
   );
 };
@@ -33,7 +33,7 @@ const Portrait: React.FC<{ src: string; a: number; b: number }> = ({ src, a, b }
   return (
     <div style={{ position: "absolute", left: 0, top: BAR, width: 1920, height: IN_H, overflow: "hidden" }}>
       <Img src={staticFile(`tr/${src}`)} style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover", filter: "blur(30px) brightness(0.45) saturate(0.6)", transform: "scale(1.2)" }} />
-      <Img src={staticFile(`tr/${src}`)} style={{ position: "absolute", right: 300, top: 70, height: 660, borderRadius: 18, transform: `scale(${1.02 + 0.06 * p})`, transformOrigin: "50% 30%", filter: "contrast(1.12) saturate(0.75) brightness(0.88)", boxShadow: "0 0 80px rgba(0,0,0,0.6)" }} />
+      <Img src={staticFile(`tr/${src}`)} style={{ position: "absolute", right: 300, top: 70, height: 660, borderRadius: 18, transform: `scale(${1.02 + 0.06 * p})`, transformOrigin: "50% 30%", filter: "contrast(1.04) saturate(1.0) brightness(0.97)", boxShadow: "0 0 80px rgba(0,0,0,0.6)" }} />
     </div>
   );
 };
@@ -44,10 +44,13 @@ const Chapter: React.FC<{ a: number; b: number; n: string; label: string }> = ({
   if (t < a || t >= b) return null;
   const p = prog(t, a, a + 0.45);
   return (
+    <>
+    <div style={{ position: "absolute", left: 0, top: BAR, width: 1920, height: 300, opacity: 1 - prog(t, b - 0.25, b), background: "linear-gradient(180deg, rgba(5,8,18,0.7), rgba(5,8,18,0))" }} />
     <div style={{ position: "absolute", left: 90, top: BAR + 56, display: "flex", alignItems: "baseline", gap: 22, opacity: p * (1 - prog(t, b - 0.25, b)), transform: `translateX(${(1 - p) * -40}px)`, fontFamily: F, color: "#fff" }}>
       <span style={{ fontSize: 96, fontWeight: 300, color: B.red, lineHeight: 1, textShadow: "0 0 30px rgba(211,9,50,0.6)" }}>{n}</span>
       <span style={{ fontSize: 34, fontWeight: 600, letterSpacing: "0.22em" }}>{label}</span>
     </div>
+    </>
   );
 };
 
@@ -104,12 +107,13 @@ const Slam: React.FC<{ a: number; b: number; text: string; flag?: React.ReactNod
 };
 
 const SUBS: [number, number, string][] = [
-  [1.6, 4.9, "You want to build your company in Asia."],
-  [6.3, 9.0, "In Hong Kong…"],
-  [10.0, 12.6, "…or in mainland China."],
-  [13.4, 19.3, "But from where you are… the banks, the paperwork, the visas… it all looks impossible."],
-  [20.8, 23.3, "Unless you know the right people."],
-  [24.0, 27.5, "In Guangzhou, one team does this every single day."],
+  [1.0, 5.2, "Every year, entrepreneurs from all over the world look to Asia."],
+  [6.0, 8.4, "Hong Kong. The gateway to the world."],
+  [9.4, 12.4, "Mainland China. The factory of the world."],
+  [12.9, 16.9, "But setting up a company here, from abroad… is another story."],
+  [17.0, 22.7, "A language you don't speak. Banks that ask for everything. Visas that get refused."],
+  [22.9, 24.2, "Many give up."],
+  [24.8, 27.4, "Unless you have a team on the ground."],
   [35.8, 38.7, "They set up your company in Hong Kong…"],
   [39.0, 41.9, "…or in mainland China."],
   [42.2, 45.1, "They prepare your file for the business account."],
@@ -132,17 +136,17 @@ const Subs: React.FC = () => {
 };
 
 /* montage: [start, end, kind, src, extra] */
-type Cut = [number, number, "v" | "p", string, number?];
+type Cut = [number, number, "v" | "p" | "q", string, number?];
 const MONTAGE: Cut[] = [
-  [51.6, 52.8, "v", "sn_shelf"], [52.8, 54.0, "p", "p_team_work.jpg", 40], [54.0, 55.0, "v", "m1_wall"], [55.0, 56.0, "p", "ai_port.jpg"],
-  [56.0, 57.0, "v", "sn_seals"], [57.0, 57.75, "p", "ai_hk_towers.jpg"], [57.75, 58.5, "p", "p_airwallex2.jpg"], [58.5, 59.25, "p", "ai_gz_tower.jpg"],
-  [59.25, 59.75, "v", "m4_street"], [59.75, 60.25, "p", "p_card_app.jpg"], [60.25, 60.75, "v", "sn_nnc1"], [60.75, 61.25, "p", "p_airport.jpg"],
-  [61.25, 61.75, "v", "m3_lift"], [61.75, 62.25, "p", "p_ailoun.jpg", 22], [62.25, 62.75, "p", "p_lina_cert.jpg", 40], [62.75, 63.25, "v", "m8_desk"],
-  [63.25, 63.5, "p", "ai_hk_rain.jpg"], [63.5, 63.75, "v", "sn_cert"], [63.75, 64.0, "v", "m6_book"], [64.0, 64.25, "p", "p_kit.jpg"],
-  [64.25, 64.5, "v", "m5_papers"], [64.5, 64.75, "p", "p_office_empty.jpg", 30], [64.75, 65.0, "v", "c03_box", 1.5], [65.0, 65.25, "p", "ai_hk_aerial.jpg"],
-  [65.25, 65.5, "p", "p_support.jpg", 20], [65.5, 65.75, "v", "c06_look", 2], [65.75, 66.0, "p", "p_ailoun_kit.jpg", 30],
+  [51.6, 52.8, "v", "sn_shelf"], [52.8, 54.0, "q", "o_team.jpg"], [54.0, 55.0, "v", "m1_wall"], [55.0, 56.0, "p", "ai_port.jpg"],
+  [56.0, 57.0, "v", "sn_seals"], [57.0, 57.75, "p", "ai_hk_towers.jpg"], [57.75, 58.5, "p", "p_airwallex2.jpg"], [58.5, 59.25, "p", "ai2_gz.jpg"],
+  [59.25, 59.75, "v", "m4_street"], [59.75, 60.25, "p", "p_card_app.jpg"], [60.25, 60.75, "v", "sn_nnc1"], [60.75, 61.25, "p", "ai2_plane.jpg"],
+  [61.25, 61.75, "v", "m3_lift"], [61.75, 62.25, "q", "o_ailoun.jpg"], [62.25, 62.75, "q", "o_lina_cert.jpg"], [62.75, 63.25, "v", "m8_desk"],
+  [63.25, 63.5, "p", "ai_hk_rain.jpg"], [63.5, 63.75, "v", "sn_cert"], [63.75, 64.0, "v", "m6_book"], [64.0, 64.25, "q", "o_lina_kit.jpg"],
+  [64.25, 64.5, "v", "m5_papers"], [64.5, 64.75, "p", "o_desk.jpg", 40], [64.75, 65.0, "v", "c03_box", 1.5], [65.0, 65.25, "p", "ai2_peak.jpg"],
+  [65.25, 65.5, "p", "o_sign.jpg"], [65.5, 65.75, "v", "c06_look", 2], [65.75, 66.0, "q", "p_ailoun_kit.jpg"],
 ];
-const FLASHES = [19.6, 27.6, 29.6, 31.6, 33.6, 51.6, ...MONTAGE.slice(1).map((c) => c[0]), 66.8, 68.4, 70.0, 77.0, 88.4];
+const FLASHES = [22.7, 27.6, 29.6, 31.6, 33.6, 51.6, ...MONTAGE.slice(1).map((c) => c[0]), 66.8, 68.4, 70.0, 77.0, 88.4];
 const Flash: React.FC = () => {
   const { t } = useT();
   let o = 0;
@@ -152,50 +156,51 @@ const Flash: React.FC = () => {
 
 export const Trailer2: React.FC = () => {
   const { t } = useT();
-  const shake = useShake([13.8, 15.4, 17.0, 19.6, 57.0, 58.5, 59.75, 60.75, 66.8, 68.4, 70.0, 77.0, 83.0, 88.4]);
+  const shake = useShake([17.1, 18.8, 20.8, 22.7, 57.0, 58.5, 59.75, 60.75, 66.8, 68.4, 70.0, 77.0, 83.0, 88.4]);
   const win = (children: React.ReactNode) => <div style={{ position: "absolute", left: 0, top: BAR, width: 1920, height: IN_H, overflow: "hidden" }}>{children}</div>;
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <Audio src={staticFile("tr/trailer2_audio.wav")} />
       <AbsoluteFill style={{ transform: shake }}>
         {/* ACT 1 — slow: the world, the problem */}
-        <Pic src="ai_hk_aerial.jpg" a={0.4} b={6.0} z={[1.0, 1.1]} fi={1.2} />
-        <Win a={0.9} b={5.8} fi={0.8} fo={0.5}>
-          <div style={{ position: "absolute", left: 0, right: 0, top: BAR + 70, display: "flex", justifyContent: "center", alignItems: "center", gap: 18, fontFamily: F, fontSize: 22, fontWeight: 500, letterSpacing: "0.5em", color: "#DDE3EE" }}>
+        <Pic src="ai2_plane.jpg" a={0.4} b={5.6} z={[1.0, 1.08]} fi={1.2} />
+        <Win a={0.9} b={5.4} fi={0.8} fo={0.5}>
+          <div style={{ position: "absolute", left: 0, right: 0, top: BAR + 60, display: "flex", justifyContent: "center", alignItems: "center", gap: 18, fontFamily: F, fontSize: 22, fontWeight: 500, letterSpacing: "0.5em", color: "#DDE3EE" }}>
             <LogoLockup h={44} /> <span>PRESENTS</span>
           </div>
         </Win>
-        <Title a={1.6} b={5.9} size={84}>YOUR COMPANY<br />IN ASIA</Title>
-        <Pic src="ai_hk_rain.jpg" a={6.0} b={9.8} z={[1.04, 1.12]} dx={-50} />
-        <Big a={6.0} b={9.8} text="HONG KONG" flag={<HKFlag h={56} />} />
-        <Pic src="ai_gz_tower.jpg" a={9.8} b={13.2} z={[1.02, 1.1]} dx={50} />
-        <Big a={9.8} b={13.2} text="MAINLAND CHINA" flag={<Flag h={56} />} />
-        <Win a={13.2} b={19.6}>
+        <Title a={1.6} b={5.5} size={84}>YOUR COMPANY<br />IN ASIA</Title>
+        <Pic src="ai2_peak.jpg" a={5.6} b={9.0} z={[1.02, 1.1]} dx={-40} />
+        <Big a={5.6} b={9.0} text="HONG KONG" flag={<HKFlag h={56} />} />
+        <Pic src="ai2_gz.jpg" a={9.0} b={12.6} z={[1.02, 1.1]} dx={40} />
+        <Big a={9.0} b={12.6} text="MAINLAND CHINA" flag={<Flag h={56} />} />
+        <Win a={12.6} b={22.7}>
           {win(
             <>
-              <Img src={staticFile("tr/ai_desk.jpg")} style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover", transform: `scale(${interpolate(t, [13.2, 19.6], [1.0, 1.1], clamp)})`, filter: `brightness(${0.75 - 0.35 * prog(t, 13.4, 14.2)}) saturate(0.8)` }} />
-              <AbsoluteFill style={{ background: `radial-gradient(ellipse 60% 70% at 10% 10%, rgba(211,9,50,${0.15 + 0.3 * prog(t, 13.5, 19)}) 0%, rgba(211,9,50,0) 60%)` }} />
-              <Alert at={13.8} x={760} y={230} rot={-3} who="BANK" msg="Account application declined" pill="DECLINED" />
-              <Alert at={15.4} x={1160} y={410} rot={2.5} who="COMPANY REGISTRY" msg="Documents incomplete" pill="REJECTED" icon={<HKFlag h={40} />} />
-              <Alert at={17.0} x={820} y={590} rot={-1.5} who="CHINA VISA" msg="Application refused" pill="REFUSED" icon={<Flag h={40} />} />
-              <Countdown a={13.2} />
+              <Img src={staticFile("tr/ai_desk.jpg")} style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover", transform: `scale(${interpolate(t, [12.6, 22.7], [1.0, 1.12], clamp)})`, filter: `brightness(${0.9 - 0.3 * prog(t, 16.8, 17.6)}) saturate(0.9)` }} />
+              <AbsoluteFill style={{ background: `radial-gradient(ellipse 60% 70% at 10% 10%, rgba(211,9,50,${0.1 + 0.3 * prog(t, 17, 22.5)}) 0%, rgba(211,9,50,0) 60%)` }} />
+              <Alert at={17.1} x={760} y={230} rot={-3} who="DOCUMENTS" msg="Only available in Chinese" pill="UNREADABLE" icon={<Flag h={40} />} />
+              <Alert at={18.8} x={1160} y={410} rot={2.5} who="BANK" msg="More documents required" pill="ON HOLD" icon={<HKFlag h={40} />} />
+              <Alert at={20.8} x={820} y={590} rot={-1.5} who="CHINA VISA" msg="Application refused" pill="REFUSED" icon={<Flag h={40} />} />
+              <Countdown a={12.6} />
             </>,
           )}
         </Win>
-        <Win a={20.0} b={23.6} fo={0.2}>
+        <Win a={22.7} b={24.4} fo={0.2}>
           <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
-            <div style={{ height: 3, width: interpolate(t, [20.4, 23.6], [0, 1700], { ...clamp, easing: EASE }), background: `linear-gradient(90deg, transparent, ${B.beam} 30%, ${B.blush} 50%, ${B.beam} 70%, transparent)`, boxShadow: "0 0 24px #ef386c, 0 0 60px #d30932" }} />
+            <div style={{ height: 3, width: interpolate(t, [22.9, 24.4], [0, 1700], { ...clamp, easing: EASE }), background: `linear-gradient(90deg, transparent, ${B.beam} 30%, ${B.blush} 50%, ${B.beam} 70%, transparent)`, boxShadow: "0 0 24px #ef386c, 0 0 60px #d30932" }} />
           </AbsoluteFill>
         </Win>
 
         {/* ACT 2 — the team (character intros) */}
-        <Pic src="p_office.jpg" a={23.6} b={27.6} z={[1.0, 1.1]} pos="50% 40%" fi={0.6} />
-        <Tag a={24.0} b={27.6} lines={["GUANGZHOU, CHINA", "THE LUMINOS OFFICE"]} />
-        <Pic src="p_ailoun_desk.jpg" a={27.6} b={29.6} z={[1.06, 1.14]} pos="50% 38%" />
+        <Pic src="o_sign.jpg" a={24.4} b={26.0} z={[1.12, 1.02]} fi={0.5} />
+        <Pic src="o_desk.jpg" a={26.0} b={27.6} z={[1.0, 1.08]} pos="50% 40%" />
+        <Tag a={24.7} b={27.6} lines={["GUANGZHOU, CHINA", "THE LUMINOS TEAM"]} />
+        <Portrait src="o_ailoun.jpg" a={27.6} b={29.6} />
         <Tag a={27.75} b={29.6} lines={["AILOUN", "COMPANY FORMATION"]} red />
         <Shot src="c02_face" a={29.6} b={31.6} z={[1.04, 1.1]} />
         <Tag a={29.75} b={31.6} lines={["LINA", "DOCUMENTS & FILINGS"]} red />
-        <Portrait src="p_support.jpg" a={31.6} b={33.6} />
+        <Portrait src="o_team.jpg" a={31.6} b={33.6} />
         <Tag a={31.75} b={33.6} lines={["CLIENT SUPPORT", "ON WHATSAPP"]} red />
         <Shot src="v1_visa" a={33.6} b={35.6} z={[1.0, 1.06]} />
         <Tag a={33.75} b={35.6} lines={["VISA DESK", "GUANGZHOU"]} x={1300} red />
@@ -204,10 +209,10 @@ export const Trailer2: React.FC = () => {
         <Pic src="ai_hk_flag.jpg" a={35.6} b={38.8} z={[1.02, 1.1]} dim={0.18} />
         <Chapter a={35.7} b={38.8} n="01" label="HONG KONG COMPANY" />
         <SideCard at={36.1} until={38.8}><CardHead flag={<HKFlag h={40} />} eyebrow="HONG KONG" title="Your company, registered" /><Stamp at={37.2} text="INCORPORATED" /></SideCard>
-        <Pic src="p_tax_bureau.jpg" a={38.8} b={42.0} z={[1.02, 1.1]} pos="50% 45%" dim={0.18} />
+        <Shot src="c04_hall" a={38.8} b={42.0} z={[1.02, 1.1]} />
         <Chapter a={38.9} b={42.0} n="02" label="CHINA COMPANY" />
         <SideCard at={39.2} until={42.0}><CardHead flag={<Flag h={40} />} eyebrow="MAINLAND CHINA" title="Licence, tax, audit" /><Stamp at={40.0} text="REGISTERED" /></SideCard>
-        <Pic src="p_hsbc.jpg" a={42.0} b={43.6} z={[1.04, 1.12]} pos="50% 40%" dim={0.12} />
+        <Pic src="ai_hk_towers.jpg" a={42.0} b={43.6} z={[1.04, 1.12]} dim={0.12} />
         <Pic src="p_airwallex.jpg" a={43.6} b={45.2} z={[1.04, 1.1]} dim={0.12} />
         <Chapter a={42.1} b={45.2} n="03" label="BUSINESS ACCOUNT" />
         <SideCard at={42.4} until={45.2}>
@@ -216,16 +221,16 @@ export const Trailer2: React.FC = () => {
             {["$ USD", "€ EUR", "HK$ HKD", "¥ CNY"].map((c) => <span key={c} style={{ padding: "8px 16px", borderRadius: 999, background: "#FFF1F4", color: B.red, fontSize: 22, fontWeight: 650 }}>{c}</span>)}
           </div>
         </SideCard>
-        <Pic src="p_foreigner.jpg" a={45.2} b={48.4} z={[1.02, 1.08]} pos="50% 40%" dim={0.3} />
+        <Pic src="ai2_visa.jpg" a={45.2} b={48.4} z={[1.02, 1.08]} dim={0.3} />
         <Chapter a={45.3} b={48.4} n="04" label="CHINA VISAS" />
         <Win a={45.6} b={48.4}><div style={{ position: "absolute", left: 260, top: BAR + 140, width: 1400, height: 560 }}><VisaCards at={45.7} /></div></Win>
-        <Pic src="p_ailoun_kit.jpg" a={48.4} b={50.0} z={[1.04, 1.1]} pos="50% 55%" />
+        <Portrait src="o_lina_kit.jpg" a={48.4} b={50.0} />
         <Shot src="sn_book" a={50.0} b={51.6} z={[1.0, 1.06]} />
         <Chapter a={48.5} b={51.6} n="05" label="YOUR KIT, DELIVERED" />
 
         {/* ACT 3 — acceleration */}
         {MONTAGE.map(([a, b, k, src, ex], i) =>
-          k === "v" ? <Shot key={i} src={src} a={a} b={b} from={ex ?? 0} z={[1.08, 1.0]} /> : <Pic key={i} src={src} a={a} b={b} z={[1.12, 1.02]} pos={`50% ${ex ?? 50}%`} />,
+          k === "v" ? <Shot key={i} src={src} a={a} b={b} from={ex ?? 0} z={[1.08, 1.0]} /> : k === "q" ? <Portrait key={i} src={src} a={a} b={b} /> : <Pic key={i} src={src} a={a} b={b} z={[1.12, 1.02]} pos={`50% ${ex ?? 50}%`} />,
         )}
         <Slam a={57.0} b={57.75} text="HONG KONG" flag={<HKFlag h={60} />} />
         <Slam a={58.5} b={59.25} text="MAINLAND CHINA" flag={<Flag h={60} />} />
@@ -241,7 +246,7 @@ export const Trailer2: React.FC = () => {
             <>
               <DarkStage danger={0.4} />
               <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-end" }}>
-                <Img src={staticFile("tr/p_trio.png")} style={{ height: 760, transform: `translateY(${(1 - prog(t, 72.0, 72.8)) * 120 + 40}px) scale(${interpolate(t, [72, 77], [1.0, 1.06], clamp)})`, opacity: prog(t, 72.0, 72.5), filter: "drop-shadow(0 30px 60px rgba(0,0,0,0.6)) drop-shadow(0 0 40px rgba(211,9,50,0.35))" }} />
+                <Img src={staticFile("tr/p_trio.png")} style={{ height: 640, transform: `translateY(${(1 - prog(t, 72.0, 72.8)) * 120 + 40}px) scale(${interpolate(t, [72, 77], [1.0, 1.06], clamp)})`, opacity: prog(t, 72.0, 72.5), filter: "drop-shadow(0 30px 60px rgba(0,0,0,0.6)) drop-shadow(0 0 40px rgba(211,9,50,0.35))" }} />
               </AbsoluteFill>
               <div style={{ position: "absolute", left: 90, top: 70, fontFamily: F, color: "#fff", opacity: prog(t, 72.6, 73.2) }}>
                 <div style={{ fontSize: 24, fontWeight: 650, letterSpacing: "0.22em", color: B.pink }}>THE LUMINOS TEAM</div>

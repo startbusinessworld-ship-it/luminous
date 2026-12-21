@@ -4,8 +4,9 @@ import subprocess, sys, os
 SRC, REPO = sys.argv[1], sys.argv[2]
 OUT = os.path.join(os.path.dirname(__file__), "..", "public", "tr")
 os.makedirs(OUT, exist_ok=True)
-G = ("eq=contrast=1.16:brightness=-0.07:saturation=0.70:gamma=0.94,"
-     "colorbalance=rs=-0.07:bs=0.09:rm=-0.03:bm=0.04:rh=0.05:gh=0.02:bh=-0.04")
+# v4 (Dec 21): clean grade (the v3 desaturated look made the footage dull), light sharpening.
+G = ("eq=contrast=1.06:brightness=-0.01:saturation=1.02:gamma=0.98,"
+     "colorbalance=rs=-0.02:bs=0.03:rh=0.03:bh=-0.02,unsharp=5:5:0.5")
 # name, file, ss, src_dur, y_center (or (y0,y1) pan), slow factor
 CLIPS = [
     ("c01_office", "IMG_0467.MOV", 0.3, 3.0, (0.27, 0.50), 2),
