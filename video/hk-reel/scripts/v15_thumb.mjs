@@ -1,0 +1,10 @@
+import { bundle } from "@remotion/bundler";
+import { renderStill, getCompositions } from "@remotion/renderer";
+import path from "path"; import fs from "fs";
+const root = process.argv[2]; const id = process.argv[3]; const secs = process.argv[4].split(",").map(Number);
+const be = fs.existsSync("/opt/pw-browsers/chromium-1243/chrome-linux64/chrome") ? "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome" : "/opt/pw-browsers/chromium";
+const serveUrl = await bundle({ entryPoint: path.join(root, "src/index.ts") });
+const c = (await getCompositions(serveUrl, { browserExecutable: be })).find((c) => c.id === id);
+fs.mkdirSync("/tmp/st15", { recursive: true });
+for (const s of secs) await renderStill({ serveUrl, composition: c, frame: Math.round(s * 30), output: `/tmp/st15/${id}_${String(s).padStart(5, "0")}.png`, browserExecutable: be, scale: 1 });
+console.log("done");
