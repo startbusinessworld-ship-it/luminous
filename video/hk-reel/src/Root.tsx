@@ -3,6 +3,8 @@ import { YT1Thumb, YT1FRThumb, YT1ESThumb, YT1ZHThumb, YT2Thumb, YT3Thumb, YT4Th
 import { YT5, YT5_S, YT5FR, YT5FR_S, YT5ES, YT5ES_S, YT5ZH, YT5ZH_S } from "./v15/main5";
 import { Trailer, TR_S } from "./v23/trailer";
 import { Trailer2, TR2_S } from "./v23/trailer2";
+import { ChannelBanner, TrailerThumb } from "./v23/covers";
+import { Trailer3, TR3_S } from "./v23/trailer3";
 import { YT4, YT4_S } from "./v15/main4";
 import { YT6, YT6_S } from "./v15/main6";
 import { YT7, YT7_S } from "./v15/main7";
@@ -91,6 +93,9 @@ export const RemotionRoot: React.FC = () => (
         <Composition id="YT1-thumb" component={YT1Thumb} durationInFrames={1} fps={30} width={1920} height={1080} />
         <Composition id="YT1FR-thumb" component={YT1FRThumb} durationInFrames={1} fps={30} width={1920} height={1080} />
         <Composition id="YT1ES-thumb" component={YT1ESThumb} durationInFrames={1} fps={30} width={1920} height={1080} />
+        <Composition id="TR26-thumb" component={TrailerThumb} durationInFrames={1} fps={30} width={1280} height={720} />
+        <Composition id="TR26-banner" component={ChannelBanner} durationInFrames={1} fps={30} width={2560} height={1440} />
+        <Composition id="TR26" component={Trailer3} durationInFrames={Math.round(TR3_S * 30)} fps={30} width={1920} height={1080} />
         <Composition id="TR24" component={Trailer2} durationInFrames={Math.round(TR2_S * 30)} fps={30} width={1920} height={1080} />
         <Composition id="TR23" component={Trailer} durationInFrames={Math.round(TR_S * 30)} fps={30} width={1920} height={1080} />
         <Composition id="YT1ZH-thumb" component={YT1ZHThumb} durationInFrames={1} fps={30} width={1920} height={1080} />
