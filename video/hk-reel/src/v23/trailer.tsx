@@ -9,11 +9,11 @@ import { AbsoluteFill, Audio, Img, interpolate, OffthreadVideo, Sequence, static
 import { B, clamp, EASE, EASE_IO, F, Flag, HKFlag, LogoLockup, prog, useSpr, useT } from "../v14/brand";
 
 export const TR_S = 90.6;
-const BAR = 138; // letterbox bar height (1080 - 804) / 2
-const IN_H = 804;
+export const BAR = 138; // letterbox bar height (1080 - 804) / 2
+export const IN_H = 804;
 
 /* ---------- helpers ---------- */
-const Win: React.FC<{ a: number; b: number; children: React.ReactNode; fi?: number; fo?: number }> = ({ a, b, children, fi = 0, fo = 0 }) => {
+export const Win: React.FC<{ a: number; b: number; children: React.ReactNode; fi?: number; fo?: number }> = ({ a, b, children, fi = 0, fo = 0 }) => {
   const { t } = useT();
   if (t < a || t >= b) return null;
   const o = Math.min(fi ? prog(t, a, a + fi, EASE_IO) : 1, fo ? 1 - prog(t, b - fo, b, EASE_IO) : 1);
@@ -21,7 +21,7 @@ const Win: React.FC<{ a: number; b: number; children: React.ReactNode; fi?: numb
 };
 
 /** Footage inside the 2.39 window, with slow push-in. */
-const Shot: React.FC<{ src: string; a: number; b: number; from?: number; z?: [number, number]; fi?: number; fo?: number; x?: number }> = ({ src, a, b, from = 0, z = [1.0, 1.07], fi = 0, fo = 0, x = 0 }) => {
+export const Shot: React.FC<{ src: string; a: number; b: number; from?: number; z?: [number, number]; fi?: number; fo?: number; x?: number }> = ({ src, a, b, from = 0, z = [1.0, 1.07], fi = 0, fo = 0, x = 0 }) => {
   const { t, fps } = useT();
   if (t < a - 0.01 || t >= b) return null;
   const s = interpolate(t, [a, b], z, clamp);
@@ -35,7 +35,7 @@ const Shot: React.FC<{ src: string; a: number; b: number; from?: number; z?: [nu
   );
 };
 
-const Still: React.FC<{ src: string; a: number; b: number; z?: [number, number]; pos?: string; fo?: number }> = ({ src, a, b, z = [1.12, 1.0], pos = "50% 50%", fo = 0 }) => {
+export const Still: React.FC<{ src: string; a: number; b: number; z?: [number, number]; pos?: string; fo?: number }> = ({ src, a, b, z = [1.12, 1.0], pos = "50% 50%", fo = 0 }) => {
   const { t } = useT();
   if (t < a || t >= b) return null;
   const s = interpolate(t, [a, a + 0.35, b], [z[0] * 1.1, z[0], z[1]], clamp);
@@ -48,7 +48,7 @@ const Still: React.FC<{ src: string; a: number; b: number; z?: [number, number];
 };
 
 /** Dark brand stage (site hero) inside the window. */
-const DarkStage: React.FC<{ danger?: number }> = ({ danger = 0 }) => {
+export const DarkStage: React.FC<{ danger?: number }> = ({ danger = 0 }) => {
   const { t } = useT();
   const beam = (i: number, top: number, w: number, dur: number, delay: number) => {
     const p = ((t + delay) % dur) / dur;
@@ -68,7 +68,7 @@ const DarkStage: React.FC<{ danger?: number }> = ({ danger = 0 }) => {
 };
 
 /** Camera shake after an impact. */
-const useShake = (hits: number[], amp = 14) => {
+export const useShake = (hits: number[], amp = 14) => {
   const { t } = useT();
   let dx = 0, dy = 0;
   for (const h of hits) {
@@ -83,7 +83,7 @@ const useShake = (hits: number[], amp = 14) => {
 };
 
 /** Big trailer title (thin, very wide tracking). */
-const Title: React.FC<{ a: number; b: number; children: React.ReactNode; size?: number; color?: string; glow?: boolean; hard?: boolean }> = ({ a, b, children, size = 76, color = "#F2F4F8", glow, hard }) => {
+export const Title: React.FC<{ a: number; b: number; children: React.ReactNode; size?: number; color?: string; glow?: boolean; hard?: boolean }> = ({ a, b, children, size = 76, color = "#F2F4F8", glow, hard }) => {
   const { t } = useT();
   if (t < a || t >= b) return null;
   const p = hard ? 1 : prog(t, a, a + 0.6, EASE_IO);
@@ -128,7 +128,7 @@ const Subs: React.FC = () => {
 };
 
 /** Typewriter location / character tags (thriller style). */
-const Tag: React.FC<{ a: number; b: number; lines: string[]; x?: number; y?: number; red?: boolean }> = ({ a, b, lines, x = 90, y = BAR + IN_H - 150, red }) => {
+export const Tag: React.FC<{ a: number; b: number; lines: string[]; x?: number; y?: number; red?: boolean }> = ({ a, b, lines, x = 90, y = BAR + IN_H - 150, red }) => {
   const { t } = useT();
   if (t < a || t >= b) return null;
   const o = 1 - prog(t, b - 0.3, b);
@@ -151,7 +151,7 @@ const Tag: React.FC<{ a: number; b: number; lines: string[]; x?: number; y?: num
 };
 
 /* ---------- motion design pieces (landing-page cards, dark & tense) ---------- */
-const Alert: React.FC<{ at: number; x: number; y: number; rot: number; who: string; msg: string; pill: string; icon?: React.ReactNode }> = ({ at, x, y, rot, who, msg, pill, icon }) => {
+export const Alert: React.FC<{ at: number; x: number; y: number; rot: number; who: string; msg: string; pill: string; icon?: React.ReactNode }> = ({ at, x, y, rot, who, msg, pill, icon }) => {
   const { t } = useT();
   const s = useSpr(at, { damping: 13, stiffness: 220, mass: 0.7 });
   if (t < at) return null;
@@ -177,7 +177,7 @@ const Alert: React.FC<{ at: number; x: number; y: number; rot: number; who: stri
   );
 };
 
-const Countdown: React.FC<{ a: number }> = ({ a }) => {
+export const Countdown: React.FC<{ a: number }> = ({ a }) => {
   const { t } = useT();
   const left = Math.max(0, 72 * 3600 - (t - a) * 3600 * 1.7);
   const hh = String(Math.floor(left / 3600)).padStart(2, "0");
@@ -190,7 +190,7 @@ const Countdown: React.FC<{ a: number }> = ({ a }) => {
   );
 };
 
-const BigCard: React.FC<{ at: number; flag: React.ReactNode; eyebrow: string; title: string; stamp: string; stampAt: number; side?: React.ReactNode }> = ({ at, flag, eyebrow, title, stamp, stampAt, side }) => {
+export const BigCard: React.FC<{ at: number; flag: React.ReactNode; eyebrow: string; title: string; stamp: string; stampAt: number; side?: React.ReactNode }> = ({ at, flag, eyebrow, title, stamp, stampAt, side }) => {
   const { t } = useT();
   const s = useSpr(at, { damping: 15, stiffness: 170 });
   const st = useSpr(stampAt, { damping: 9, stiffness: 260, mass: 0.6 });
@@ -218,7 +218,7 @@ const BigCard: React.FC<{ at: number; flag: React.ReactNode; eyebrow: string; ti
   );
 };
 
-const VisaCards: React.FC<{ at: number }> = ({ at }) => {
+export const VisaCards: React.FC<{ at: number }> = ({ at }) => {
   const s1 = useSpr(at, { damping: 14, stiffness: 200 });
   const s2 = useSpr(at + 0.15, { damping: 14, stiffness: 200 });
   const v = (s: number, L: string, name: string, sub: string) => (
@@ -240,7 +240,7 @@ const VisaCards: React.FC<{ at: number }> = ({ at }) => {
 };
 
 /* ---------- overlays ---------- */
-const Grain: React.FC = () => {
+export const Grain: React.FC = () => {
   const { frame } = useT();
   return (
     <AbsoluteFill style={{ opacity: 0.11, mixBlendMode: "overlay", pointerEvents: "none" }}>

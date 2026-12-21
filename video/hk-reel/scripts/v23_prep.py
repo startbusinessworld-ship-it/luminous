@@ -20,6 +20,11 @@ CLIPS = [
     ("m5_papers", "IMG_0476.MOV", 2.0, 1.2, 0.32, 1),
     ("m6_book", "IMG_0477.MOV", 1.5, 1.2, 0.68, 1),
     ("m8_desk", "IMG_0469.MOV", 2.0, 1.2, 0.30, 1),
+    ("sn_shelf", "Organisation des documents et gestion de la documentation - 2026-05-09 - SNHX8424.MP4", 3.5, 2.5, 0.5, 1),
+    ("sn_cert", "Organisation des documents et gestion de la documentation - 2026-05-09 - SNHX8424.MP4", 19.0, 3.0, 0.62, 1),
+    ("sn_nnc1", "Organisation des documents et gestion de la documentation - 2026-05-09 - SNHX8424.MP4", 39.0, 3.0, 0.6, 1),
+    ("sn_book", "Organisation des documents et gestion de la documentation - 2026-05-09 - SNHX8424.MP4", 66.5, 3.0, 0.5, 1),
+    ("sn_seals", "Organisation des documents et gestion de la documentation - 2026-05-09 - SNHX8424.MP4", 74.0, 2.5, 0.62, 1),
     ("s1_offer", "IMG_0478.MOV", 3.2, 2.2, (0.60, 0.33), 2),
     ("s2_thumb", "IMG_0478.MOV", 9.0, 1.1, 0.37, 2),
 ]
@@ -37,3 +42,12 @@ for name, f, ss, d, yc, slow in CLIPS:
            "-c:v", "libx264", "-crf", "16", "-preset", "fast", "-pix_fmt", "yuv420p", os.path.join(OUT, name + ".mp4")]
     subprocess.run(cmd, check=True)
     print(name)
+
+# blur the client company name that shows on some kit documents (x, y, w, h in the 1920x804 output)
+BLUR = {"sn_nnc1": (520, 300, 1100, 200), "sn_book": (0, 60, 660, 560)}
+for name, (x, y, w, h) in BLUR.items():
+    if ONLY and name not in ONLY: continue
+    f = os.path.join(OUT, name + ".mp4"); tmp = f + ".tmp.mp4"
+    fc = f"[0]split[a][b];[b]crop={w}:{h}:{x}:{y},boxblur=28:3[c];[a][c]overlay={x}:{y}"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-filter_complex", fc, "-c:v", "libx264", "-crf", "16", "-preset", "fast", "-pix_fmt", "yuv420p", tmp], check=True)
+    os.replace(tmp, f)
