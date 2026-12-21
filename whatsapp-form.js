@@ -113,6 +113,8 @@
 
     // Open WhatsApp right away (inside the click, so the browser does not block it).
     var label = window.luminosChannel && window.luminosChannel.label;
+    var ref = window.luminosRef ? window.luminosRef() : '';
+    if (ref) label = 'Partenaire ' + ref;
     var text = (label ? '[' + label + '] ' : '') + msg;
     var url = 'https://wa.me/' + NUMBER + '?text=' + encodeURIComponent(text);
     var win = window.open(url, '_blank');

@@ -32,7 +32,8 @@
     const url = new URL(a.href,location.href);
     if (url.hostname==='wa.me' && url.pathname==='/85266455426') {
       const str=url.searchParams.get('text')||'';
-      const tag='['+label+']';
+      const ref=window.luminosRef?window.luminosRef():'';
+      const tag='['+(ref?'Partenaire '+ref:label)+']';
       if (!str.startsWith(tag)) {
         url.searchParams.set('text',tag+' '+str);
         a.href=url.href;

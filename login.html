@@ -158,6 +158,25 @@ const SB=supabase.createClient(
 );
 
 const mode=new URLSearchParams(location.search).get('mode');
+// Where to go after sign-in: a same-site path only (e.g. /fr/formation-affilies), else the dashboard.
+const NEXT_PAGE=(()=>{const n=new URLSearchParams(location.search).get('next')||'';return /^\/[A-Za-z0-9\-\/]+$/.test(n)&&!n.startsWith('//')?n:'/dashboard';})();
+// Credit the affiliate whose ?ref= link brought this visitor (kept 30 days). Runs at sign-up and at
+// sign-in, so accounts that confirm their e-mail first are still credited on their first sign-in.
+async function attachReferral(session){
+  try{
+    const refCode=localStorage.getItem('lum_ref');
+    const refTs=parseInt(localStorage.getItem('lum_ref_ts')||'0');
+    const token=session?.access_token;
+    if(!token||!refCode)return;
+    // Only accounts created after the click on the partner link (an existing client is never re-attributed).
+    const createdAt=Date.parse(session.user?.created_at||'')||0;
+    if((Date.now()-refTs)<30*24*60*60*1000&&createdAt>=refTs-60*1000){
+      const r=await fetch('/api/affiliate',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({action:'attach_referral',code:refCode})});
+      if(!r.ok)return;
+    }
+    localStorage.removeItem('lum_ref');localStorage.removeItem('lum_ref_ts');
+  }catch(e){}
+}
 const recoveryReturn=mode==='reset' || new URLSearchParams(location.hash.slice(1)).get('type')==='recovery';
 let verifiedRecovery=false;
 function label(element,key){
@@ -212,7 +231,7 @@ SB.auth.onAuthStateChange((event,session)=>{
 SB.auth.getSession().then(({data:{session}})=>{
   if(recoveryReturn){
     if(!verifiedRecovery)label(document.getElementById('forgot-status'),'login.expired');
-  }else if(session){location.replace('/dashboard')}
+  }else if(session){location.replace(NEXT_PAGE)}
 });
 
 function setLoading(btn,loading){
@@ -240,20 +259,9 @@ async function register(){
   const {data,error}=await SB.auth.signUp({email,password,options:{data:{full_name:fname+' '+lname,first_name:fname,last_name:lname,whatsapp}}});
   if(error){showError('reg-alert',error.message);setLoading(btn,false);return;}
   await SB.from('profiles').upsert({id:data.user.id,email,full_name:fname+' '+lname,first_name:fname,last_name:lname,whatsapp,type:'client',created_at:new Date().toISOString()});
-  // Save referral
-  try{
-    const refCode=localStorage.getItem('lum_ref');
-    const refTs=parseInt(localStorage.getItem('lum_ref_ts')||'0');
-    if(refCode&&(Date.now()-refTs)<30*24*60*60*1000){
-      const token=data.session?.access_token;
-      if(token){
-        await fetch('/api/affiliate',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({action:'attach_referral',code:refCode})});
-        localStorage.removeItem('lum_ref');localStorage.removeItem('lum_ref_ts');
-      }
-    }
-  }catch(e){}
+  await attachReferral(data.session);
   await SB.from('notifications').insert({type:'new_lead',message:'New account: '+fname+' '+lname+' — '+email+' — WhatsApp: '+whatsapp,read:false,created_at:new Date().toISOString()});
-  window.location.href='dashboard.html';
+  window.location.href=NEXT_PAGE;
 }
 
 async function login(){
@@ -264,9 +272,10 @@ async function login(){
   if(!email||!password){showError('login-alert',d['login.err.fields']);return;}
   const btn=document.getElementById('login-btn');
   setLoading(btn,true);
-  const {error}=await SB.auth.signInWithPassword({email,password});
+  const {data,error}=await SB.auth.signInWithPassword({email,password});
   if(error){showError('login-alert',d['login.err.invalid']);setLoading(btn,false);return;}
-  window.location.href='dashboard.html';
+  await attachReferral(data.session);
+  window.location.href=NEXT_PAGE;
 }
 
 document.addEventListener('keydown',e=>{

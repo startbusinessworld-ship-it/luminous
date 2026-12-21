@@ -11,6 +11,24 @@
   gtag('js', new Date());
   gtag('config', AW_ID);
 
+  // Partner links (?ref=CODE) work on every page, articles included: keep the code 30 days
+  // (same keys as fintech.js, which already does this on the main pages) and count the click once.
+  try {
+    var refParam = new URLSearchParams(location.search).get('ref');
+    if (refParam && /^[A-Za-z0-9_-]{2,40}$/.test(refParam) && !document.querySelector('script[src*="fintech.js"]')) {
+      localStorage.setItem('lum_ref', refParam);
+      localStorage.setItem('lum_ref_ts', Date.now().toString());
+      fetch('/api/track', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({code: refParam}), keepalive: true}).catch(function () {});
+    }
+  } catch (e) {}
+  // The partner code kept for this visitor, or '' (used to tag WhatsApp messages).
+  window.luminosRef = function () {
+    try {
+      var code = localStorage.getItem('lum_ref'), at = Number(localStorage.getItem('lum_ref_ts') || 0);
+      return code && Date.now() - at < 30 * 864e5 ? code : '';
+    } catch (e) { return ''; }
+  };
+
   var WA = /^(https?:)?\/\/(wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com|web\.whatsapp\.com)\//i;
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
