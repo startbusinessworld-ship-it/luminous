@@ -1,10 +1,10 @@
-"""Trailer v6 (src/v23/trailer3.tsx, 72 s): same synthesised instruments as v25, new arrangement.
+"""Trailer v8 (src/v23/trailer3.tsx, 46 s): same synthesised instruments as v25, new arrangement.
 usage: python3 scripts/v26_score.py <vo dir with vo_XX.wav> <out.wav>"""
 import sys, numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, fftconvolve, resample_poly
 
 SR = 48000
-DUR = float(sys.argv[3]) if len(sys.argv) > 3 else 72.0
+DUR = float(sys.argv[3]) if len(sys.argv) > 3 else 46.2
 N = int(DUR * SR)
 rng = np.random.default_rng(7)
 dry = np.zeros((N, 2)); wet = np.zeros((N, 2)); vo = np.zeros((N, 2))
@@ -104,65 +104,59 @@ SEQ = [62, 65, 69, 65, 62, 65, 70, 65]
 PROG = [[50, 53, 57], [46, 50, 53], [53, 57, 60], [48, 52, 55]]
 def hit(at, g=0.9, w=0.45):
     put(dry, at, impact(g), g); put(wet, at, impact(g), w)
-# act 1: the world, Hong Kong, China
-put(dry, 0.0, drone(12.6, 55.0), 0.5); put(dry, 0.3, braam(36.7, 6.0, 500), 0.45); put(wet, 0.3, impact(0.7), 0.4)
-for at in (5.2, 8.6): put(dry, at - 0.5, whoosh(0.7), 0.6); hit(at)
-# the turn: hopeful pads + a pulse that starts to walk
-for b, at in enumerate((12.4, 14.4, 16.4, 18.4, 20.4, 22.4)): put(wet, at, pad([note(n) for n in PROG[(b + 2) % 4]], 2.6), 0.75)
-for i in range(int((24.4 - 12.4) / 0.25)):
-    at = 12.4 + i * 0.25
-    put(dry, at, pluck(note(SEQ[i % 8] - 12)), 0.3 + 0.3 * i / 48, pan=0.25 if i % 2 else -0.25)
-for k in range(12): put(dry, 12.4 + k, heart(), 0.55)
-for at in (12.4, 14.2, 16.2): put(dry, at - 0.3, whoosh(0.5), 0.5); hit(at, 0.8, 0.4)
-put(dry, 18.7, impact(1.0), 0.9); put(wet, 18.7, shimmer(4.0), 0.7)
-hit(20.4, 0.7, 0.3); hit(22.6, 0.8, 0.4); put(dry, 23.0, riser(1.8, 150, 3000), 0.9)
+# hook: straight in, Hong Kong then China
+put(dry, 0.0, drone(5.0, 55.0), 0.5); put(dry, 0.05, braam(36.7, 4.0, 700), 0.8); hit(0.05, 1.1, 0.5)
+put(dry, 2.0, whoosh(0.6), 0.6); hit(2.3, 1.0, 0.45)
+# sell / build: hopeful pads + a walking pulse
+for b, at in enumerate((4.5, 6.5)): put(wet, at, pad([note(n) for n in PROG[(b + 2) % 4]], 2.2), 0.75)
+for i in range(15): put(dry, 4.5 + i * 0.25, pluck(note(SEQ[i % 8] - 12)), 0.4 + 0.02 * i, pan=0.25 if i % 2 else -0.25)
+for at in (4.5, 6.3): put(dry, at - 0.3, whoosh(0.5), 0.5); hit(at, 0.8, 0.4)
+put(dry, 6.4, riser(1.8, 150, 3000), 0.9)
 # team: full beat, 120 bpm
-for i in range(int((38.0 - 24.8) / 0.25)):
-    at = 24.8 + i * 0.25
+for i in range(int((19.6 - 8.2) / 0.25)):
+    at = 8.2 + i * 0.25
     put(dry, at, pluck(note(SEQ[i % 8])), 0.42, pan=0.3 if i % 2 else -0.3)
     if i % 2 == 0: put(dry, at, taiko(0.95 if i % 4 == 0 else 0.6), 0.7)
-for b in range(7): put(wet, 24.8 + b * 2, pad([note(n) for n in PROG[b % 4]], min(2.6, 38.0 - 24.8 - b * 2)), 0.6)
-for at in (24.8, 28.8, 32.4, 36.2):
+for b in range(6): put(wet, 8.2 + b * 2, pad([note(n) for n in PROG[b % 4]], min(2.6, 19.6 - 8.2 - b * 2)), 0.6)
+for at in (8.2, 12.2, 15.8):
     put(dry, at, braam(43.65, 2.2), 0.6); hit(at, 1.1, 0.5); put(dry, at + 0.15, snap(), 0.5)
-for at in (27.0, 31.2, 34.4): put(dry, at - 0.1, whoosh(0.35), 0.6); put(dry, at, impact(0.7), 0.6)
+for at in (10.4, 14.6, 17.8): put(dry, at - 0.1, whoosh(0.35), 0.6); put(dry, at, impact(0.7), 0.6)
 # first a name... four hits, breath between each
-for at, f in ((38.0, 36.7), (39.8, 41.2), (41.8, 43.65), (43.6, 49.0)):
+for at, f in ((19.6, 36.7), (21.4, 41.2), (23.4, 43.65), (25.2, 49.0)):
     put(dry, at, braam(f, 2.4), 0.8); hit(at, 1.1, 0.5)
-for i in range(int((46.4 - 38.0) / 0.25)): put(dry, 38.0 + i * 0.25, tick(i % 2 == 0), 0.6 + 0.4 * i / 34)
-for k in range(9): put(dry, 38.0 + k * 0.93, heart(), 0.7)
-put(dry, 44.6, riser(1.8, 150, 3400), 0.9)
+for i in range(int((27.2 - 19.6) / 0.25)): put(dry, 19.6 + i * 0.25, tick(i % 2 == 0), 0.6 + 0.4 * i / 34)
+for k in range(8): put(dry, 19.6 + k * 0.93, heart(), 0.7)
+put(dry, 25.4, riser(1.8, 150, 3400), 0.9)
 # montage
-for i in range(int((51.4 - 46.4) / 0.25)): put(dry, 46.4 + i * 0.25, taiko(1.0 if i % 2 == 0 else 0.65), 0.85)
-for i in range(int((55.0 - 51.4) / 0.125)): put(dry, 51.4 + i * 0.125, taiko(0.5 + 0.5 * i / 29), 0.8)
-for i in range(int((55.0 - 46.4) / 0.125)): put(dry, 46.4 + i * 0.125, pluck(note(SEQ[i % 8] + (12 if i > 40 else 0))), 0.45, pan=0.35 if i % 2 else -0.35)
-for b in range(4): put(wet, 46.4 + b * 2, pad([note(n) for n in PROG[b % 4]], 2.6), 0.8)
-CUTS = [46.4, 47.6, 48.8, 50.0, 51.2, 51.7, 52.2, 52.6, 53.0, 53.3, 53.6, 53.9, 54.1, 54.3, 54.5, 54.7]
+for i in range(int((32.2 - 27.2) / 0.25)): put(dry, 27.2 + i * 0.25, taiko(1.0 if i % 2 == 0 else 0.65), 0.85)
+for i in range(int((35.8 - 32.2) / 0.125)): put(dry, 32.2 + i * 0.125, taiko(0.5 + 0.5 * i / 29), 0.8)
+for i in range(int((35.8 - 27.2) / 0.125)): put(dry, 27.2 + i * 0.125, pluck(note(SEQ[i % 8] + (12 if i > 40 else 0))), 0.45, pan=0.35 if i % 2 else -0.35)
+for b in range(4): put(wet, 27.2 + b * 2, pad([note(n) for n in PROG[b % 4]], 2.6), 0.8)
+CUTS = [27.2, 28.4, 29.6, 30.8, 32.0, 32.5, 33.0, 33.4, 33.8, 34.1, 34.4, 34.7, 34.9, 35.1, 35.3, 35.5]
 for at in CUTS: put(dry, at, whoosh(0.3), 0.5)
 for at in CUTS[:5]: hit(at, 1.1, 0.4)
-put(dry, 51.2, riser(3.8, 150, 3600), 1.0); hit(55.0, 1.3, 0.6)
+put(dry, 32.0, riser(3.8, 150, 3600), 1.0); hit(35.8, 1.3, 0.6)
 # the invitation
-put(wet, 55.6, pad([note(n) for n in (50, 57, 62, 65)], 3.0), 0.8); put(dry, 55.6, drone(3.0, 55.0), 0.4)
-put(dry, 57.2, riser(1.3, 200, 3000), 0.8)
-put(dry, 58.4, braam(43.65, 3.0), 1.0); hit(58.4, 1.4, 0.7)
+put(dry, 36.0, braam(43.65, 2.4), 1.0); hit(36.0, 1.4, 0.7)
 # drive to the end
 beat = 0.46
-for i in range(int((70.4 - 60.6) / (beat / 2))):
-    at = 60.6 + i * beat / 2
+for i in range(int((45.0 - 38.2) / (beat / 2))):
+    at = 38.2 + i * beat / 2
     put(dry, at, taiko(1.0 if i % 4 == 0 else (0.75 if i % 2 == 0 else 0.45)), 0.85)
     put(dry, at, pluck(note([62, 69, 65, 74, 62, 69, 65, 77][i % 8])), 0.5, pan=0.3 if i % 2 else -0.3)
-for b in range(6):
-    at = 60.6 + b * beat * 4
-    if at < 70.0: put(wet, at, pad([note(n) for n in [[50, 57, 62, 65], [46, 53, 58, 62], [53, 57, 60, 65], [48, 55, 60, 64]][b % 4]], min(beat * 4 + 0.4, 71.0 - at)), 0.8)
-put(dry, 60.6, braam(36.7, 4.0, 700), 0.8); hit(60.6, 1.6, 0.8); put(wet, 60.6, shimmer(5.0), 1.0)
-hit(65.0, 1.1, 0.5); hit(66.6, 1.1, 0.5); hit(70.4, 1.6, 0.9)
+for b in range(4):
+    at = 38.2 + b * beat * 4
+    if at < 44.5: put(wet, at, pad([note(n) for n in [[50, 57, 62, 65], [46, 53, 58, 62], [53, 57, 60, 65], [48, 55, 60, 64]][b % 4]], min(beat * 4 + 0.4, 45.6 - at)), 0.8)
+put(dry, 38.2, braam(36.7, 4.0, 700), 0.8); hit(38.2, 1.6, 0.8); put(wet, 38.2, shimmer(5.0), 1.0)
+hit(42.2, 1.1, 0.5); hit(45.0, 1.6, 0.9)
 
 ir_t = t_(2.8)
 ir = np.stack([rng.standard_normal(len(ir_t)) * np.exp(-ir_t / 0.7) for _ in range(2)], 1)
 ir = lp(ir.T, 5000).T * 0.04
 wet_r = np.stack([fftconvolve(wet[:, c] + dry[:, c] * 0.25, ir[:, c])[:N] for c in range(2)], 1)
 score = dry + wet * 0.6 + wet_r
-VO = {"a1": 0.8, "a2": 5.7, "a3": 9.1, "a4": 12.7, "a5": 16.5, "a6": 20.7, "a7": 25.1, "a8": 28.9, "a9": 32.8,
-      "b1": 38.2, "b2": 39.95, "b3": 41.95, "b4": 43.75, "b5": 55.3, "b7": 58.5, "b6": 61.0}
+VO = {"b5": 0.25, "a4": 4.8, "a7": 8.5, "a8": 12.3, "a9": 16.2,
+      "b1": 19.8, "b2": 21.55, "b3": 23.55, "b4": 25.35, "b7": 36.1, "b6": 38.6}
 for k, at in VO.items():
     x, sr = sf.read(f"{sys.argv[1]}/vo_{k}.wav")
     put(vo, at, x / (np.abs(x).max() + 1e-9) * 0.8, 1.0)
