@@ -57,36 +57,35 @@
 .hub-about-grid h2{margin-bottom:18px;font-size:clamp(30px,2.9vw,42px);line-height:1.15}
 .hub-about .hero-video{position:relative;overflow:hidden;box-shadow:0 34px 70px -36px #0c1425aa}
 @media(max-width:980px){.hub-about-grid{grid-template-columns:1fr;gap:28px}}
-/* Hong Kong or mainland China: who each company is for, then a point-by-point table. */
+/* Hong Kong or mainland China: one table, who each company is for then the differences. */
 .hub-compare{background:var(--soft)}
-.cmp-cards{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.cmp-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px;padding:32px}
-.cmp-card h3{font-size:26px;line-height:1.2;font-weight:550;letter-spacing:-.02em;margin:0 0 10px}
-.cmp-card>p{margin:0 0 16px;font-size:15px;color:var(--muted)}
-.cmp-card ul{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:12px}
-.cmp-card li{position:relative;padding-left:28px;font-size:16px;line-height:1.5}
-.cmp-card li:before{content:"✓";position:absolute;left:0;color:var(--red);font-weight:700}
-.cmp-card .button{margin-top:auto;justify-content:space-between}
-.cmp-table{width:100%;margin-top:22px;border-collapse:separate;border-spacing:0;table-layout:fixed;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left}
+.cmp-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left}
 .cmp-table th,.cmp-table td{padding:20px 24px;font-size:15px;line-height:1.55;vertical-align:top}
 .cmp-table thead th{background:#0c1425;color:#fff;font-size:16px;font-weight:600}
 .cmp-table thead th:first-child{width:22%;color:#b9c2d3;font-weight:500;font-size:14px}
 .cmp-table tbody th{font-weight:600}
+.cmp-table .cmp-group th{padding-block:13px;background:var(--soft);color:var(--red-hover);font-size:14px}
+.cmp-table tbody+tbody .cmp-group th,.cmp-table tfoot td{border-top:1px solid var(--line)}
+.cmp-table .button{width:100%;justify-content:space-between}
 .cmp-table tbody tr+tr>*{border-top:1px solid var(--line)}
 .cmp-both{display:flex;align-items:center;justify-content:space-between;gap:40px;margin-top:22px;padding:28px 32px;border-radius:14px;background:#0c1425;color:#fff}
 .cmp-both h3{margin:0 0 6px;font-size:21px;font-weight:550}
 .cmp-both p{margin:0;max-width:620px;font-size:15px;line-height:1.6;color:#b9c2d3}
 .cmp-both .button{flex:none}
 @media(max-width:760px){
-.cmp-cards{grid-template-columns:1fr}
-.cmp-card{padding:24px 22px}
-.cmp-table,.cmp-table tbody,.cmp-table tr,.cmp-table tbody th,.cmp-table td{display:block}
+.cmp-table,.cmp-table tbody,.cmp-table tfoot,.cmp-table tr,.cmp-table tbody th,.cmp-table td{display:block}
 .cmp-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .cmp-table tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;padding:18px 20px}
 .cmp-table tbody tr+tr{border-top:1px solid var(--line)}
 .cmp-table tbody tr>*,.cmp-table tbody tr+tr>*{padding:0;border:0}
 .cmp-table tbody th{grid-column:1/-1;margin-bottom:10px;font-size:16px}
 .cmp-table td{font-size:14px}
+.cmp-table tbody .cmp-group{padding:12px 20px;background:var(--soft)}
+.cmp-table tbody .cmp-group th{margin:0;font-size:14px}
+.cmp-table tbody+tbody,.cmp-table tfoot{border-top:1px solid var(--line)}
+.cmp-table tfoot tr{display:grid;gap:12px;padding:20px}
+.cmp-table tfoot td{padding:0;border:0}
+.cmp-table tfoot td:empty,.cmp-table tfoot td:before{display:none}
 .cmp-table td:before{content:attr(data-side);display:block;margin-bottom:4px;font-size:12px;font-weight:600;color:var(--muted)}
 .cmp-both{flex-direction:column;align-items:stretch;gap:20px;padding:24px 22px}
 .cmp-both .button{justify-content:space-between}
