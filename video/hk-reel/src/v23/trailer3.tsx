@@ -1,6 +1,6 @@
 /**
  * v6: trailer re-cut (user feedback Dec 21): every shot is a true full-frame 16:9 picture (no letterbox, no small portraits),
- * new script after the hook, the team shown as full-screen character cards. Clips: scripts/v26_prep.py, audio: scripts/v26_score.py.
+ * new script after the hook, the firm presented over full-screen team shots (no staff names, user Dec 21). Clips: scripts/v26_prep.py, audio: scripts/v26_score.py.
  */
 import React from "react";
 import { AbsoluteFill, Audio, Img, interpolate, OffthreadVideo, Sequence, staticFile } from "remotion";
@@ -62,7 +62,7 @@ const Slam: React.FC<{ a: number; b: number; text: string; flag?: React.ReactNod
   );
 };
 
-/** Character card: huge name rising letter by letter over the full-frame shot. */
+/** Title card: huge words rising letter by letter over the full-frame shot. */
 const Hero: React.FC<{ at: number; a: number; b: number; name: string; role: string; side?: "left" | "right"; size?: number }> = ({ at, a, b, name, role, side = "left", size = 230 }) => {
   const { t } = useT();
   if (t < a || t >= b) return null;
@@ -116,9 +116,9 @@ const SUBS: [number, number, string][] = [
   [16.4, 20.3, "And between the two, there is a place for your company."],
   [20.6, 22.55, "You don't need to speak Chinese."],
   [22.6, 24.7, "You need the right people."],
-  [25.0, 28.6, "Your idea walks in. A company walks out."],
-  [29.3, 31.9, "Every page goes through her hands."],
-  [32.7, 36.0, "And on WhatsApp, a real person answers."],
+  [25.0, 28.6, "Luminos. Your firm in Hong Kong and China."],
+  [28.95, 32.35, "Registration. Documents. Yearly filings. All handled."],
+  [32.7, 36.0, "And behind it all, a real team."],
   [55.2, 58.4, "The world does business in Hong Kong and China."],
   [61.0, 64.6, "Luminos. Your company in Hong Kong and China."],
 ];
@@ -138,7 +138,7 @@ const Subs: React.FC = () => {
 type Cut = [number, number, "v" | "p", string, number?];
 const MONTAGE: Cut[] = [
   [46.4, 47.6, "p", "ai_hk_towers.jpg"], [47.6, 48.8, "p", "ai_gz_tower.jpg"], [48.8, 50.0, "p", "p_airwallex.jpg"], [50.0, 51.2, "p", "ai2_visa.jpg"],
-  [51.2, 51.7, "v", "w_shelf", 1.2], [51.7, 52.2, "p", "w_team.jpg"], [52.2, 52.6, "v", "w_seals", 1.8], [52.6, 53.0, "p", "ai_port.jpg"],
+  [51.2, 51.7, "v", "w_shelf", 0.2], [51.7, 52.2, "p", "w_team.jpg"], [52.2, 52.6, "v", "w_seals", 1.8], [52.6, 53.0, "p", "ai_port.jpg"],
   [53.0, 53.3, "v", "w_lina_ok", 0.7], [53.3, 53.6, "p", "ai_hk_rain.jpg"], [53.6, 53.9, "v", "w_book", 1.6], [53.9, 54.1, "p", "w_ailoun_kit.jpg"],
   [54.1, 54.3, "p", "ai3_factory.jpg"], [54.3, 54.5, "v", "w_sup_kit", 1.0], [54.5, 54.7, "p", "ai2_gz.jpg"], [54.7, 55.0, "v", "w_lina_hand", 0.8],
 ];
@@ -176,27 +176,27 @@ export const Trailer3: React.FC = () => {
         <Clip src="w_office" a={20.4} b={22.6} z={[1.0, 1.08]} />
         <Pic src="w_team.jpg" a={22.6} b={24.8} z={[1.02, 1.12]} />
 
-        {/* ACT 2: the team, full screen */}
+        {/* ACT 2: the firm, over full-screen team shots */}
         <Pic src="w_ailoun.jpg" a={24.8} b={27.0} z={[1.02, 1.09]} />
-        <Hero at={24.9} a={24.8} b={27.0} name="AILOUN" role="COMPANY FORMATION" side="right" />
+        <Hero at={24.9} a={24.8} b={27.0} name="LUMINOS" role="YOUR FIRM IN HONG KONG & CHINA" side="right" size={190} />
         <Pic src="w_ailoun_kit.jpg" a={27.0} b={28.8} z={[1.02, 1.09]} />
-        <Hero at={24.9} a={27.0} b={28.8} name="AILOUN" role="COMPANY FORMATION" side="left" />
+        <Hero at={24.9} a={27.0} b={28.8} name="LUMINOS" role="YOUR FIRM IN HONG KONG & CHINA" side="left" size={190} />
         <Clip src="w_lina_cert" a={28.8} b={31.2} />
         <Clip src="w_lina_ok" a={31.2} b={32.4} from={0.05} z={[1.02, 1.05]} />
-        <Hero at={28.9} a={28.8} b={32.4} name="LINA" role="DOCUMENTS & FILINGS" />
+        <Hero at={28.9} a={28.8} b={32.4} name="ALL HANDLED" role="FROM START TO FINISH" size={132} />
         <Clip src="w_sup_kit" a={32.4} b={34.4} />
         <Clip src="w_sup_talk" a={34.4} b={36.2} z={[1.04, 1.1]} />
-        <Hero at={32.5} a={32.4} b={36.2} name="SUPPORT" role="ON WHATSAPP" size={190} />
+        <Hero at={32.5} a={32.4} b={36.2} name="A REAL TEAM" role="THAT ANSWERS YOU ON WHATSAPP" size={120} />
         <Bubble at={33.3} until={36.2} x={1130} y={150} w={700}><div style={{ fontSize: 34, fontWeight: 500, display: "flex", alignItems: "center", gap: 14, whiteSpace: "nowrap" }}>Hi! Can I open a company in China? <Flag h={30} /></div></Bubble>
         <Bubble at={34.6} until={36.2} x={1290} y={330} w={540} green><div style={{ fontSize: 34, fontWeight: 500 }}>Yes. We take care of everything with you.</div></Bubble>
         <Pic src="w_duo.jpg" a={36.2} b={38.0} z={[1.1, 1.02]} />
-        <Hero at={36.3} a={36.2} b={38.0} name="LUMINOS" role="ONE TEAM, HONG KONG AND CHINA" size={190} />
+        <Hero at={36.3} a={36.2} b={38.0} name="ONE FIRM" role="HONG KONG AND CHINA" size={190} />
 
         {/* ACT 3: a name, a certificate, a seal, a client */}
         <Clip src="w_nnc1" a={38.0} b={39.8} z={[1.0, 1.05]} dim={0.15} />
         <Step a={38.0} b={39.8} text="FIRST, A NAME." />
         <Bubble at={38.15} until={39.8} x={1050} y={400} w={760} rot={-2}><Head eyebrow="COMPANY NAME" title={`${typed}${Math.floor(t * 4) % 2 ? "|" : ""} `} /></Bubble>
-        <Clip src="w_cert" a={39.8} b={41.8} z={[1.0, 1.05]} from={0.1} />
+        <Clip src="w_cert" a={39.8} b={41.8} z={[1.0, 1.05]} />
         <Step a={39.8} b={41.8} text="THEN, A CERTIFICATE." />
         <Bubble at={40.1} until={41.8} x={1190} y={380} w={600} rot={2}><Head flag={<HKFlag h={40} />} eyebrow="HONG KONG" title="Your company" /><Stamp at={40.7} text="REGISTERED" /></Bubble>
         <Clip src="w_seals" a={41.8} b={43.6} z={[1.0, 1.05]} from={0.6} />

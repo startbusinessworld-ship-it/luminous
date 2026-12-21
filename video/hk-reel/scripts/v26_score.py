@@ -161,7 +161,7 @@ ir = np.stack([rng.standard_normal(len(ir_t)) * np.exp(-ir_t / 0.7) for _ in ran
 ir = lp(ir.T, 5000).T * 0.04
 wet_r = np.stack([fftconvolve(wet[:, c] + dry[:, c] * 0.25, ir[:, c])[:N] for c in range(2)], 1)
 score = dry + wet * 0.6 + wet_r
-VO = {"a1": 0.8, "a2": 5.7, "a3": 9.1, "a4": 12.7, "a5": 16.5, "a6": 20.7, "a7": 25.1, "a8": 29.4, "a9": 32.8,
+VO = {"a1": 0.8, "a2": 5.7, "a3": 9.1, "a4": 12.7, "a5": 16.5, "a6": 20.7, "a7": 25.1, "a8": 28.9, "a9": 32.8,
       "b1": 38.2, "b2": 39.95, "b3": 41.95, "b4": 43.75, "b5": 55.3, "b7": 58.5, "b6": 61.0}
 for k, at in VO.items():
     x, sr = sf.read(f"{sys.argv[1]}/vo_{k}.wav")
