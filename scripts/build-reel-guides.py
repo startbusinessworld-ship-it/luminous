@@ -81,3 +81,8 @@ robots=(R/'robots.txt').read_text();line='Sitemap: '+BASE+'/video-sitemap.xml'
 if line not in robots:(R/'robots.txt').write_text(robots.rstrip()+'\n'+line+'\n')
 (R/'scripts/reel-guide-index.json').write_text(json.dumps([{'id':i['id'],'slug':i['slug'],'title':i['title'],'category':i['category'],'url':i['url'],'video':i['video'],'poster':i['poster'],'duration':i['duration']} for i in items],indent=2))
 print('Built 49 article pages, library, structured data and video sitemap')
+
+# Google Images: alt text from each card's title, then the image sitemap.
+import runpy as _runpy
+for _s in ('fill_image_alts.py', 'build_image_sitemap.py'):
+    _runpy.run_path(str(Path(__file__).resolve().parent / _s), run_name='__main__')

@@ -131,3 +131,8 @@ def visa(lg):
 
 for lg in LANGS:
     china(lg); visa(lg)
+
+# Google Images: alt text from each card's title, then the image sitemap.
+import runpy as _runpy
+for _s in ('fill_image_alts.py', 'build_image_sitemap.py'):
+    _runpy.run_path(str(Path(__file__).resolve().parent / _s), run_name='__main__')
