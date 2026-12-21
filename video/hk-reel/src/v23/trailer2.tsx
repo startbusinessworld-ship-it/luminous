@@ -138,9 +138,9 @@ const Subs: React.FC = () => {
 /* montage: [start, end, kind, src, extra] */
 type Cut = [number, number, "v" | "p" | "q", string, number?];
 const MONTAGE: Cut[] = [
-  [51.6, 52.8, "v", "sn_shelf"], [52.8, 54.0, "q", "o_team.jpg"], [54.0, 55.0, "v", "m1_wall"], [55.0, 56.0, "p", "ai_port.jpg"],
-  [56.0, 57.0, "v", "sn_seals"], [57.0, 57.75, "p", "ai_hk_towers.jpg"], [57.75, 58.5, "p", "p_airwallex2.jpg"], [58.5, 59.25, "p", "ai2_gz.jpg"],
-  [59.25, 59.75, "v", "m4_street"], [59.75, 60.25, "p", "p_card_app.jpg"], [60.25, 60.75, "v", "sn_nnc1"], [60.75, 61.25, "p", "ai2_plane.jpg"],
+  [51.6, 52.8, "v", "sn_shelf"], [52.8, 54.0, "p", "o_clients_wall.jpg", 30], [54.0, 55.0, "v", "m1_wall"], [55.0, 56.0, "p", "ai_port.jpg"],
+  [56.0, 57.0, "v", "sn_seals"], [57.0, 57.75, "p", "ai_hk_towers.jpg"], [57.75, 58.5, "q", "o_clients_wall2.jpg"], [58.5, 59.25, "p", "ai2_gz.jpg"],
+  [59.25, 59.75, "q", "o_ailoun_kit2.jpg"], [59.75, 60.25, "q", "o_seals_hands.jpg"], [60.25, 60.75, "v", "sn_nnc1"], [60.75, 61.25, "p", "ai2_plane.jpg"],
   [61.25, 61.75, "v", "m3_lift"], [61.75, 62.25, "q", "o_ailoun.jpg"], [62.25, 62.75, "q", "o_lina_cert.jpg"], [62.75, 63.25, "v", "m8_desk"],
   [63.25, 63.5, "p", "ai_hk_rain.jpg"], [63.5, 63.75, "v", "sn_cert"], [63.75, 64.0, "v", "m6_book"], [64.0, 64.25, "q", "o_lina_kit.jpg"],
   [64.25, 64.5, "v", "m5_papers"], [64.5, 64.75, "p", "o_desk.jpg", 40], [64.75, 65.0, "v", "c03_box", 1.5], [65.0, 65.25, "p", "ai2_peak.jpg"],
@@ -194,22 +194,22 @@ export const Trailer2: React.FC = () => {
 
         {/* ACT 2 — the team (character intros) */}
         <Pic src="o_sign.jpg" a={24.4} b={26.0} z={[1.12, 1.02]} fi={0.5} />
-        <Pic src="o_desk.jpg" a={26.0} b={27.6} z={[1.0, 1.08]} pos="50% 40%" />
+        <Portrait src="o_lina_wall.jpg" a={26.0} b={27.6} />
         <Tag a={24.7} b={27.6} lines={["GUANGZHOU, CHINA", "THE LUMINOS TEAM"]} />
         <Portrait src="o_ailoun.jpg" a={27.6} b={29.6} />
         <Tag a={27.75} b={29.6} lines={["AILOUN", "COMPANY FORMATION"]} red />
         <Shot src="c02_face" a={29.6} b={31.6} z={[1.04, 1.1]} />
         <Tag a={29.75} b={31.6} lines={["LINA", "DOCUMENTS & FILINGS"]} red />
-        <Portrait src="o_team.jpg" a={31.6} b={33.6} />
+        <Portrait src="o_duo.jpg" a={31.6} b={33.6} />
         <Tag a={31.75} b={33.6} lines={["CLIENT SUPPORT", "ON WHATSAPP"]} red />
-        <Shot src="v1_visa" a={33.6} b={35.6} z={[1.0, 1.06]} />
-        <Tag a={33.75} b={35.6} lines={["VISA DESK", "GUANGZHOU"]} x={1300} red />
+        <Pic src="o_clients_wall.jpg" a={33.6} b={35.6} z={[1.02, 1.08]} pos="50% 30%" />
+        <Tag a={33.75} b={35.6} lines={["OUR CLIENTS", "AT THE GUANGZHOU OFFICE"]} red />
 
         {/* ACT 2b — what they do, service by service */}
-        <Pic src="ai_hk_flag.jpg" a={35.6} b={38.8} z={[1.02, 1.1]} dim={0.18} />
+        <Pic src="p_cr_sign.jpg" a={35.6} b={38.8} z={[1.02, 1.1]} pos="50% 50%" dim={0.15} />
         <Chapter a={35.7} b={38.8} n="01" label="HONG KONG COMPANY" />
         <SideCard at={36.1} until={38.8}><CardHead flag={<HKFlag h={40} />} eyebrow="HONG KONG" title="Your company, registered" /><Stamp at={37.2} text="INCORPORATED" /></SideCard>
-        <Shot src="c04_hall" a={38.8} b={42.0} z={[1.02, 1.1]} />
+        <Pic src="ai2_gz.jpg" a={38.8} b={42.0} z={[1.06, 1.14]} dim={0.15} />
         <Chapter a={38.9} b={42.0} n="02" label="CHINA COMPANY" />
         <SideCard at={39.2} until={42.0}><CardHead flag={<Flag h={40} />} eyebrow="MAINLAND CHINA" title="Licence, tax, audit" /><Stamp at={40.0} text="REGISTERED" /></SideCard>
         <Pic src="ai_hk_towers.jpg" a={42.0} b={43.6} z={[1.04, 1.12]} dim={0.12} />
