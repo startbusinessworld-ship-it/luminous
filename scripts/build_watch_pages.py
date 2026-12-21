@@ -178,3 +178,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+    import runpy
+    for s in ("fill_image_alts.py", "build_image_sitemap.py"):
+        runpy.run_path(str(Path(__file__).resolve().parent / s), run_name="__main__")

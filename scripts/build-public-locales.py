@@ -354,6 +354,7 @@ def main():
     update_map(updated)
     # Owner's rule: articles are never linked to their translations (no hreflang, no switch).
     runpy.run_path(str(ROOT/'scripts/unlink_article_translations.py'),run_name='__main__')
+    for s in ('fill_image_alts.py','build_image_sitemap.py'):runpy.run_path(str(ROOT/'scripts'/s),run_name='__main__')
     print(f'{len(PAGES)} public page families; {len(set(updated))} non-English URLs.')
 
 if __name__=='__main__':main()
