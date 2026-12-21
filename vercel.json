@@ -91,6 +91,61 @@
       "source": "/zh/china-mainland",
       "destination": "/zh/china",
       "permanent": true
+    },
+    {
+      "source": "/guides-fr/actionnaire-directeur-hong-kong",
+      "destination": "/articles/creer-societe-hong-kong",
+      "permanent": true
+    },
+    {
+      "source": "/guides-fr/choisir-nom-societe-hong-kong",
+      "destination": "/articles/nom-societe-hong-kong-trop-proche-nom-existant",
+      "permanent": true
+    },
+    {
+      "source": "/guides-fr/compte-bancaire-hong-kong",
+      "destination": "/articles/compte-bancaire-hong-kong",
+      "permanent": true
+    },
+    {
+      "source": "/guides-fr/creer-societe-hong-kong",
+      "destination": "/articles/creer-societe-hong-kong",
+      "permanent": true
+    },
+    {
+      "source": "/guides-fr/documents-creation-societe-hong-kong",
+      "destination": "/articles/creer-societe-hong-kong",
+      "permanent": true
+    },
+    {
+      "source": "/guides-fr/etranger-creer-societe-hong-kong",
+      "destination": "/articles/etranger-creer-societe-hong-kong",
+      "permanent": true
+    },
+    {
+      "source": "/guides-fr/fiscalite-offshore-hong-kong",
+      "destination": "/articles/fiscalite-offshore-hong-kong",
+      "permanent": true
+    },
+    {
+      "source": "/guides-fr/impot-societe-hong-kong-taux",
+      "destination": "/articles/impot-societe-hong-kong-taux",
+      "permanent": true
+    },
+    {
+      "source": "/guides-fr/prix-societe-hong-kong",
+      "destination": "/articles/prix-societe-hong-kong",
+      "permanent": true
+    },
+    {
+      "source": "/guides-fr/renouvellement-societe-hong-kong",
+      "destination": "/articles/renouvellement-societe-hong-kong",
+      "permanent": true
+    },
+    {
+      "source": "/guides-fr/sommaire",
+      "destination": "/fr/blog",
+      "permanent": true
     }
   ]
 }

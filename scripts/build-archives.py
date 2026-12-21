@@ -39,7 +39,7 @@ def build(lang):
     links='\n'.join(f'    <a class="archive-item" data-topic="{i}" href="/articles/{slug}" hreflang="{lang}"><small>{escape(cats[i])}</small><span>{escape(title)}</span></a>' for i,title,slug in items)
     options=''.join(f'<option value="{i}">{escape(label)}</option>' for i,label in cats.items())
     wa=t('Bonjour Luminos, je viens des guides. Voici mon activité et ma question sur Hong Kong.','Hi Luminos, I found you through your guides. I have a question about setting up my Hong Kong company.')
-    older='<a href="/guides-fr/sommaire">Voir aussi les 10 fiches pratiques sur la création et la gestion à Hong Kong →</a>' if fr else ''
+    older=''
     sections=f'''<!-- archive:start -->
   <section id="archives" aria-labelledby="archive-heading">
     <h2 id="archive-heading">{t('Tous les articles','All articles')}</h2>
