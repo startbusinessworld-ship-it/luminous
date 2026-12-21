@@ -59,7 +59,7 @@ def shell(lg, path, c):
     foot = n[:3]
     tail = re.sub(r'<a href="#hong-kong">[^<]*</a><a href="/(?:[a-z]{2}/)?china-mainland">[^<]*</a>',
                   f'<a href="{P(lg,"/hong-kong")}">{foot[0]}</a><a href="{P(lg,"/china")}">{foot[1]}</a><a href="{P(lg,"/china-visa")}">{foot[2]}</a>', tail, count=1)
-    tail = re.sub(r'(<div class="wrap footer-bottom"><span>[^<]*</span><span>)[^<]*(</span>)', lambda m: m.group(1) + BOTTOM[lg] + m.group(2), tail, count=1)
+    tail = re.sub(r'(<div class="wrap footer-bottom"><span>.*?</span><span>)[^<]*(</span>)', lambda m: m.group(1) + BOTTOM[lg] + m.group(2), tail, count=1)
     tail = re.sub(r'<a class="logo" href="#"', f'<a class="logo" href="{P(lg,"/") if lg=="en" else "/"+lg}"', tail, count=1)
     tail = re.sub(r'<a class="floating-start" href="[^"]*"', '<a class="floating-start" href="#contact"', tail, count=1)
     tail = re.sub(r'(<a class="floating-start"[^>]*><span>)[^<]*', lambda m: m.group(1) + c['cta'], tail, count=1)
