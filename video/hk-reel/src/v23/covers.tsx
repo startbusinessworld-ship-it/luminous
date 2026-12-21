@@ -28,14 +28,14 @@ export const TrailerThumb: React.FC = () => (
   <AbsoluteFill style={{ background: "#070B18", fontFamily: F, color: "#fff" }}>
     <Skyline />
     <AbsoluteFill style={{ background: "radial-gradient(ellipse 42% 62% at 76% 60%, rgba(211,9,50,0.6), rgba(211,9,50,0) 100%)" }} />
-    <Img src={staticFile("tr/p_trio.png")} style={{ position: "absolute", right: -40, bottom: 0, height: 530, filter: "drop-shadow(0 14px 34px rgba(0,0,0,0.55))" }} />
+    <Img src={staticFile("tr/p_ailoun_phone.png")} style={{ position: "absolute", right: -80, bottom: 0, height: 660, filter: "drop-shadow(0 14px 34px rgba(0,0,0,0.55))" }} />
     <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(5,8,20,0.55), rgba(5,8,20,0) 22%)" }} />
     <div style={{ position: "absolute", left: 56, top: 40 }}><LogoLockup h={92} /></div>
-    <div style={{ position: "absolute", right: 48, top: 44, display: "flex", gap: 22 }}><HKFlag h={104} /><Flag h={104} /></div>
-    <div style={{ position: "absolute", left: 60, top: 222, fontSize: 80, fontWeight: 750, letterSpacing: "-0.035em", lineHeight: 1.04 }}>
+    <div style={{ position: "absolute", left: 62, top: 488, display: "flex", gap: 22 }}><HKFlag h={92} /><Flag h={92} /></div>
+    <div style={{ position: "absolute", left: 60, top: 176, fontSize: 92, fontWeight: 750, letterSpacing: "-0.035em", lineHeight: 1.04 }}>
       Your company<br /><span style={{ color: "#fff" }}>in </span><span style={GRAD}>Hong Kong</span><br /><span style={GRAD}>&amp; China</span>
     </div>
-    <div style={{ position: "absolute", left: 62, bottom: 62, padding: "12px 26px", borderRadius: 10, background: B.red, fontSize: 28, fontWeight: 700, letterSpacing: "0.14em" }}>OFFICIAL TRAILER</div>
+    <div style={{ position: "absolute", left: 62, bottom: 44, padding: "10px 26px", borderRadius: 10, background: B.red, fontSize: 28, fontWeight: 700, letterSpacing: "0.14em" }}>OFFICIAL TRAILER</div>
   </AbsoluteFill>
 );
 
