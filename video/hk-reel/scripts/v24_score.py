@@ -100,18 +100,18 @@ def note(n):  # midi -> Hz
     return 440 * 2 ** ((n - 69) / 12)
 
 # ---------- arrangement (times match src/v23/trailer.tsx) ----------
-# v24: slow start, team intro, services, then an accelerating montage that drives to the end card.
-put(dry, 0.0, drone(4.6, 41.2), 0.12)
-put(dry, 4.0, drone(16.5, 55.0), 0.55)
-for k in range(10): put(dry, 4.0 + k, tick(k % 2 == 0), 0.85)
-for k in range(13): put(dry, 14.0 + k * 0.5, tick(k % 2 == 0), 0.9)
-put(wet, 4.0, impact(0.6), 0.3)
-for at in (6.0, 10.0, 12.0): put(dry, at, whoosh(1.2), 0.5)
-for at in (14.4, 16.0, 17.6):
+# v24/v3: opening = Hong Kong / China establishing shots with titles, then the problem (alerts), then black.
+put(dry, 0.3, braam(36.7, 6.0, 500), 0.45); put(wet, 0.3, impact(0.7), 0.4)
+put(dry, 0.0, drone(13.5, 55.0), 0.5)
+for at in (6.0, 9.8):
+    put(dry, at - 0.5, whoosh(0.7), 0.6); put(dry, at, impact(0.9), 0.7); put(wet, at, impact(0.9), 0.4)
+put(dry, 13.2, drone(6.6, 46.25), 0.6)
+for k in range(13): put(dry, 13.2 + k * 0.5, tick(k % 2 == 0), 0.9)
+for at in (13.8, 15.4, 17.0):
     put(dry, at, impact(1.0), 0.95); put(wet, at, impact(1.0), 0.5); put(dry, at, glitch(), 0.8)
-put(dry, 19.0, riser(1.5), 0.9)
-put(dry, 20.5, impact(1.4), 1.1); put(wet, 20.5, impact(1.4), 0.7)
-t = t_(3.0); put(dry, 20.6, np.sin(2 * np.pi * 5800 * t) * np.minimum(1, t / 0.5) * np.minimum(1, (3 - t) / 0.5) * 0.02)
+put(dry, 18.1, riser(1.5), 0.9)
+put(dry, 19.6, impact(1.4), 1.1); put(wet, 19.6, impact(1.4), 0.7)
+t = t_(3.0); put(dry, 19.7, np.sin(2 * np.pi * 5800 * t) * np.minimum(1, t / 0.5) * np.minimum(1, (3 - t) / 0.5) * 0.02)
 # team: heartbeat -> ostinato
 put(wet, 23.6, impact(0.7), 0.6)
 for k in range(5): put(dry, 23.6 + k * 0.85, heart(), 0.7)
@@ -164,7 +164,7 @@ ir = np.stack([rng.standard_normal(len(ir_t)) * np.exp(-ir_t / 0.7) for _ in ran
 ir = lp(ir.T, 5000).T * 0.04
 wet_r = np.stack([fftconvolve(wet[:, c] + dry[:, c] * 0.25, ir[:, c])[:N] for c in range(2)], 1)
 score = dry + wet * 0.6 + wet_r
-VO = {"v01": 6.6, "v02": 10.5, "v03": 14.6, "v04": 21.3, "v05": 24.0, "v06": 35.8, "v07": 39.0, "v08": 42.2,
+VO = {"n01": 1.6, "n02": 6.3, "n03": 10.0, "n04": 13.4, "v04": 20.8, "v05": 24.0, "v06": 35.8, "v07": 39.0, "v08": 42.2,
       "v09": 45.4, "v10": 48.6, "v11": 52.0, "v12": 72.4, "v13": 78.0}
 for k, at in VO.items():
     x, sr = sf.read(f"{sys.argv[1]}/vo_{k}.wav")
