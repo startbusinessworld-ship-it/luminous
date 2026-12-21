@@ -100,7 +100,7 @@ const actions = {
     if (!aff || aff.user_id === user.id || ('joined_at' in aff && !aff.joined_at)) return;
     const {data: already} = await sb.from('referrals').select('id').eq('referred_user_id', user.id).maybeSingle();
     if (already) return;
-    await sb.from('referrals').insert({affiliate_id: aff.id, referred_user_id: user.id, referred_email: user.email, status: 'registered', commission: aff.commission_rate ?? 149});
+    await sb.from('referrals').insert({affiliate_id: aff.id, referred_user_id: user.id, referred_email: user.email, status: 'registered', commission: aff.commission_rate ?? 150});
     await sb.from('profiles').update({referred_by: aff.id}).eq('id', user.id);
   }
 };

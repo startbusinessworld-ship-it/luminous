@@ -410,7 +410,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       <div class="ph">
         <div class="pey"><span data-t="dash.affiliate">Affiliate Programme</span></div>
         <div class="ptitle"><span data-t="dash.aff.title">My Referral Link</span></div>
-        <div class="psub"><span data-t="dash.aff.sub">Share your unique link and earn $149 to $249 per confirmed referral</span></div>
+        <div class="psub"><span data-t="dash.aff.sub">Share your unique link and earn $80 to $250 per confirmed referral</span></div>
       </div>
 
       <!-- JOIN (affiliates are opt-in) -->
@@ -455,11 +455,11 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
         <div class="scard-body">
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;" id="tier-cards">
             <div id="tier-1" style="background:var(--d3);border:1px solid var(--gr);border-radius:4px;padding:14px;text-align:center;">
-              <div style="font-size:1.4rem;font-weight:600;color:var(--wh);">$149</div>
+              <div style="font-size:1.4rem;font-weight:600;color:var(--wh);">$150</div>
               <div style="font-size:.62rem;color:var(--sv);letter-spacing:.08em;text-transform:uppercase;margin-top:4px;"><span data-t="dash.aff.tier1">HK company · 1 year</span></div>
             </div>
             <div id="tier-2" style="background:var(--d3);border:1px solid var(--gr);border-radius:4px;padding:14px;text-align:center;">
-              <div style="font-size:1.4rem;font-weight:600;color:var(--wh);">$249</div>
+              <div style="font-size:1.4rem;font-weight:600;color:var(--wh);">$250</div>
               <div style="font-size:.62rem;color:var(--sv);letter-spacing:.08em;text-transform:uppercase;margin-top:4px;"><span data-t="dash.aff.tier2">HK company · 2 years</span></div>
             </div>
             <div id="tier-3" style="background:var(--d3);border:1px solid var(--gr);border-radius:4px;padding:14px;text-align:center;">
@@ -652,7 +652,7 @@ en: {
   "dash.bank.btn": "Create account →",
   "dash.bank.hint": "You can open your Airwallex account as soon as your Certificate of Incorporation is issued.",
   "dash.aff.title": "My Referral Link",
-  "dash.aff.sub": "Share your link and earn $149–$249 per confirmed referral",
+  "dash.aff.sub": "Share your link and earn $80–$250 per confirmed referral",
   "dash.copy": "Copy",
   "dash.copied": "Copied ✓",
 
@@ -854,7 +854,7 @@ fr: {
   "dash.bank.btn": "Créer mon compte →",
   "dash.bank.hint": "Vous pouvez ouvrir votre compte Airwallex dès que votre certificat de constitution est émis.",
   "dash.aff.title": "Mon lien de parrainage",
-  "dash.aff.sub": "Partagez votre lien et gagnez 149–249 $ par parrainage confirmé",
+  "dash.aff.sub": "Partagez votre lien et gagnez 80–250 $ par parrainage confirmé",
   "dash.copy": "Copier",
   "dash.copied": "Copié ✓",
 
@@ -1054,7 +1054,7 @@ es: {
   "dash.bank.btn": "Crear mi cuenta →",
   "dash.bank.hint": "Puedes abrir tu cuenta Airwallex en cuanto se emita tu Certificado de Constitución.",
   "dash.aff.title": "Mi enlace de referido",
-  "dash.aff.sub": "Comparte tu enlace y gana $149–$249 por cada referido confirmado",
+  "dash.aff.sub": "Comparte tu enlace y gana $80–$250 por cada referido confirmado",
   "dash.copy": "Copiar",
   "dash.copied": "Copiado ✓",
 
@@ -1254,7 +1254,7 @@ zh: {
   "dash.bank.btn": "创建账户 →",
   "dash.bank.hint": "一旦公司注册证书签发，您即可开立Airwallex账户。",
   "dash.aff.title": "我的推荐链接",
-  "dash.aff.sub": "分享您的链接，每次确认推荐获得$149–$249",
+  "dash.aff.sub": "分享您的链接，每次确认推荐获得$80–$250",
   "dash.copy": "复制",
   "dash.copied": "已复制 ✓",
 
@@ -1554,19 +1554,6 @@ function renderAffiliate() {
   document.getElementById('a-pending-amt').textContent = '$' + (affiliate.pending_payout || 0);
   document.getElementById('a-conv').textContent = affiliate.conversions || 0;
   document.getElementById('a-clicks').textContent = affiliate.clicks || 0;
-
-  // Highlight current tier
-  const conv = affiliate.conversions || 0;
-  const tier = conv >= 10 ? 3 : conv >= 4 ? 2 : 1;
-  for (let i = 1; i <= 3; i++) {
-    const el = document.getElementById('tier-' + i);
-    if (!el) continue;
-    if (i === tier) {
-      el.style.border = '1px solid rgba(200,16,46,0.5)';
-      el.style.background = 'rgba(200,16,46,0.08)';
-      el.innerHTML += '<div style="font-size:.58rem;color:var(--red);letter-spacing:.1em;text-transform:uppercase;margin-top:6px;">Your tier ✓</div>';
-    }
-  }
 
   // Load referrals
   loadReferrals();

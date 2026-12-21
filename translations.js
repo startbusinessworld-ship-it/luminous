@@ -76,7 +76,7 @@ en: {
   "dash.bank.btn": "Create account →",
   "dash.bank.hint": "You can open your Airwallex account as soon as your Certificate of Incorporation is issued.",
   "dash.aff.title": "My Referral Link",
-  "dash.aff.sub": "Share your link and earn $149–$250 per confirmed referral",
+  "dash.aff.sub": "Share your link and earn $80–$250 per confirmed referral",
   "dash.copy": "Copy",
   "dash.copied": "Copied ✓",
 
@@ -180,7 +180,7 @@ fr: {
   "dash.bank.btn": "Créer mon compte →",
   "dash.bank.hint": "Vous pouvez ouvrir votre compte Airwallex dès que votre certificat de constitution est émis.",
   "dash.aff.title": "Mon lien de parrainage",
-  "dash.aff.sub": "Partagez votre lien et gagnez 149–250 $ par parrainage confirmé",
+  "dash.aff.sub": "Partagez votre lien et gagnez 80–250 $ par parrainage confirmé",
   "dash.copy": "Copier",
   "dash.copied": "Copié ✓",
 
@@ -282,7 +282,7 @@ es: {
   "dash.bank.btn": "Crear mi cuenta →",
   "dash.bank.hint": "Puedes abrir tu cuenta Airwallex en cuanto se emita tu Certificado de Constitución.",
   "dash.aff.title": "Mi enlace de referido",
-  "dash.aff.sub": "Comparte tu enlace y gana $149–$250 por cada referido confirmado",
+  "dash.aff.sub": "Comparte tu enlace y gana $80–$250 por cada referido confirmado",
   "dash.copy": "Copiar",
   "dash.copied": "Copiado ✓",
 
@@ -384,7 +384,7 @@ zh: {
   "dash.bank.btn": "创建账户 →",
   "dash.bank.hint": "一旦公司注册证书签发，您即可开立Airwallex账户。",
   "dash.aff.title": "我的推荐链接",
-  "dash.aff.sub": "分享您的链接，每次确认推荐获得$149–$250",
+  "dash.aff.sub": "分享您的链接，每次确认推荐获得$80–$250",
   "dash.copy": "复制",
   "dash.copied": "已复制 ✓",
 

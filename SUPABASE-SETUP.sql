@@ -43,7 +43,7 @@ create table if not exists public.affiliates (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references public.profiles(id) on delete cascade unique,
   referral_code text unique,
-  commission_rate int default 149,
+  commission_rate int default 150,
   total_earned int default 0,
   pending_payout int default 0,
   paid_out int default 0,
@@ -57,7 +57,7 @@ create table if not exists public.referrals (
   referred_email text,
   referred_user_id uuid references public.profiles(id),
   status text default 'pending',
-  commission int default 149,
+  commission int default 150,
   created_at timestamptz default now()
 );
 
