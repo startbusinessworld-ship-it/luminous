@@ -238,7 +238,7 @@ def build(lg):
     f = c['foot']
     tail = re.sub(r'<a href="#hong-kong">[^<]*</a><a href="/(?:[a-z]{2}/)?china-mainland">[^<]*</a>',
                   f'<a href="{P(lg,"/hong-kong")}">{f[0]}</a><a href="{P(lg,"/china")}">{f[1]}</a><a href="{P(lg,"/china-visa")}">{f[2]}</a>', tail, count=1)
-    tail = re.sub(r'(<div class="wrap footer-bottom"><span>[^<]*</span><span>)[^<]*(</span>)', lambda m: m.group(1) + c['bottom'] + m.group(2), tail, count=1)
+    tail = re.sub(r'(<div class="wrap footer-bottom"><span>.*?</span><span>)[^<]*(</span>)', lambda m: m.group(1) + c['bottom'] + m.group(2), tail, count=1)
     tail = re.sub(r'<a class="floating-start" href="[^"]*"', '<a class="floating-start" href="' + P(lg, '/hong-kong') + '" data-open-chooser', tail, count=1)
     chooser_links = [P(lg, '/hong-kong'), P(lg, '/china'), P(lg, '/china-visa')]
     flags = ['🇭🇰', '🇨🇳', '🇨🇳']
