@@ -1,1 +1,1 @@
-export const T_AI2 = { aia: [24.972, 31.052], aib: [22.28, 28.36] };
+export const T_AI2 = { aia: [21.764, 27.522], aib: [21.16, 26.41] };
