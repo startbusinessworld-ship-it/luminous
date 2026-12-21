@@ -139,14 +139,14 @@ C = {
 }
 
 VSUF = {'en': '', 'fr': '-fr', 'es': '-es', 'zh': '-zh'}
-VIDEO_LABEL = {'en': 'Watch the video: who Luminos is and how we can help you', 'fr': 'Regarder la vidéo : qui est Luminos et comment nous vous accompagnons', 'es': 'Ver el vídeo: quién es Luminos y cómo podemos ayudarle', 'zh': '观看视频：了解 Luminos 以及我们如何为您提供帮助'}
+VIDEO_LABEL = {'en': 'Watch the video: Hong Kong company, China company or China visa', 'fr': 'Regarder la vidéo : société à Hong Kong, société en Chine ou visa Chine', 'es': 'Ver el vídeo: empresa en Hong Kong, empresa en China o visado para China', 'zh': '观看视频：香港公司、中国内地公司与中国签证'}
 TRAILER = '/media/trailer/luminos-trailer'  # self-hosted, starts by itself (muted: browsers block autoplay with sound); .mp4 / -720.mp4 / .webp
 TRAILER_LABEL = {'en': 'Luminos trailer', 'fr': 'Bande-annonce Luminos', 'es': 'Tráiler de Luminos', 'zh': 'Luminos 预告片'}
 TRAILER_SOUND = {'en': 'Turn on sound', 'fr': 'Activer le son', 'es': 'Activar el sonido', 'zh': '打开声音'}
-ABOUT = {'en': ('ABOUT LUMINOS', 'Who we are,<br>in one video.', 'What we do in Hong Kong and mainland China, and how we support you from your first question to your documents.'),
-         'fr': ('À PROPOS DE LUMINOS', 'Qui nous sommes,<br>en une vidéo.', 'Ce que nous faisons à Hong Kong et en Chine continentale, et comment nous vous accompagnons de votre première question à vos documents.'),
-         'es': ('SOBRE LUMINOS', 'Quiénes somos,<br>en un vídeo.', 'Qué hacemos en Hong Kong y en China continental, y cómo le acompañamos desde su primera pregunta hasta sus documentos.'),
-         'zh': ('关于 LUMINOS', '一段视频，<br>了解我们。', '了解我们在香港和中国内地提供的服务，以及从第一个问题到拿到文件，我们如何全程协助您。')}
+ABOUT = {'en': ('OUR SERVICES, EXPLAINED', 'Hong Kong or China?<br>Clear in 2&nbsp;minutes.', 'When a Hong Kong company makes sense, when to choose a company in mainland China, which China visa you need, and how Luminos handles it with you.'),
+         'fr': ('NOS SERVICES EN VIDÉO', 'Hong Kong ou Chine&nbsp;?<br>Tout est clair en 2&nbsp;minutes.', 'Quand choisir une société à Hong Kong, quand choisir une société en Chine continentale, quel visa demander, et comment Luminos s’en occupe avec vous.'),
+         'es': ('NUESTROS SERVICIOS EN VÍDEO', '¿Hong Kong o China?<br>Todo claro en 2&nbsp;minutos.', 'Cuándo elegir una empresa en Hong Kong, cuándo elegir una empresa en China continental, qué visado necesita y cómo Luminos se encarga con usted.'),
+         'zh': ('服务视频介绍', '香港还是内地？<br>两分钟看懂。', '什么情况适合注册香港公司，什么情况适合注册中国内地公司，您需要哪种中国签证，以及 Luminos 如何协助您办理。')}
 OFFSHORE = {'en': 'Offshore company', 'fr': 'Société offshore', 'es': 'Sociedad offshore', 'zh': '离岸公司'}
 IMG = {'hk': ('/kit.jpg', 'Hong Kong company kit'), 'cn': ('/photos/china/business-licence-v2.webp', 'Chinese business licence'), 'visa': ('/photos/china-arrivals.jpg', 'China')}
 LINK = {'hk': '/hong-kong', 'cn': '/china', 'visa': '/china-visa'}
@@ -195,7 +195,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=8"><script src="/home-hub.js?v=3" defer></script></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=9"><script src="/home-hub.js?v=3" defer></script></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -228,7 +228,7 @@ def build(lg):
                 f'<div class="hub-grid">{cards}</div></div></section>')
     ab = ABOUT[lg]
     about = (f'<section class="section hub-about" id="about-luminos"><div class="wrap hub-about-grid"><div><p class="eyebrow">{ab[0]}</p><h2>{ab[1]}</h2><p>{ab[2]}</p></div>'
-             f'<div class="hero-art hero-video"><video controls preload="none" playsinline poster="/media/youtube/luminos-your-base-in-asia{VSUF[lg]}.webp" aria-label="{e(VIDEO_LABEL[lg])}"><source src="/media/youtube/luminos-your-base-in-asia{VSUF[lg]}.mp4" type="video/mp4"></video></div></div></section>')
+             f'<div class="hero-art hero-video"><video controls preload="none" playsinline poster="/media/youtube/luminos-services-{lg}.webp" aria-label="{e(VIDEO_LABEL[lg])}"><source src="/media/youtube/luminos-your-base-in-asia{VSUF[lg]}.mp4" type="video/mp4"></video></div></div></section>')
     steps = ''.join(f'<li><span>0{i+1}</span><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(c['steps']))
     process = (f'<section class="section process hub-process" id="process"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{c["p_eyebrow"]}</p><h2>{c["p_h2"]}</h2></div><p>{c["p_p"]}</p></div>'
                f'<ol class="steps">{steps}</ol></div></section>')
