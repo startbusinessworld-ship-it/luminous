@@ -1,6 +1,8 @@
 """Build the new Luminos hub homepage (/, /fr, /es, /zh) from the Hong Kong landing copies.
 Reads hong-kong.html and {lang}/hong-kong.html (the former homepages) and reuses their head,
 header, team, reviews, contact and footer blocks, with new hub sections in between."""
+from urllib.parse import quote
+import sys
 import re, json, html as H
 import link_arrows
 from pathlib import Path
@@ -8,6 +10,9 @@ R = Path(__file__).resolve().parents[1]; HOST = 'https://www.luminoscorp.com'
 SRC = {'en': 'hong-kong.html', 'fr': 'fr/hong-kong.html', 'es': 'es/hong-kong.html', 'zh': 'zh/hong-kong.html'}
 OUT = {'en': 'index.html', 'fr': 'fr.html', 'es': 'es.html', 'zh': 'zh.html'}
 HOME = {'en': '/', 'fr': '/fr', 'es': '/es', 'zh': '/zh'}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from compare_copy import COMPARE
+
 def P(lg, path):  # localized page path
     return path if lg == 'en' else f'/{lg}{path}'
 
@@ -195,7 +200,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=9"><script src="/home-hub.js?v=3" defer></script></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=10"><script src="/home-hub.js?v=3" defer></script></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -226,6 +231,16 @@ def build(lg):
                   f'<a class="button hub-more" href="{P(lg, LINK[k])}">{more} <span>↗</span></a></div></article>')
     services = (f'<section class="section hub-services" id="services"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{c["s_eyebrow"]}</p><h2>{c["s_h2"]}</h2></div><p>{c["s_p"]}</p></div>'
                 f'<div class="hub-grid">{cards}</div></div></section>')
+    k = COMPARE[lg]
+    sides = list(zip(('hk', 'cn'), ('🇭🇰', '🇨🇳'), k['names'], k['cta']))
+    fits = ''.join(f'<article class="cmp-card cmp-{s_}"><h3><span aria-hidden="true">{fl}</span> {n}</h3><p>{k["fit"]}</p><ul>' + ''.join(f'<li>{x}</li>' for x in k[s_])
+                   + f'</ul><a class="button" href="{P(lg, LINK[s_])}">{b} <span>↗</span></a></article>' for s_, fl, n, b in sides)
+    heads = ''.join(f'<th scope="col"><span aria-hidden="true">{fl}</span> {n}</th>' for _, fl, n, _ in sides)
+    rows = ''.join(f'<tr><th scope="row">{a}</th>' + ''.join(f'<td data-side="{fl} {n}">{v}</td>' for v, (_, fl, n, _) in zip((x, y), sides)) + '</tr>' for a, x, y in k['rows'])
+    compare = (f'<section class="section hub-compare" id="compare"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{k["eyebrow"]}</p><h2>{k["h2"]}</h2></div><p>{k["p"]}</p></div>'
+               f'<div class="cmp-cards">{fits}</div>'
+               f'<table class="cmp-table"><thead><tr><th scope="col">{k["aspect"]}</th>{heads}</tr></thead><tbody>{rows}</tbody></table>'
+               f'<div class="cmp-both"><div><h3>{k["both"]}</h3><p>{k["both_p"]}</p></div><a class="button" href="https://wa.me/85266455426?text={quote(k["msg"])}" target="_blank" rel="noopener">{k["ask"]} <span>↗</span></a></div></div></section>')
     ab = ABOUT[lg]
     about = (f'<section class="section hub-about" id="about-luminos"><div class="wrap hub-about-grid"><div><p class="eyebrow">{ab[0]}</p><h2>{ab[1]}</h2><p>{ab[2]}</p></div>'
              f'<div class="hero-art hero-video"><video controls preload="none" playsinline poster="/media/youtube/luminos-services-{lg}.webp" aria-label="{e(VIDEO_LABEL[lg])}"><source src="/media/youtube/luminos-your-base-in-asia{VSUF[lg]}.mp4" type="video/mp4"></video></div></div></section>')
@@ -257,7 +272,7 @@ def build(lg):
     chooser = (f'<dialog class="service-chooser" id="choose" aria-labelledby="chooser-title"><form method="dialog"><button class="chooser-close" aria-label="{c["close"]}">×</button></form>'
                f'<p class="eyebrow"><span class="status-dot"></span> LUMINOS</p><h2 id="chooser-title">{c["ch_title"]}</h2><div class="chooser-list">{opts_html}</div></dialog>')
     tail = tail.replace('</body>', chooser + '</body>', 1)
-    page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, services, about, office, people, process, reviews, faq, contact, resources]) + '\n</main>' + tail
+    page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, services, compare, about, office, people, process, reviews, faq, contact, resources]) + '\n</main>' + tail
     (R / OUT[lg]).write_text(link_arrows.clean(page))
     print(OUT[lg], len(page))
 
