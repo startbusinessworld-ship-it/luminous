@@ -4,7 +4,7 @@
  * at or after the scene start, "word+0.3" adds an offset, "word#2" = the 3rd occurrence after the scene start.
  */
 import React from "react";
-import { AbsoluteFill, interpolate } from "remotion";
+import { AbsoluteFill, interpolate, OffthreadVideo, Img, Loop, Sequence, staticFile } from "remotion";
 import { B, Card, Check, clamp, Cross, EASE, Eyebrow, F, Flag, HKFlag, KHead, prog, Small, Tok, useSpr, useT } from "./brand";
 import { Alert, Arrive, BankIcon, EUFlag, Gap, hlSpan, makeTiming, Pill, ReelDef, ReelShell, Row, SceneCTA, SceneStatement, SceneZero, Strike, Top, UAEFlag, USFlag } from "./lib";
 
@@ -112,7 +112,9 @@ export type SceneSpec =
   | { k: "std"; from: At; eyebrow?: string; head: Tok[]; head2?: { at: At; words: Tok[] }; items: Item[]; danger?: boolean; headSize?: number }
   | { k: "statement"; from: At; eyebrow: string; lead: Tok[]; big: Tok[]; bigAt: At; sub?: string; subAt?: At }
   | { k: "zero"; from: At; title: Tok[]; zeroAt: At; noteAt: At }
-  | { k: "cta"; from: At; line: React.ReactNode; url?: At; wa?: At };
+  | { k: "cta"; from: At; line: React.ReactNode; url?: At; wa?: At }
+  /* real Luminos footage, full screen (Dec 21 mix rule) */
+  | { k: "media"; from: At; src: string; start?: number; loop?: number; head?: Tok[]; label?: string; pill?: { at: At; text: string } };
 
 export type ReelSpec = { id: string; words: [number, number, string][]; tail?: number; scenes: SceneSpec[]; freeze?: number | null };
 
@@ -502,6 +504,50 @@ const StdScene: React.FC<{ sc: Extract<SceneSpec, { k: "std" }>; r: (a: At) => n
   </AbsoluteFill>
 );
 
+
+/* ---------- real footage scene: full-bleed clip or photo, headline on top, label at the bottom ---------- */
+const MediaScene: React.FC<{ sc: Extract<SceneSpec, { k: "media" }>; start: number; end: number; r: (a: At) => number }> = ({ sc, start, end, r }) => {
+  const { t, fps } = useT();
+  const z = interpolate(t, [start, end], [1.04, 1.12], clamp);
+  const isImg = /\.(png|jpe?g|webp)$/i.test(sc.src);
+  return (
+    <AbsoluteFill style={{ background: "#0C1425", overflow: "hidden" }}>
+      <AbsoluteFill style={{ transform: `scale(${z})` }}>
+        {isImg ? (
+          <Img src={staticFile(sc.src)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        ) : (
+          <Sequence from={Math.round((start - 0.3) * fps)} layout="none">
+            {sc.loop ? (
+              <Loop durationInFrames={Math.round(sc.loop * fps)} layout="none">
+                <OffthreadVideo src={staticFile(sc.src)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              </Loop>
+            ) : (
+              <OffthreadVideo src={staticFile(sc.src)} startFrom={Math.round((sc.start ?? 0) * fps)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            )}
+          </Sequence>
+        )}
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(12,20,37,0.92) 0%, rgba(12,20,37,0.55) 30%, rgba(12,20,37,0) 48%, rgba(12,20,37,0) 62%, rgba(12,20,37,0.85) 100%)" }} />
+      {sc.head && (
+        <div style={{ position: "absolute", left: 70, right: 70, top: 400 }}>
+          <KHead at={start + 0.05} size={92} words={sc.head} />
+        </div>
+      )}
+      {sc.label && (
+        <div style={{ position: "absolute", right: 70, top: 262, display: "flex", alignItems: "center", gap: 12, padding: "10px 22px", borderRadius: 999, background: "rgba(12,20,37,0.8)", color: "#fff", fontFamily: F, fontSize: 28, fontWeight: 600, letterSpacing: "0.04em", opacity: prog(t, start + 0.3, start + 0.7) }}>
+          <span style={{ width: 11, height: 11, borderRadius: 6, background: B.red }} />
+          {sc.label}
+        </div>
+      )}
+      {sc.pill && (
+        <Arrive at={r(sc.pill.at)} y={1180} from="scale">
+          <Pill bg={B.white} color={B.ink} size={40} icon={<Check s={36} c={B.red} />}>{sc.pill.text}</Pill>
+        </Arrive>
+      )}
+    </AbsoluteFill>
+  );
+};
+
 export const buildReel = (spec: ReelSpec) => {
   const T = makeTiming(spec.words);
   const R = resolver(T.words);
@@ -539,6 +585,12 @@ export const buildReel = (spec: ReelSpec) => {
       const C: React.FC = () => <SceneStatement at={start} eyebrow={sc.eyebrow} lead={sc.lead} big={sc.big} bigAt={r(sc.bigAt)} sub={sc.sub} subAt={sc.subAt ? r(sc.subAt) : 0} />;
       return C;
     }
+    if (sc.k === "media") {
+      const end = starts[i + 1] ?? dur;
+      if (sc.pill) pops.push(r(sc.pill.at));
+      const C: React.FC = () => <MediaScene sc={sc} start={start} end={end} r={r} />;
+      return C;
+    }
     if (sc.k === "zero") {
       booms.push(r(sc.zeroAt));
       const C: React.FC = () => <SceneZero at={start} zeroAt={r(sc.zeroAt)} noteAt={r(sc.noteAt)} title={sc.title} />;
@@ -550,7 +602,7 @@ export const buildReel = (spec: ReelSpec) => {
     return C;
   });
   const cuts = starts.map((s, i) => (i === 0 ? 0 : s - 0.08));
-  const def: ReelDef = { dur, vo: `r6/${spec.id}.mp3`, timing: T, cuts, scenes: comps, danger, pops: pops.filter((p) => p > 0.2), booms, freeze: spec.freeze };
+  const def: ReelDef = { dur, vo: `r6/${spec.id}.mp3`, timing: T, cuts, scenes: comps, full: spec.scenes.map((x) => x.k === "media"), danger, pops: pops.filter((p) => p > 0.2), booms, freeze: spec.freeze };
   const Comp: React.FC = () => <ReelShell def={def} />;
   return { Comp, dur, starts };
 };

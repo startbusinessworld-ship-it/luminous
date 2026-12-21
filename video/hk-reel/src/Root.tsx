@@ -1,4 +1,4 @@
-import { VertReel, VSPECS, vertLen } from "./v15/vert";
+import { REELS_VC } from "./v14/reels_vc";
 import { YT1Thumb, YT1FRThumb, YT1ESThumb, YT1ZHThumb, YT2Thumb, YT3Thumb, YT4Thumb, YT5Thumb, YT5FRThumb, YT5ESThumb, YT5ZHThumb, YT6Thumb, YT7Thumb, YT8Thumb } from "./v15/thumb";
 import { YT5, YT5_S, YT5FR, YT5FR_S, YT5ES, YT5ES_S, YT5ZH, YT5ZH_S } from "./v15/main5";
 import { YT4, YT4_S } from "./v15/main4";
@@ -38,7 +38,7 @@ import { REELS14 } from "./v14/reels";
 import { YTIntro, INTRO_S } from "./v15/intro";
 import { YT1, YT1_S, YT1FR, YT1FR_S, YT1ES, YT1ES_S, YT1ZH, YT1ZH_S } from "./v15/main";
 import { buildReel as buildReel14 } from "./v14/spec";
-const BUILT14 = REELS14.map((s) => ({ id: s.id, ...buildReel14(s) }));
+const BUILT14 = [...REELS14, ...REELS_VC].map((s) => ({ id: s.id, ...buildReel14(s) }));
 const MIX = [X1, X2, X3, X4, X5];
 const BUILT6 = REELS6.map((s) => ({ id: s.id, ...buildReel(s) }));
 
@@ -77,7 +77,6 @@ export const RemotionRoot: React.FC = () => (
         <Composition id="YT7-full" component={YT7} durationInFrames={Math.round(YT7_S * 30)} fps={30} width={1920} height={1080} />
         <Composition id="YT7-thumb" component={YT7Thumb} durationInFrames={1} fps={30} width={1920} height={1080} />
         <Composition id="YT8-full" component={YT8} durationInFrames={Math.round(YT8_S * 30)} fps={30} width={1920} height={1080} />
-        {VSPECS.map((v) => <Composition key={v.key} id={`YTV-${v.key}`} component={VertReel} defaultProps={{ k: v.key }} durationInFrames={Math.round(vertLen(v) * 30)} fps={30} width={1080} height={1920} />)}
         <Composition id="YT8-thumb" component={YT8Thumb} durationInFrames={1} fps={30} width={1920} height={1080} />
         <Composition id="YT5-full" component={YT5} durationInFrames={Math.round(YT5_S * 30)} fps={30} width={1920} height={1080} />
         <Composition id="YT5FR-full" component={YT5FR} durationInFrames={Math.round(YT5FR_S * 30)} fps={30} width={1920} height={1080} />

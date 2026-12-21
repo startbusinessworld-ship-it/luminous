@@ -284,6 +284,7 @@ export type ReelDef = {
   booms: number[];
   musicFrom?: number;
   freeze?: number | null;
+  full?: boolean[];
 };
 
 export const ReelShell: React.FC<{ def: ReelDef }> = ({ def }) => {
@@ -304,8 +305,13 @@ export const ReelShell: React.FC<{ def: ReelDef }> = ({ def }) => {
   return (
     <AbsoluteFill>
       <Stage danger={danger} />
+      {scenes.map((C, i) => def.full?.[i] ? (
+        <Scene key={`f${i}`} from={bounds[i]} to={bounds[i + 1]} first={i === 0} last={i === scenes.length - 1} freeze={def.freeze}>
+          <C />
+        </Scene>
+      ) : null)}
       <AbsoluteFill style={{ transform: `translate(${sx}px, ${sy}px) scale(0.86)`, transformOrigin: "540px 900px" }}>
-        {scenes.map((C, i) => (
+        {scenes.map((C, i) => def.full?.[i] ? null : (
           <Scene key={i} from={bounds[i]} to={bounds[i + 1]} first={i === 0} last={i === scenes.length - 1} freeze={def.freeze}>
             <C />
           </Scene>
