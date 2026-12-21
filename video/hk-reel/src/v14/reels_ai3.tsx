@@ -12,7 +12,7 @@ const C: Omit<ReelSpec, "words"> = {
   id: "aic",
   tail: 1.6,
   scenes: [
-    { k: "media", from: "", src: "x/aic_1.mp4", t0: 0, clean: true },
+    { k: "media", from: "", src: "x/aic_1.mp4", t0: 0, clean: true, pops: [{ at: "Want", text: "Open your company", icon: "doc" }, { at: "Hong", text: "Hong Kong", icon: "hk" }, { at: "mainland", text: "Mainland China", icon: "cn" }, { at: "Luminos", text: "Luminos", icon: "check" }, { at: "A#1", text: "From A to Z", icon: "check" }] },
     { k: "std", from: "Hong#1", eyebrow: "WHAT WE DO", head: ["Your", h("base"), "in", h("Asia.")], items: [
       { k: "list", y: 760, items: [
         { text: "Hong Kong company", at: "Hong" },
@@ -28,8 +28,8 @@ const C: Omit<ReelSpec, "words"> = {
     { k: "std", from: "And#1", head: ["No", "need", "to", h("travel.")], items: [
       { k: "pill", at: "online.", y: 820, text: "Everything done online", icon: "check" },
     ] },
-    { k: "media", from: "Welcome", src: "x/aic_2.mp4", t0: T_AI3.aic[0], clean: true },
-    { k: "media", from: "Need", src: "x/aic_3.mp4", t0: T_AI3.aic[1], clean: true },
+    { k: "media", from: "Welcome", src: "x/aic_2.mp4", t0: T_AI3.aic[0], clean: true, pops: [{ at: "paperwork,", text: "We handle the paperwork", icon: "doc" }] },
+    { k: "media", from: "Need", src: "x/aic_3.mp4", t0: T_AI3.aic[1], clean: true, pops: [{ at: "WhatsApp", text: "WhatsApp +852 6645 5426", icon: "chat" }] },
     { k: "cta", from: "luminoscorp.com", url: "luminoscorp.com", wa: "WhatsApp", line: <>Hong Kong & China companies.<br />{hlSpan("Done for you.")}</> },
   ],
 };
@@ -37,7 +37,7 @@ const D: Omit<ReelSpec, "words"> = {
   id: "aid",
   tail: 1.6,
   scenes: [
-    { k: "media", from: "", src: "x/aid_1.mp4", t0: 0, clean: true },
+    { k: "media", from: "", src: "x/aid_1.mp4", t0: 0, clean: true, pops: [{ at: "Why", text: "Why Hong Kong?", icon: "hk" }, { at: "One", text: "1 big reason", icon: "alert" }, { at: "explain.", text: "0% tax?", red: true }] },
     { k: "std", from: "Hong#1", eyebrow: "TERRITORIAL TAX", head: ["Only", h("local"), "profits", "are", "taxed."], items: [
       { k: "pill", at: "made", y: 820, text: "Profits made in Hong Kong", icon: "hk" },
     ] },
@@ -48,8 +48,8 @@ const D: Omit<ReelSpec, "words"> = {
         { text: "Handled by Luminos", at: "Luminos" },
       ] },
     ] },
-    { k: "media", from: "Yes", src: "x/aid_2.mp4", t0: T_AI3.aid[0], clean: true },
-    { k: "media", from: "Want", src: "x/aid_3.mp4", t0: T_AI3.aid[1], clean: true },
+    { k: "media", from: "Yes", src: "x/aid_2.mp4", t0: T_AI3.aid[0], clean: true, pops: [{ at: "zero", text: "0% legally", icon: "check" }, { at: "outside", text: "Business run outside HK", icon: "globe" }] },
+    { k: "media", from: "Want", src: "x/aid_3.mp4", t0: T_AI3.aid[1], clean: true, pops: [{ at: "Comment", text: "Comment ZERO", icon: "chat", red: true }] },
     { k: "cta", from: "luminoscorp.com", url: "luminoscorp.com", wa: "WhatsApp", line: <>0% on offshore profits.<br />{hlSpan("If the conditions are met.")}</> },
   ],
 };
@@ -57,7 +57,7 @@ const E: Omit<ReelSpec, "words"> = {
   id: "aie",
   tail: 1.6,
   scenes: [
-    { k: "media", from: "", src: "x/aie_1.mp4", t0: 0, clean: true },
+    { k: "media", from: "", src: "x/aie_1.mp4", t0: 0, clean: true, pops: [{ at: "You", text: "Hong Kong company", icon: "hk" }, { at: "taxes?", text: "No more taxes?", icon: "cross" }, { at: "Not", text: "Not so fast", icon: "alert", red: true }] },
     { k: "std", from: "Every", eyebrow: "EVERY YEAR", head: ["4", h("obligations.")], items: [
       { k: "list", y: 720, items: [
         { text: "Audit", at: "audit," },
@@ -72,8 +72,8 @@ const E: Omit<ReelSpec, "words"> = {
     { k: "std", from: "With", head: ["Every", h("deadline"), "handled."], items: [
       { k: "pill", at: "handled", y: 820, text: "Luminos files for you", icon: "check" },
     ] },
-    { k: "media", from: "Done", src: "x/aie_2.mp4", t0: T_AI3.aie[0], clean: true },
-    { k: "media", from: "Do", src: "x/aie_3.mp4", t0: T_AI3.aie[1], clean: true },
+    { k: "media", from: "Done", src: "x/aie_2.mp4", t0: T_AI3.aie[0], clean: true, pops: [{ at: "Hong", text: "Hong Kong", icon: "hk" }] },
+    { k: "media", from: "Do", src: "x/aie_3.mp4", t0: T_AI3.aie[1], clean: true, pops: [{ at: "WhatsApp.", text: "WhatsApp +852 6645 5426", icon: "chat" }] },
     { k: "cta", from: "luminoscorp.com", url: "luminoscorp.com", wa: "WhatsApp", line: <>Your Hong Kong company.<br />{hlSpan("Done the right way.")}</> },
   ],
 };

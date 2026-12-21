@@ -114,7 +114,7 @@ export type SceneSpec =
   | { k: "zero"; from: At; title: Tok[]; zeroAt: At; noteAt: At }
   | { k: "cta"; from: At; line: React.ReactNode; url?: At; wa?: At }
   /* real Luminos footage, full screen (Dec 21 mix rule) */
-  | { k: "media"; from: At; src: string; start?: number; loop?: number; head?: Tok[]; label?: string; pill?: { at: At; text: string }; t0?: number; clean?: boolean };
+  | { k: "media"; from: At; src: string; start?: number; loop?: number; head?: Tok[]; label?: string; pill?: { at: At; text: string }; t0?: number; clean?: boolean; pops?: { at: At; text: string; icon?: string; red?: boolean; y?: number }[] };
 
 export type ReelSpec = { id: string; words: [number, number, string][]; tail?: number; scenes: SceneSpec[]; freeze?: number | null };
 
@@ -539,6 +539,20 @@ const MediaScene: React.FC<{ sc: Extract<SceneSpec, { k: "media" }>; start: numb
           {sc.label}
         </div>
       )}
+      {sc.pops?.map((p, i, arr) => {
+        const a = r(p.at);
+        const b = i + 1 < arr.length ? r(arr[i + 1].at) : a + 2.4;
+        const o = (1 - prog(t, b - 0.12, b + 0.08)) * (1 - prog(t, end - 0.3, end - 0.05));
+        if (o <= 0) return null;
+        const ic = p.icon === "check" ? <Check s={46} c={p.red ? "#fff" : B.red} /> : p.icon === "cross" ? <Cross s={46} c={p.red ? "#fff" : B.red} /> : p.icon ? <Icon n={p.icon} s={64} /> : undefined;
+        return (
+          <div key={i} style={{ position: "absolute", inset: 0, opacity: o }}>
+            <Arrive at={a} y={p.y ?? 330} from="scale">
+              <Pill bg={p.red ? B.red : B.white} color={p.red ? "#fff" : B.ink} glow={p.red} size={52} icon={ic}>{p.text}</Pill>
+            </Arrive>
+          </div>
+        );
+      })}
       {sc.pill && (
         <Arrive at={r(sc.pill.at)} y={1180} from="scale">
           <Pill bg={B.white} color={B.ink} size={40} icon={<Check s={36} c={B.red} />}>{sc.pill.text}</Pill>
