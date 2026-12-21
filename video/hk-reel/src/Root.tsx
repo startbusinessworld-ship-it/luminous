@@ -1,4 +1,6 @@
 import { REELS_VC } from "./v14/reels_vc";
+import { REELS_AI } from "./v14/reels_ai";
+import { REELS_AI2 } from "./v14/reels_ai2";
 import { YT1Thumb, YT1FRThumb, YT1ESThumb, YT1ZHThumb, YT2Thumb, YT3Thumb, YT4Thumb, YT5Thumb, YT5FRThumb, YT5ESThumb, YT5ZHThumb, YT6Thumb, YT7Thumb, YT8Thumb } from "./v15/thumb";
 import { YT5, YT5_S, YT5FR, YT5FR_S, YT5ES, YT5ES_S, YT5ZH, YT5ZH_S } from "./v15/main5";
 import { YT4, YT4_S } from "./v15/main4";
@@ -38,7 +40,7 @@ import { REELS14 } from "./v14/reels";
 import { YTIntro, INTRO_S } from "./v15/intro";
 import { YT1, YT1_S, YT1FR, YT1FR_S, YT1ES, YT1ES_S, YT1ZH, YT1ZH_S } from "./v15/main";
 import { buildReel as buildReel14 } from "./v14/spec";
-const BUILT14 = [...REELS14, ...REELS_VC].map((s) => ({ id: s.id, ...buildReel14(s) }));
+const BUILT14 = [...REELS14, ...REELS_VC, ...REELS_AI, ...REELS_AI2].map((s) => ({ id: s.id, ...buildReel14(s) }));
 const MIX = [X1, X2, X3, X4, X5];
 const BUILT6 = REELS6.map((s) => ({ id: s.id, ...buildReel(s) }));
 

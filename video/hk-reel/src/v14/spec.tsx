@@ -114,7 +114,7 @@ export type SceneSpec =
   | { k: "zero"; from: At; title: Tok[]; zeroAt: At; noteAt: At }
   | { k: "cta"; from: At; line: React.ReactNode; url?: At; wa?: At }
   /* real Luminos footage, full screen (Dec 21 mix rule) */
-  | { k: "media"; from: At; src: string; start?: number; loop?: number; head?: Tok[]; label?: string; pill?: { at: At; text: string } };
+  | { k: "media"; from: At; src: string; start?: number; loop?: number; head?: Tok[]; label?: string; pill?: { at: At; text: string }; t0?: number; clean?: boolean };
 
 export type ReelSpec = { id: string; words: [number, number, string][]; tail?: number; scenes: SceneSpec[]; freeze?: number | null };
 
@@ -508,7 +508,7 @@ const StdScene: React.FC<{ sc: Extract<SceneSpec, { k: "std" }>; r: (a: At) => n
 /* ---------- real footage scene: full-bleed clip or photo, headline on top, label at the bottom ---------- */
 const MediaScene: React.FC<{ sc: Extract<SceneSpec, { k: "media" }>; start: number; end: number; r: (a: At) => number }> = ({ sc, start, end, r }) => {
   const { t, fps } = useT();
-  const z = interpolate(t, [start, end], [1.04, 1.12], clamp);
+  const z = sc.clean ? interpolate(t, [start, end], [1.0, 1.04], clamp) : interpolate(t, [start, end], [1.04, 1.12], clamp);
   const isImg = /\.(png|jpe?g|webp)$/i.test(sc.src);
   return (
     <AbsoluteFill style={{ background: "#0C1425", overflow: "hidden" }}>
@@ -516,18 +516,18 @@ const MediaScene: React.FC<{ sc: Extract<SceneSpec, { k: "media" }>; start: numb
         {isImg ? (
           <Img src={staticFile(sc.src)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         ) : (
-          <Sequence from={Math.round((start - 0.3) * fps)} layout="none">
+          <Sequence from={sc.t0 !== undefined ? Math.round(sc.t0 * fps) : Math.round((start - 0.3) * fps)} layout="none">
             {sc.loop ? (
               <Loop durationInFrames={Math.round(sc.loop * fps)} layout="none">
                 <OffthreadVideo src={staticFile(sc.src)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
               </Loop>
             ) : (
-              <OffthreadVideo src={staticFile(sc.src)} startFrom={Math.round((sc.start ?? 0) * fps)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              <OffthreadVideo src={staticFile(sc.src)} startFrom={sc.t0 !== undefined ? 0 : Math.round((sc.start ?? 0) * fps)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             )}
           </Sequence>
         )}
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(12,20,37,0.92) 0%, rgba(12,20,37,0.55) 30%, rgba(12,20,37,0) 48%, rgba(12,20,37,0) 62%, rgba(12,20,37,0.85) 100%)" }} />
+      <AbsoluteFill style={{ background: sc.clean ? "linear-gradient(180deg, rgba(12,20,37,0.35) 0%, rgba(12,20,37,0) 14%, rgba(12,20,37,0) 70%, rgba(12,20,37,0.55) 100%)" : "linear-gradient(180deg, rgba(12,20,37,0.92) 0%, rgba(12,20,37,0.55) 30%, rgba(12,20,37,0) 48%, rgba(12,20,37,0) 62%, rgba(12,20,37,0.85) 100%)" }} />
       {sc.head && (
         <div style={{ position: "absolute", left: 70, right: 70, top: 400 }}>
           <KHead at={start + 0.05} size={92} words={sc.head} />
