@@ -12,6 +12,7 @@ disk, family = config['disk'], config['family']
 sitemap = etree.parse(str(root / 'sitemap.xml')).xpath('/*/*[local-name()="url"]/*[local-name()="loc"]/text()')
 assert len(sitemap) == len(set(sitemap)), 'Duplicate sitemap URLs'
 assert 'Sitemap: '+host+'/sitemap.xml' in (root / 'robots.txt').read_text()
+BLOG_HOMES = {'en': '/blog', 'fr': '/fr/blog', 'es': '/es/blog', 'zh': '/zh/blog'}
 pages = {}
 for original in config['PAGES']:
     routes = family(original)
@@ -27,9 +28,14 @@ for original in config['PAGES']:
         assert 'noindex' not in ' '.join(doc.xpath('//meta[@name="robots"]/@content')).lower(), route
         assert host+route in sitemap, route
         flags = doc.xpath('//head/link[@rel="alternate" and @hreflang]')
-        assert len(flags) == len(alternate) and {a.get('hreflang'):a.get('href') for a in flags} == alternate, route
         menu = doc.xpath('//details[@class="public-locales"]//a')
-        assert {a.get('hreflang'):a.get('href') for a in menu} == routes, route
+        if original.startswith('/articles/'):
+            # Articles stand alone in each language: no hreflang, the picker leads to each blog.
+            assert not flags, route
+            assert {a.get('hreflang'):a.get('href') for a in menu} == {lg:(route if lg == lang else BLOG_HOMES[lg]) for lg in routes}, route
+        else:
+            assert len(flags) == len(alternate) and {a.get('hreflang'):a.get('href') for a in flags} == alternate, route
+            assert {a.get('hreflang'):a.get('href') for a in menu} == routes, route
         assert [a.get('href') for a in menu if a.get('aria-current') == 'page'] == [route], route
         picker = doc.xpath('//details[@class="public-locales"]')[0]
         assert picker.xpath('summary/img/@src') == ['/flags/'+config['FLAGS'][lang]+'.png'], route
@@ -82,18 +88,13 @@ for lang in langs:
     else:
         assert guide.startswith('/'+lang+'/guides/'), guide
 fr_articles = set()
-for folder in ('articles','guides-fr'):
+for folder in ('articles','guides','fr/articles','es/articles','zh/articles','fr/guides','es/guides','zh/guides'):
     for article in (root / folder).glob('*.html'):
         doc = html.fromstring(article.read_bytes())
         if doc.get('lang') == 'fr' and folder == 'articles':
             fr_articles.add(host + '/articles/' + article.stem)
-        for alternate in doc.xpath('//head/link[@rel="alternate" and @hreflang!="x-default"]'):
-            path = urlsplit(alternate.get('href')).path
-            other = pages.get(path)
-            if other is None:
-                other = html.fromstring(disk(path).read_bytes())
-            canonical = doc.xpath('//head/link[@rel="canonical"]/@href')[0]
-            assert other.xpath('//head/link[@hreflang=$lg and @href=$url]',lg=doc.get('lang'),url=canonical), article
+        # Owner's rule: every article stands alone, never linked to a translation.
+        assert not doc.xpath('//head/link[@rel="alternate" and @hreflang]'), article
 assert len(fr_articles) >= 50 and fr_articles.issubset(set(sitemap)), fr_articles.difference(sitemap)
 for route in ('/articles/wise-business-hong-kong-company','/articles/wise-business-societe-hong-kong'):
     doc = html.fromstring(disk(route).read_bytes())
