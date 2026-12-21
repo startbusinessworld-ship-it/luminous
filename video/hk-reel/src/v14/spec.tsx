@@ -120,7 +120,7 @@ export type SceneSpec =
   | { k: "zero"; from: At; title: Tok[]; zeroAt: At; noteAt: At }
   | { k: "cta"; from: At; line: React.ReactNode; url?: At; wa?: At }
   /* v16 mix: full-screen real footage/photo, brand grade, optional label + overlay items */
-  | { k: "real"; from: At; src: string; video?: boolean; label?: string; head?: Tok[]; items?: Item[]; kb?: [number, number] };
+  | { k: "real"; from: At; src: string; video?: boolean; label?: string; head?: Tok[]; items?: Item[]; kb?: [number, number]; hook?: boolean };
 
 export type ReelSpec = { id: string; words: [number, number, string][]; tail?: number; scenes: SceneSpec[]; freeze?: number | null };
 
@@ -550,10 +550,20 @@ const RealScene: React.FC<{ sc: Extract<SceneSpec, { k: "real" }>; r: (a: At) =>
         <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(12,20,37,0.9) 0%, rgba(12,20,37,0.62) 30%, rgba(12,20,37,0) 46%, rgba(12,20,37,0) 55%, rgba(12,20,37,0.6) 72%, rgba(12,20,37,0.9) 100%)" }} />
         <AbsoluteFill style={{ background: "radial-gradient(ellipse 70% 40% at 0% 0%, rgba(211,9,50,0.24), rgba(211,9,50,0) 70%)" }} />
       </AbsoluteFill>
-      <Top>
-        {sc.label && <><Eyebrow at={start}>{sc.label}</Eyebrow><Gap /></>}
-        {sc.head && <KHead at={start + 0.05} size={92} words={sc.head} />}
-      </Top>
+      {sc.hook ? (
+        /* hook: big headline card, fully built from frame 0 (cover rule) */
+        <div style={{ position: "absolute", left: 40, right: 40, top: 520 }}>
+          <div style={{ background: "rgba(12,20,37,0.86)", border: "2px solid rgba(255,255,255,0.16)", borderRadius: 36, padding: "38px 46px 46px", boxShadow: "0 40px 100px rgba(0,0,0,0.55), 0 0 80px rgba(211,9,50,0.35)" }}>
+            {sc.label && <><Eyebrow at={-2}>{sc.label}</Eyebrow><Gap h={22} /></>}
+            {sc.head && <KHead at={-2} size={104} words={sc.head} />}
+          </div>
+        </div>
+      ) : (
+        <Top>
+          {sc.label && <><Eyebrow at={start}>{sc.label}</Eyebrow><Gap /></>}
+          {sc.head && <KHead at={start + 0.05} size={92} words={sc.head} />}
+        </Top>
+      )}
       {(sc.items ?? []).map((it, i) => <ItemView key={i} it={it} r={r} />)}
     </AbsoluteFill>
   );

@@ -784,29 +784,54 @@ const INSERT: Record<string, { before: number; sc: SceneSpec }> = {
    Every odd scene (after the motion hook, before the CTA) becomes a full-screen real shot; its on-screen
    text is carried over as pills. Cards are no longer used. */
 const ALT: Record<string, string[]> = {
-  "f13-new-year": ["yiwu.jpg", "office_pan.mp4"],
+  "f13-new-year": ["box_talk.mp4", "office_pan.mp4"],
   "f14-roles": ["young_desk.jpg", "wall_present.mp4"],
-  "f15-name": ["cert.jpg", "docs_hand.jpg"],
+  "f15-name": ["cert.jpg", "sign.mp4"],
   "f16-audit": ["advisor.jpg", "papers.mp4"],
-  "f17-latam": ["gz_night.jpg", "hk_port.jpg"],
-  "f18-mainland": ["hk_street.jpg", "cn_tax_hall.mp4"],
-  "f19-visa": ["airport.jpg", "cn_visa.mp4"],
-  "f20-outgrown": ["docs_hand.jpg", "team_desks.jpg"],
+  "f17-latam": ["office_wide.mp4", "wall_pan.mp4"],
+  "f18-mainland": ["wall_present2.mp4", "cn_tax_hall.mp4"],
+  "f19-visa": ["office_view.mp4", "cn_visa.mp4"],
+  "f20-outgrown": ["box_lift.mp4", "team_desks.jpg"],
   "f21-supplier": ["office_wide.mp4", "kit.jpg"],
   "f22-glossary": ["cert.jpg", "papers.mp4", "wall_talk3.mp4"],
-  "f23-pov": ["kit.jpg", "hsbc.jpg"],
-  "f24-pay-yourself": ["boss_desk.jpg", "hk_street.jpg"],
-  "f25-not-hiding": ["hk_night.jpg", "reviews.jpg"],
+  "f23-pov": ["kit.jpg", "bank_wall.mp4"],
+  "f24-pay-yourself": ["boss_desk.jpg", "office_view.mp4"],
+  "f25-not-hiding": ["office_board.jpg", "wall_close.mp4"],
   "f26-renew": ["office_room.jpg", "wall_close.mp4"],
-  "f27-private-label": ["yiwu.jpg", "wall_pan.mp4"],
-  "f28-foshan": ["gz_night.jpg", "office_pan.mp4"],
-  "f29-shenzhen": ["office_view.mp4", "wall_present2.mp4"],
-  "f30-factories-back": ["yiwu.jpg", "box_lift.mp4"],
-  "f31-bank-platform": ["hsbc.jpg", "bank_wall.mp4"],
+  "f27-private-label": ["office_wide.mp4", "wall_pan.mp4"],
+  "f28-foshan": ["cn_tax_street.mp4", "office_pan.mp4"],
+  "f29-shenzhen": ["office_wide.mp4", "wall_present2.mp4"],
+  "f30-factories-back": ["cn_tax_hall.mp4", "box_lift.mp4"],
+  "f31-bank-platform": ["boss_desk.jpg", "wall_present.mp4"],
   "f32-partner": ["young_desk.jpg", "advisor.jpg"],
-  "f33-numbers": ["hk_street.jpg", "hk_night.jpg", "hk_port.jpg"],
+  "f33-numbers": ["wall_pan.mp4", "sign.mp4", "office_wide.mp4"],
   "f34-habits": ["papers.mp4"],
   "f36-2028": ["office_wide.mp4", "team_desks.jpg"],
+};
+const HOOK: Record<string, string> = {
+  "f13-new-year": "cn_tax_street.mp4",
+  "f14-roles": "bank_wall.mp4",
+  "f15-name": "papers.mp4",
+  "f16-audit": "office_pan.mp4",
+  "f17-latam": "cn_tax_street.mp4",
+  "f18-mainland": "cn_tax_street.mp4",
+  "f19-visa": "cn_tax_hall.mp4",
+  "f20-outgrown": "wall_talk3.mp4",
+  "f21-supplier": "wall_present.mp4",
+  "f22-glossary": "sign.mp4",
+  "f23-pov": "box_lift.mp4",
+  "f24-pay-yourself": "wall_talk2b.mp4",
+  "f25-not-hiding": "office_pan.mp4",
+  "f26-renew": "papers.mp4",
+  "f27-private-label": "box_talk.mp4",
+  "f28-foshan": "office_view.mp4",
+  "f29-shenzhen": "cn_tax_hall.mp4",
+  "f30-factories-back": "cn_tax_street.mp4",
+  "f31-bank-platform": "bank_wall.mp4",
+  "f32-partner": "wall_talk3.mp4",
+  "f33-numbers": "office_view.mp4",
+  "f34-habits": "box_talk.mp4",
+  "f36-2028": "office_pan.mp4",
 };
 const EXTRA: Record<string, Record<number, string>> = { "f34-habits": { 2: "desk_staff.jpg" } };
 const txt = (x: React.ReactNode) => (typeof x === "string" ? x : "");
@@ -842,6 +867,10 @@ const mixed = (s: Omit<ReelSpec, "words">): Omit<ReelSpec, "words"> => {
   let k = 0;
   const scenes = s.scenes.map((orig, i) => {
     const sc = orig; // pills/heads come from the original motion scene
+    if (i === 0 && HOOK[s.id] && sc.k === "std") {
+      const p = pillsOf(sc).slice(0, 1);
+      return { k: "real", hook: true, from: "", src: X(HOOK[s.id]), video: HOOK[s.id].endsWith(".mp4"), head: sc.head, label: sc.eyebrow, kb: [1.0, 1.06], items: p.map(([text, at]) => ({ k: "pill", at, y: 1110, text, icon: "check", size: 40 })) } as SceneSpec;
+    }
     if (i === 0 || sc.k === "cta") return sc;
     if (EXTRA[s.id]?.[i]) return toReal(sc, EXTRA[s.id][i]);
     if (i % 2 === 1 && k < srcs.length) return toReal(sc, srcs[k++]);
