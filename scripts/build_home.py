@@ -140,6 +140,12 @@ C = {
 
 VSUF = {'en': '', 'fr': '-fr', 'es': '-es', 'zh': '-zh'}
 VIDEO_LABEL = {'en': 'Watch the video: who Luminos is and how we can help you', 'fr': 'Regarder la vidéo : qui est Luminos et comment nous vous accompagnons', 'es': 'Ver el vídeo: quién es Luminos y cómo podemos ayudarle', 'zh': '观看视频：了解 Luminos 以及我们如何为您提供帮助'}
+TRAILER = '1Hktfeju8F8'  # "Your Company in Asia (Official Trailer)", played from YouTube on click
+TRAILER_LABEL = {'en': 'Play the Luminos trailer', 'fr': 'Lire la bande-annonce Luminos', 'es': 'Reproducir el tráiler de Luminos', 'zh': '播放 Luminos 预告片'}
+ABOUT = {'en': ('ABOUT LUMINOS', 'Who we are,<br>in one video.', 'What we do in Hong Kong and mainland China, and how we support you from your first question to your documents.'),
+         'fr': ('À PROPOS DE LUMINOS', 'Qui nous sommes,<br>en une vidéo.', 'Ce que nous faisons à Hong Kong et en Chine continentale, et comment nous vous accompagnons de votre première question à vos documents.'),
+         'es': ('SOBRE LUMINOS', 'Quiénes somos,<br>en un vídeo.', 'Qué hacemos en Hong Kong y en China continental, y cómo le acompañamos desde su primera pregunta hasta sus documentos.'),
+         'zh': ('关于 LUMINOS', '一段视频，<br>了解我们。', '了解我们在香港和中国内地提供的服务，以及从第一个问题到拿到文件，我们如何全程协助您。')}
 OFFSHORE = {'en': 'Offshore company', 'fr': 'Société offshore', 'es': 'Sociedad offshore', 'zh': '离岸公司'}
 IMG = {'hk': ('/kit.jpg', 'Hong Kong company kit'), 'cn': ('/photos/china/business-licence-v2.webp', 'Chinese business licence'), 'visa': ('/photos/china-arrivals.jpg', 'China')}
 LINK = {'hk': '/hong-kong', 'cn': '/china', 'visa': '/china-visa'}
@@ -188,7 +194,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=6"><script src="/home-hub.js?v=1" defer></script></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=7"><script src="/home-hub.js?v=2" defer></script></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -203,7 +209,7 @@ def build(lg):
     # hero
     hero = (f'<section class="hero hub-hero" id="hero"><div class="hero-copy"><p class="eyebrow"><span class="status-dot"></span> {c["eyebrow"]}</p>'
             f'<h1>{c["h1a"]}<br><span>{c["h1b"]}</span></h1>'
-            f'<div class="hero-video-wrap"><div class="hero-art hero-video"><video controls preload="none" playsinline poster="/media/youtube/luminos-your-base-in-asia{VSUF[lg]}.webp" aria-label="{e(VIDEO_LABEL[lg])}"><source src="/media/youtube/luminos-your-base-in-asia{VSUF[lg]}.mp4" type="video/mp4"></video></div></div>'
+            f'<div class="hero-video-wrap"><div class="hero-art hero-video"><a class="trailer-play" href="https://www.youtube.com/watch?v={TRAILER}" data-trailer="{TRAILER}" data-lang="{lg}" aria-label="{e(TRAILER_LABEL[lg])}"><img src="https://i.ytimg.com/vi/{TRAILER}/maxresdefault.jpg" alt="" width="1280" height="720" fetchpriority="high"><span aria-hidden="true"></span></a></div></div>'
             f'<p class="lead">{c["lead"]}</p>'
             f'<div class="actions"><a class="button" href="{P(lg,"/hong-kong")}" data-open-chooser>{c["cta"]} <span>↗</span></a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
             f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div>'
@@ -219,6 +225,9 @@ def build(lg):
                   f'<a class="button hub-more" href="{P(lg, LINK[k])}">{more} <span>↗</span></a></div></article>')
     services = (f'<section class="section hub-services" id="services"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{c["s_eyebrow"]}</p><h2>{c["s_h2"]}</h2></div><p>{c["s_p"]}</p></div>'
                 f'<div class="hub-grid">{cards}</div></div></section>')
+    ab = ABOUT[lg]
+    about = (f'<section class="section hub-about" id="about-luminos"><div class="wrap hub-about-grid"><div><p class="eyebrow">{ab[0]}</p><h2>{ab[1]}</h2><p>{ab[2]}</p></div>'
+             f'<div class="hero-art hero-video"><video controls preload="none" playsinline poster="/media/youtube/luminos-your-base-in-asia{VSUF[lg]}.webp" aria-label="{e(VIDEO_LABEL[lg])}"><source src="/media/youtube/luminos-your-base-in-asia{VSUF[lg]}.mp4" type="video/mp4"></video></div></div></section>')
     steps = ''.join(f'<li><span>0{i+1}</span><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(c['steps']))
     process = (f'<section class="section process hub-process" id="process"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{c["p_eyebrow"]}</p><h2>{c["p_h2"]}</h2></div><p>{c["p_p"]}</p></div>'
                f'<ol class="steps">{steps}</ol></div></section>')
@@ -247,7 +256,7 @@ def build(lg):
     chooser = (f'<dialog class="service-chooser" id="choose" aria-labelledby="chooser-title"><form method="dialog"><button class="chooser-close" aria-label="{c["close"]}">×</button></form>'
                f'<p class="eyebrow"><span class="status-dot"></span> LUMINOS</p><h2 id="chooser-title">{c["ch_title"]}</h2><div class="chooser-list">{opts_html}</div></dialog>')
     tail = tail.replace('</body>', chooser + '</body>', 1)
-    page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, services, office, people, process, reviews, faq, contact, resources]) + '\n</main>' + tail
+    page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, services, about, office, people, process, reviews, faq, contact, resources]) + '\n</main>' + tail
     (R / OUT[lg]).write_text(link_arrows.clean(page))
     print(OUT[lg], len(page))
 
