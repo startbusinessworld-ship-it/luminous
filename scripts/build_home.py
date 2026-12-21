@@ -140,8 +140,9 @@ C = {
 
 VSUF = {'en': '', 'fr': '-fr', 'es': '-es', 'zh': '-zh'}
 VIDEO_LABEL = {'en': 'Watch the video: who Luminos is and how we can help you', 'fr': 'Regarder la vidéo : qui est Luminos et comment nous vous accompagnons', 'es': 'Ver el vídeo: quién es Luminos y cómo podemos ayudarle', 'zh': '观看视频：了解 Luminos 以及我们如何为您提供帮助'}
-TRAILER = '1Hktfeju8F8'  # "Your Company in Asia (Official Trailer)", played from YouTube on click
-TRAILER_LABEL = {'en': 'Play the Luminos trailer', 'fr': 'Lire la bande-annonce Luminos', 'es': 'Reproducir el tráiler de Luminos', 'zh': '播放 Luminos 预告片'}
+TRAILER = '/media/trailer/luminos-trailer'  # self-hosted, starts by itself (muted: browsers block autoplay with sound); .mp4 / -720.mp4 / .webp
+TRAILER_LABEL = {'en': 'Luminos trailer', 'fr': 'Bande-annonce Luminos', 'es': 'Tráiler de Luminos', 'zh': 'Luminos 预告片'}
+TRAILER_SOUND = {'en': 'Turn on sound', 'fr': 'Activer le son', 'es': 'Activar el sonido', 'zh': '打开声音'}
 ABOUT = {'en': ('ABOUT LUMINOS', 'Who we are,<br>in one video.', 'What we do in Hong Kong and mainland China, and how we support you from your first question to your documents.'),
          'fr': ('À PROPOS DE LUMINOS', 'Qui nous sommes,<br>en une vidéo.', 'Ce que nous faisons à Hong Kong et en Chine continentale, et comment nous vous accompagnons de votre première question à vos documents.'),
          'es': ('SOBRE LUMINOS', 'Quiénes somos,<br>en un vídeo.', 'Qué hacemos en Hong Kong y en China continental, y cómo le acompañamos desde su primera pregunta hasta sus documentos.'),
@@ -194,7 +195,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=7"><script src="/home-hub.js?v=2" defer></script></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=8"><script src="/home-hub.js?v=3" defer></script></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -209,7 +210,7 @@ def build(lg):
     # hero
     hero = (f'<section class="hero hub-hero" id="hero"><div class="hero-copy"><p class="eyebrow"><span class="status-dot"></span> {c["eyebrow"]}</p>'
             f'<h1>{c["h1a"]}<br><span>{c["h1b"]}</span></h1>'
-            f'<div class="hero-video-wrap"><div class="hero-art hero-video"><a class="trailer-play" href="https://www.youtube.com/watch?v={TRAILER}" data-trailer="{TRAILER}" data-lang="{lg}" aria-label="{e(TRAILER_LABEL[lg])}"><img src="https://i.ytimg.com/vi/{TRAILER}/maxresdefault.jpg" alt="" width="1280" height="720" fetchpriority="high"><span aria-hidden="true"></span></a></div></div>'
+            f'<div class="hero-video-wrap"><div class="hero-art hero-video"><video id="trailer" autoplay muted playsinline preload="auto" poster="{TRAILER}.webp?v=6" width="1920" height="1080" aria-label="{e(TRAILER_LABEL[lg])}"><source src="{TRAILER}-720.mp4?v=6" type="video/mp4" media="(max-width:680px)"><source src="{TRAILER}.mp4?v=6" type="video/mp4"></video><button class="trailer-sound" type="button" data-trailer-sound hidden>{TRAILER_SOUND[lg]}</button></div></div>'
             f'<p class="lead">{c["lead"]}</p>'
             f'<div class="actions"><a class="button" href="{P(lg,"/hong-kong")}" data-open-chooser>{c["cta"]} <span>↗</span></a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
             f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div>'

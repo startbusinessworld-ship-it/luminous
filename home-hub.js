@@ -13,19 +13,23 @@
   if (location.hash === '#choose') dialog.showModal();
 })();
 
-// Hero trailer: swap the poster for the YouTube player on click (plain link without JavaScript).
+// Hero trailer: the video starts by itself, muted (browsers refuse autoplay with sound).
+// The button restarts it from the beginning with sound and shows the normal player controls.
 (() => {
-  document.addEventListener('click', event => {
-    const link = event.target.closest('a[data-trailer]');
-    if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
-    event.preventDefault();
-    const frame = document.createElement('iframe');
-    frame.src = `https://www.youtube-nocookie.com/embed/${link.dataset.trailer}?autoplay=1&rel=0&playsinline=1&hl=${link.dataset.lang}`;
-    frame.title = link.getAttribute('aria-label');
-    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    frame.allowFullscreen = true;
-    frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    link.replaceWith(frame);
-    frame.focus();
+  const video = document.getElementById('trailer');
+  const button = document.querySelector('[data-trailer-sound]');
+  if (!video || !button) return;
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    video.muted = false;
+    video.currentTime = 0;
+    video.controls = true;
+    button.hidden = true;
+    video.play().catch(() => {});
+    video.focus();
   });
+  video.addEventListener('ended', () => { video.controls = true; });
+  // Autoplay refused (data saver, low power mode): leave the poster with the player controls.
+  const start = video.play();
+  if (start) start.catch(() => { video.controls = true; });
 })();
