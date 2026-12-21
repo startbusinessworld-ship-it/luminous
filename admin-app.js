@@ -380,7 +380,7 @@
   }
 
   // ---------- To-do ----------
-  const TODO_ICONS = {review: 'doc', enquiry: 'phone', document: 'doc', activation: 'alert', dossier: 'board', stuck: 'alert', lead: 'phone', renewal: 'renew', payout: 'pay', referral: 'link', task: 'check'};
+  const TODO_ICONS = {followup: 'phone', review: 'doc', enquiry: 'phone', document: 'doc', activation: 'alert', dossier: 'board', stuck: 'alert', lead: 'phone', renewal: 'renew', payout: 'pay', referral: 'link', task: 'check'};
   function todoRow(t) {
     const c = t.client;
     const who = c ? `<a href="#/client/${enc(c.key)}"><b>${esc(c.name || c.email)}</b></a>${c.company ? ' · ' + esc(c.company) : ''}` : '';
@@ -390,11 +390,34 @@
     else if (t.type === 'payout') actions = isAdmin() ? `<button class="btn sm red" data-pay="${t.payout.id}">Payer via Stripe</button>` : '<span class="small faint">Réservé à l\'admin</span>';
     else if (t.type === 'referral' && !isAdmin()) actions = '<span class="small faint">Réservé à l\'admin</span>';
     else if (t.type === 'referral') actions = `<button class="btn sm" data-ref="${t.referral.id}" data-status="approved">Valider</button><button class="btn sm" data-ref="${t.referral.id}" data-status="rejected">Refuser</button>`;
+    else if (t.type === 'followup') actions = followupButtons(c, t.step);
     else if (t.type === 'task') actions = `<button class="btn sm" data-task-done="${t.task.id}">Fait ✓</button>`;
     else if (c) actions = `<a class="btn sm" href="#/client/${enc(c.key)}">Ouvrir</a>`;
     if (c?.phone && ['activation', 'lead', 'renewal', 'stuck', 'enquiry'].includes(t.type)) actions = waLink(c.phone, 'WhatsApp') + actions;
     const due = t.type === 'task' && t.task.due_date ? ' · ' + T('échéance') + ' ' + fmtDate(M.time(t.task.due_date)) : t.at && t.type !== 'renewal' ? ' · ' + ago(t.at) : '';
     return `<div class="todo prio${t.priority}"><div class="ic">${icon(TODO_ICONS[t.type] || 'check')}</div><div class="tx"><div>${esc(t.title)}</div><div class="s">${who}${esc(due)}${t.type === 'task' && t.task.assigned_to ? ' · ' + T('pour') + ' ' + esc(t.task.assigned_to) : ''}</div></div><div class="act">${actions}</div></div>`;
+  }
+  // WhatsApp follow-up: opens WhatsApp with the message written in the prospect's language, then logs it.
+  const FU = window.LuminosFollowups;
+  function followupButtons(c, step) {
+    if (!FU) return '';
+    const settings = S.raw.followupSettings || {};
+    const msg = FU.whatsappText(step, {lang: c.enquiries[0]?.lang || c.followup?.lang, name: c.name, service: c.service, reviewUrl: settings.reviewUrl});
+    const n = String(c.phone || '').replace(/[^\d]/g, '');
+    return `<button class="btn sm red" type="button" data-fu-send="${esc(step)}" data-email="${esc(c.email)}" data-wa="${esc('https://wa.me/' + n + '?text=' + encodeURIComponent(msg))}" title="${esc(msg)}">Envoyer sur WhatsApp</button>` + (step === 'review' ? '' : `<button class="btn sm ghost" type="button" data-fu-stop="1" data-email="${esc(c.email)}">Stop relances</button>`) + `<a class="btn sm" href="#/client/${enc(c.key)}">Ouvrir</a>`;
+  }
+  function followupStatus(c) {
+    const settings = S.raw.followupSettings;
+    if (!settings) return '';
+    const f = c.followup || {};
+    const sent = Object.entries(f.email_sent || {}).map(([k, v]) => 'Email J+' + k.slice(1) + ' (' + fmtDate(M.time(v)) + ')')
+      .concat(Object.entries(f.whatsapp_sent || {}).map(([k, v]) => 'WhatsApp J+' + k.slice(1) + ' (' + fmtDate(M.time(v)) + ')'))
+      .concat(f.review_email_at ? ['Email demande d\'avis (' + fmtDate(M.time(f.review_email_at)) + ')'] : [])
+      .concat(f.review_whatsapp_at ? ['WhatsApp demande d\'avis (' + fmtDate(M.time(f.review_whatsapp_at)) + ')'] : []);
+    if (!sent.length && !f.stopped_at && !f.unsubscribed_at && c.stage !== 'lead') return '';
+    const state = f.unsubscribed_at ? '<span class="badge">Désabonné des emails</span>' : f.stopped_at ? '<span class="badge">Arrêtées</span>' : settings.since ? '<span class="badge green">Actives</span>' : '<span class="badge">Désactivées</span>';
+    const btn = f.unsubscribed_at ? '' : `<button class="btn sm ghost" type="button" data-fu-stop="${f.stopped_at ? '0' : '1'}" data-email="${esc(c.email)}">${f.stopped_at ? 'Réactiver' : 'Arrêter les relances'}</button>`;
+    return `<section class="card"><div class="hd"><h2>Relances automatiques</h2>${state}</div><div class="bd"><div class="small">${sent.length ? sent.map(esc).join('<br>') : '<span class="muted">Aucune relance envoyée pour l\'instant.</span>'}</div><div class="row" style="margin-top:8px">${btn}</div></div></section>`;
   }
   const waLink = (phone, label) => { const n = String(phone).replace(/[^\d]/g, ''); return n.length >= 8 ? `<a class="btn sm" href="https://wa.me/${n}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : ''; };
   function viewTodo() {
@@ -518,6 +541,7 @@
             <dt>Client depuis</dt><dd>${esc(fmtDate(c.createdAt))}</dd><dt>Chiffre d'affaires</dt><dd><b>${money(c.revenue)}</b></dd>
             <dt>Origine</dt><dd>${esc([c.crm?.source, c.referredBy ? 'Parrainé (code ' + c.referredBy.referral_code + ')' : '', c.sources.map(s => ({account: 'compte site', payment: 'paiement Stripe', lead: 'formulaire', enquiry: 'demande via le site', crm: 'ajout manuel'})[s]).join(', ')].filter(Boolean).join(' · '))}</dd>
           </dl></div></section>
+          ${followupStatus(c)}
           ${c.enquiries.length ? `<section class="card"><div class="hd"><h2>Demandes reçues</h2></div><div class="bd">${c.enquiries.map(q => `<div class="doc"><div class="tx"><b>${esc(M.SERVICES[q.service] || q.service)}</b>${q.topic ? ' · ' + esc(q.topic) : ''}<div class="s">${esc(fmtDT(M.time(q.created_at)))}${q.page ? ' · ' + esc(q.page) : ''}</div>${q.message ? `<p class="small" style="margin:6px 0 0;white-space:pre-wrap">${esc(q.message)}</p>` : ''}</div></div>`).join('')}</div></section>` : ''}
           <section class="card"><div class="hd"><h2>Tâches</h2></div><div class="bd">${c.tasks.length ? c.tasks.sort((a, b) => !!a.done_at - !!b.done_at || (M.time(a.due_date) || Infinity) - (M.time(b.due_date) || Infinity)).map(taskRow).join('') : '<div class="muted small">Aucune tâche.</div>'}</div></section>
           <section class="card"><div class="hd"><h2>Documents du client</h2>${c.docsToReview > 1 ? `<button class="btn sm" data-docs-all="${c.toReview.map(x => x.id).join(',')}" data-email="${esc(c.email)}">Tout valider</button>` : ''}</div><div class="bd">${docs.length ? docs.map(d => docRow(d, c)).join('') + (olderDocs.length ? `<details class="older"><summary class="small muted">Anciennes versions remplacées (${olderDocs.length})</summary>${olderDocs.map(d => docRow(d, c, true)).join('')}</details>` : '') : `<div class="muted small">${c.profile ? 'Aucun document envoyé.' : 'Le client n\'a pas encore d\'espace sur le site.'}</div>`}</div></section>
@@ -563,6 +587,10 @@
         if (f.pwd.value !== f.pwd2.value) { toast('Les deux mots de passe ne sont pas identiques', true); return; }
         try { await act('set_admin_password', {current: f.current.value, password: f.pwd.value}, 'Mot de passe admin modifié'); } catch {}
       });
+      $('#fu-form')?.addEventListener('submit', async e => {
+        e.preventDefault(); const f = e.target;
+        await act('followup_settings', {enabled: f.enabled.checked, review_url: f.review.value.trim()}, 'Relances enregistrées').catch(() => {});
+      });
       $('#staff-off')?.addEventListener('click', async () => { if (await confirmBox('Couper l\'accès employé ?', 'Les employés connectés seront déconnectés et ne pourront plus se connecter.', 'Couper l\'accès', true)) act('set_staff_password', {password: null}, 'Accès employé coupé').catch(() => {}); });
     });
     const can = [['Voir les clients, dossiers, documents et statistiques', 1, 1], ['Ajouter des notes et des tâches, changer les étapes', 1, 1], ['Valider ou refuser les documents', 1, 1], ['Exporter les contacts (CSV)', 1, 0], ['Valider les commissions et payer les affiliés', 1, 0], ['Gérer l\'accès employé', 1, 0], ['Changer le mot de passe admin', 1, 0]];
@@ -579,7 +607,25 @@
           <p class="small muted" style="margin-top:0">${st.adminChangedAt ? 'Modifié le ' + esc(fmtDate(M.time(st.adminChangedAt))) + '.' : 'Toujours le mot de passe d\'origine.'} Seul l'admin peut le changer. Les autres sessions admin ouvertes seront déconnectées.</p>
           <form id="admin-form" class="grid" style="gap:8px"><label class="field">Mot de passe actuel<input class="input" name="current" type="password" required autocomplete="current-password"></label><label class="field">Nouveau mot de passe (10 caractères minimum)<input class="input" name="pwd" type="password" minlength="10" maxlength="200" required autocomplete="new-password"></label><label class="field">Confirmer<input class="input" name="pwd2" type="password" minlength="10" maxlength="200" required autocomplete="new-password"></label>
           <div class="row" style="justify-content:flex-end"><button class="btn primary">Changer mon mot de passe</button></div></form></div></section>
+        ${followupCard()}
       </div>`;
+  }
+
+  function followupCard() {
+    const fs = S.raw.followupSettings;
+    if (!fs) return `<section class="card"><div class="hd"><h2>Relances automatiques</h2><span class="badge">Pas encore installées</span></div><div class="bd small muted">Lance le script SUPABASE-LEAD-FOLLOWUPS.sql dans Supabase (SQL Editor) pour activer les relances.</div></section>`;
+    const list = S.raw.followups || [];
+    const month = Date.now() - 30 * DAY;
+    const emails = list.reduce((n, f) => n + Object.values(f.email_sent || {}).filter(v => M.time(v) > month).length + (M.time(f.review_email_at) > month ? 1 : 0), 0);
+    const was = list.reduce((n, f) => n + Object.values(f.whatsapp_sent || {}).filter(v => M.time(v) > month).length + (M.time(f.review_whatsapp_at) > month ? 1 : 0), 0);
+    const admin = isAdmin();
+    return `<section class="card"><div class="hd"><h2>Relances automatiques</h2>${fs.since ? '<span class="badge green">Actives</span>' : '<span class="badge">Désactivées</span>'}</div><div class="bd">
+      <p class="small muted" style="margin-top:0">Chaque nouveau prospect reçoit un email à J+1, J+3 et J+7 (dans sa langue), sauf s'il paie, change d'étape, se désabonne ou si tu arrêtes ses relances. Les relances WhatsApp apparaissent dans « À faire » avec le message déjà écrit. Quand un dossier passe à « Terminé », le client reçoit une demande d'avis.</p>${fs.since ? '<p class="small muted">' + esc('Actives depuis le ' + fmtDate(M.time(fs.since)) + ' : seuls les prospects arrivés depuis sont relancés.') + '</p>' : ''}
+      <p class="small" style="margin:0 0 10px">${esc('30 derniers jours : ' + emails + ' emails envoyés · ' + was + ' WhatsApp envoyés')}</p>
+      <form id="fu-form" class="grid" style="gap:8px"><label class="row" style="gap:8px"><input type="checkbox" name="enabled" ${fs.since ? 'checked' : ''} ${admin ? '' : 'disabled'}> Relances activées</label>
+        <label class="field">Lien pour laisser un avis (Google, Trustpilot…)<input class="input" name="review" type="url" placeholder="https://g.page/r/…" value="${esc(fs.reviewUrl || '')}" ${admin ? '' : 'disabled'}></label>
+        <p class="small muted" style="margin:0">Sans lien, aucune demande d'avis n'est envoyée.</p>
+        ${admin ? '<div class="row" style="justify-content:flex-end"><button class="btn primary">Enregistrer</button></div>' : '<p class="small faint" style="margin:0">Réservé à l\'admin</p>'}</form></div></section>`;
   }
 
   // ---------- Renewals ----------
@@ -743,7 +789,7 @@
 
   // ---------- Delegated actions ----------
   document.addEventListener('click', async e => {
-    const t = e.target.closest('[data-go],[data-docs-all],[data-doc],[data-view-doc],[data-ref],[data-pay],[data-reject-payout],[data-task-done],[data-del-task],[data-del-note],[data-upload],[data-del-official],[data-new-task]');
+    const t = e.target.closest('[data-go],[data-docs-all],[data-doc],[data-view-doc],[data-ref],[data-pay],[data-reject-payout],[data-task-done],[data-del-task],[data-del-note],[data-upload],[data-del-official],[data-new-task],[data-fu-send],[data-fu-stop]');
     if (!t || t.closest('.overlay') && !t.closest('.dialog')) return;
     const d = t.dataset;
     if (d.go !== undefined) { if (e.target.closest('a,button,input,select')) return; location.hash = d.go; return; }
@@ -764,6 +810,8 @@
     if (d.upload) return upload({type: d.upload, label: d.label, user: d.user, email: d.email});
     if (d.delOfficial) { if (await confirmBox('Retirer ce document ?', 'Le client ne pourra plus le télécharger depuis son espace.', 'Retirer', true)) act('delete_official', {id: d.delOfficial}, 'Document retiré').catch(() => {}); return; }
     if (d.newTask !== undefined) return taskForm(null);
+    if (d.fuSend) { window.open(d.wa, '_blank', 'noopener,noreferrer'); return act('followup_whatsapp', {email: d.email, step: d.fuSend}, 'Relance notée dans l\'historique').catch(() => {}); }
+    if (d.fuStop) return act('followup_stop', {email: d.email, stop: d.fuStop === '1'}, d.fuStop === '1' ? 'Relances arrêtées pour ce client' : 'Relances réactivées').catch(() => {});
   });
   document.addEventListener('change', e => {
     const box = e.target.closest('[data-task-toggle]');

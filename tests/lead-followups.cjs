@@ -1,0 +1,72 @@
+const assert = require('node:assert/strict');
+const F = require('../followup-texts.js');
+const M = require('../admin-model.js');
+const {plan} = require('../lib/lead-followups.js');
+const DAY = F.DAY, now = Date.parse('2026-12-30T12:00:00Z'), iso = t => new Date(t).toISOString();
+
+// Which step is due
+assert.equal(F.dueStep(now - 12 * 3600000, now, {}), null, 'nothing before D+1');
+assert.equal(F.dueStep(now - 1.2 * DAY, now, {}), 'd1');
+assert.equal(F.dueStep(now - 1.2 * DAY, now, {d1: 'x'}), null, 'not twice');
+assert.equal(F.dueStep(now - 4 * DAY, now, {}), 'd3', 'a missed D+1 is skipped once D+3 is due');
+assert.equal(F.dueStep(now - 4 * DAY, now, {d1: 'x'}), 'd3');
+assert.equal(F.dueStep(now - 8 * DAY, now, {d3: 'x'}), 'd7');
+assert.equal(F.dueStep(now - 8 * DAY, now, {d7: 'x'}), null);
+assert.equal(F.dueStep(now - 10 * DAY, now, {}), null, 'expired after D+9');
+
+// Emails and WhatsApp texts in every language
+for (const lang of ['en', 'fr', 'es', 'zh']) for (const step of ['d1', 'd3', 'd7', 'review']) for (const service of ['hong_kong', 'china', 'china_visa']) {
+  const m = F.email(step, {lang, name: 'Marie <b>Curie</b>', service, reviewUrl: 'https://g.page/r/x', unsubscribeUrl: 'https://www.luminoscorp.com/api/project-lead?action=unsubscribe&t=1'});
+  assert.ok(m.subject && m.html && m.text, `${lang} ${step}`);
+  assert.ok(!m.html.includes('<b>Curie'), 'name is escaped');
+  assert.ok(m.html.includes('action=unsubscribe'), 'unsubscribe link');
+  assert.ok(!/undefined|NaN/.test(m.html + m.text + m.subject), `${lang} ${step} ${service} complete`);
+  const wa = F.whatsappText(step, {lang, name: 'Marie Curie', service, reviewUrl: 'https://g.page/r/x'});
+  assert.ok(wa.length > 20 && !/undefined/.test(wa), `wa ${lang} ${step}`);
+}
+assert.ok(F.whatsappText('d1', {lang: 'fr', name: 'Marie Curie'}).startsWith('Bonjour Marie,'));
+assert.ok(F.whatsappText('d1', {lang: 'de'}).startsWith('Hi,'), 'unknown language falls back to English, no name');
+
+// Who gets what
+const since = iso(now - 20 * DAY);
+const data = {
+  profiles: [
+    {id: 'u1', email: 'aff@example.com', created_at: iso(now - 2 * DAY)},
+    {id: 'u2', email: 'old@example.com', created_at: iso(now - 30 * DAY)}
+  ],
+  affiliates: [{id: 'a1', user_id: 'u1', joined_at: iso(now - 2 * DAY)}],
+  enquiries: [
+    {email: 'new@example.com', name: 'Ana', phone: '+34 600', service: 'china', lang: 'es', created_at: iso(now - 1.5 * DAY)},
+    {email: 'paid@example.com', created_at: iso(now - 3.5 * DAY)},
+    {email: 'stop@example.com', created_at: iso(now - 3.5 * DAY)},
+    {email: 'moved@example.com', created_at: iso(now - 3.5 * DAY)}
+  ],
+  leads: [{email: 'intake@example.com', created_at: iso(now - 7.5 * DAY)}],
+  crmClients: [{email: 'moved@example.com', stage: 'docs_submitted', updated_at: iso(now - DAY)}, {email: 'done@example.com', stage: 'completed', updated_at: iso(now - DAY), created_at: iso(now - 60 * DAY)}],
+  dossiers: [], documents: [], official: [], referrals: [], payoutRequests: [], notes: [], tasks: []
+};
+const payments = [{stripe_session_id: 's', email: 'paid@example.com', amount_paid: 149000, plan: 'formation-1', recorded_at: iso(now - DAY)}];
+const clients = M.buildClients(data, payments);
+const followups = [{email: 'stop@example.com', stopped_at: iso(now)}];
+const out = Object.fromEntries(plan(clients, followups, {since, reviewUrl: 'https://g.page/r/x', now}).map(x => [x.email, x]));
+assert.deepEqual(Object.keys(out).sort(), ['done@example.com', 'intake@example.com', 'new@example.com']);
+assert.equal(out['new@example.com'].step, 'd1');
+assert.equal(out['new@example.com'].lang, 'es');
+assert.equal(out['new@example.com'].service, 'china');
+assert.equal(out['intake@example.com'].step, 'd7');
+assert.equal(out['done@example.com'].step, 'review');
+assert.equal(plan(clients, followups, {since, reviewUrl: '', now}).some(x => x.step === 'review'), false, 'no review request without a link');
+assert.equal(plan(clients, followups, {since: null, now}).length, 0, 'off until switched on');
+assert.equal(plan(clients, followups, {since: iso(now - DAY), reviewUrl: 'x', now}).filter(x => x.step !== 'review').length, 0, 'only prospects who arrived after switching on');
+
+// WhatsApp to-do
+const settings = {since, reviewUrl: 'https://g.page/r/x'};
+const todos = M.todos(clients, {...data, followupSettings: settings}, now);
+const fu = todos.filter(t => t.type === 'followup');
+assert.equal(fu.length, 1, 'only prospects with a phone number get a WhatsApp follow-up');
+assert.equal(fu[0].client.key, 'new@example.com');
+assert.equal(fu[0].step, 'd1');
+assert.ok(!todos.some(t => t.type === 'enquiry' && t.client.key === 'new@example.com'), 'follow-up replaces the reply line');
+const done = M.buildClients({...data, followups: [{email: 'new@example.com', whatsapp_sent: {d1: iso(now)}}]}, payments);
+assert.equal(M.todos(done, {...data, followupSettings: settings}, now).filter(t => t.type === 'followup').length, 0, 'done once sent');
+console.log('PASS: lead follow-ups (steps, texts in 4 languages, who gets what, WhatsApp to-do)');

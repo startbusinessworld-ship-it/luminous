@@ -1,4 +1,9 @@
 {
+  "functions": {
+    "api/project-lead.js": {
+      "maxDuration": 60
+    }
+  },
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
