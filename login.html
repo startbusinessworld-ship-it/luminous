@@ -52,7 +52,7 @@ footer{padding:18px 40px;text-align:center;font-size:.64rem;color:var(--g2);bord
 @media(max-width:480px){nav{padding:14px 16px;}.card-top{padding:24px 20px 20px;}.card-body{padding:20px;}.row2{grid-template-columns:1fr;}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-.social{display:grid;gap:10px;margin-bottom:18px}.social[hidden],.or[hidden]{display:none}
+.social{display:grid;gap:10px;margin-bottom:18px}.social[hidden],.or[hidden],.social-btn[hidden]{display:none}
 .social-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;border-radius:2px;font:inherit;font-size:.84rem;font-weight:550;cursor:pointer;transition:opacity .2s,border-color .2s}
 .social-btn:disabled{opacity:.6;cursor:not-allowed}
 .social-btn svg{width:18px;height:18px;flex-shrink:0}
@@ -85,17 +85,17 @@ footer{padding:18px 40px;text-align:center;font-size:.64rem;color:var(--g2);bord
     </div>
     <div class="card-body">
       <div id="oauth-alert" class="alert alert-err"></div>
-      <div class="social" id="social-auth">
-        <button type="button" class="social-btn social-google" onclick="oauth('google',this)">
+      <div class="social" id="social-auth" hidden>
+        <button type="button" class="social-btn social-google" data-provider="google" hidden onclick="oauth('google',this)">
           <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
           <span data-lk="login.google">Continue with Google</span>
         </button>
-        <button type="button" class="social-btn social-apple" onclick="oauth('apple',this)">
+        <button type="button" class="social-btn social-apple" data-provider="apple" hidden onclick="oauth('apple',this)">
           <svg viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
           <span data-lk="login.apple">Continue with Apple</span>
         </button>
       </div>
-      <div class="or" id="social-or"><span data-lk="login.or">or with your email</span></div>
+      <div class="or" id="social-or" hidden><span data-lk="login.or">or with your email</span></div>
       <div class="tabs">
         <button class="tab active" id="tab-btn-register" onclick="switchTab('register')"><span data-lk="login.tab.register">Create account</span></button>
         <button class="tab" id="tab-btn-login" onclick="switchTab('login')"><span data-lk="login.tab.login">Already have an account</span></button>
@@ -191,11 +191,21 @@ footer{padding:18px 40px;text-align:center;font-size:.64rem;color:var(--g2);bord
 <script src="/lang.js?v=account-3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SB=supabase.createClient(
-  'https://nyqmhhtxqszlffqwjumw.supabase.co',
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im55cW1oaHR4cXN6bGZmcXdqdW13Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQyNjExMjMsImV4cCI6MjA4OTgzNzEyM30.ukSPu2axVpGkJ_op42qdROwjmvo0ml83QStPwixU7ls'
-);
+const SB_URL='https://nyqmhhtxqszlffqwjumw.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im55cW1oaHR4cXN6bGZmcXdqdW13Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQyNjExMjMsImV4cCI6MjA4OTgzNzEyM30.ukSPu2axVpGkJ_op42qdROwjmvo0ml83QStPwixU7ls';
+const SB=supabase.createClient(SB_URL,SB_KEY);
 
+// Google / Apple buttons appear only once the provider is switched on in Supabase (Authentication > Providers).
+let ENABLED_PROVIDERS=[];
+let currentTab='register';
+fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}})
+  .then(r=>r.ok?r.json():null)
+  .then(settings=>{
+    const external=settings?.external||{};
+    ENABLED_PROVIDERS=['google','apple'].filter(p=>external[p]===true);
+    document.querySelectorAll('.social-btn[data-provider]').forEach(b=>b.hidden=!ENABLED_PROVIDERS.includes(b.dataset.provider));
+    switchTab(currentTab);
+  }).catch(()=>{});
 const mode=new URLSearchParams(location.search).get('mode');
 // Where to go after sign-in: a same-site path only (e.g. /fr/formation-affilies), else the dashboard.
 const NEXT_PAGE=(()=>{const n=new URLSearchParams(location.search).get('next')||'';return /^\/[A-Za-z0-9\-\/]+$/.test(n)&&!n.startsWith('//')?n:'/dashboard';})();
@@ -223,6 +233,7 @@ function label(element,key){
   element.textContent=(LANG[getLang()]||LANG.en)[key];
 }
 function switchTab(tab){
+  currentTab=tab;
   const headings={
     register:['login.eyebrow','login.title','login.sub'],
     login:['login.area','login.signin','login.signinSub'],
@@ -233,8 +244,9 @@ function switchTab(tab){
   document.querySelectorAll('.card-top [data-lk]').forEach((el,i)=>label(el,headings[tab][i]));
   const onlyForm=tab==='forgot'||tab==='reset'||tab==='complete';
   document.querySelector('.tabs').hidden=onlyForm;
-  document.getElementById('social-auth').hidden=onlyForm;
-  document.getElementById('social-or').hidden=onlyForm;
+  const showSocial=!onlyForm&&ENABLED_PROVIDERS.length>0;
+  document.getElementById('social-auth').hidden=!showSocial;
+  document.getElementById('social-or').hidden=!showSocial;
   document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.id==='tab-btn-'+tab));
   document.querySelectorAll('.tab-panel').forEach(el=>el.classList.toggle('active',el.id==='tab-'+tab));
 }
