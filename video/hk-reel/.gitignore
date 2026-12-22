@@ -14,3 +14,4 @@ public/x/
 public/yt/
 public/yt[0-9]*/
 public/tr/
+__pycache__/
