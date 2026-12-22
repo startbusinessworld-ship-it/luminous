@@ -7,10 +7,55 @@
     const trigger = event.target.closest('[data-open-chooser]');
     if (!trigger) return;
     event.preventDefault();
-    dialog.showModal();
+    openChooser();
   });
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-  if (location.hash === '#choose') dialog.showModal();
+
+  // It also opens by itself, once per visit: after 10 seconds spent below the film, when a scroll comes to
+  // rest. Never while a video plays, a form is being filled in, or the contact section is on screen.
+  // On phones it is then a small panel at the bottom and the page stays readable behind it (home-hub.css).
+  const film = document.getElementById('trailer');
+  const contact = document.getElementById('contact');
+  const small = matchMedia('(max-width:680px),(max-height:480px)');
+  const key = 'chooser-seen';
+  let done = false, seconds = 0, rest;
+  try { done = !!sessionStorage.getItem(key); } catch (e) {}
+  const seen = () => {
+    done = true;
+    clearInterval(clock);
+    try { sessionStorage.setItem(key, 1); } catch (e) {}
+  };
+  const onScreen = element => {
+    const box = element.getBoundingClientRect();
+    return box.bottom > 0 && box.top < innerHeight;
+  };
+  const clock = setInterval(() => { if (!document.hidden && film && !onScreen(film)) seconds++; }, 1000);
+  const busy = () => document.hidden || onScreen(film) || (contact && onScreen(contact))
+    || document.querySelector('dialog[open]')
+    || document.activeElement.matches('input,textarea,select')
+    || [...document.querySelectorAll('video')].some(video => !video.paused && !video.ended);
+  addEventListener('scroll', () => {
+    clearTimeout(rest);
+    if (done || !film || seconds < 10) return;
+    rest = setTimeout(() => {
+      if (done || busy()) return;
+      if (!small.matches) return openChooser();
+      seen();
+      dialog.classList.add('is-panel');
+      dialog.show();
+      // The page keeps the keyboard and the scroll.
+      document.activeElement.blur();
+    }, 350);
+  }, { passive: true });
+  dialog.addEventListener('close', () => dialog.classList.remove('is-panel'));
+  function openChooser() {
+    if (dialog.open) dialog.close();
+    dialog.classList.remove('is-panel');
+    seen();
+    dialog.showModal();
+  }
+  if (location.hash === '#choose') openChooser();
+  else if (done) clearInterval(clock);
 })();
 
 // Hero trailer: starts by itself, with sound when the browser allows it. Most browsers refuse sound
