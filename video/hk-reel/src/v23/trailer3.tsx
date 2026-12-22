@@ -1,5 +1,6 @@
 /**
- * v8 (46 s): v7 cut shorter, opening on "The world does business in Hong Kong and China" (user, Dec 21). Every shot is a true full-frame
+ * v9 (47 s, no contact card at the end): opens in the plane on "The world does business in Hong Kong and China" (user, Dec 21),
+ * then "Now, it's your turn", the serious firm behind every business, then the firm. Every shot is a true full-frame
  * 16:9 picture, the firm is presented without staff names. Clips: scripts/v26_prep.py, audio: scripts/v26_score.py.
  */
 import React from "react";
@@ -7,7 +8,7 @@ import { AbsoluteFill, Audio, Img, interpolate, OffthreadVideo, Sequence, static
 import { B, clamp, EASE, EASE_IO, F, Flag, HKFlag, LogoLockup, prog, useSpr, useT } from "../v14/brand";
 import { DarkStage, Grain, useShake, Win } from "./trailer";
 
-export const TR3_S = 46.2;
+export const TR3_S = 47.0;
 
 /** Full-frame photo with a slow push. */
 const Pic: React.FC<{ src: string; a: number; b: number; z?: [number, number]; dx?: number; dim?: number; fi?: number }> = ({ src, a, b, z = [1.03, 1.11], dx = 0, dim = 0, fi = 0 }) => {
@@ -85,7 +86,7 @@ const Hero: React.FC<{ at: number; a: number; b: number; name: string; role: str
   );
 };
 
-/** Opening line, word by word, over Hong Kong then China. */
+/** Opening line, word by word, in the plane. */
 const Hook: React.FC<{ a: number; b: number }> = ({ a, b }) => {
   const { t } = useT();
   if (t < a || t >= b) return null;
@@ -95,9 +96,9 @@ const Hook: React.FC<{ a: number; b: number }> = ({ a, b }) => {
   };
   const row: React.CSSProperties = { display: "flex", justifyContent: "center", alignItems: "center", gap: 34 };
   return (
-    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 22, fontFamily: F, fontWeight: 800, fontSize: 150, letterSpacing: "-0.03em", lineHeight: 1.05, color: "#fff", textShadow: "0 8px 44px rgba(0,0,0,0.75)", background: "rgba(5,8,18,0.42)", opacity: 1 - prog(t, b - 0.15, b) }}>
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-end", paddingBottom: 110, flexDirection: "column", gap: 22, fontFamily: F, fontWeight: 800, fontSize: 140, letterSpacing: "-0.03em", lineHeight: 1.05, color: "#fff", textShadow: "0 8px 44px rgba(0,0,0,0.75)", background: "linear-gradient(0deg, rgba(5,8,18,0.88) 0%, rgba(5,8,18,0.35) 45%, rgba(5,8,18,0) 75%)", opacity: 1 - prog(t, b - 0.15, b) }}>
       <div style={row}>{["The", "world", "does", "business"].map((w, i) => word(w, 0.05 + i * 0.22, i))}</div>
-      <div style={{ ...row, fontSize: 128 }}>{word(<>in <HKFlag h={96} /> Hong Kong</>, 1.35, 0)}{word(<>and <Flag h={96} /> China.</>, 2.3, 1)}</div>
+      <div style={{ ...row, fontSize: 120 }}>{word(<>in <HKFlag h={96} /> Hong Kong</>, 1.15, 0)}{word(<>and <Flag h={96} /> China.</>, 2.05, 1)}</div>
     </AbsoluteFill>
   );
 };
@@ -125,12 +126,15 @@ const Head: React.FC<{ flag?: React.ReactNode; eyebrow: string; title: string }>
 );
 
 const SUBS: [number, number, string][] = [
-  [4.7, 6.25, "One sells to the world."],
-  [6.3, 8.2, "The other builds it."],
-  [8.4, 12.0, "Luminos. Your firm in Hong Kong and China."],
-  [12.35, 15.75, "Registration. Documents. Yearly filings. All handled."],
-  [16.1, 19.4, "And behind it all, a real team."],
-  [38.6, 42.0, "Luminos. Your company in Hong Kong and China."],
+  [4.0, 5.8, "And now, it's your turn."],
+  [6.0, 8.35, "Behind every great business, there is a serious firm,"],
+  [8.4, 11.55, "taking care of the paperwork."],
+  [11.7, 13.65, "Your company in Hong Kong,"],
+  [13.7, 15.15, "or in China."],
+  [15.3, 17.95, "All in one place. At Luminos."],
+  [18.15, 21.55, "Registration. Documents. Yearly filings. All handled."],
+  [21.9, 25.2, "And behind it all, a real team."],
+  [42.2, 45.6, "Luminos. Your company in Hong Kong and China."],
 ];
 const Subs: React.FC = () => {
   const { t } = useT();
@@ -147,12 +151,12 @@ const Subs: React.FC = () => {
 /* acceleration: [start, end, kind, src, extra (clip start, s)] */
 type Cut = [number, number, "v" | "p", string, number?];
 const MONTAGE: Cut[] = [
-  [27.2, 28.4, "p", "ai_hk_towers.jpg"], [28.4, 29.6, "p", "ai_gz_tower.jpg"], [29.6, 30.8, "p", "p_airwallex.jpg"], [30.8, 32.0, "p", "ai2_visa.jpg"],
-  [32.0, 32.5, "v", "w_shelf", 0.2], [32.5, 33.0, "p", "w_team.jpg"], [33.0, 33.4, "v", "w_seals", 1.8], [33.4, 33.8, "p", "ai_port.jpg"],
-  [33.8, 34.1, "v", "w_lina_ok", 0.7], [34.1, 34.4, "p", "ai_hk_rain.jpg"], [34.4, 34.7, "v", "w_book", 1.6], [34.7, 34.9, "p", "w_ailoun_kit.jpg"],
-  [34.9, 35.1, "p", "ai3_factory.jpg"], [35.1, 35.3, "v", "w_sup_kit", 1.0], [35.3, 35.5, "p", "ai2_gz.jpg"], [35.5, 35.8, "v", "w_lina_hand", 0.8],
+  [33.0, 34.2, "p", "ai_hk_towers.jpg"], [34.2, 35.4, "p", "ai_gz_tower.jpg"], [35.4, 36.6, "p", "p_airwallex.jpg"], [36.6, 37.8, "p", "ai2_visa.jpg"],
+  [37.8, 38.3, "v", "w_shelf", 0.2], [38.3, 38.8, "p", "w_team.jpg"], [38.8, 39.2, "v", "w_seals", 1.8], [39.2, 39.6, "p", "ai_port.jpg"],
+  [39.6, 39.9, "v", "w_lina_ok", 0.7], [39.9, 40.2, "p", "ai_hk_rain.jpg"], [40.2, 40.5, "v", "w_book", 1.6], [40.5, 40.7, "p", "w_ailoun_kit.jpg"],
+  [40.7, 40.9, "p", "ai3_factory.jpg"], [40.9, 41.1, "v", "w_sup_kit", 1.0], [41.1, 41.3, "p", "ai2_gz.jpg"], [41.3, 41.6, "v", "w_lina_hand", 0.8],
 ];
-const FLASHES = [2.3, 8.2, 12.2, 15.8, 19.6, 27.2, 28.4, 29.6, 30.8, 32.0, 36.0, 38.2];
+const FLASHES = [3.9, 5.9, 11.6, 13.7, 15.2, 18.0, 21.6, 25.4, 33.0, 34.2, 35.4, 36.6, 37.8, 41.8];
 const Flash: React.FC = () => {
   const { t } = useT();
   let o = 0;
@@ -162,73 +166,65 @@ const Flash: React.FC = () => {
 
 export const Trailer3: React.FC = () => {
   const { t } = useT();
-  const shake = useShake([0.05, 2.3, 8.2, 12.2, 15.8, 19.6, 21.4, 23.4, 27.2, 28.4, 29.6, 30.8, 36.0, 38.2], 10);
-  const typed = "YOUR COMPANY LIMITED".slice(0, Math.floor(interpolate(t, [19.9, 20.95], [0, 20], clamp)));
+  const shake = useShake([0.05, 3.9, 5.9, 11.6, 13.7, 15.2, 18.0, 21.6, 25.4, 27.2, 29.2, 33.0, 34.2, 35.4, 36.6, 41.8], 10);
+  const typed = "YOUR COMPANY LIMITED".slice(0, Math.floor(interpolate(t, [25.7, 26.75], [0, 20], clamp)));
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <Audio src={staticFile("tr/trailer3_audio.wav")} />
       <AbsoluteFill style={{ transform: shake }}>
-        {/* HOOK (user's line, Dec 21): readable at once, the site plays without sound */}
-        <Pic src="ai_hk_aerial.jpg" a={0} b={2.3} z={[1.0, 1.09]} />
-        <Pic src="ai2_gz.jpg" a={2.3} b={4.5} z={[1.03, 1.11]} dx={50} />
-        <Hook a={0} b={4.5} />
+        {/* HOOK (user's line): readable at once, the site plays without sound */}
+        <Pic src="ai2_plane.jpg" a={0} b={3.9} z={[1.0, 1.09]} />
+        <Hook a={0} b={3.9} />
+        <Pic src="ai4_watch.jpg" a={3.9} b={5.9} z={[1.02, 1.1]} />
+        <Hero at={3.95} a={3.9} b={5.9} name="YOUR TURN" role="START YOUR COMPANY" size={170} />
 
-        {/* the turn: what links them */}
-        <Pic src="ai_port.jpg" a={4.5} b={6.3} z={[1.04, 1.12]} />
-        <Win a={4.5} b={6.3}><Corner flag={<HKFlag h={52} />} text="SELL" at={4.6} side="left" /></Win>
-        <Pic src="ai3_factory.jpg" a={6.3} b={8.2} z={[1.04, 1.12]} />
-        <Win a={6.3} b={8.2}><Corner flag={<Flag h={52} />} text="BUILD" at={6.4} side="right" /></Win>
+        {/* ACT 1: the serious firm behind every business, then Hong Kong or China, in one place */}
+        <Clip src="w_office" a={5.9} b={8.7} z={[1.0, 1.08]} />
+        <Pic src="w_team.jpg" a={8.7} b={11.6} z={[1.02, 1.12]} />
+        <Hero at={6.0} a={5.9} b={11.6} name="A SERIOUS FIRM" role="BEHIND EVERY GREAT BUSINESS" size={132} />
+        <Pic src="ai_port.jpg" a={11.6} b={13.7} z={[1.04, 1.12]} />
+        <Win a={11.6} b={13.7}><Corner flag={<HKFlag h={120} />} text="HONG KONG" at={11.65} side="left" /></Win>
+        <Pic src="ai3_factory.jpg" a={13.7} b={15.2} z={[1.04, 1.12]} />
+        <Win a={13.7} b={15.2}><Corner flag={<Flag h={120} />} text="CHINA" at={13.75} side="right" /></Win>
 
         {/* ACT 2: the firm, over full-screen team shots */}
-        <Pic src="w_ailoun.jpg" a={8.2} b={10.4} z={[1.02, 1.09]} />
-        <Hero at={8.3} a={8.2} b={10.4} name="LUMINOS" role="YOUR FIRM IN HONG KONG & CHINA" side="right" size={190} />
-        <Pic src="w_ailoun_kit.jpg" a={10.4} b={12.2} z={[1.02, 1.09]} />
-        <Hero at={8.3} a={10.4} b={12.2} name="LUMINOS" role="YOUR FIRM IN HONG KONG & CHINA" side="left" size={190} />
-        <Clip src="w_lina_cert" a={12.2} b={14.6} />
-        <Clip src="w_lina_ok" a={14.6} b={15.8} from={0.05} z={[1.02, 1.05]} />
-        <Hero at={12.3} a={12.2} b={15.8} name="ALL HANDLED" role="FROM START TO FINISH" size={132} />
-        <Clip src="w_sup_kit" a={15.8} b={17.8} />
-        <Clip src="w_sup_talk" a={17.8} b={19.6} z={[1.04, 1.1]} />
-        <Hero at={15.9} a={15.8} b={19.6} name="A REAL TEAM" role="THAT ANSWERS YOU ON WHATSAPP" size={120} />
-        <Bubble at={16.7} until={19.6} x={1130} y={150} w={700}><div style={{ fontSize: 34, fontWeight: 500, display: "flex", alignItems: "center", gap: 14, whiteSpace: "nowrap" }}>Hi! Can I open a company in China? <Flag h={30} /></div></Bubble>
-        <Bubble at={18.0} until={19.6} x={1290} y={330} w={540} green><div style={{ fontSize: 34, fontWeight: 500 }}>Yes. We take care of everything with you.</div></Bubble>
+        <Pic src="w_ailoun.jpg" a={15.2} b={16.8} z={[1.02, 1.09]} />
+        <Hero at={15.25} a={15.2} b={16.8} name="LUMINOS" role="HONG KONG & CHINA, IN ONE PLACE" side="right" size={190} />
+        <Pic src="w_ailoun_kit.jpg" a={16.8} b={18.0} z={[1.02, 1.09]} />
+        <Hero at={15.25} a={16.8} b={18.0} name="LUMINOS" role="HONG KONG & CHINA, IN ONE PLACE" side="left" size={190} />
+        <Clip src="w_lina_cert" a={18.0} b={20.4} />
+        <Clip src="w_lina_ok" a={20.4} b={21.6} from={0.05} z={[1.02, 1.05]} />
+        <Hero at={18.1} a={18.0} b={21.6} name="ALL HANDLED" role="FROM START TO FINISH" size={132} />
+        <Clip src="w_sup_kit" a={21.6} b={23.6} />
+        <Clip src="w_sup_talk" a={23.6} b={25.4} z={[1.04, 1.1]} />
+        <Hero at={21.7} a={21.6} b={25.4} name="A REAL TEAM" role="THAT ANSWERS YOU ON WHATSAPP" size={120} />
+        <Bubble at={22.5} until={25.4} x={1130} y={150} w={700}><div style={{ fontSize: 34, fontWeight: 500, display: "flex", alignItems: "center", gap: 14, whiteSpace: "nowrap" }}>Hi! Can I open a company in China? <Flag h={30} /></div></Bubble>
+        <Bubble at={23.8} until={25.4} x={1290} y={330} w={540} green><div style={{ fontSize: 34, fontWeight: 500 }}>Yes. We take care of everything with you.</div></Bubble>
 
         {/* ACT 3: a name, a certificate, a seal, a client */}
-        <Clip src="w_nnc1" a={19.6} b={21.4} z={[1.0, 1.05]} dim={0.15} />
-        <Step a={19.6} b={21.4} text="FIRST, A NAME." />
-        <Bubble at={19.75} until={21.4} x={1050} y={400} w={760} rot={-2}><Head eyebrow="COMPANY NAME" title={`${typed}${Math.floor(t * 4) % 2 ? "|" : ""} `} /></Bubble>
-        <Clip src="w_cert" a={21.4} b={23.4} z={[1.0, 1.05]} />
-        <Step a={21.4} b={23.4} text="THEN, A CERTIFICATE." />
-        <Bubble at={21.7} until={23.4} x={1190} y={380} w={600} rot={2}><Head flag={<HKFlag h={40} />} eyebrow="HONG KONG" title="Your company" /><Stamp at={22.3} text="REGISTERED" /></Bubble>
-        <Clip src="w_seals" a={23.4} b={25.2} z={[1.0, 1.05]} from={0.6} />
-        <Step a={23.4} b={25.2} text="THEN, A SEAL." />
-        <Pic src="ai3_client.jpg" a={25.2} b={27.2} z={[1.02, 1.12]} />
-        <Step a={25.2} b={27.2} text="THEN… YOUR FIRST CLIENT." />
+        <Clip src="w_nnc1" a={25.4} b={27.2} z={[1.0, 1.05]} dim={0.15} />
+        <Step a={25.4} b={27.2} text="FIRST, A NAME." />
+        <Bubble at={25.55} until={27.2} x={1050} y={400} w={760} rot={-2}><Head eyebrow="COMPANY NAME" title={`${typed}${Math.floor(t * 4) % 2 ? "|" : ""} `} /></Bubble>
+        <Clip src="w_cert" a={27.2} b={29.2} z={[1.0, 1.05]} />
+        <Step a={27.2} b={29.2} text="THEN, A CERTIFICATE." />
+        <Bubble at={27.5} until={29.2} x={1190} y={380} w={600} rot={2}><Head flag={<HKFlag h={40} />} eyebrow="HONG KONG" title="Your company" /><Stamp at={28.1} text="REGISTERED" /></Bubble>
+        <Clip src="w_seals" a={29.2} b={31.0} z={[1.0, 1.05]} from={0.6} />
+        <Step a={29.2} b={31.0} text="THEN, A SEAL." />
+        <Pic src="ai3_client.jpg" a={31.0} b={33.0} z={[1.02, 1.12]} />
+        <Step a={31.0} b={33.0} text="THEN… YOUR FIRST CLIENT." />
 
         {MONTAGE.map(([a, b, k, src, ex], i) => k === "v" ? <Clip key={i} src={src} a={a} b={b} from={ex ?? 0} z={[1.08, 1.0]} /> : <Pic key={i} src={src} a={a} b={b} z={[1.12, 1.03]} />)}
-        <Slam a={27.2} b={28.4} text={"HONG KONG\nCOMPANY"} flag={<HKFlag h={80} />} />
-        <Slam a={28.4} b={29.6} text={"CHINA\nCOMPANY"} flag={<Flag h={80} />} />
-        <Slam a={29.6} b={30.8} text={"BUSINESS\nACCOUNT"} shade={0.55} />
-        <Slam a={30.8} b={32.0} text={"CHINA\nVISA"} flag={<Flag h={80} />} />
+        <Slam a={33.0} b={34.2} text={"HONG KONG\nCOMPANY"} flag={<HKFlag h={80} />} />
+        <Slam a={34.2} b={35.4} text={"CHINA\nCOMPANY"} flag={<Flag h={80} />} />
+        <Slam a={35.4} b={36.6} text={"BUSINESS\nACCOUNT"} shade={0.55} />
+        <Slam a={36.6} b={37.8} text={"CHINA\nVISA"} flag={<Flag h={80} />} />
 
         {/* ACT 4: the invitation */}
-        <Win a={36.0} b={38.2} fo={0.1}><DarkStage danger={0.6} /><Slam a={36.0} b={38.2} text="IT'S YOUR TURN." size={190} shade={0} /></Win>
-        <Win a={38.2} b={42.2}>
+        <Win a={41.8} b={TR3_S}>
           <DarkStage />
           <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", paddingBottom: 40 }}>
-            <div style={{ transform: `scale(${interpolate(t, [38.2, 38.6, 42.2], [1.3, 1.0, 1.05], { ...clamp, easing: EASE })})`, filter: `drop-shadow(0 0 ${interpolate(t, [38.2, 39.7], [60, 18], clamp)}px rgba(211,9,50,0.9))` }}><LogoLockup h={220} /></div>
-            <div style={{ marginTop: 44, opacity: prog(t, 39.4, 40.0), fontFamily: F, display: "flex", alignItems: "center", gap: 26, fontSize: 48, fontWeight: 550, letterSpacing: "0.1em", color: "#fff" }}><HKFlag h={50} /> YOUR COMPANY IN HONG KONG &amp; CHINA <Flag h={50} /></div>
-          </AbsoluteFill>
-        </Win>
-        <Win a={42.2} b={TR3_S}>
-          <DarkStage danger={0.5} />
-          <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", fontFamily: F, color: "#fff", textAlign: "center" }}>
-            <div style={{ transform: `scale(${interpolate(t, [42.2, 42.35], [1.4, 1], { ...clamp, easing: EASE })})`, fontSize: 124, fontWeight: 750, letterSpacing: "0.005em", textShadow: "0 0 40px rgba(211,9,50,0.6)" }}>CREATE YOUR COMPANY</div>
-            <div style={{ marginTop: 24, display: "flex", alignItems: "center", gap: 22, fontSize: 38, fontWeight: 500, letterSpacing: "0.08em", color: "#DDE3EE", opacity: prog(t, 42.5, 42.9) }}><HKFlag h={38} /> HONG KONG &nbsp;·&nbsp; MAINLAND CHINA <Flag h={38} /></div>
-            <div style={{ display: "flex", gap: 24, marginTop: 54, opacity: prog(t, 42.9, 43.3), transform: `translateY(${(1 - prog(t, 42.9, 43.3)) * 30}px)` }}>
-              <div style={{ padding: "22px 40px", borderRadius: 12, background: B.red, fontSize: 42, fontWeight: 650, boxShadow: "0 0 40px rgba(211,9,50,0.6)" }}>WhatsApp +852 6645 5426</div>
-              <div style={{ padding: "22px 40px", borderRadius: 12, background: "#fff", color: B.ink, fontSize: 42, fontWeight: 650 }}>luminoscorp.com</div>
-            </div>
+            <div style={{ transform: `scale(${interpolate(t, [41.8, 42.2, 47], [1.3, 1.0, 1.05], { ...clamp, easing: EASE })})`, filter: `drop-shadow(0 0 ${interpolate(t, [41.8, 43.3], [60, 18], clamp)}px rgba(211,9,50,0.9))` }}><LogoLockup h={220} /></div>
+            <div style={{ marginTop: 44, opacity: prog(t, 43.0, 43.6), fontFamily: F, display: "flex", alignItems: "center", gap: 26, fontSize: 48, fontWeight: 550, letterSpacing: "0.1em", color: "#fff" }}><HKFlag h={50} /> YOUR COMPANY IN HONG KONG &amp; CHINA <Flag h={50} /></div>
           </AbsoluteFill>
         </Win>
       </AbsoluteFill>
@@ -239,7 +235,7 @@ export const Trailer3: React.FC = () => {
   );
 };
 
-/** SELL / BUILD: one huge word in a corner of the picture, next to its flag. */
+/** HONG KONG / CHINA: one huge name in a corner of the picture, next to its flag. */
 const Corner: React.FC<{ at: number; text: string; flag: React.ReactNode; side: "left" | "right" }> = ({ at, text, flag, side }) => {
   const { t } = useT();
   const p = interpolate(t, [at, at + 0.4], [0, 1], { ...clamp, easing: EASE });
