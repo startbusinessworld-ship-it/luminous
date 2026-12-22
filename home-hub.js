@@ -118,6 +118,8 @@
   video.tabIndex = 0;
   video.addEventListener('click', reveal);
   video.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') reveal(event); });
+  // While the site is being updated, a page can meet a script newer than itself: then the film simply stays in its place.
+  if (!document.querySelector('[data-film-wide]')) root.classList.remove('arriving', 'filming');
   const opening = root.classList.contains('arriving') ? openFullScreen(video, label, soundOn) : null;
   withSound().catch(muted).catch(() => {
     // Autoplay refused altogether (data saver, low power mode): poster and player controls, sound ready.
