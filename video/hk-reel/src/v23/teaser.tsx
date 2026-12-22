@@ -9,8 +9,8 @@ import { clamp, EASE_IO, F, Flag, HKFlag, LogoLockup, prog, useT } from "../v14/
 
 export const TR30_S = 36.5;
 /** v2 (user, Dec 22): fade to black, a Mercedes scene (3 bars) that ends on the call to action, four quick shots on the "hey hey hey" of the music (1 bar), then the logo. Audio: scripts/v34_music.py. */
-export const TR34_S = 50.4;
-const HEY = 30.9, BEAT = 0.577, X = 0.7; // X = dissolve, s
+export const TR34_S = 47.3;
+const HEY = 30.056, BEAT = 0.577, X = 0.7; // X = dissolve, s
 
 /** On-screen lines per site language; {hk} and {cn} are the small flags. `cut` = when the voice reaches "the paperwork". */
 export type TLang = "en" | "fr" | "es" | "zh";
@@ -42,8 +42,8 @@ type Shot = { a: number; b: number; src: string; from?: number; z?: [number, num
 const shots = (cut: number, v2: boolean): Shot[] => [
   { a: 0, b: 3.9, src: "t_plane.mp4", from: 0 },
   { a: 3.9, b: 7.3, src: "t_man.mp4", from: 0.3 },
-  { a: 7.3, b: cut, src: "t_shake.mp4", from: 0 },
-  { a: cut, b: 13.2, src: "t_files.mp4", z: [1.0, 1.04] },
+  { a: 7.3, b: v2 ? cut - 1.2 : cut, src: "t_shake.mp4", from: 0 },
+  v2 ? { a: cut - 1.2, b: 13.2, src: "t_open.mp4", z: [1.0, 1.03] } : { a: cut, b: 13.2, src: "t_files.mp4", z: [1.0, 1.04] },
   { a: 13.2, b: 15.8, src: "t_hk.mp4", from: 0.3 },
   { a: 15.8, b: 18, src: "t_gz.mp4", from: 0.3 },
   { a: 18, b: 21.3, src: "t_office.jpg", z: [1.02, 1.07] },
@@ -99,49 +99,42 @@ const Line: React.FC<{ a: number; b: number; children: React.ReactNode; size?: n
   );
 };
 
-/** After the black: the line alone (SAY beats), then the arrival scene cut on the beat of the song.
- * n = length in beats, from = start in the clip (s), speed = playback rate, fast = the "hey hey hey" shots, which land with a quick push, dark = moment (0-1) where the picture sinks into black and comes back. */
-const SAY = 4;
-const SCENE: { src: string; n: number; from?: number; speed?: number; z?: [number, number]; fast?: boolean; dark?: number }[] = [
-  { src: "t_k_car.mp4", n: 3, from: 0.9, speed: 1.35 },
+/** After the black: the arrival scene, cut on the beat of the song. n = length in beats, from = start in the clip (s), speed = playback rate.
+ * t_k_in ends on the first frame of t_k_face, so the push into the dark cabin and the portrait are one move. */
+const SCENE: { src: string; n: number; from?: number; speed?: number; z?: [number, number] }[] = [
+  { src: "t_k_car.mp4", n: 4, from: 0.6, speed: 1.35 },
   { src: "t_k_hand.mp4", n: 2, from: 0.6, z: [1.02, 1.06] },
-  { src: "t_k_arrive.mp4", n: 2, from: 1.0, speed: 1.3 },
-  { src: "t_k_glove.mp4", n: 1, from: 3.0, speed: 1.6 },
-  { src: "t_k_in.mp4", n: 4, from: 1.0, speed: 1.7, dark: 0.4 },
-  { src: "t_k_face.mp4", n: 1, from: 3.6, z: [1.22, 1.27], fast: true },
-  { src: "t_k_hand.mp4", n: 1, from: 2.6, z: [1.3, 1.35], fast: true },
-  { src: "t_k_shoe.mp4", n: 1, from: 0.2, speed: 1.6, fast: true },
-  { src: "t_k_shoe.mp4", n: 1, from: 1.4, speed: 1.6, z: [1.25, 1.3], fast: true },
-  { src: "t_k_walk.mp4", n: 4, from: 0.5, speed: 1.15 },
+  { src: "t_k_glove.mp4", n: 2, from: 2.75, speed: 1.6 },
+  { src: "t_k_in.mp4", n: 6, from: 0.5, speed: 1.3, z: [1, 1] },
+  { src: "t_k_face.mp4", n: 6, speed: 1.3, z: [1, 1.03] },
 ];
-const BEATS = SAY + SCENE.reduce((n, s) => n + s.n, 0);
+const BEATS = SCENE.reduce((n, s) => n + s.n, 0), SAY = 13; // SAY = beat where the line appears, on the black at his side
 const Go: React.FC<{ text: string }> = ({ text }) => {
   const { t, fps } = useT();
-  const b = (t - HEY) / BEAT;
+  const b = (t - HEY) / BEAT, f = t * fps;
   if (b < 0 || b >= BEATS) return null;
-  let at = SAY;
+  let at = 0;
   return (
     <AbsoluteFill style={{ overflow: "hidden", background: "#000" }}>
-      {b < SAY ? (
-        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: prog(b, 0.1, 0.9, EASE_IO) * (1 - prog(b, SAY - 0.5, SAY - 0.05, EASE_IO)) }}>
-          <div style={{ fontFamily: F, fontSize: 84, fontWeight: 400, letterSpacing: `${interpolate(b, [0, SAY], [0.01, 0.028])}em`, color: "#FBF7F0", whiteSpace: "nowrap" }}>{text}</div>
-        </AbsoluteFill>
-      ) : null}
-      {SCENE.map(({ src, n, from = 0, speed = 1, z = [1.0, 1.04], fast, dark }, i) => {
+      {SCENE.map(({ src, n, from = 0, speed = 1, z = [1.0, 1.04] }, i) => {
         const a = at; at += n;
-        const f0 = Math.round((HEY + a * BEAT) * fps), f1 = Math.round((HEY + at * BEAT) * fps), f = t * fps;
+        const f0 = Math.round((HEY + a * BEAT) * fps), f1 = Math.round((HEY + at * BEAT) * fps);
         if (f < f0 - 0.01 || f >= f1 - 0.01) return null;
-        const p = (f - f0) / (f1 - f0), whip = fast ? Math.exp((-p * n * BEAT) / 0.07) : 0;
-        const last = i === SCENE.length - 1;
         return (
-          <AbsoluteFill key={i} style={{ overflow: "hidden", opacity: last ? 1 - prog(b, BEATS - 1, BEATS - 0.05, EASE_IO) : 1 }}>
-            <Sequence from={f0} durationInFrames={f1 - f0} layout="none">
-              <OffthreadVideo src={staticFile(`tr/${src}`)} startFrom={Math.round(from * fps)} playbackRate={speed} muted style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${interpolate(p, [0, 1], z) + 0.16 * whip})`, filter: whip > 0.03 ? `blur(${8 * whip}px)` : undefined }} />
-            </Sequence>
-            {dark ? <AbsoluteFill style={{ background: "#000", opacity: 0.88 * interpolate(p, [dark - 0.14, dark, dark + 0.24], [0, 1, 0], { ...clamp, easing: EASE_IO }) }} /> : null}
-          </AbsoluteFill>
+          <Sequence key={i} from={f0} durationInFrames={f1 - f0} layout="none">
+            <OffthreadVideo src={staticFile(`tr/${src}`)} startFrom={Math.round(from * fps)} playbackRate={speed} muted style={{ width: "100%", height: "100%", objectFit: "cover", transformOrigin: "30% 40%", transform: `scale(${interpolate((f - f0) / (f1 - f0), [0, 1], z)})` }} />
+          </Sequence>
         );
       })}
+      {b >= SAY - 1 ? (
+        <>
+          <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.8) 58%, #000 72%)", opacity: prog(b, SAY - 1, SAY + 0.5, EASE_IO) }} />
+          <AbsoluteFill style={{ justifyContent: "center", alignItems: "flex-end", paddingRight: 110, opacity: prog(b, SAY, SAY + 1, EASE_IO) }}>
+            <div style={{ fontFamily: F, fontSize: 68, fontWeight: 400, letterSpacing: `${interpolate(b, [SAY, BEATS], [0.008, 0.02])}em`, color: "#FBF7F0", whiteSpace: "nowrap" }}>{text}</div>
+          </AbsoluteFill>
+        </>
+      ) : null}
+      <AbsoluteFill style={{ background: "#000", opacity: prog(b, BEATS - 1, BEATS - 0.05, EASE_IO) }} />
     </AbsoluteFill>
   );
 };
@@ -157,16 +150,16 @@ export const Teaser: React.FC<{ lang?: TLang; v2?: boolean }> = ({ lang = "en", 
       {SHOTS.map((s, i) => <ShotView key={i} {...s} c={c} first={i === 0} last={!v2 && i === SHOTS.length - 1} />)}
       {t < (v2 ? HEY : 30.3) ? <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(4,6,12,0.4) 0%, rgba(4,6,12,0.1) 26%, rgba(4,6,12,0) 45%), radial-gradient(ellipse 80% 78% at 50% 48%, rgba(4,6,12,0) 60%, rgba(4,6,12,0.42) 100%)", opacity: v2 ? 1 : 1 - prog(t, 29.5, 30.3) }} /> : null}
 
-      <Line a={0.7} b={4.2}>{l[0]}</Line>
-      <Line a={4.6} b={7.2}>{l[1]}</Line>
+      <Line a={v2 ? 0.2 : 0.7} b={v2 ? 3.8 : 4.2}>{l[0]}</Line>
+      <Line a={v2 ? 4.2 : 4.6} b={7.2}>{l[1]}</Line>
       <Line a={7.6} b={c.cut - 0.05}>{l[2]}</Line>
       <Line a={c.cut} b={13.2} shade={0.66}>{l[3]}</Line>
       <Line a={13.5} b={15.8}>{l[4]}</Line>
       <Line a={15.9} b={18}>{l[5]}</Line>
       <Line a={18.3} b={lang === "en" ? 21.3 : 21.1}>{l[6]}</Line>
       <Line a={lang === "en" ? 21.6 : 21.15} b={25.4}>{l[7]}</Line>
-      <Line a={25.6} b={v2 ? 30.3 : 30.1}>{l[8]}</Line>
-      {v2 && t > 29.7 && t < HEY ? <AbsoluteFill style={{ background: "#000", opacity: prog(t, 29.8, 30.65, EASE_IO) }} /> : null}
+      <Line a={25.6} b={v2 ? 29.5 : 30.1}>{l[8]}</Line>
+      {v2 && t > 28.9 && t < HEY ? <AbsoluteFill style={{ background: "#000", opacity: prog(t, 29.0, 29.85, EASE_IO) }} /> : null}
       {v2 ? <Go text={c.go} /> : null}
 
       {t >= L ? (
