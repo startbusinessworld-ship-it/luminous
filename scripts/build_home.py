@@ -147,11 +147,11 @@ VSUF = {'en': '', 'fr': '-fr', 'es': '-es', 'zh': '-zh'}
 VIDEO_LABEL = {'en': 'Watch the video: Hong Kong company, China company or China visa', 'fr': 'Regarder la vidéo : société à Hong Kong, société en Chine ou visa Chine', 'es': 'Ver el vídeo: empresa en Hong Kong, empresa en China o visado para China', 'zh': '观看视频：香港公司、中国内地公司与中国签证'}
 TRAILER = '/media/trailer/luminos-trailer'  # self-hosted, starts by itself (muted: browsers block autoplay with sound); one film per language (VSUF): .mp4 / -720.mp4
 TRAILER_LABEL = {'en': 'Luminos trailer', 'fr': 'Bande-annonce Luminos', 'es': 'Tráiler de Luminos', 'zh': 'Luminos 预告片'}
-# Opening: the film fills the window and goes on while the title and the buttons come up over it (home-scenes.js).
+# Opening: the film fills the window and goes on while the title and the buttons come up over it (scroll-scenes.js).
 TRAILER_ENTER = {'en': 'Enter the site', 'fr': 'Entrer sur le site', 'es': 'Entrar al sitio', 'zh': '进入网站'}
 TRAILER_MUTE = {'en': 'Mute', 'fr': 'Couper le son', 'es': 'Silenciar', 'zh': '静音'}
 TRAILER_WIDE = {'en': 'Full screen', 'fr': 'Plein écran', 'es': 'Pantalla completa', 'zh': '全屏观看'}
-# Scroll scenes: every section is played by the scroll (home-scenes.js/.css). The class is set in the head, before the first
+# Scroll scenes: every section is played by the scroll (scroll-scenes.js/.css). The class is set in the head, before the first
 # picture, and never with reduced motion or in the very tall windows search engines render in: the page is then the plain one.
 SCENES = '''<script>if(innerHeight<=2600&&'ResizeObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('scenes')</script>'''
 TRAILER_SOUND = {'en': 'Turn on sound', 'fr': 'Activer le son', 'es': 'Activar el sonido', 'zh': '打开声音'}
@@ -187,6 +187,9 @@ def build(lg):
     c = C[lg]; s = (R / SRC[lg]).read_text(); e = H.escape
     head_end = s.index('</head>')
     head = s[:head_end]
+    # the Hong Kong pages have scroll scenes and the company box of their own
+    head = re.sub(r'<!-- scenes -->.*?<!-- /scenes -->', '', head, flags=re.S)
+    head = re.sub(r'<link rel="stylesheet" href="/kit-box\.css[^>]*>|<script defer src="/kit-box\.js[^>]*></script>', '', head)
     # metadata
     canon = HOST + HOME[lg]
     head = head.replace(f'<link rel="canonical" href="{HOST}{P(lg,"/hong-kong")}">', f'<link rel="canonical" href="{canon}">')
@@ -212,7 +215,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=25"><link rel="stylesheet" href="/home-scenes.css?v=2"><script src="/home-hub.js?v=15" defer></script><script src="/home-scenes.js?v=2" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + SCENES + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=25"><link rel="stylesheet" href="/scroll-scenes.css?v=1"><script src="/home-hub.js?v=15" defer></script><script src="/scroll-scenes.js?v=1" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + SCENES + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
