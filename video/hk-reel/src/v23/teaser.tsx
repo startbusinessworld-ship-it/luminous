@@ -12,16 +12,30 @@ const X = 0.7; // dissolve, s
 
 type Shot = { a: number; b: number; src: string; from?: number; z?: [number, number]; x?: [number, number] };
 const SHOTS: Shot[] = [
-  { a: 0, b: 4.9, src: "ai2_plane.jpg", z: [1.0, 1.07] },
+  { a: 0, b: 4.9, src: "t_plane.mp4", from: 0 },
   { a: 4.9, b: 10.3, src: "t_man.mp4", from: 0.3 },
-  { a: 10.3, b: 13.1, src: "t_shake.jpg", z: [1.08, 1.02] },
+  { a: 10.3, b: 13.1, src: "t_shake.mp4", from: 0 },
   { a: 13.1, b: 16.2, src: "t_box.jpg", z: [1.02, 1.09] },
   { a: 16.2, b: 18.8, src: "t_hk.mp4", from: 0.3 },
   { a: 18.8, b: 21.0, src: "t_gz.mp4", from: 0.3 },
   { a: 21.0, b: 24.3, src: "t_office.jpg", z: [1.02, 1.07] },
-  { a: 24.3, b: 28.3, src: "t_seal.jpg", z: [1.09, 1.02] },
-  { a: 28.3, b: 31.4, src: "t_team.jpg", z: [1.02, 1.07] },
+  { a: 24.3, b: 28.3, src: "docs" },
+  { a: 28.3, b: 31.4, src: "t_colleague.mp4", from: 0 },
 ];
+
+/** Real documents side by side: Hong Kong on the left, China on the right. */
+const Docs: React.FC<{ p: number; o: number }> = ({ p, o }) => (
+  <AbsoluteFill style={{ opacity: o, background: "radial-gradient(ellipse 80% 80% at 50% 45%, #17202F 0%, #070A12 100%)", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 36 }}>
+    {([["t_doc_hk.jpg", "Hong Kong", HKFlag], ["t_doc_cn.jpg", "China", Flag]] as const).map(([img, name, Fl]) => (
+      <div key={img}>
+        <div style={{ width: 892, height: 738, overflow: "hidden", borderRadius: 6, boxShadow: "0 30px 80px rgba(0,0,0,0.55)" }}>
+          <Img src={staticFile(`tr/${img}`)} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(0.74) contrast(1.04)", transform: `scale(${interpolate(p, [0, 1], [1, 1.035])})` }} />
+        </div>
+        <div style={{ marginTop: 26, display: "flex", justifyContent: "center", alignItems: "center", gap: 14, fontFamily: F, fontSize: 30, fontWeight: 400, letterSpacing: "0.06em", color: "#E9E4DA" }}><Fl h={24} />{name}</div>
+      </div>
+    ))}
+  </AbsoluteFill>
+);
 
 const ShotView: React.FC<Shot & { first: boolean; last: boolean }> = ({ a, b, src, from = 0, z = [1.0, 1.04], x = [0, 0], first, last }) => {
   const { t, fps } = useT();
@@ -29,7 +43,8 @@ const ShotView: React.FC<Shot & { first: boolean; last: boolean }> = ({ a, b, sr
   if (t < a || t >= end) return null;
   const p = (t - a) / (end - a);
   const style: React.CSSProperties = { width: "100%", height: "100%", objectFit: "cover", transform: `scale(${interpolate(p, [0, 1], z)}) translateX(${interpolate(p, [0, 1], x)}px)` };
-  const o = prog(t, a, a + (first ? 1.0 : X), EASE_IO) * (last ? 1 - prog(t, b - 0.8, b, EASE_IO) : 1);
+  const o = (first ? 1 : prog(t, a, a + X, EASE_IO)) * (last ? 1 - prog(t, b - 0.8, b, EASE_IO) : 1);
+  if (src === "docs") return <Docs p={p} o={o} />;
   return (
     <AbsoluteFill style={{ overflow: "hidden", opacity: o }}>
       {src.endsWith(".mp4") ? (
