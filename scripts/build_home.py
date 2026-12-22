@@ -148,10 +148,10 @@ VIDEO_LABEL = {'en': 'Watch the video: Hong Kong company, China company or China
 TRAILER = '/media/trailer/luminos-trailer'  # self-hosted, starts by itself (muted: browsers block autoplay with sound); one film per language (VSUF): .mp4 / -720.mp4
 TRAILER_LABEL = {'en': 'Luminos trailer', 'fr': 'Bande-annonce Luminos', 'es': 'Tráiler de Luminos', 'zh': 'Luminos 预告片'}
 # Full-screen opening: the film fills the window on arrival, then shrinks into its place in the hero (home-hub.js).
-# On phones the whole 16:9 film goes across the screen, its own light fills the rest, and turning the phone shows it full size.
+# On phones the whole 16:9 film goes across the screen, its own light fills the rest, and the button under it shows it full size.
 TRAILER_ENTER = {'en': 'Enter the site', 'fr': 'Entrer sur le site', 'es': 'Entrar al sitio', 'zh': '进入网站'}
 TRAILER_MUTE = {'en': 'Mute', 'fr': 'Couper le son', 'es': 'Silenciar', 'zh': '静音'}
-TRAILER_TURN = {'en': 'Turn your phone for full screen', 'fr': 'Tournez votre téléphone pour le plein écran', 'es': 'Gire el teléfono para verlo en grande', 'zh': '旋转手机，全屏观看'}
+TRAILER_WIDE = {'en': 'Full screen', 'fr': 'Plein écran', 'es': 'Pantalla completa', 'zh': '全屏观看'}
 # Not for: visitors from a Google ad (title and button first), a link to a section, the back button, a second visit to the
 # home in the same session (a reload plays it again), reduced motion, or the very tall windows search engines render in.
 ARRIVE = '''<script>(function(d,w){try{var n=(performance.getEntriesByType('navigation')[0]||{}).type,s=sessionStorage;if(innerHeight<innerWidth*2.6&&!/[?&](gclid|gbraid|wbraid|gad_source)=/.test(location.search)&&!location.hash&&n!='back_forward'&&(n=='reload'||!s.getItem('lum_film'))&&!matchMedia('(prefers-reduced-motion:reduce)').matches)d.classList.add('arriving');s.setItem('lum_film','1')}catch(e){}})(document.documentElement,window)</script>'''
@@ -217,7 +217,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=18"><script src="/home-hub.js?v=10" defer></script>' + ARRIVE + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=19"><script src="/home-hub.js?v=11" defer></script>' + ARRIVE + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -235,7 +235,7 @@ def build(lg):
             f'<div class="hero-video-wrap"><div class="hero-art hero-video"><div class="film" data-film><video id="trailer" autoplay muted playsinline preload="auto" poster="{TRAILER}{VSUF[lg]}-poster.webp?v=17" width="1920" height="1080" aria-label="{e(TRAILER_LABEL[lg])}"><source src="{TRAILER}{VSUF[lg]}-720.mp4?v=20" type="video/mp4" media="(max-width:680px)"><source src="{TRAILER}{VSUF[lg]}.mp4?v=20" type="video/mp4"></video>'
             # full screen on a phone deserves the sharp film, unless the visitor saves data
             + f'<script>if(innerWidth<=680&&document.documentElement.classList.contains("arriving")&&!(navigator.connection||{{}}).saveData)document.getElementById("trailer").src="{TRAILER}{VSUF[lg]}.mp4?v=20"</script>'
-            + f'<div class="film-bar"><button class="trailer-sound" type="button" data-trailer-sound data-mute="{TRAILER_MUTE[lg]}" hidden>{TRAILER_SOUND[lg]}</button><button class="film-enter" type="button" data-film-enter>{TRAILER_ENTER[lg]}</button></div><p class="film-turn" aria-hidden="true">{TRAILER_TURN[lg]}</p></div></div></div>'
+            + f'<div class="film-bar"><button class="trailer-sound" type="button" data-trailer-sound data-mute="{TRAILER_MUTE[lg]}" hidden>{TRAILER_SOUND[lg]}</button><button class="film-enter" type="button" data-film-enter>{TRAILER_ENTER[lg]}</button></div><button class="film-wide" type="button" data-film-wide>{TRAILER_WIDE[lg]}</button><button class="film-close" type="button" data-film-close aria-label="{c["close"]}">×</button></div></div></div>'
             f'<p class="lead">{c["lead"]}</p>'
             f'<div class="actions"><a class="button" href="{P(lg,"/hong-kong")}" data-open-chooser>{c["cta"]} <span>↗</span></a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
             f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div></section></div>')

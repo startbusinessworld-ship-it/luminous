@@ -118,7 +118,7 @@
   video.tabIndex = 0;
   video.addEventListener('click', reveal);
   video.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') reveal(event); });
-  const opening = root.classList.contains('arriving') ? openFullScreen(video, label) : null;
+  const opening = root.classList.contains('arriving') ? openFullScreen(video, label, soundOn) : null;
   withSound().catch(muted).catch(() => {
     // Autoplay refused altogether (data saver, low power mode): poster and player controls, sound ready.
     if (opening) opening.skip();
@@ -130,7 +130,7 @@
 
 // Full-screen opening (html.arriving, decided in the page head): the film stays in its place in the hero
 // but is stretched over the whole window, and scrolling shrinks it back. The hero is pinned meanwhile.
-function openFullScreen(video, onChange) {
+function openFullScreen(video, onChange, soundOn) {
   const root = document.documentElement;
   const hero = document.getElementById('hero');
   const film = document.querySelector('[data-film]');
@@ -147,7 +147,7 @@ function openFullScreen(video, onChange) {
   film.append(mark, line);
   // On phones the film is not cut: the light around it is the film itself, 32 pixels wide and out of focus (home-hub.css).
   const phone = matchMedia('(max-width:680px),(max-height:480px)');
-  const turn = film.querySelector('.film-turn');
+  const wide = film.querySelector('[data-film-wide]');
   const glow = document.createElement('canvas');
   const pen = glow.getContext('2d');
   let painted = 0;
@@ -182,7 +182,7 @@ function openFullScreen(video, onChange) {
     film.style.height = mix(innerHeight - bar, slot.clientHeight);
     film.style.borderRadius = 14 * k + 'px';
     film.classList.toggle('is-docked', p > .5);
-    mark.style.opacity = enter.style.opacity = turn.style.opacity = Math.max(0, 1 - p * 4);
+    mark.style.opacity = enter.style.opacity = wide.style.opacity = Math.max(0, 1 - p * 4);
     glow.style.opacity = 1 - k;
     if (wasFull !== p < 1) {
       wasFull = p < 1;
@@ -238,12 +238,40 @@ function openFullScreen(video, onChange) {
   addEventListener('touchstart', () => { touching = true; moving = null; }, { passive: true });
   ['touchend', 'touchcancel'].forEach(type => addEventListener(type, () => { touching = false; settle(); }, { passive: true }));
   enter.addEventListener('click', () => go(run, 1000));
+  // "Full screen" on phones: one tap, with the sound. The screen turns where the browser allows it (Android),
+  // otherwise the picture lies on its side (home-hub.css) and stands up again if the phone is turned.
+  const isWide = () => root.classList.contains('is-wide');
+  const openWide = async () => {
+    acted = true;
+    moving = null;
+    scrollTo({ top: 0, behavior: 'instant' });
+    root.classList.add('is-wide');
+    video.muted = false;
+    soundOn();
+    if (video.paused) video.play().catch(() => {});
+    try {
+      await film.requestFullscreen({ navigationUI: 'hide' });
+      // Closed again before the browser was ready.
+      if (!isWide()) return void document.exitFullscreen();
+      await screen.orientation.lock('landscape');
+    } catch (e) {}
+  };
+  const closeWide = () => {
+    if (!isWide()) return;
+    root.classList.remove('is-wide');
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  };
+  wide.addEventListener('click', openWide);
+  film.querySelector('[data-film-close]').addEventListener('click', closeWide);
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) closeWide(); });
+  film.addEventListener('touchmove', event => { if (isWide()) event.preventDefault(); }, { passive: false });
   // Keyboard: moving on to the menu or the page puts the film away.
   document.addEventListener('focusin', event => {
     if (scrollY < run && !film.contains(event.target) && event.target.matches(':focus-visible')) { acted = true; scrollTo({ top: run, behavior: 'instant' }); }
   });
   // The film ends on black: go to the page and put the first picture back.
   video.addEventListener('ended', () => {
+    closeWide();
     if (scrollY < run) go(run, 1400);
     video.autoplay = false;
     setTimeout(() => { if (video.ended) { video.load(); video.muted = false; onChange(); } }, 1500);
