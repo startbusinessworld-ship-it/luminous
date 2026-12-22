@@ -11,4 +11,4 @@ for out, src, g in (("t_box", f"{S}/box.png", WARM + ",eq=gamma=1.12"), ("t_hk",
 from concurrent.futures import ThreadPoolExecutor
 def clip(n):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{S}/{n}.mp4", "-vf", "scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,crop=1920:1080,unsharp=5:5:0.4", "-an", "-c:v", "libx264", "-crf", "13", "-preset", "fast", "-pix_fmt", "yuv420p", f"{O}/t_{n}.mp4"], check=True)
-with ThreadPoolExecutor(4) as ex: list(ex.map(clip, ("plane", "man", "shake", "colleague", "hk", "gz")))
+with ThreadPoolExecutor(4) as ex: list(ex.map(clip, ("plane", "man", "shake", "hk", "gz")))

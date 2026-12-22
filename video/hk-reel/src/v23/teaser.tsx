@@ -7,10 +7,10 @@ import React from "react";
 import { AbsoluteFill, Audio, Img, interpolate, OffthreadVideo, Sequence, staticFile } from "remotion";
 import { clamp, EASE_IO, F, Flag, HKFlag, LogoLockup, prog, useT } from "../v14/brand";
 
-export const TR30_S = 37.6;
+export const TR30_S = 39.5;
 const X = 0.7; // dissolve, s
 
-type Shot = { a: number; b: number; src: string; from?: number; z?: [number, number]; x?: [number, number] };
+type Shot = { a: number; b: number; src: string; from?: number; z?: [number, number]; x?: [number, number]; d?: number };
 const SHOTS: Shot[] = [
   { a: 0, b: 4.9, src: "t_plane.mp4", from: 0 },
   { a: 4.9, b: 10.3, src: "t_man.mp4", from: 0.3 },
@@ -20,7 +20,10 @@ const SHOTS: Shot[] = [
   { a: 18.8, b: 21.0, src: "t_gz.mp4", from: 0.3 },
   { a: 21.0, b: 24.3, src: "t_office.jpg", z: [1.02, 1.07] },
   { a: 24.3, b: 28.3, src: "docs" },
-  { a: 28.3, b: 31.4, src: "t_colleague.mp4", from: 0 },
+  // the real team at work, one after the other (scripts/v30_team.py)
+  { a: 28.3, b: 30.0, src: "t_lina.mp4", z: [1.0, 1.03] },
+  { a: 30.0, b: 31.4, src: "t_ailoun.jpg", z: [1.0, 1.05], d: 0.4 },
+  { a: 31.4, b: 33.3, src: "t_girl.mp4", z: [1.0, 1.03], d: 0.4 },
 ];
 
 /** Real documents side by side: Hong Kong on the left, China on the right. */
@@ -37,13 +40,13 @@ const Docs: React.FC<{ p: number; o: number }> = ({ p, o }) => (
   </AbsoluteFill>
 );
 
-const ShotView: React.FC<Shot & { first: boolean; last: boolean }> = ({ a, b, src, from = 0, z = [1.0, 1.04], x = [0, 0], first, last }) => {
+const ShotView: React.FC<Shot & { first: boolean; last: boolean }> = ({ a, b, src, from = 0, z = [1.0, 1.04], x = [0, 0], d = X, first, last }) => {
   const { t, fps } = useT();
   const end = b + (last ? 0 : X);
   if (t < a || t >= end) return null;
   const p = (t - a) / (end - a);
   const style: React.CSSProperties = { width: "100%", height: "100%", objectFit: "cover", transform: `scale(${interpolate(p, [0, 1], z)}) translateX(${interpolate(p, [0, 1], x)}px)` };
-  const o = (first ? 1 : prog(t, a, a + X, EASE_IO)) * (last ? 1 - prog(t, b - 0.8, b, EASE_IO) : 1);
+  const o = (first ? 1 : prog(t, a, a + d, EASE_IO)) * (last ? 1 - prog(t, b - 0.8, b, EASE_IO) : 1);
   if (src === "docs") return <Docs p={p} o={o} />;
   return (
     <AbsoluteFill style={{ overflow: "hidden", opacity: o }}>
@@ -70,12 +73,12 @@ const Line: React.FC<{ a: number; b: number; children: React.ReactNode; size?: n
 
 export const Teaser: React.FC = () => {
   const { t } = useT();
-  const L = 32.0;
+  const L = 33.9;
   return (
     <AbsoluteFill style={{ background: "#05070D" }}>
       <Audio src={staticFile("tr/teaser_audio.wav")} />
       {SHOTS.map((s, i) => <ShotView key={i} {...s} first={i === 0} last={i === SHOTS.length - 1} />)}
-      {t < 31.4 ? <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(4,6,12,0.4) 0%, rgba(4,6,12,0.1) 26%, rgba(4,6,12,0) 45%), radial-gradient(ellipse 80% 78% at 50% 48%, rgba(4,6,12,0) 60%, rgba(4,6,12,0.42) 100%)", opacity: 1 - prog(t, 30.6, 31.4) }} /> : null}
+      {t < 33.3 ? <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(4,6,12,0.4) 0%, rgba(4,6,12,0.1) 26%, rgba(4,6,12,0) 45%), radial-gradient(ellipse 80% 78% at 50% 48%, rgba(4,6,12,0) 60%, rgba(4,6,12,0.42) 100%)", opacity: 1 - prog(t, 32.5, 33.3) }} /> : null}
 
       <Line a={0.7} b={4.8}>The world does business in&nbsp;<HKFlag h={30} />Hong Kong and&nbsp;<Flag h={30} />China.</Line>
       <Line a={7.2} b={10.2}>And now, it’s your turn.</Line>
@@ -85,7 +88,7 @@ export const Teaser: React.FC = () => {
       <Line a={18.9} b={21.0}>or in&nbsp;<Flag h={30} />China.</Line>
       <Line a={21.3} b={24.3}>All in one place. At Luminos.</Line>
       <Line a={24.6} b={28.3}>Registration. Documents. Yearly filings. All handled.</Line>
-      <Line a={28.6} b={31.3}>And behind it all, a real team.</Line>
+      <Line a={28.6} b={33.1}>And behind it all, a real team.</Line>
 
       {t >= L ? (
         <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", background: "radial-gradient(ellipse 60% 60% at 50% 50%, #101827 0%, #05070D 100%)", opacity: prog(t, L, L + 1.0, EASE_IO) * (1 - prog(t, TR30_S - 0.7, TR30_S - 0.05, EASE_IO)) }}>
