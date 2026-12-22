@@ -17,12 +17,22 @@
 // before the visitor has touched the page: it then starts muted and the first tap, click or key turns
 // the sound on, from the beginning. The player controls stay hidden until the visitor clicks the video.
 (() => {
+  const root = document.documentElement;
   const video = document.getElementById('trailer');
   const button = document.querySelector('[data-trailer-sound]');
   if (!video || !button) return;
+  const full = () => root.classList.contains('filming');
   const gestures = ['click', 'touchend', 'keydown'];
+  const turnOn = button.textContent;
+  // Full screen, the button also turns the sound off again. In the page the player controls do that.
+  const label = () => {
+    const on = !video.muted;
+    button.textContent = on ? button.dataset.mute : turnOn;
+    button.classList.toggle('is-on', on);
+    button.hidden = on && !full();
+  };
   const soundOn = () => {
-    button.hidden = true;
+    label();
     gestures.forEach(type => document.removeEventListener(type, onGesture, true));
   };
   const withSound = () => {
@@ -32,7 +42,7 @@
   };
   const muted = () => {
     video.muted = true;
-    button.hidden = false;
+    label();
     return video.play();
   };
   function onGesture(event) {
@@ -44,13 +54,18 @@
     withSound().catch(() => muted().catch(() => {}));
   }
   gestures.forEach(type => document.addEventListener(type, onGesture, true));
-  button.addEventListener('click', () => { withSound().then(() => video.focus()).catch(() => {}); });
+  button.addEventListener('click', () => {
+    if (!video.muted) { video.muted = true; label(); return; }
+    withSound().then(() => { if (!full()) video.focus(); }).catch(() => {});
+  });
   // First click on the picture: show the controls (and turn the sound on, or replay, if needed) without
-  // pausing. From there the player works as usual.
+  // pausing. From there the player works as usual. Full screen, a click is sound on, then pause and play.
   const reveal = event => {
     if (video.controls) return;
     event.preventDefault();
     if (video.muted || video.ended) withSound().catch(() => {});
+    else if (full()) { if (video.paused) video.play().catch(() => {}); else video.pause(); }
+    if (full()) return;
     // After this click is over, so that the browser does not also take it as "pause".
     setTimeout(() => { video.controls = true; }, 0);
   };
@@ -58,13 +73,111 @@
   video.tabIndex = 0;
   video.addEventListener('click', reveal);
   video.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') reveal(event); });
+  const opening = root.classList.contains('arriving') ? openFullScreen(video, label) : null;
   withSound().catch(muted).catch(() => {
     // Autoplay refused altogether (data saver, low power mode): poster and player controls, sound ready.
+    if (opening) opening.skip();
     video.muted = false;
     video.controls = true;
     button.hidden = true;
   });
 })();
+
+// Full-screen opening (html.arriving, decided in the page head): the film stays in its place in the hero
+// but is stretched over the whole window, and scrolling shrinks it back. The hero is pinned meanwhile.
+function openFullScreen(video, onChange) {
+  const root = document.documentElement;
+  const hero = document.getElementById('hero');
+  const film = document.querySelector('[data-film]');
+  const slot = film.parentElement;
+  const header = document.querySelector('.site-header');
+  const enter = document.querySelector('[data-film-enter]');
+  const track = hero.parentElement;
+  const mark = document.createElement('div');
+  const line = document.createElement('i');
+  mark.className = 'film-mark logo';
+  mark.setAttribute('aria-hidden', 'true');
+  mark.innerHTML = header.querySelector('.logo').innerHTML;
+  line.className = 'film-line';
+  film.append(mark, line);
+
+  let run = 0, width = 0, last = scrollY, down = true, touching = false, timer, moving = null, wasFull = null;
+  const ease = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+  const draw = () => {
+    const p = Math.min(1, Math.max(0, scrollY / run));
+    const k = ease(p);
+    const place = slot.getBoundingClientRect();
+    const mix = (from, to) => from + (to - from) * k + 'px';
+    film.style.left = mix(-place.left - slot.clientLeft, 0);
+    film.style.top = mix(-place.top - slot.clientTop, 0);
+    film.style.right = film.style.bottom = 'auto';
+    film.style.width = mix(root.clientWidth, slot.clientWidth);
+    film.style.height = mix(innerHeight, slot.clientHeight);
+    film.style.borderRadius = 14 * k + 'px';
+    film.classList.toggle('is-docked', p > .5);
+    mark.style.opacity = enter.style.opacity = Math.max(0, 1 - p * 4);
+    if (wasFull !== p < 1) {
+      wasFull = p < 1;
+      root.classList.toggle('filming', wasFull);
+      if (wasFull) video.controls = false;
+      onChange();
+    }
+  };
+  // On phones the height changes each time the address bar hides: only a new width moves the page.
+  const layout = () => {
+    if (root.clientWidth !== width) { width = root.clientWidth; run = Math.round(innerHeight * .75); }
+    hero.style.top = header.offsetHeight + 'px';
+    track.style.height = hero.offsetHeight + run + 'px';
+    draw();
+  };
+  const go = (to, ms) => {
+    const from = scrollY, start = performance.now(), id = moving = {};
+    requestAnimationFrame(function step(now) {
+      if (moving !== id) return;
+      const t = Math.min(1, Math.max(0, (now - start) / ms));
+      scrollTo({ top: from + (to - from) * (1 - (1 - t) ** 2), behavior: 'instant' });
+      if (t < 1) requestAnimationFrame(step); else moving = null;
+    });
+  };
+  // Never left half way: a small scroll finishes the movement in the same direction.
+  const settle = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (!touching && !moving && scrollY > 2 && scrollY < run - 2) go(down ? run : 0, 650); }, 130);
+  };
+  addEventListener('scroll', () => {
+    if (scrollY !== last) down = scrollY > last;
+    last = scrollY;
+    draw();
+    settle();
+  }, { passive: true });
+  addEventListener('wheel', () => { moving = null; }, { passive: true });
+  addEventListener('touchstart', () => { touching = true; moving = null; }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(type => addEventListener(type, () => { touching = false; settle(); }, { passive: true }));
+  enter.addEventListener('click', () => go(run, 1000));
+  // Keyboard: moving on to the menu or the page puts the film away.
+  document.addEventListener('focusin', event => {
+    if (scrollY < run && !film.contains(event.target) && event.target.matches(':focus-visible')) scrollTo({ top: run, behavior: 'instant' });
+  });
+  // The film ends on black: go to the page and put the first picture back.
+  video.addEventListener('ended', () => {
+    if (scrollY < run) go(run, 1400);
+    video.autoplay = false;
+    setTimeout(() => { if (video.ended) { video.load(); video.muted = false; onChange(); } }, 1500);
+  });
+  video.addEventListener('timeupdate', () => { line.style.transform = `scaleX(${video.currentTime / video.duration || 0})`; });
+  // Out of sight, the film waits.
+  let waiting = false;
+  new IntersectionObserver(entries => {
+    if (entries[entries.length - 1].isIntersecting) { if (waiting) video.play().catch(() => {}); waiting = false; }
+    else if (!video.paused) { waiting = true; video.pause(); }
+  }).observe(film);
+  addEventListener('resize', layout);
+  addEventListener('load', layout);
+  if (document.fonts) document.fonts.ready.then(layout);
+  hero.classList.add('is-placed');
+  layout();
+  return { skip: () => scrollTo({ top: run, behavior: 'instant' }) };
+}
 
 // Comparison: "See more" opens the rows under the first one.
 (() => {

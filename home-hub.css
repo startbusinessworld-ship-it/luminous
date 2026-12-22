@@ -45,12 +45,41 @@
 .hub-hero>.hero-art{display:none}
 }
 /* Trailer in the hero: starts by itself without sound, one button turns the sound on. */
-.trailer-sound{position:absolute;left:16px;top:16px;z-index:2;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 18px 0 15px;border:0;border-radius:999px;background:#0a0f1c8c;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-family:inherit;font-weight:500;font-size:14px;line-height:1;cursor:pointer;box-shadow:inset 0 0 0 1px #ffffff40;transition:background .2s}
+.film-bar{position:absolute;left:16px;top:16px;z-index:2;display:flex;gap:12px}
+.trailer-sound{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 18px 0 15px;border:0;border-radius:999px;background:#0a0f1c8c;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-family:inherit;font-weight:500;font-size:14px;line-height:1;cursor:pointer;box-shadow:inset 0 0 0 1px #ffffff40;transition:background .2s}
 .trailer-sound[hidden]{display:none}
 .trailer-sound:before{content:"";width:19px;height:19px;background:currentColor;-webkit-mask:var(--snd) center/contain no-repeat;mask:var(--snd) center/contain no-repeat;--snd:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H3v6h3l5 4zM15.500 8.500a5 5 0 0 1 0 7M18.500 5.500a9 9 0 0 1 0 13'/%3E%3C/svg%3E")}
 .trailer-sound:hover{background:#0a0f1cd9}
 .trailer-sound:focus-visible{outline:3px solid #fff;outline-offset:2px}
-@media(max-width:680px){.trailer-sound{left:10px;top:10px;font-size:13px;padding:0 14px 0 12px}}
+@media(max-width:680px){.film-bar{left:10px;top:10px}.trailer-sound{font-size:13px;padding:0 14px 0 12px}}
+/* Full-screen opening. html.arriving = the film opens over the whole window; html.filming = it has not reached its place yet.
+   Before home-hub.js runs the film is simply fixed; the script then ties its size to the scroll. */
+.film{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.film-enter,.film-mark,.film-line{display:none}
+.arriving .hub-hero{overflow:visible}
+.arriving .hub-hero:not(.is-placed){z-index:200}
+.filming .hub-hero{z-index:200}
+.arriving .film-track{position:relative;overflow-x:clip}
+.arriving .film-track .hub-hero{position:sticky}
+.arriving .hub-hero .hero-video-wrap .hero-video{overflow:visible;isolation:auto;box-shadow:none}
+.arriving .film{background:#05070d;box-shadow:0 40px 80px -30px #000c}
+.arriving .hub-hero:not(.is-placed) .film{position:fixed;border-radius:0}
+.arriving .hub-hero:not(.is-placed) .film-bar,.filming .film:not(.is-docked) .film-bar{left:0;right:0;top:auto;bottom:clamp(26px,4.4vh,46px);justify-content:center;padding:0 16px}
+.arriving .hub-hero:not(.is-placed) .film-enter,.filming .film:not(.is-docked) .film-enter{display:inline-flex}
+.film.is-docked .film-bar{animation:film-dock .3s both}
+@keyframes film-dock{from{opacity:0}}
+.film-enter{align-items:center;gap:10px;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#fff;color:#0c1425;font-family:inherit;font-weight:500;font-size:14px;line-height:1;white-space:nowrap;cursor:pointer;transition:transform .2s}
+.film-enter:after{content:"";width:8px;height:8px;margin-top:-5px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);animation:film-nudge 1.8s ease-in-out infinite}
+@keyframes film-nudge{50%{transform:translateY(4px) rotate(45deg)}}
+.film-enter:hover{transform:translateY(-2px)}
+.film-enter:focus-visible{outline:3px solid #d91e43;outline-offset:3px}
+.trailer-sound{white-space:nowrap}
+.trailer-sound.is-on:before{opacity:.6}
+.filming .film-mark{display:flex;position:absolute;z-index:1;left:clamp(20px,3.4vw,48px);top:clamp(18px,2.6vw,34px);color:#fff;pointer-events:none}
+.filming .film-line{display:block;position:absolute;z-index:1;left:0;bottom:0;width:100%;height:3px;background:var(--red);transform:scaleX(0);transform-origin:0 0}
+.floating-start,.floating-contact{transition:opacity .4s}
+.filming .floating-start,.filming .floating-contact{opacity:0;pointer-events:none}
+@media(max-width:680px){.arriving .hub-hero .hero-video-wrap .hero-video{aspect-ratio:4/5}}
 /* About Luminos: the presentation video, just before the office and team sections. */
 .hub-about-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:60px;align-items:center}
 .hub-about-grid h2{margin-bottom:18px;font-size:clamp(30px,2.9vw,42px);line-height:1.15}

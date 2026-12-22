@@ -147,6 +147,14 @@ VSUF = {'en': '', 'fr': '-fr', 'es': '-es', 'zh': '-zh'}
 VIDEO_LABEL = {'en': 'Watch the video: Hong Kong company, China company or China visa', 'fr': 'Regarder la vidéo : société à Hong Kong, société en Chine ou visa Chine', 'es': 'Ver el vídeo: empresa en Hong Kong, empresa en China o visado para China', 'zh': '观看视频：香港公司、中国内地公司与中国签证'}
 TRAILER = '/media/trailer/luminos-trailer'  # self-hosted, starts by itself (muted: browsers block autoplay with sound); one film per language (VSUF): .mp4 / -720.mp4
 TRAILER_LABEL = {'en': 'Luminos trailer', 'fr': 'Bande-annonce Luminos', 'es': 'Tráiler de Luminos', 'zh': 'Luminos 预告片'}
+# Full-screen opening: the film fills the window on arrival, then shrinks into its place in the hero (home-hub.js).
+# Phones need the vertical film of the language: <TRAILER><VSUF>-vertical.mp4 + -vertical-poster.webp. Without it they keep the plain hero.
+TRAILER_ENTER = {'en': 'Enter the site', 'fr': 'Entrer sur le site', 'es': 'Entrar al sitio', 'zh': '进入网站'}
+TRAILER_MUTE = {'en': 'Mute', 'fr': 'Couper le son', 'es': 'Silenciar', 'zh': '静音'}
+def vertical(lg): return (R / f'{TRAILER[1:]}{VSUF[lg]}-vertical.mp4').exists()
+# Not for: visitors from a Google ad (title and button first), a link to a section, the back button, a second visit to the
+# home in the same session (a reload plays it again), reduced motion, or the very tall windows search engines render in.
+ARRIVE = '''<script>(function(d,w){try{var n=(performance.getEntriesByType('navigation')[0]||{}).type,s=sessionStorage;if(PHONE_OKinnerHeight<innerWidth*2.6&&!/[?&](gclid|gbraid|wbraid|gad_source)=/.test(location.search)&&!location.hash&&n!='back_forward'&&(n=='reload'||!s.getItem('lum_film'))&&!matchMedia('(prefers-reduced-motion:reduce)').matches)d.classList.add('arriving');s.setItem('lum_film','1')}catch(e){}})(document.documentElement,window)</script>'''
 TRAILER_SOUND = {'en': 'Turn on sound', 'fr': 'Activer le son', 'es': 'Activar el sonido', 'zh': '打开声音'}
 ABOUT = {'en': ('OUR SERVICES, EXPLAINED', 'Hong Kong or China?<br>Clear in 2&nbsp;minutes.', 'When a Hong Kong company makes sense, when to choose a company in mainland China, which China visa you need, and how Luminos handles it with you.'),
          'fr': ('NOS SERVICES EN VIDÉO', 'Hong Kong ou Chine&nbsp;?<br>Tout est clair en 2&nbsp;minutes.', 'Quand choisir une société à Hong Kong, quand choisir une société en Chine continentale, quel visa demander, et comment Luminos s’en occupe avec vous.'),
@@ -209,7 +217,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=15"><script src="/home-hub.js?v=6" defer></script><noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=16"><script src="/home-hub.js?v=7" defer></script>' + ARRIVE.replace('PHONE_OK', '' if vertical(lg) else 'innerWidth>680&&') + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -222,12 +230,14 @@ def build(lg):
                 + f'<a href="{P(lg,"/our-team")}">{n[4]}</a><a href="{P(lg,"/blog")}">{n[5]}</a>')
     header = re.sub(r'(<nav id="navigation"[^>]*>)[\s\S]*?(</nav>)', lambda m: m.group(1) + navlinks + m.group(2), header, count=1)
     # hero
-    hero = (f'<section class="hero hub-hero" id="hero"><div class="hero-copy"><p class="eyebrow"><span class="status-dot"></span> {c["eyebrow"]}</p>'
+    hero = (f'<div class="film-track"><section class="hero hub-hero" id="hero"><div class="hero-copy"><p class="eyebrow"><span class="status-dot"></span> {c["eyebrow"]}</p>'
             f'<h1>{c["h1a"]}<br><span>{c["h1b"]}</span></h1>'
-            f'<div class="hero-video-wrap"><div class="hero-art hero-video"><video id="trailer" autoplay muted playsinline preload="auto" poster="{TRAILER}{VSUF[lg]}-poster.webp?v=17" width="1920" height="1080" aria-label="{e(TRAILER_LABEL[lg])}"><source src="{TRAILER}{VSUF[lg]}-720.mp4?v=19" type="video/mp4" media="(max-width:680px)"><source src="{TRAILER}{VSUF[lg]}.mp4?v=19" type="video/mp4"></video><button class="trailer-sound" type="button" data-trailer-sound hidden>{TRAILER_SOUND[lg]}</button></div></div>'
+            f'<div class="hero-video-wrap"><div class="hero-art hero-video"><div class="film" data-film><video id="trailer" autoplay muted playsinline preload="auto" poster="{TRAILER}{VSUF[lg]}-poster.webp?v=17" width="1920" height="1080" aria-label="{e(TRAILER_LABEL[lg])}"><source src="{TRAILER}{VSUF[lg]}-720.mp4?v=19" type="video/mp4" media="(max-width:680px)"><source src="{TRAILER}{VSUF[lg]}.mp4?v=19" type="video/mp4"></video>'
+            + (f'<script>if(innerWidth<=680&&document.documentElement.classList.contains("arriving")){{var t=document.getElementById("trailer");t.poster="{TRAILER}{VSUF[lg]}-vertical-poster.webp?v=19";t.src="{TRAILER}{VSUF[lg]}-vertical.mp4?v=19"}}</script>' if vertical(lg) else '')
+            + f'<div class="film-bar"><button class="trailer-sound" type="button" data-trailer-sound data-mute="{TRAILER_MUTE[lg]}" hidden>{TRAILER_SOUND[lg]}</button><button class="film-enter" type="button" data-film-enter>{TRAILER_ENTER[lg]}</button></div></div></div></div>'
             f'<p class="lead">{c["lead"]}</p>'
             f'<div class="actions"><a class="button" href="{P(lg,"/hong-kong")}" data-open-chooser>{c["cta"]} <span>↗</span></a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
-            f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div></section>')
+            f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div></section></div>')
     cards = ''
     for i, (k, tag, t, d, items, more) in enumerate(c['services']):
         src, _ = IMG[k]
