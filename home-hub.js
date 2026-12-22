@@ -303,6 +303,28 @@ function openFullScreen(video, onChange, soundOn) {
   return { skip: () => { acted = true; scrollTo({ top: run, behavior: 'instant' }); } };
 }
 
+// The header slides away while the visitor goes down the page and comes back on the way up, or with the keyboard.
+// It stays during the opening film, and as long as the menu or the languages are open.
+(() => {
+  const header = document.querySelector('.site-header');
+  const hero = document.getElementById('hero');
+  if (!header || !hero) return;
+  let from = scrollY;
+  const show = () => header.classList.remove('is-away');
+  addEventListener('scroll', () => {
+    const y = scrollY, moved = y - from;
+    if (hero.getBoundingClientRect().top > 0) { from = y; show(); return; }
+    const away = header.classList.contains('is-away');
+    // The turning point follows the finger, so that a trembling hand changes nothing.
+    if (away ? moved > 0 : moved < 0) { from = y; return; }
+    if (Math.abs(moved) < (away ? 24 : 10)) return;
+    from = y;
+    if (away) show();
+    else if (!header.querySelector('nav.open,details[open],:focus-visible')) header.classList.add('is-away');
+  }, { passive: true });
+  header.addEventListener('focusin', event => { if (event.target.matches(':focus-visible')) show(); });
+})();
+
 // Service cards side by side on phones: the dots follow the finger, and a tap on one goes to its card.
 (() => {
   const row = document.querySelector('.hub-grid');
