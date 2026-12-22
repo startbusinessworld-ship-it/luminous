@@ -29,7 +29,7 @@
     video.focus();
   });
   video.addEventListener('ended', () => { video.controls = true; });
-  // Autoplay refused (data saver, low power mode): leave the poster with the player controls.
+  // Autoplay refused (data saver, low power mode): leave the first frame with the player controls.
   const start = video.play();
   if (start) start.catch(() => { video.controls = true; });
 })();
