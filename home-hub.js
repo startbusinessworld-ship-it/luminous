@@ -15,7 +15,7 @@
 
 // Hero trailer: starts by itself, with sound when the browser allows it. Most browsers refuse sound
 // before the visitor has touched the page: it then starts muted and the first tap, click or key turns
-// the sound on, from the beginning.
+// the sound on, from the beginning. The player controls stay hidden until the visitor clicks the video.
 (() => {
   const video = document.getElementById('trailer');
   const button = document.querySelector('[data-trailer-sound]');
@@ -23,7 +23,6 @@
   const gestures = ['click', 'touchend', 'keydown'];
   const soundOn = () => {
     button.hidden = true;
-    video.controls = true;
     gestures.forEach(type => document.removeEventListener(type, onGesture, true));
   };
   const withSound = () => {
@@ -46,9 +45,19 @@
   }
   gestures.forEach(type => document.addEventListener(type, onGesture, true));
   button.addEventListener('click', () => { withSound().then(() => video.focus()).catch(() => {}); });
-  // Until the player controls are shown, a tap on the picture itself also turns the sound on.
-  video.addEventListener('click', () => { if (!video.controls) withSound().catch(() => {}); });
-  video.addEventListener('ended', () => { video.controls = true; });
+  // First click on the picture: show the controls (and turn the sound on, or replay, if needed) without
+  // pausing. From there the player works as usual.
+  const reveal = event => {
+    if (video.controls) return;
+    event.preventDefault();
+    if (video.muted || video.ended) withSound().catch(() => {});
+    // After this click is over, so that the browser does not also take it as "pause".
+    setTimeout(() => { video.controls = true; }, 0);
+  };
+  video.style.cursor = 'pointer';
+  video.tabIndex = 0;
+  video.addEventListener('click', reveal);
+  video.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') reveal(event); });
   withSound().catch(muted).catch(() => {
     // Autoplay refused altogether (data saver, low power mode): poster and player controls, sound ready.
     video.muted = false;
