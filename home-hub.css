@@ -79,7 +79,19 @@
 .filming .film-line{display:block;position:absolute;z-index:1;left:0;bottom:0;width:100%;height:3px;background:var(--red);transform:scaleX(0);transform-origin:0 0}
 .floating-start,.floating-contact{transition:opacity .4s}
 .filming .floating-start,.filming .floating-contact{opacity:0;pointer-events:none}
-@media(max-width:680px){.arriving .hub-hero .hero-video-wrap .hero-video{aspect-ratio:4/5}}
+/* Phones: the film stays whole (16:9). Around it, its own light: a 32-pixel copy, out of focus. */
+.film-glow{position:absolute;inset:-14%;width:128%;height:128%;filter:blur(38px) saturate(1.35) brightness(.62);pointer-events:none}
+.film-glow[hidden]{display:none}
+.film-turn{display:none}
+@media(max-width:680px),(max-height:480px){
+.arriving .film video{z-index:1;object-fit:contain;background:none}
+.arriving .film .film-bar,.filming .film .film-mark,.filming .film .film-line{z-index:3}
+}
+@media(max-width:680px) and (orientation:portrait){
+.filming .film-turn{position:absolute;z-index:3;left:12px;right:12px;top:calc(50% + 28.125vw + 20px);display:flex;justify-content:center;align-items:center;gap:10px;margin:0;color:#fff;font-size:15px;font-weight:500;line-height:1.3;text-shadow:0 1px 12px #000a;pointer-events:none}
+.film-turn:before{content:"";flex:none;width:12px;height:20px;border:2px solid currentColor;border-radius:4px;animation:film-turn 3.2s ease-in-out infinite}
+}
+@keyframes film-turn{0%,25%,100%{transform:none}55%,80%{transform:rotate(-90deg)}}
 /* About Luminos: the presentation video, just before the office and team sections. */
 .hub-about-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:60px;align-items:center}
 .hub-about-grid h2{margin-bottom:18px;font-size:clamp(30px,2.9vw,42px);line-height:1.15}

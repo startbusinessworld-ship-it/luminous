@@ -100,6 +100,23 @@ function openFullScreen(video, onChange) {
   mark.innerHTML = header.querySelector('.logo').innerHTML;
   line.className = 'film-line';
   film.append(mark, line);
+  // On phones the film is not cut: the light around it is the film itself, 32 pixels wide and out of focus (home-hub.css).
+  const phone = matchMedia('(max-width:680px),(max-height:480px)');
+  const turn = film.querySelector('.film-turn');
+  const glow = document.createElement('canvas');
+  const pen = glow.getContext('2d');
+  let painted = 0;
+  glow.className = 'film-glow';
+  glow.width = 32;
+  glow.height = 18;
+  film.prepend(glow);
+  const paint = now => {
+    glow.hidden = !phone.matches;
+    if (glow.hidden || now - painted < 60 || video.readyState < 2) return;
+    painted = now;
+    pen.globalAlpha = .35;
+    pen.drawImage(video, 0, 0, 32, 18);
+  };
 
   let run = 0, width = 0, last = scrollY, down = true, touching = false, timer, moving = null, wasFull = null, acted = false, seen = '';
   const ease = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
@@ -120,7 +137,8 @@ function openFullScreen(video, onChange) {
     film.style.height = mix(innerHeight - bar, slot.clientHeight);
     film.style.borderRadius = 14 * k + 'px';
     film.classList.toggle('is-docked', p > .5);
-    mark.style.opacity = enter.style.opacity = Math.max(0, 1 - p * 4);
+    mark.style.opacity = enter.style.opacity = turn.style.opacity = Math.max(0, 1 - p * 4);
+    glow.style.opacity = 1 - k;
     if (wasFull !== p < 1) {
       wasFull = p < 1;
       root.classList.toggle('filming', wasFull);
@@ -129,15 +147,22 @@ function openFullScreen(video, onChange) {
     }
   };
   // As long as the film is not in its place, it is checked before each picture and never drifts.
-  const follow = () => {
+  const follow = now => {
     if (!wasFull) return;
-    const now = [slot.getBoundingClientRect().top, pushed(), innerHeight, root.clientWidth].join();
-    if (now !== seen) { seen = now; draw(); }
+    const place = [slot.getBoundingClientRect().top, pushed(), innerHeight, root.clientWidth].join();
+    if (place !== seen) { seen = place; draw(); }
+    paint(now || 0);
     requestAnimationFrame(follow);
   };
   // On phones the height changes each time the address bar hides: only a new width moves the page.
   const layout = () => {
-    if (root.clientWidth !== width) { width = root.clientWidth; run = Math.round(innerHeight * .75); }
+    if (root.clientWidth !== width) {
+      const placed = width && !wasFull;
+      width = root.clientWidth;
+      run = Math.round(innerHeight * .75);
+      // A phone that is turned keeps the film where it was: full screen, or in its place.
+      if (placed && scrollY < run) scrollTo({ top: run, behavior: 'instant' });
+    }
     hero.style.top = header.offsetHeight + 'px';
     track.style.height = hero.offsetHeight + run + 'px';
     draw();
