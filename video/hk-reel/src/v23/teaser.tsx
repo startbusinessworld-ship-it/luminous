@@ -9,28 +9,29 @@ import { clamp, EASE_IO, F, Flag, HKFlag, LogoLockup, prog, useT } from "../v14/
 
 export const TR30_S = 36.5;
 /** v2 (user, Dec 22): fade to black, a Mercedes scene (3 bars) that ends on the call to action, four quick shots on the "hey hey hey" of the music (1 bar), then the logo. Audio: scripts/v34_music.py. */
-export const TR34_S = 47.3;
+export const TR34_S = 45;
 const HEY = 30.056, BEAT = 0.577, X = 0.7; // X = dissolve, s
 
-/** On-screen lines per site language; {hk} and {cn} are the small flags. `cut` = when the voice reaches "the paperwork". */
+/** On-screen lines per site language; {hk} and {cn} are the small flags. `cut` = when the voice reaches "the paperwork".
+ * "|" = a pause in v2: the line is split in two there. `v2` = [the kit opens, "there is a serious firm", "taking care of the paperwork"], s. */
 export type TLang = "en" | "fr" | "es" | "zh";
-type Copy = { audio: string; shot: number; cut: number; hk: string; cn: string; lines: string[]; end: string; go: string };
+type Copy = { audio: string; shot: number; cut: number; v2?: [number, number, number]; hk: string; cn: string; lines: string[]; end: string; go: string };
 const COPY: Record<TLang, Copy> = {
   en: {
-    audio: "teaser_audio.wav", shot: 10.1, cut: 10.6, hk: "Hong Kong", cn: "China", end: "Your company in {hk}Hong Kong & {cn}China", go: "The next move is yours.",
-    lines: ["The world does business in {hk}Hong Kong and {cn}China.", "And now, it’s your turn.", "Behind every great business, there is a serious firm,", "taking care of the paperwork.", "Your company in {hk}Hong Kong,", "or in {cn}China.", "All in one place. At Luminos.", "Registration. Documents. Yearly filings. All handled.", "And behind it all, a real team."],
+    audio: "teaser_audio.wav", shot: 10.1, cut: 10.6, v2: [9.3, 9.65, 11.3], hk: "Hong Kong", cn: "China", end: "Your company in {hk}Hong Kong & {cn}China", go: "The next move is yours.",
+    lines: ["The world does business in {hk}Hong Kong and {cn}China.", "And now, it’s your turn.", "Behind every great business,| there is a serious firm,", "taking care of the paperwork.", "Your company in {hk}Hong Kong,", "or in {cn}China.", "All in one place. At Luminos.", "Registration. Documents. Yearly filings. All handled.", "And behind it all,| a real team."],
   },
   fr: {
     audio: "teaser_audio_fr.wav", shot: 10.8, cut: 11.2, hk: "Hong Kong", cn: "Chine", end: "Votre société à {hk}Hong Kong et en {cn}Chine", go: "À vous de jouer.",
-    lines: ["Le monde fait des affaires à {hk}Hong Kong et en {cn}Chine.", "Et maintenant, c’est votre tour.", "Derrière chaque belle entreprise, il y a un cabinet sérieux,", "qui s’occupe des papiers.", "Votre société à {hk}Hong Kong,", "ou en {cn}Chine.", "Tout au même endroit. Chez Luminos.", "Création, documents, déclarations annuelles. Tout est géré.", "Et derrière tout ça, une vraie équipe."],
+    lines: ["Le monde fait des affaires à {hk}Hong Kong et en {cn}Chine.", "Et maintenant, c’est votre tour.", "Derrière chaque belle entreprise,| il y a un cabinet sérieux,", "qui s’occupe des papiers.", "Votre société à {hk}Hong Kong,", "ou en {cn}Chine.", "Tout au même endroit. Chez Luminos.", "Création, documents, déclarations annuelles. Tout est géré.", "Et derrière tout ça,| une vraie équipe."],
   },
   es: {
     audio: "teaser_audio_es.wav", shot: 10.8, cut: 11.2, hk: "Hong Kong", cn: "China", end: "Su empresa en {hk}Hong Kong y {cn}China", go: "El próximo paso es suyo.",
-    lines: ["El mundo hace negocios en {hk}Hong Kong y en {cn}China.", "Y ahora, es su turno.", "Detrás de cada gran empresa, hay una firma seria,", "que se ocupa del papeleo.", "Su empresa en {hk}Hong Kong,", "o en {cn}China.", "Todo en un solo lugar. En Luminos.", "Registro. Documentos. Trámites anuales. Todo resuelto.", "Y detrás de todo, un equipo de verdad."],
+    lines: ["El mundo hace negocios en {hk}Hong Kong y en {cn}China.", "Y ahora, es su turno.", "Detrás de cada gran empresa,| hay una firma seria,", "que se ocupa del papeleo.", "Su empresa en {hk}Hong Kong,", "o en {cn}China.", "Todo en un solo lugar. En Luminos.", "Registro. Documentos. Trámites anuales. Todo resuelto.", "Y detrás de todo,| un equipo de verdad."],
   },
   zh: {
     audio: "teaser_audio_zh.wav", shot: 11.0, cut: 11.5, hk: "香港", cn: "中国内地", end: "您在 {hk}香港和 {cn}中国内地的公司", go: "下一步，由您决定。",
-    lines: ["全世界，都在 {hk}香港和 {cn}中国内地做生意。", "现在，轮到您了。", "每一家成功的企业背后，都有一家可靠的事务所，", "为它打理文书。", "您的公司可以在 {hk}香港，", "也可以在 {cn}内地。", "一站式服务，就在徕米诺。", "公司注册，文件办理，年度申报，全部办妥。", "这一切的背后，是一支真正的团队。"],
+    lines: ["全世界，都在 {hk}香港和 {cn}中国内地做生意。", "现在，轮到您了。", "每一家成功的企业背后，|都有一家可靠的事务所，", "为它打理文书。", "您的公司可以在 {hk}香港，", "也可以在 {cn}内地。", "一站式服务，就在徕米诺。", "公司注册，文件办理，年度申报，全部办妥。", "这一切的背后，|是一支真正的团队。"],
   },
 };
 /** Text with its flags; spaces next to a flag are kept (flex would drop them). */
@@ -39,11 +40,11 @@ const Rich: React.FC<{ s: string; h: number }> = ({ s, h }) => (
 );
 
 type Shot = { a: number; b: number; src: string; from?: number; z?: [number, number]; x?: [number, number]; d?: number };
-const shots = (cut: number, v2: boolean): Shot[] => [
+const shots = (cut: number, v2: boolean, open: number): Shot[] => [
   { a: 0, b: 3.9, src: "t_plane.mp4", from: 0 },
   { a: 3.9, b: 7.3, src: "t_man.mp4", from: 0.3 },
-  { a: 7.3, b: v2 ? cut - 1.2 : cut, src: "t_shake.mp4", from: 0 },
-  v2 ? { a: cut - 1.2, b: 13.2, src: "t_open.mp4", z: [1.0, 1.03] } : { a: cut, b: 13.2, src: "t_files.mp4", z: [1.0, 1.04] },
+  { a: 7.3, b: v2 ? open : cut, src: "t_shake.mp4", from: 0 },
+  v2 ? { a: open, b: 13.2, src: "t_open.mp4", z: [1.0, 1.03], d: 0.4 } : { a: cut, b: 13.2, src: "t_files.mp4", z: [1.0, 1.04] },
   { a: 13.2, b: 15.8, src: "t_hk.mp4", from: 0.3 },
   { a: 15.8, b: 18, src: "t_gz.mp4", from: 0.3 },
   { a: 18, b: 21.3, src: "t_office.jpg", z: [1.02, 1.07] },
@@ -88,10 +89,10 @@ const ShotView: React.FC<Shot & { first: boolean; last: boolean; c: Copy }> = ({
 };
 
 /** One quiet line, fading in with a slight focus pull. */
-const Line: React.FC<{ a: number; b: number; children: React.ReactNode; size?: number; shade?: number }> = ({ a, b, children, size = 50, shade = 0.5 }) => {
+const Line: React.FC<{ a: number; b: number; children: React.ReactNode; size?: number; shade?: number; d?: number }> = ({ a, b, children, size = 50, shade = 0.5, d = 0.8 }) => {
   const { t } = useT();
   if (t < a || t >= b) return null;
-  const i = prog(t, a, a + 0.8, EASE_IO), o = i * (1 - prog(t, b - 0.5, b, EASE_IO));
+  const i = prog(t, a, a + d, EASE_IO), o = i * (1 - prog(t, b - Math.min(0.5, d), b, EASE_IO));
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: o, background: `radial-gradient(ellipse 52% 26% at 50% 50%, rgba(4,6,12,${shade}) 0%, rgba(4,6,12,${shade * 0.56}) 50%, rgba(4,6,12,0) 100%)` }}>
       <div style={{ display: "flex", alignItems: "center", gap: 18, fontFamily: F, fontSize: size, fontWeight: 350, letterSpacing: `${interpolate(t, [a, b], [0.012, 0.028], clamp)}em`, color: "#FBF7F0", filter: `blur(${(1 - i) * 5}px)`, textShadow: "0 1px 22px rgba(0,0,0,0.75), 0 0 3px rgba(0,0,0,0.35)", whiteSpace: "nowrap" }}>{children}</div>
@@ -102,13 +103,13 @@ const Line: React.FC<{ a: number; b: number; children: React.ReactNode; size?: n
 /** After the black: the arrival, cut on the beat of the song. n = length in beats, from = start in the clip (s), speed = playback rate.
  * t_k_in2 starts once the doorman is out of frame and ends on the first frame of t_k_face3 (scripts/v36_smile.py), so the push into the dark cabin and the portrait are one move. */
 const SCENE: { src: string; n: number; from?: number; speed?: number; z?: [number, number] }[] = [
-  { src: "t_k_car.mp4", n: 2, from: 1.2, speed: 1.35 },
-  { src: "t_k_glove.mp4", n: 2, from: 2.75, speed: 1.6 },
-  { src: "t_k_in2.mp4", n: 4, from: 2.2, speed: 1.2, z: [1, 1] },
-  { src: "t_k_face3.mp4", n: 5, z: [1, 1] },
+  { src: "t_k_car.mp4", n: 3, from: 1.0, speed: 1.35 },
+  { src: "t_k_glove.mp4", n: 1.5, from: 2.9, speed: 1.9 },
+  { src: "t_k_in2.mp4", n: 2.5, from: 2.6, speed: 1.68, z: [1, 1] },
+  { src: "t_k_face3.mp4", n: 3, speed: 1.5, z: [1, 1] },
 ];
 /** Beats: the whole picture sinks into black (DARK), the black turns into the blue of the end card (BLUE), the line is written (SAY), it leaves (BYE), then the logo (BEATS). */
-const DARK = 11.2, BLUE = 13, SAY = 14, BYE = 17.8, BEATS = 20;
+const DARK = 8.1, BLUE = 9.6, SAY = 10.2, BYE = 14, BEATS = 16;
 const END_BG = "radial-gradient(ellipse 60% 60% at 50% 50%, #101827 0%, #05070D 100%)";
 const Go: React.FC<{ text: string }> = ({ text }) => {
   const { t, fps } = useT();
@@ -129,7 +130,7 @@ const Go: React.FC<{ text: string }> = ({ text }) => {
         );
       })}
       <AbsoluteFill style={{ background: "#000", opacity: prog(b, DARK, BLUE - 0.05, EASE_IO) }} />
-      {b >= BLUE ? <AbsoluteFill style={{ background: END_BG, opacity: prog(b, BLUE, BLUE + 1.4, EASE_IO) }} /> : null}
+      {b >= BLUE ? <AbsoluteFill style={{ background: END_BG, opacity: prog(b, BLUE, BLUE + 1.1, EASE_IO) }} /> : null}
       {b >= SAY ? (
         <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", opacity: prog(b, SAY, SAY + 1, EASE_IO) }}>
           <div style={{ display: "flex", fontFamily: F, fontSize: 80, fontWeight: 400, letterSpacing: `${interpolate(b, [SAY, BEATS], [0.008, 0.02])}em`, color: "#FBF7F0", whiteSpace: "pre" }}>
@@ -145,8 +146,10 @@ const Go: React.FC<{ text: string }> = ({ text }) => {
 };
 
 export const Teaser: React.FC<{ lang?: TLang; v2?: boolean }> = ({ lang = "en", v2 = false }) => {
-  const c = COPY[lang], l = c.lines.map((x, i) => <Rich key={i} s={x} h={30} />);
-  const SHOTS = shots(c.shot, v2);
+  const c = COPY[lang], [open, firm, cut] = v2 && c.v2 ? c.v2 : [c.cut - 1.2, c.cut - 1, c.cut];
+  const rich = (x: string, i: number) => <Rich key={i} s={x} h={30} />;
+  const l = c.lines.map((x, i) => rich(x.replace("|", ""), i)), half = (i: number, k: number) => rich(c.lines[i].split("|")[k].trim(), i);
+  const SHOTS = shots(c.shot, v2, open);
   const { t } = useT();
   const L = v2 ? HEY + BEATS * BEAT : 30.9, END = v2 ? TR34_S : TR30_S, IN = v2 ? 0.45 : 1;
   return (
@@ -157,13 +160,13 @@ export const Teaser: React.FC<{ lang?: TLang; v2?: boolean }> = ({ lang = "en", 
 
       <Line a={v2 ? 0.2 : 0.7} b={v2 ? 3.8 : 4.2}>{l[0]}</Line>
       <Line a={v2 ? 4.2 : 4.6} b={7.2}>{l[1]}</Line>
-      <Line a={7.6} b={c.cut - 0.05}>{l[2]}</Line>
-      <Line a={c.cut} b={13.2} shade={0.66}>{l[3]}</Line>
+      {v2 ? <><Line a={7.6} b={firm - 0.05} d={0.5}>{half(2, 0)}</Line><Line a={firm} b={cut - 0.05} d={0.4}>{half(2, 1)}</Line></> : <Line a={7.6} b={cut - 0.05}>{l[2]}</Line>}
+      <Line a={cut} b={13.2} shade={0.66}>{l[3]}</Line>
       <Line a={13.5} b={15.8}>{l[4]}</Line>
       <Line a={15.9} b={18}>{l[5]}</Line>
       <Line a={18.3} b={lang === "en" ? 21.3 : 21.1}>{l[6]}</Line>
       <Line a={lang === "en" ? 21.6 : 21.15} b={25.4}>{l[7]}</Line>
-      <Line a={25.6} b={v2 ? 29.5 : 30.1}>{l[8]}</Line>
+      {v2 ? <><Line a={25.6} b={27.05} d={0.5}>{half(8, 0)}</Line><Line a={27.2} b={29.5} d={0.4}>{half(8, 1)}</Line></> : <Line a={25.6} b={30.1}>{l[8]}</Line>}
       {v2 && t > 28.9 && t < HEY ? <AbsoluteFill style={{ background: "#000", opacity: prog(t, 29.0, 29.85, EASE_IO) }} /> : null}
       {v2 ? <Go text={c.go} /> : null}
 

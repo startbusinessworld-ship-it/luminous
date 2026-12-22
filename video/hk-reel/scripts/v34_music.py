@@ -7,9 +7,9 @@ from scipy.signal import butter, sosfiltfilt, resample_poly, fftconvolve
 
 SRC, VO_DIR, OUT = sys.argv[1:4]
 LANG = sys.argv[4] if len(sys.argv) > 4 else "en"
-SR, DUR, HEY, BAR = 48000, 47.3, 30.056, 2.308
+SR, DUR, HEY, BAR = 48000, 45.0, 30.056, 2.308
 BEAT = BAR / 4
-LOGO = HEY + 5 * BAR
+LOGO = HEY + 4 * BAR
 N = int(DUR * SR)
 src, sr = sf.read(SRC); assert sr == 44100
 src = resample_poly(src, 160, 147, axis=0)
@@ -35,9 +35,11 @@ mus = mus[:N]; t = np.arange(N) / SR
 mus *= np.interp(t, [0, DUR - 2.9, DUR - 0.3], [1, 1, 0])[:, None]
 print("intro join", round(JOIN, 3), "break", round(HEY - DROP + BRK, 2))
 
-VO = {"h1": 0.35, "h2": 4.3, "c1": 7.6, "c2": 13.6, "c3": 16, "c4": 18.4, "c5": 21.6, "c6": 25.7, "c8": HEY + 14.2 * BEAT, "c7": LOGO + 0.9}
+VO = {"h1": 0.35, "h2": 4.3, "c1": 7.6, "c2": 13.6, "c3": 16, "c4": 18.4, "c5": 21.6, "c6": 25.7, "c8": HEY + 10.4 * BEAT, "c7": LOGO + 0.9}
 if LANG != "en": VO.update(c1=7.5, c5=21.2, c7=LOGO + 0.8)
 if LANG == "fr": VO.update(h2=4.4, c1=7.8, c2=13.5, c3=15.95, c5=21.4)
+# pauses asked by the user: the second half of the line waits for its picture. key: (cut inside the recording, where the second half starts in the film)
+PAUSE = {"c1": (1.95, 9.62), "c6": (1.02, 27.25)} if LANG == "en" else {}
 vo = np.zeros(N)
 for k, at in VO.items():
     x, r = sf.read(f"{VO_DIR}/vo_{k}.wav")
@@ -45,7 +47,8 @@ for k, at in VO.items():
     x = resample_poly(x, SR, r) if r != SR else x
     x = x / np.sqrt((x[np.abs(x) > 0.05 * np.abs(x).max()] ** 2).mean()) * 0.13
     if k in ("c7", "c8"): x = x * 1.3  # these two must stay clear over the drop
-    vo[S(at):S(at) + len(x)] += x[:N - S(at)]
+    cut, at2 = PAUSE.get(k, (len(x) / SR, 0))
+    for y, at in ((x[:S(cut)], at), (x[S(cut):], at2)): vo[S(at):S(at) + len(y)] += y[:N - S(at)]
 ir_t = np.arange(S(1.6)) / SR; rng = np.random.default_rng(3)
 ir = filt(rng.standard_normal((len(ir_t), 2)) * np.exp(-ir_t / 0.4)[:, None], 3800, "low") * 0.006
 room = np.stack([fftconvolve(vo, ir[:, c])[:N] for c in range(2)], 1)
