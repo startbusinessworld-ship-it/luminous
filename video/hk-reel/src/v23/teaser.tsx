@@ -9,7 +9,7 @@ import { clamp, EASE_IO, F, Flag, HKFlag, LogoLockup, prog, useT } from "../v14/
 
 export const TR30_S = 36.5;
 /** v2 (user, Dec 22): fade to black, a Mercedes scene (3 bars) that ends on the call to action, four quick shots on the "hey hey hey" of the music (1 bar), then the logo. Audio: scripts/v34_music.py. */
-export const TR34_S = 45.7;
+export const TR34_S = 50.4;
 const HEY = 30.9, BEAT = 0.577, X = 0.7; // X = dissolve, s
 
 /** On-screen lines per site language; {hk} and {cn} are the small flags. `cut` = when the voice reaches "the paperwork". */
@@ -99,41 +99,49 @@ const Line: React.FC<{ a: number; b: number; children: React.ReactNode; size?: n
   );
 };
 
-/** The arrival, in beats after the black: the car, the hand (his face stays hidden), the open door with a dark cabin, then the camera is inside. */
-const CAR = 3, HAND = 5, DOOR = 8, SCENE = 12;
-/** Quick shots on the "hey hey hey", one beat each: hard cut on the beat, fast push that settles. */
-const GO = ["t_go_sign.jpg", "t_go_seal.jpg", "t_go_hands.jpg", "t_go_towers.jpg"];
-const Pic: React.FC<{ src: string; style?: React.CSSProperties }> = ({ src, style }) => <Img src={staticFile(`tr/${src}`)} style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover", ...style }} />;
+/** After the black: the line alone (SAY beats), then the arrival scene cut on the beat of the song.
+ * n = length in beats, from = start in the clip (s), speed = playback rate, fast = the "hey hey hey" shots, which land with a quick push, dark = moment (0-1) where the picture sinks into black and comes back. */
+const SAY = 4;
+const SCENE: { src: string; n: number; from?: number; speed?: number; z?: [number, number]; fast?: boolean; dark?: number }[] = [
+  { src: "t_k_car.mp4", n: 3, from: 0.9, speed: 1.35 },
+  { src: "t_k_hand.mp4", n: 2, from: 0.6, z: [1.02, 1.06] },
+  { src: "t_k_arrive.mp4", n: 2, from: 1.0, speed: 1.3 },
+  { src: "t_k_glove.mp4", n: 1, from: 3.0, speed: 1.6 },
+  { src: "t_k_in.mp4", n: 4, from: 1.0, speed: 1.7, dark: 0.4 },
+  { src: "t_k_face.mp4", n: 1, from: 3.6, z: [1.22, 1.27], fast: true },
+  { src: "t_k_hand.mp4", n: 1, from: 2.6, z: [1.3, 1.35], fast: true },
+  { src: "t_k_shoe.mp4", n: 1, from: 0.2, speed: 1.6, fast: true },
+  { src: "t_k_shoe.mp4", n: 1, from: 1.4, speed: 1.6, z: [1.25, 1.3], fast: true },
+  { src: "t_k_walk.mp4", n: 4, from: 0.5, speed: 1.15 },
+];
+const BEATS = SAY + SCENE.reduce((n, s) => n + s.n, 0);
 const Go: React.FC<{ text: string }> = ({ text }) => {
-  const { t } = useT();
+  const { t, fps } = useT();
   const b = (t - HEY) / BEAT;
-  if (b < 0 || b >= SCENE + GO.length) return null;
-  if (b >= SCENE) {
-    const n = Math.floor(b - SCENE), p = b - SCENE - n, whip = Math.exp((-p * BEAT) / 0.07);
-    return <AbsoluteFill style={{ overflow: "hidden", background: "#000" }}><Pic src={GO[n]} style={{ transform: `scale(${1.03 + 0.05 * p + 0.2 * whip})`, filter: whip > 0.03 ? `blur(${10 * whip}px)` : undefined }} /></AbsoluteFill>;
-  }
-  const door = interpolate(b, [HAND, DOOR], [0, 1], clamp), push = door * door * door;
+  if (b < 0 || b >= BEATS) return null;
+  let at = SAY;
   return (
     <AbsoluteFill style={{ overflow: "hidden", background: "#000" }}>
-      {b < CAR ? <Pic src="t_car_hsbc.jpg" style={{ transformOrigin: "42% 62%", transform: `scale(${interpolate(b, [0, CAR], [1.02, 1.12])}) translateX(${interpolate(b, [0, CAR], [-0.6, 0.6])}%)` }} /> : null}
-      {b >= CAR && b < HAND ? <Pic src="t_car_hand.jpg" style={{ transform: `scale(${interpolate(b, [CAR, HAND], [1.02, 1.08])})` }} /> : null}
-      {b >= HAND && b < DOOR ? (
-        <>
-          <Pic src="t_car_door.jpg" style={{ transformOrigin: "31% 42%", transform: `scale(${1.01 + 0.04 * door + 1.5 * push})` }} />
-          <AbsoluteFill style={{ background: "radial-gradient(ellipse 13% 24% at 31% 38%, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.4) 60%, rgba(0,0,0,0) 100%)", opacity: 1 - push }} />
-          <AbsoluteFill style={{ background: "#000", opacity: prog(b, DOOR - 1, DOOR - 0.05, EASE_IO) }} />
-        </>
+      {b < SAY ? (
+        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: prog(b, 0.1, 0.9, EASE_IO) * (1 - prog(b, SAY - 0.5, SAY - 0.05, EASE_IO)) }}>
+          <div style={{ fontFamily: F, fontSize: 84, fontWeight: 400, letterSpacing: `${interpolate(b, [0, SAY], [0.01, 0.028])}em`, color: "#FBF7F0", whiteSpace: "nowrap" }}>{text}</div>
+        </AbsoluteFill>
       ) : null}
-      {b >= DOOR ? (
-        <>
-          <Pic src="t_car_reveal.jpg" style={{ transformOrigin: "30% 40%", transform: `scale(${interpolate(b, [DOOR, SCENE], [1.0, 1.07])})`, opacity: prog(b, DOOR, DOOR + 1.3, EASE_IO) }} />
-          <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(0,0,0,0) 34%, rgba(0,0,0,0.72) 56%, #000 78%)" }} />
-          <AbsoluteFill style={{ justifyContent: "center", alignItems: "flex-end", paddingRight: 130, opacity: prog(b, DOOR + 0.7, DOOR + 1.5) }}>
-            <div style={{ fontFamily: F, fontSize: 68, fontWeight: 400, letterSpacing: `${interpolate(b, [DOOR, SCENE], [0.01, 0.022])}em`, color: "#FBF7F0", whiteSpace: "nowrap" }}>{text}</div>
+      {SCENE.map(({ src, n, from = 0, speed = 1, z = [1.0, 1.04], fast, dark }, i) => {
+        const a = at; at += n;
+        const f0 = Math.round((HEY + a * BEAT) * fps), f1 = Math.round((HEY + at * BEAT) * fps), f = t * fps;
+        if (f < f0 - 0.01 || f >= f1 - 0.01) return null;
+        const p = (f - f0) / (f1 - f0), whip = fast ? Math.exp((-p * n * BEAT) / 0.07) : 0;
+        const last = i === SCENE.length - 1;
+        return (
+          <AbsoluteFill key={i} style={{ overflow: "hidden", opacity: last ? 1 - prog(b, BEATS - 1, BEATS - 0.05, EASE_IO) : 1 }}>
+            <Sequence from={f0} durationInFrames={f1 - f0} layout="none">
+              <OffthreadVideo src={staticFile(`tr/${src}`)} startFrom={Math.round(from * fps)} playbackRate={speed} muted style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${interpolate(p, [0, 1], z) + 0.16 * whip})`, filter: whip > 0.03 ? `blur(${8 * whip}px)` : undefined }} />
+            </Sequence>
+            {dark ? <AbsoluteFill style={{ background: "#000", opacity: 0.88 * interpolate(p, [dark - 0.14, dark, dark + 0.24], [0, 1, 0], { ...clamp, easing: EASE_IO }) }} /> : null}
           </AbsoluteFill>
-          <AbsoluteFill style={{ background: "#000", opacity: prog(b, SCENE - 0.6, SCENE - 0.05, EASE_IO) }} />
-        </>
-      ) : null}
+        );
+      })}
     </AbsoluteFill>
   );
 };
@@ -142,7 +150,7 @@ export const Teaser: React.FC<{ lang?: TLang; v2?: boolean }> = ({ lang = "en", 
   const c = COPY[lang], l = c.lines.map((x, i) => <Rich key={i} s={x} h={30} />);
   const SHOTS = shots(c.shot, v2);
   const { t } = useT();
-  const L = v2 ? HEY + (SCENE + GO.length) * BEAT : 30.9, END = v2 ? TR34_S : TR30_S, IN = v2 ? 0.45 : 1;
+  const L = v2 ? HEY + BEATS * BEAT : 30.9, END = v2 ? TR34_S : TR30_S, IN = v2 ? 0.45 : 1;
   return (
     <AbsoluteFill style={{ background: "#05070D" }}>
       <Audio src={staticFile(`tr/${v2 ? c.audio.replace("audio", "v2") : c.audio}`)} />
