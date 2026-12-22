@@ -17,7 +17,7 @@ const X = 0.7; // X = dissolve, s
  * "|" = a pause in v2: the line is split in two there. `v2` = [the kit opens, "there is a serious firm", "taking care of the paperwork"], s. */
 export type TLang = "en" | "fr" | "es" | "zh";
 type Copy = { audio: string; shot: number; cut: number; v2?: [number, number, number]; hk: string; cn: string; lines: string[]; end: string; go: string };
-const COPY: Record<TLang, Copy> = {
+export const COPY: Record<TLang, Copy> = {
   en: {
     audio: "teaser_audio.wav", shot: 10.1, cut: 10.6, v2: [9.3, 9.65, 11.3], hk: "Hong Kong", cn: "China", end: "Your company in {hk}Hong Kong & {cn}China", go: "The next move is yours.",
     lines: ["The world does business in {hk}Hong Kong and {cn}China.", "And now, it’s your turn.", "Behind every great business,| there is a serious firm,", "taking care of the paperwork.", "Your company in {hk}Hong Kong,", "or in {cn}China.", "All in one place. At Luminos.", "Registration. Documents. Yearly filings. All handled.", "And behind it all,| a real team."],
@@ -36,7 +36,7 @@ const COPY: Record<TLang, Copy> = {
   },
 };
 /** Text with its flags; spaces next to a flag are kept (flex would drop them). */
-const Rich: React.FC<{ s: string; h: number }> = ({ s, h }) => (
+export const Rich: React.FC<{ s: string; h: number }> = ({ s, h }) => (
   <>{s.split(/(\{hk\}|\{cn\})/).filter(Boolean).map((x, i) => x === "{hk}" ? <HKFlag key={i} h={h} /> : x === "{cn}" ? <Flag key={i} h={h} /> : <span key={i} style={{ whiteSpace: "pre" }}>{x}</span>)}</>
 );
 

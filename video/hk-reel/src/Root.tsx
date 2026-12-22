@@ -103,6 +103,7 @@ export const RemotionRoot: React.FC = () => (
         <Composition id="TR34" component={Teaser} defaultProps={{ v2: true }} durationInFrames={Math.round(TR34_S * 24)} fps={24} width={1920} height={1080} />
         <Composition id="TR30-v" component={TeaserV} durationInFrames={Math.round(TR30_S * 24)} fps={24} width={1080} height={1920} />
         <Composition id="TR34-v" component={TeaserV} defaultProps={{ v2: true }} durationInFrames={Math.round(TR34_S * 24)} fps={24} width={1080} height={1920} />
+        {(["fr", "es", "zh"] as const).map((lang) => <Composition key={lang} id={`TR34-v-${lang}`} component={TeaserV} defaultProps={{ lang, v2: true }} durationInFrames={Math.round(TR34_S * 24)} fps={24} width={1080} height={1920} />)}
         {(["fr", "es", "zh"] as const).map((lang) => <Composition key={lang} id={`TR30-${lang}`} component={Teaser} defaultProps={{ lang }} durationInFrames={Math.round(TR30_S * 24)} fps={24} width={1920} height={1080} />)}
         {(["fr", "es", "zh"] as const).map((lang) => <Composition key={lang} id={`TR34-${lang}`} component={Teaser} defaultProps={{ lang, v2: true }} durationInFrames={Math.round(TR34_S * 24)} fps={24} width={1920} height={1080} />)}
         <Composition id="TR24" component={Trailer2} durationInFrames={Math.round(TR2_S * 30)} fps={30} width={1920} height={1080} />
