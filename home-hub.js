@@ -101,27 +101,39 @@ function openFullScreen(video, onChange) {
   line.className = 'film-line';
   film.append(mark, line);
 
-  let run = 0, width = 0, last = scrollY, down = true, touching = false, timer, moving = null, wasFull = null;
+  let run = 0, width = 0, last = scrollY, down = true, touching = false, timer, moving = null, wasFull = null, acted = false, seen = '';
   const ease = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+  // A bar added by the browser or an extension (Google Translate) pushes the page down or nudges its scroll:
+  // the film then starts under that bar, and a few pixels of scroll that nobody asked for do not count.
+  const pushed = () => Math.min(120, Math.max(0, document.body.getBoundingClientRect().top + scrollY));
+  const nudged = () => !acted && scrollY < 120;
   const draw = () => {
-    const p = Math.min(1, Math.max(0, scrollY / run));
+    const p = nudged() ? 0 : Math.min(1, Math.max(0, scrollY / run));
+    const bar = pushed();
     const k = ease(p);
     const place = slot.getBoundingClientRect();
     const mix = (from, to) => from + (to - from) * k + 'px';
     film.style.left = mix(-place.left - slot.clientLeft, 0);
-    film.style.top = mix(-place.top - slot.clientTop, 0);
+    film.style.top = mix(bar - place.top - slot.clientTop, 0);
     film.style.right = film.style.bottom = 'auto';
     film.style.width = mix(root.clientWidth, slot.clientWidth);
-    film.style.height = mix(innerHeight, slot.clientHeight);
+    film.style.height = mix(innerHeight - bar, slot.clientHeight);
     film.style.borderRadius = 14 * k + 'px';
     film.classList.toggle('is-docked', p > .5);
     mark.style.opacity = enter.style.opacity = Math.max(0, 1 - p * 4);
     if (wasFull !== p < 1) {
       wasFull = p < 1;
       root.classList.toggle('filming', wasFull);
-      if (wasFull) video.controls = false;
+      if (wasFull) { video.controls = false; follow(); }
       onChange();
     }
+  };
+  // As long as the film is not in its place, it is checked before each picture and never drifts.
+  const follow = () => {
+    if (!wasFull) return;
+    const now = [slot.getBoundingClientRect().top, pushed(), innerHeight, root.clientWidth].join();
+    if (now !== seen) { seen = now; draw(); }
+    requestAnimationFrame(follow);
   };
   // On phones the height changes each time the address bar hides: only a new width moves the page.
   const layout = () => {
@@ -131,6 +143,7 @@ function openFullScreen(video, onChange) {
     draw();
   };
   const go = (to, ms) => {
+    if (to) acted = true;
     const from = scrollY, start = performance.now(), id = moving = {};
     requestAnimationFrame(function step(now) {
       if (moving !== id) return;
@@ -142,7 +155,7 @@ function openFullScreen(video, onChange) {
   // Never left half way: a small scroll finishes the movement in the same direction.
   const settle = () => {
     clearTimeout(timer);
-    timer = setTimeout(() => { if (!touching && !moving && scrollY > 2 && scrollY < run - 2) go(down ? run : 0, 650); }, 130);
+    timer = setTimeout(() => { if (!touching && !moving && scrollY > 2 && scrollY < run - 2) go(down && !nudged() ? run : 0, nudged() ? 1 : 650); }, 130);
   };
   addEventListener('scroll', () => {
     if (scrollY !== last) down = scrollY > last;
@@ -150,13 +163,14 @@ function openFullScreen(video, onChange) {
     draw();
     settle();
   }, { passive: true });
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(type => addEventListener(type, () => { acted = true; }, { passive: true, capture: true }));
   addEventListener('wheel', () => { moving = null; }, { passive: true });
   addEventListener('touchstart', () => { touching = true; moving = null; }, { passive: true });
   ['touchend', 'touchcancel'].forEach(type => addEventListener(type, () => { touching = false; settle(); }, { passive: true }));
   enter.addEventListener('click', () => go(run, 1000));
   // Keyboard: moving on to the menu or the page puts the film away.
   document.addEventListener('focusin', event => {
-    if (scrollY < run && !film.contains(event.target) && event.target.matches(':focus-visible')) scrollTo({ top: run, behavior: 'instant' });
+    if (scrollY < run && !film.contains(event.target) && event.target.matches(':focus-visible')) { acted = true; scrollTo({ top: run, behavior: 'instant' }); }
   });
   // The film ends on black: go to the page and put the first picture back.
   video.addEventListener('ended', () => {
@@ -171,12 +185,13 @@ function openFullScreen(video, onChange) {
     if (entries[entries.length - 1].isIntersecting) { if (waiting) video.play().catch(() => {}); waiting = false; }
     else if (!video.paused) { waiting = true; video.pause(); }
   }).observe(film);
+  if ('ResizeObserver' in window) new ResizeObserver(layout).observe(hero);
   addEventListener('resize', layout);
   addEventListener('load', layout);
   if (document.fonts) document.fonts.ready.then(layout);
   hero.classList.add('is-placed');
   layout();
-  return { skip: () => scrollTo({ top: run, behavior: 'instant' }) };
+  return { skip: () => { acted = true; scrollTo({ top: run, behavior: 'instant' }); } };
 }
 
 // Comparison: "See more" opens the rows under the first one.
