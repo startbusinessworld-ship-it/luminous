@@ -1,5 +1,6 @@
 # Copy for the "Hong Kong or mainland China?" comparison on the home page, in EN, FR, ES, ZH.
 # Tax facts checked Dec 2026: HK two-tier profits tax (ird.gov.hk), China CIT and VAT (china-briefing.com).
+# Only the first row shows at first; the more/less button opens the others.
 # Each row: criterion, (Hong Kong headline, detail), (mainland China headline, detail).
 
 COMPARE = {
@@ -22,6 +23,7 @@ COMPARE = {
  both='Not sure which one to choose?',
  both_p='Read our full comparison: customers, taxes, set-up, yearly duties and real examples. In a few minutes, you will know which company fits you, or if you need both.',
  guide='Read the full comparison', guide_href='/articles/hong-kong-or-china-company',
+ more='See more', less='See less',
 ),
 'fr': dict(
  eyebrow='HONG KONG OU CHINE\xa0?',
@@ -42,6 +44,7 @@ COMPARE = {
  both='Vous ne savez pas laquelle choisir\xa0?',
  both_p='Lisez notre comparatif complet\xa0: clients, impôts, création, obligations et exemples concrets. En quelques minutes, vous saurez quelle société est faite pour vous, ou s’il vous faut les deux.',
  guide='Lire le comparatif complet', guide_href='/articles/societe-hong-kong-ou-chine',
+ more='Voir plus', less='Voir moins',
 ),
 'es': dict(
  eyebrow='¿HONG KONG O CHINA?',
@@ -62,6 +65,7 @@ COMPARE = {
  both='¿No sabe cuál elegir?',
  both_p='Lea nuestra comparación completa: clientes, impuestos, constitución, obligaciones y ejemplos concretos. En unos minutos sabrá qué empresa le conviene, o si necesita las dos.',
  guide='Leer la comparación completa', guide_href='/es/articles/empresa-hong-kong-o-china',
+ more='Ver más', less='Ver menos',
 ),
 'zh': dict(
  eyebrow='香港还是内地？',
@@ -82,5 +86,6 @@ COMPARE = {
  both='不确定该选哪一种？',
  both_p='请阅读完整对比：客户、税务、注册流程、每年义务和具体例子。几分钟后，您就会知道哪种公司更适合您，或者是否两家都需要。',
  guide='阅读完整对比', guide_href='/zh/articles/hong-kong-or-china-company',
+ more='查看更多', less='收起',
 ),
 }

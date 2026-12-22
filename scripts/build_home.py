@@ -11,6 +11,7 @@ OUT = {'en': 'index.html', 'fr': 'fr.html', 'es': 'es.html', 'zh': 'zh.html'}
 HOME = {'en': '/', 'fr': '/fr', 'es': '/es', 'zh': '/zh'}
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from compare_copy import COMPARE
+from process_copy import FLOW
 
 def P(lg, path):  # localized page path
     return path if lg == 'en' else f'/{lg}{path}'
@@ -208,7 +209,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=14"><script src="/home-hub.js?v=5" defer></script></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=15"><script src="/home-hub.js?v=6" defer></script><noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -223,7 +224,7 @@ def build(lg):
     # hero
     hero = (f'<section class="hero hub-hero" id="hero"><div class="hero-copy"><p class="eyebrow"><span class="status-dot"></span> {c["eyebrow"]}</p>'
             f'<h1>{c["h1a"]}<br><span>{c["h1b"]}</span></h1>'
-            f'<div class="hero-video-wrap"><div class="hero-art hero-video"><video id="trailer" autoplay muted playsinline preload="auto" poster="{TRAILER}-poster.webp?v=13" width="1920" height="1080" aria-label="{e(TRAILER_LABEL[lg])}"><source src="{TRAILER}-720.mp4?v=15" type="video/mp4" media="(max-width:680px)"><source src="{TRAILER}.mp4?v=15" type="video/mp4"></video><button class="trailer-sound" type="button" data-trailer-sound hidden>{TRAILER_SOUND[lg]}</button></div></div>'
+            f'<div class="hero-video-wrap"><div class="hero-art hero-video"><video id="trailer" autoplay muted playsinline preload="auto" poster="{TRAILER}-poster.webp?v=13" width="1920" height="1080" aria-label="{e(TRAILER_LABEL[lg])}"><source src="{TRAILER}-720.mp4?v=16" type="video/mp4" media="(max-width:680px)"><source src="{TRAILER}.mp4?v=16" type="video/mp4"></video><button class="trailer-sound" type="button" data-trailer-sound hidden>{TRAILER_SOUND[lg]}</button></div></div>'
             f'<p class="lead">{c["lead"]}</p>'
             f'<div class="actions"><a class="button" href="{P(lg,"/hong-kong")}" data-open-chooser>{c["cta"]} <span>↗</span></a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
             f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div></section>')
@@ -249,9 +250,11 @@ def build(lg):
         return f'<td><a class="cmp-go" href="{P(lg, LINK[s_])}"><span class="cmp-flag" aria-hidden="true">{fl}</span><span><strong>{cta}</strong><small>{go}</small></span></a></td>'
     hk, cn = sides
     # the criterion sits between the two countries, so each one reads as its own card
-    rows = ''.join(f'<tr>{cmp_cell(hk, x)}<th scope="row">{a}</th>{cmp_cell(cn, y)}</tr>' for a, x, y in k['rows'])
+    rows = [f'<tr>{cmp_cell(hk, x)}<th scope="row">{a}</th>{cmp_cell(cn, y)}</tr>' for a, x, y in k['rows']]
+    rows = (f'<tbody>{rows[0]}</tbody><tbody class="cmp-rest" id="compare-rest">{"".join(rows[1:])}</tbody>'
+            f'<tbody class="cmp-more"><tr><td></td><th><button type="button" aria-expanded="false" aria-controls="compare-rest" data-compare-more="{k["more"]}" data-compare-less="{k["less"]}">{k["more"]}</button></th><td></td></tr></tbody>')
     compare = (f'<section class="section hub-compare" id="compare"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{k["eyebrow"]}</p><h2>{k["h2"]}</h2></div><p>{k["p"]}</p></div>'
-               f'<table class="cmp-table"><thead><tr>{cmp_head(hk)}<td class="cmp-vs" aria-hidden="true"><span>VS</span></td>{cmp_head(cn)}</tr></thead><tbody>{rows}</tbody><tfoot><tr>{cmp_go(hk)}<td></td>{cmp_go(cn)}</tr></tfoot></table>'
+               f'<table class="cmp-table"><thead><tr>{cmp_head(hk)}<td class="cmp-vs" aria-hidden="true"><span>VS</span></td>{cmp_head(cn)}</tr></thead>{rows}<tfoot><tr>{cmp_go(hk)}<td></td>{cmp_go(cn)}</tr></tfoot></table>'
                f'<div class="cmp-both"><span class="cmp-duo" aria-hidden="true"><i class="cmp-flag">🇭🇰</i><i class="cmp-flag">🇨🇳</i></span><div><h3>{k["both"]}</h3><p>{k["both_p"]}</p></div><a class="button" href="{k["guide_href"]}">{k["guide"]} <span>↗</span></a></div></div></section>')
     w = WHO[lg]
     who = (f'<section class="section hub-who" id="about-us"><div class="wrap hub-who-grid"><div class="hero-art"><img src="/photos/coffret-retouche.jpeg" alt="{e(w[5])}" width="946" height="1663" loading="lazy" decoding="async"></div>'
@@ -260,9 +263,18 @@ def build(lg):
     ab = ABOUT[lg]
     about = (f'<section class="section hub-about" id="about-luminos"><div class="wrap hub-about-grid"><div><p class="eyebrow">{ab[0]}</p><h2>{ab[1]}</h2><p>{ab[2]}</p></div>'
              f'<div class="hero-art hero-video"><video controls preload="none" playsinline poster="/media/youtube/luminos-services-{lg}.webp" aria-label="{e(VIDEO_LABEL[lg])}"><source src="/media/youtube/luminos-your-base-in-asia{VSUF[lg]}.mp4" type="video/mp4"></video></div></div></section>')
-    steps = ''.join(f'<li><span>0{i+1}</span><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(c['steps']))
-    process = (f'<section class="section process hub-process" id="process"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{c["p_eyebrow"]}</p><h2>{c["p_h2"]}</h2></div><p>{c["p_p"]}</p></div>'
-               f'<ol class="steps">{steps}</ol></div></section>')
+    w = FLOW[lg]
+    steps = ''.join(f'<li{" class=is-on" if i == 0 else ""}><span class="flow-num" aria-hidden="true">{i+1}</span><h3><button type="button" data-flow="{i}">{t}</button></h3><p>{d}</p></li>' for i, (t, d) in enumerate(c['steps']))
+    tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>'
+    chat = (f'<div class="flow-scene flow-chat is-on"><div class="flow-top"><img src="/favicon.svg" alt="" width="40" height="40"><div><b>Luminos</b><small>{w["online"]}</small></div></div>'
+            f'<p class="flow-in" style="--i:0">{w["hello"]}</p><p class="flow-out" style="--i:2">{w["ask"]}</p><p class="flow-in" style="--i:5">{w["answer"]}</p><span class="flow-typing"><i></i><i></i><i></i></span>'
+            f'<div class="flow-chips">{"".join(f"<span>{fl} {n}</span>" for fl, n in zip(("🇭🇰", "🇨🇳", "🛂"), w["chips"]))}</div></div>')
+    file = (f'<div class="flow-scene flow-file"><div class="flow-paper"><b>{w["file"]}</b><div class="flow-bar"><i></i></div><ul>'
+            + ''.join(f'<li style="--i:{i}"><span>{tick}</span>{x}</li>' for i, x in enumerate(w['docs'])) + f'</ul><em>{tick}{w["ready"]}</em></div></div>')
+    done = (f'<div class="flow-scene flow-done"><img src="/media/process/company-kit.webp" alt="" width="1600" height="900" loading="lazy" decoding="async"><ul>'
+            + ''.join(f'<li style="--i:{i}"><span>{tick}</span>{x}</li>' for i, x in enumerate(w['done'])) + '</ul></div>')
+    process = (f'<section class="section hub-flow" id="process"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{c["p_eyebrow"]}</p><h2>{c["p_h2"]}</h2></div><p>{c["p_p"]}</p></div>'
+               f'<div class="flow" data-flow-root><ol class="flow-list">{steps}</ol><div class="flow-stage" aria-hidden="true">{chat}{file}{done}</div></div></div></section>')
     faqs = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in c['faq'])
     faq = (f'<section class="section faq" id="faq"><div class="wrap faq-grid"><div><p class="eyebrow">{c["f_eyebrow"]}</p><h2>{c["f_h2"]}</h2></div>'
            f'<div class="faq-list">{faqs}</div></div></section>')
