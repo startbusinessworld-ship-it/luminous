@@ -146,19 +146,7 @@ scene('services', [270, 190], (S, one, list) => {
   };
 }, '.hub-grid');
 
-/* 3. The services video fills the window, then moves back beside its text */
-scene('about-luminos', [130, 110], (S, one, list) => {
-  const title = words(one('h2')), box = one('.hero-video'), film = one('video'), texts = [one('.eyebrow'), ...all('.hub-about-grid>div:first-child>p:not(.eyebrow)', S.el)];
-  return (p, e) => {
-    const t = seg(p, .12, .72), b = S.box(box);
-    film.controls = t >= 1;
-    S.veil(tall ? 1 - ease(t) : 0);
-    dock(S, box, t, { x: W / 2, y: H / 2, s: tall ? W / b.w * 1.02 : cover(b) });
-    title(tall ? seg(e, .4, 1) : seg(p, .5, .85)); line(texts, tall ? e : p, .55, 1);
-  };
-});
-
-/* 4. How it works: the screen turns on itself between two steps, and changes when it is edge-on */
+/* 3. How it works: the screen turns on itself between two steps, and changes when it is edge-on */
 scene('process', [250, 230], (S, one, list) => {
   const title = words(one('h2')), stage = one('.flow-stage'), steps = all('.flow-list li', S.el), rest = [one('.eyebrow'), one('.section-heading>p')];
   /* The scroll chooses the step: the automatic play of home-hub.js never starts */
@@ -175,7 +163,7 @@ scene('process', [250, 230], (S, one, list) => {
   };
 }, '.flow');
 
-/* 5 and 7. A photo fills the window, then takes its place, and the text lights up line by line */
+/* 4 and 6. A photo fills the window, then takes its place, and the text lights up line by line */
 const photo = (frameQ, textQ, focus, round) => (S, one, list) => {
   const title = words(one('h2')), frame = one(frameQ), img = one(frameQ + ' img'), texts = all(textQ, S.el);
   return (p, e) => {
@@ -194,7 +182,7 @@ const photo = (frameQ, textQ, focus, round) => (S, one, list) => {
 };
 scene('about-us', [150, 120], photo('.hero-art', '.eyebrow,.hub-who-grid>div:last-child>p:not(.eyebrow),li,.button', .32));
 
-/* 6. The team: each one steps forward, then they stand together */
+/* 5. The team: each one steps forward, then they stand together */
 scene('people', [230, 190], (S, one, list) => {
   const title = words(one('h2')), faces = all('.team-portraits img', S.el), texts = all('.team-gallery-note,.team-copy>p,.team-points span,.team-copy>a,.section-page-link', S.el);
   return p => {
@@ -206,7 +194,7 @@ scene('people', [230, 190], (S, one, list) => {
 
 scene('office-feedback', [170, 130], photo('.office-feedback-photo>a', '.eyebrow,.office-feedback-copy>p:not(.eyebrow),.office-feedback-copy>a,figcaption', .27, true));
 
-/* 8. Reviews: one at a time, large enough to be read, then side by side */
+/* 7. Reviews: one at a time, large enough to be read, then side by side */
 scene('testimonials', [240, 110], (S, one, list) => {
   const title = words(one('h2')), cards = all('.review-card,.review-visual>a', S.el), rest = all('.review-visual figcaption,.pricing-note', S.el);
   return (p, e) => {
@@ -217,23 +205,26 @@ scene('testimonials', [240, 110], (S, one, list) => {
   };
 }, '.review-visual>a');
 
-/* 9. Hong Kong fills the window, China pushes it aside, and the two meet on the "VS" */
+/* 8. The video fills the window and takes its place, then Hong Kong and China come in face to face */
 scene('compare', [210, 160], (S, one, list) => {
-  const title = words(one('h2')), sides = all('.cmp-top a', S.el), versus = one('.cmp-vs span'), rest = [one('.eyebrow'), one('.section-heading>p')];
+  const title = words(one('h2')), box = one('.cmp-video'), film = one('video'), sides = all('.cmp-top a', S.el), versus = one('.cmp-vs span'), rest = [one('.eyebrow'), one('.section-heading>p')];
+  const under = all('.cmp-table tbody,.cmp-table tfoot', S.el);
   const cells = all('.cmp-table tbody:not(.cmp-rest) tr>*>*,.cmp-table tfoot td>a,.cmp-both', S.el);
   return (p, e) => {
-    const wipe = ease(seg(p, .14, .36)), t = seg(p, .46, .74), B = sides.map(S.box);
-    if (tall) sides.forEach((a, i) => { const come = i ? ease(seg(p, .04, .26)) : 1; dock(S, a, t, { x: W / 2 + (1 - come) * W, y: H * (i ? .74 : .3), s: Math.min(W / B[i].w, H * .47 / B[i].h) }); });
-    else sides.forEach((a, i) => dock(S, a, t, { x: W / 2 + (i ? (1 - wipe) * W * 1.02 : -wipe * W * .3), y: H / 2, s: cover(B[i]) }));
-    S.veil(1 - ease(seg(t, .6, 1)));
-    title(seg(p, .56, .8)); line(rest, p, .58, .84);
-    const v = seg(p, .74, .86), back = 1 + 2.2 * (v - 1) ** 3 + 1.2 * (v - 1) ** 2;
+    const t = seg(p, .1, .56), b = S.box(box);
+    film.controls = t >= 1;
+    S.veil(tall ? 1 - ease(t) : 0);
+    dock(S, box, t, { x: W / 2, y: H / 2, s: tall ? W / b.w * 1.02 : cover(b) });
+    title(tall ? seg(e, .4, 1) : seg(p, .4, .62)); line(rest, tall ? e : p, tall ? .5 : .42, tall ? 1 : .66);
+    sides.forEach((a, i) => { const u = 1 - out(seg(p, .54, .82)); el3(a, u ? `perspective(1300px) translate3d(${(i ? 1 : -1) * u * W * .4}px,0,0) rotateY(${(i ? -1 : 1) * u * 50}deg)` : '', 1 - u); });
+    under.forEach(part => { part.style.opacity = p < .84 ? seg(p, .68, .84) : ''; });
+    const v = seg(p, .78, .92), back = 1 + 2.2 * (v - 1) ** 3 + 1.2 * (v - 1) ** 2;
     el3(versus, v >= 1 ? '' : `scale(${Math.max(0, back)}) rotate(${(1 - v) * -200}deg)`, v ? 1 : 0);
-    flow(S, cells.filter(c => c.offsetWidth), p, .74, .98, 40);
+    flow(S, cells.filter(c => c.offsetWidth), p, .8, .99, 40);
   };
-}, '.cmp-table');
+}, '.cmp-table thead');
 
-/* 10. Questions: they open one after the other. A tap on one, and the visitor is in charge */
+/* 9. Questions: they open one after the other. A tap on one, and the visitor is in charge */
 scene('faq', [190, 170], (S, one, list) => {
   const title = words(one('h2')), box = one('.faq-list'), items = all('details', box);
   let auto = true, at = -1, width = 0;
@@ -248,7 +239,7 @@ scene('faq', [190, 170], (S, one, list) => {
   };
 });
 
-/* 11. The form stands up in front of the visitor */
+/* 10. The form stands up in front of the visitor */
 scene('contact', [70, 40], (S, one) => {
   const title = words(one('h2')), form = one('form'), texts = all('.contact-grid>div>:not(h2)', S.el);
   form.style.transformOrigin = '50% 100%';
@@ -259,7 +250,7 @@ scene('contact', [70, 40], (S, one) => {
   };
 });
 
-/* 12. The guides pass by, sideways */
+/* 11. The guides pass by, sideways */
 scene('resources', [300, 330], (S, one) => {
   const title = words(one('h2')), row = one('.resource-grid'), cards = [...row.children], rest = [one('.eyebrow'), one('.section-heading>a')];
   const travel = () => Math.max(0, row.offsetWidth - W + 2 * S.box(row).x);
