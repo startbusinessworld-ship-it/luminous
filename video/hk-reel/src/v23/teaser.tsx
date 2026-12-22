@@ -9,7 +9,7 @@ import { clamp, EASE_IO, F, Flag, HKFlag, LogoLockup, prog, useT } from "../v14/
 
 export const TR30_S = 36.5;
 /** v2 (user, Dec 22): fade to black, a Mercedes scene (3 bars) that ends on the call to action, four quick shots on the "hey hey hey" of the music (1 bar), then the logo. Audio: scripts/v34_music.py. */
-export const TR34_S = 43.75;
+export const TR34_S = 42.5;
 const HEY = 30.056, BEAT = 0.577, X = 0.7; // X = dissolve, s
 
 /** On-screen lines per site language; {hk} and {cn} are the small flags. `cut` = when the voice reaches "the paperwork".
@@ -48,11 +48,11 @@ const shots = (cut: number, v2: boolean, open: number): Shot[] => [
   { a: 13.2, b: 15.8, src: "t_hk.mp4", from: 0.3 },
   { a: 15.8, b: 18, src: "t_gz.mp4", from: 0.3 },
   { a: 18, b: 21.3, src: "t_office.jpg", z: [1.02, 1.07] },
-  { a: 21.3, b: 25.3, src: "docs" },
+  { a: 21.3, b: v2 ? 25.6 : 25.3, src: "docs" },
   // the real team at work, one after the other (scripts/v30_team.py)
-  { a: 25.3, b: 27, src: "t_lina.mp4", z: [1.0, 1.03] },
-  { a: 27, b: 28.4, src: "t_ailoun.jpg", z: [1.0, 1.05], d: 0.4 },
-  { a: 28.4, b: v2 ? HEY : 30.3, src: "t_girl.mp4", z: [1.0, 1.03], d: 0.4 },
+  { a: v2 ? 25.6 : 25.3, b: v2 ? 27.2 : 27, src: "t_lina.mp4", z: [1.0, 1.03] },
+  { a: v2 ? 27.2 : 27, b: v2 ? 28.5 : 28.4, src: "t_ailoun.jpg", z: [1.0, 1.05], d: 0.4 },
+  { a: v2 ? 28.5 : 28.4, b: v2 ? HEY : 30.3, src: "t_girl.mp4", z: [1.0, 1.03], d: 0.4 },
 ];
 
 /** Real documents side by side: Hong Kong on the left, China on the right. */
@@ -102,22 +102,21 @@ const Line: React.FC<{ a: number; b: number; children: React.ReactNode; size?: n
 
 /** After the black: the arrival, cut on the beat of the song. n = length in beats, from = start in the clip (s), speed = playback rate.
  * t_k_car starts when the car accelerates; its zoom keeps the garbled shop sign (top right) out of frame.
- * t_k_in2 starts once the doorman is out of frame and ends on the first frame of t_k_face3 (scripts/v36_smile.py), so the push into the dark cabin and the portrait are one move. */
+ * t_k_cabin (scripts/v36_cabin.py) = the push into the car as one take that eases to a stop: no second shot of the passenger. */
 const SCENE: { src: string; n: number; from?: number; speed?: number; z?: [number, number]; o?: string }[] = [
-  { src: "t_k_car.mp4", n: 3, from: 2.7, speed: 0.82, z: [1.05, 1.13], o: "0% 100%" },
+  { src: "t_k_car.mp4", n: 3, from: 2.4, z: [1.05, 1.17], o: "0% 100%" },
   { src: "t_k_glove.mp4", n: 1, from: 3.4, speed: 2 },
-  { src: "t_k_in2.mp4", n: 4, from: 2.6, speed: 1.04, z: [1, 1] },
-  { src: "t_k_face3.mp4", n: 3.5, speed: 1.5, z: [1, 1] },
+  { src: "t_k_cabin.mp4", n: 6, z: [1, 1] },
 ];
 /** Beats: the clip itself darkens on the right; from DARK that shade keeps growing leftwards until FULL and turns into the blue of the end card (BLUE).
  * The line is written while it grows (SAY), leaves (BYE), then the logo (BEATS). */
-const DARK = 5.2, FULL = 11, BLUE = 6.4, SAY = 5, BYE = 11.8, BEATS = 14;
+const DARK = 5.2, FULL = 9.6, BLUE = 6, SAY = 5, BYE = 10, BEATS = 12;
 const END_BG = "radial-gradient(ellipse 60% 60% at 50% 50%, #101827 0%, #05070D 100%)";
 const Go: React.FC<{ text: string }> = ({ text }) => {
   const { t, fps } = useT();
   const b = (t - HEY) / BEAT, f = t * fps;
   if (b < 0 || b >= BEATS) return null;
-  const edge = 100 - 150 * Math.pow(interpolate(b, [DARK, FULL], [0, 1], clamp), 1.6), shade = `linear-gradient(90deg, transparent ${edge}%, #000 ${edge + 50}%)`;
+  const edge = 100 - 150 * interpolate(b, [DARK, FULL], [0, 1], clamp), shade = `linear-gradient(90deg, transparent ${edge}%, #000 ${edge + 50}%)`;
   let at = 0;
   const chars = [...text];
   return (
@@ -140,7 +139,7 @@ const Go: React.FC<{ text: string }> = ({ text }) => {
       {b >= SAY ? (
         <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", opacity: prog(b, SAY, SAY + 1, EASE_IO) }}>
           {/* on the dark side of the picture first, then to the centre as the blue takes over */}
-          <div style={{ transform: `translateX(${390 * (1 - prog(b, 8.6, FULL + 0.6, EASE_IO))}px)`, display: "flex", fontFamily: F, fontSize: 80, fontWeight: 400, letterSpacing: `${interpolate(b, [SAY, BEATS], [0.008, 0.02])}em`, color: "#FBF7F0", textShadow: "0 1px 26px rgba(0,0,0,0.7)", whiteSpace: "pre" }}>
+          <div style={{ transform: `translateX(${390 * (1 - prog(b, 6.8, FULL + 0.2, EASE_IO))}px)`, display: "flex", fontFamily: F, fontSize: 80, fontWeight: 400, letterSpacing: `${interpolate(b, [SAY, BEATS], [0.008, 0.02])}em`, color: "#FBF7F0", textShadow: "0 1px 26px rgba(0,0,0,0.7)", whiteSpace: "pre" }}>
             {chars.map((c, i) => {
               const o = prog(b, BYE + (i / chars.length) * 1.1, BYE + (i / chars.length) * 1.1 + 0.9, EASE_IO);
               return <span key={i} style={{ opacity: 1 - o, transform: `translateY(${-26 * o}px)`, filter: o > 0 ? `blur(${9 * o}px)` : undefined }}>{c}</span>;
@@ -172,8 +171,8 @@ export const Teaser: React.FC<{ lang?: TLang; v2?: boolean }> = ({ lang = "en", 
       <Line a={13.5} b={15.8}>{l[4]}</Line>
       <Line a={15.9} b={18}>{l[5]}</Line>
       <Line a={18.3} b={lang === "en" ? 21.3 : 21.1}>{l[6]}</Line>
-      <Line a={lang === "en" ? 21.6 : 21.15} b={25.4}>{l[7]}</Line>
-      {v2 ? <><Line a={25.6} b={27.05} d={0.5}>{half(8, 0)}</Line><Line a={27.2} b={29.5} d={0.4}>{half(8, 1)}</Line></> : <Line a={25.6} b={30.1}>{l[8]}</Line>}
+      <Line a={lang === "en" ? (v2 ? 21.4 : 21.6) : 21.15} b={v2 ? 25.6 : 25.4}>{l[7]}</Line>
+      {v2 ? <><Line a={26.05} b={27.25} d={0.4}>{half(8, 0)}</Line><Line a={27.4} b={29.5} d={0.4}>{half(8, 1)}</Line></> : <Line a={25.6} b={30.1}>{l[8]}</Line>}
       {v2 && t > 28.9 && t < HEY ? <AbsoluteFill style={{ background: "#000", opacity: prog(t, 29.0, 29.85, EASE_IO) }} /> : null}
       {v2 ? <Go text={c.go} /> : null}
 
