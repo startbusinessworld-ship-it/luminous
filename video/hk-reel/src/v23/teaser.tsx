@@ -15,7 +15,7 @@ const SHOTS: Shot[] = [
   { a: 0, b: 3.9, src: "t_plane.mp4", from: 0 },
   { a: 3.9, b: 7.3, src: "t_man.mp4", from: 0.3 },
   { a: 7.3, b: 10.1, src: "t_shake.mp4", from: 0 },
-  { a: 10.1, b: 13.2, src: "t_files.jpg", z: [1.03, 1.09] },
+  { a: 10.1, b: 13.2, src: "t_files.mp4", z: [1.0, 1.04] },
   { a: 13.2, b: 15.8, src: "t_hk.mp4", from: 0.3 },
   { a: 15.8, b: 18, src: "t_gz.mp4", from: 0.3 },
   { a: 18, b: 21.3, src: "t_office.jpg", z: [1.02, 1.07] },
@@ -60,12 +60,12 @@ const ShotView: React.FC<Shot & { first: boolean; last: boolean }> = ({ a, b, sr
 };
 
 /** One quiet line, fading in with a slight focus pull. */
-const Line: React.FC<{ a: number; b: number; children: React.ReactNode; size?: number }> = ({ a, b, children, size = 50 }) => {
+const Line: React.FC<{ a: number; b: number; children: React.ReactNode; size?: number; shade?: number }> = ({ a, b, children, size = 50, shade = 0.5 }) => {
   const { t } = useT();
   if (t < a || t >= b) return null;
   const i = prog(t, a, a + 0.8, EASE_IO), o = i * (1 - prog(t, b - 0.5, b, EASE_IO));
   return (
-    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: o, background: "radial-gradient(ellipse 52% 26% at 50% 50%, rgba(4,6,12,0.5) 0%, rgba(4,6,12,0.28) 50%, rgba(4,6,12,0) 100%)" }}>
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: o, background: `radial-gradient(ellipse 52% 26% at 50% 50%, rgba(4,6,12,${shade}) 0%, rgba(4,6,12,${shade * 0.56}) 50%, rgba(4,6,12,0) 100%)` }}>
       <div style={{ display: "flex", alignItems: "center", gap: 18, fontFamily: F, fontSize: size, fontWeight: 350, letterSpacing: `${interpolate(t, [a, b], [0.012, 0.028], clamp)}em`, color: "#FBF7F0", filter: `blur(${(1 - i) * 5}px)`, textShadow: "0 1px 22px rgba(0,0,0,0.75), 0 0 3px rgba(0,0,0,0.35)", whiteSpace: "nowrap" }}>{children}</div>
     </AbsoluteFill>
   );
@@ -83,7 +83,7 @@ export const Teaser: React.FC = () => {
       <Line a={0.7} b={4.2}>The world does business in&nbsp;<HKFlag h={30} />Hong Kong and&nbsp;<Flag h={30} />China.</Line>
       <Line a={4.6} b={7.2}>And now, it’s your turn.</Line>
       <Line a={7.6} b={10.55}>Behind every great business, there is a serious firm,</Line>
-      <Line a={10.6} b={13.2}>taking care of the paperwork.</Line>
+      <Line a={10.6} b={13.2} shade={0.66}>taking care of the paperwork.</Line>
       <Line a={13.5} b={15.8}>Your company in&nbsp;<HKFlag h={30} />Hong Kong,</Line>
       <Line a={15.9} b={18}>or in&nbsp;<Flag h={30} />China.</Line>
       <Line a={18.3} b={21.3}>All in one place. At Luminos.</Line>

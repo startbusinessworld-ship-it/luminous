@@ -1,25 +1,21 @@
-"""TR30 real office stills, true 16:9 crops: the pile of company kits ("taking care of the paperwork") and the shelf of binders.
-Boxes stay exactly as photographed; client names are lightly softened (v30_names.py).
-The pile only exists in 1320 px wide, so it is enlarged with Real-ESRGAN, mixed with the plain enlargement to keep the real card grain.
-usage: python3 scripts/v30_files.py <IMG_0556.heic> <IMG_0463.HEIC> <realesr-general-x4v3.onnx> public/tr"""
+"""TR30 real office shots, true 16:9: the open company kit ("taking care of the paperwork", user's choice) and the shelf of binders.
+Nothing is redrawn or AI-enlarged; client names on the binders are lightly softened (v30_names.py).
+usage: python3 scripts/v30_files.py <IMG_0472.MOV> <IMG_0463.HEIC> public/tr"""
 import subprocess, sys
-import cv2, numpy as np, onnxruntime, pillow_heif
-from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+import numpy as np, pillow_heif
+from PIL import Image, ImageFilter, ImageOps
 from v30_names import soften_names
 pillow_heif.register_heif_opener()
-PILE, SHELF, MODEL, OUT = sys.argv[1:5]
+KIT, SHELF, OUT = sys.argv[1:4]
 SIZE = (2400, 1350)
 photo = lambda p: np.array(ImageOps.exif_transpose(Image.open(p)).convert("RGB"))
 
-im = photo(PILE)
-soften_names(im, [(566, 1694, 702, 1738), (552, 1782, 640, 1815), (612, 1788, 696, 1829)], 2.3)
-c = im[1500:2008, 64:968]
-big = onnxruntime.InferenceSession(MODEL).run(None, {"x": (c / 255).astype(np.float32).transpose(2, 0, 1)[None]})[0][0]
-big = cv2.resize((big.transpose(1, 2, 0).clip(0, 1) * 255).astype(np.uint8), SIZE, interpolation=cv2.INTER_AREA)
-c = Image.fromarray(cv2.addWeighted(big, 0.7, cv2.resize(c, SIZE, interpolation=cv2.INTER_LANCZOS4), 0.3, 0))
-c = c.filter(ImageFilter.UnsharpMask(2, 45, 2))
-c = ImageEnhance.Contrast(ImageEnhance.Color(c).enhance(0.95)).enhance(1.08)
-c.point([int(255 * (v / 255) ** g) for g in (1.1, 1.12, 1.18) for v in range(256)]).save(f"{OUT}/t_files.jpg", quality=95)
+# Cut from the 4K original and kept at its native pixels (2160 wide): noise removed, a little light and sharpness, no AI.
+# Slowed 2x from 60 fps. The certificate is Luminos' own: nothing to hide.
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "3.3", "-i", KIT, "-vf",
+                "crop=2160:1214:0:2150,setpts=(PTS-STARTPTS)*2,fps=24,tpad=stop_mode=clone:stop_duration=1,hqdn3d=0.6:0.5:4:3,nlmeans=s=1.4:p=5:r=11,cas=0.5,"
+                "eq=contrast=1.07:saturation=0.92:gamma=0.97,colorbalance=rm=0.015:bm=-0.015:rh=0.01:bh=-0.02,vignette=angle=PI/7,format=yuv420p",
+                "-t", "4", "-an", "-c:v", "libx264", "-crf", "10", "-preset", "fast", f"{OUT}/t_files.mp4"], check=True)
 
 im = photo(SHELF)
 soften_names(im, [(1922, 1515, 2335, 1735), (2376, 1510, 3380, 1745), (3440, 1765, 3990, 1830), (2920, 2100, 3470, 2290), (740, 2090, 1395, 2305)], 3.6)
