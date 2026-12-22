@@ -9,7 +9,7 @@ COMPARE = {
  p='Start with one question: where are your customers? Then compare the two, point by point.',
  names=('Hong Kong', 'Mainland China'), tags=('Your customers are outside China', 'Your customers are in China'),
  rows=[
-  ('Your business', ('Trading, online sales', 'You buy from factories in China and sell in other countries'), ('Production, shop, distribution', 'You manufacture or sell directly in China')),
+  ('Your business', ('Almost any business', 'Freelance, consulting, online sales, software, trading. Some physical businesses too'), ('Production, shop, distribution', 'You manufacture or sell directly in China')),
   ('Your invoices', ('In several currencies', 'To clients abroad'), ('In yuan', 'With official Chinese invoices (fapiao)')),
   ('Day to day', ('All from home', 'You run the company from your own country'), ('A team on site', 'You hire or open an office in China')),
   ('Set-up', ('100% remote', 'You sign online'), ('More steps', 'City, address, licence, tax registration and bank')),
@@ -30,7 +30,7 @@ COMPARE = {
  p='Commencez par une question\xa0: où sont vos clients\xa0? Comparez ensuite les deux, point par point.',
  names=('Hong Kong', 'Chine continentale'), tags=('Vos clients sont hors de Chine', 'Vos clients sont en Chine'),
  rows=[
-  ('Votre activité', ('Négoce, vente en ligne', 'Vous achetez à des usines en Chine et vendez dans d’autres pays'), ('Production, boutique, distribution', 'Vous fabriquez ou vendez directement en Chine')),
+  ('Votre activité', ('Presque toutes les activités', 'Freelance, conseil, vente en ligne, logiciel, négoce. Et même certains commerces physiques'), ('Production, boutique, distribution', 'Vous fabriquez ou vendez directement en Chine')),
   ('Vos factures', ('En plusieurs devises', 'À des clients à l’étranger'), ('En yuans', 'Avec des factures chinoises officielles (fapiao)')),
   ('Au quotidien', ('Tout à distance', 'Vous gérez la société depuis votre pays'), ('Une équipe sur place', 'Vous recrutez ou ouvrez un bureau en Chine')),
   ('Création', ('100\xa0% en ligne', 'Vous signez à distance'), ('Plus d’étapes', 'Ville, adresse, licence, impôts et banque')),
@@ -51,7 +51,7 @@ COMPARE = {
  p='Empiece por una pregunta: ¿dónde están sus clientes? Después compare las dos, punto por punto.',
  names=('Hong Kong', 'China continental'), tags=('Sus clientes están fuera de China', 'Sus clientes están en China'),
  rows=[
-  ('Su actividad', ('Comercio, venta en línea', 'Compra a fábricas en China y vende en otros países'), ('Producción, tienda, distribución', 'Fabrica o vende directamente en China')),
+  ('Su actividad', ('Casi cualquier actividad', 'Freelance, consultoría, venta en línea, software, comercio internacional. También algunos negocios físicos'), ('Producción, tienda, distribución', 'Fabrica o vende directamente en China')),
   ('Sus facturas', ('En varias divisas', 'A clientes en el extranjero'), ('En yuanes', 'Con facturas chinas oficiales (fapiao)')),
   ('El día a día', ('Todo a distancia', 'Gestiona la empresa desde su país'), ('Un equipo allí', 'Contrata o abre una oficina en China')),
   ('Constitución', ('100\xa0% en línea', 'Firma a distancia'), ('Más pasos', 'Ciudad, domicilio, licencia, registro fiscal y banco')),
@@ -72,7 +72,7 @@ COMPARE = {
  p='先想一个问题：您的客户在哪里？然后逐项比较两地公司。',
  names=('香港', '中国内地'), tags=('您的客户在中国内地以外', '您的客户在中国内地'),
  rows=[
-  ('您的业务', ('贸易、在线销售', '向内地工厂采购并销往其他国家'), ('生产、开店、分销', '在内地直接生产或销售')),
+  ('您的业务', ('几乎适合所有业务', '自由职业、咨询、在线销售、软件、贸易，部分实体业务也适用'), ('生产、开店、分销', '在内地直接生产或销售')),
   ('您的账单', ('多种货币', '向境外客户开具'), ('人民币', '并开具发票')),
   ('日常运营', ('全程远程', '在您所在的国家管理公司'), ('当地团队', '在内地招聘或开设办公室')),
   ('注册', ('100% 线上办理', '在线签署'), ('步骤较多', '城市、地址、营业执照、税务登记和银行开户')),
