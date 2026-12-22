@@ -7,9 +7,9 @@ from scipy.signal import butter, sosfiltfilt, resample_poly, fftconvolve
 
 SRC, VO_DIR, OUT = sys.argv[1:4]
 LANG = sys.argv[4] if len(sys.argv) > 4 else "en"
-SR, DUR, HEY, BAR = 48000, 47.3, 30.056, 2.308
+SR, DUR, HEY, BAR = 48000, 45.0, 30.056, 2.308
 BEAT = BAR / 4
-LOGO = HEY + 5 * BAR
+LOGO = HEY + 4 * BAR
 N = int(DUR * SR)
 src, sr = sf.read(SRC); assert sr == 44100
 src = resample_poly(src, 160, 147, axis=0)
@@ -35,7 +35,7 @@ mus = mus[:N]; t = np.arange(N) / SR
 mus *= np.interp(t, [0, DUR - 2.9, DUR - 0.3], [1, 1, 0])[:, None]
 print("intro join", round(JOIN, 3), "break", round(HEY - DROP + BRK, 2))
 
-VO = {"h1": 0.35, "h2": 4.3, "c1": 7.6, "c2": 13.6, "c3": 16, "c4": 18.4, "c5": 21.6, "c6": 25.7, "c8": HEY + 13.3 * BEAT, "c7": LOGO + 0.9}
+VO = {"h1": 0.35, "h2": 4.3, "c1": 7.6, "c2": 13.6, "c3": 16, "c4": 18.4, "c5": 21.6, "c6": 25.7, "c8": HEY + 7.6 * BEAT, "c7": LOGO + 0.9}
 if LANG != "en": VO.update(c1=7.5, c5=21.2, c7=LOGO + 0.8)
 if LANG == "fr": VO.update(h2=4.4, c1=7.8, c2=13.5, c3=15.95, c5=21.4)
 vo = np.zeros(N)

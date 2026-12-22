@@ -9,7 +9,7 @@ import { clamp, EASE_IO, F, Flag, HKFlag, LogoLockup, prog, useT } from "../v14/
 
 export const TR30_S = 36.5;
 /** v2 (user, Dec 22): fade to black, a Mercedes scene (3 bars) that ends on the call to action, four quick shots on the "hey hey hey" of the music (1 bar), then the logo. Audio: scripts/v34_music.py. */
-export const TR34_S = 47.3;
+export const TR34_S = 45;
 const HEY = 30.056, BEAT = 0.577, X = 0.7; // X = dissolve, s
 
 /** On-screen lines per site language; {hk} and {cn} are the small flags. `cut` = when the voice reaches "the paperwork". */
@@ -99,42 +99,46 @@ const Line: React.FC<{ a: number; b: number; children: React.ReactNode; size?: n
   );
 };
 
-/** After the black: the arrival scene, cut on the beat of the song. n = length in beats, from = start in the clip (s), speed = playback rate.
- * t_k_in ends on the first frame of t_k_face, so the push into the dark cabin and the portrait are one move. */
+/** After the black: the arrival, cut on the beat of the song. n = length in beats, from = start in the clip (s), speed = playback rate.
+ * t_k_in2 starts once the doorman is out of frame and ends on the first frame of t_k_face2, so the push into the dark cabin and the portrait are one move. */
 const SCENE: { src: string; n: number; from?: number; speed?: number; z?: [number, number] }[] = [
-  { src: "t_k_car.mp4", n: 4, from: 0.6, speed: 1.35 },
-  { src: "t_k_hand.mp4", n: 2, from: 0.6, z: [1.02, 1.06] },
-  { src: "t_k_glove.mp4", n: 2, from: 2.75, speed: 1.6 },
-  { src: "t_k_in.mp4", n: 6, from: 0.5, speed: 1.3, z: [1, 1] },
-  { src: "t_k_face.mp4", n: 6, speed: 1.3, z: [1, 1.03] },
+  { src: "t_k_car.mp4", n: 2, from: 1.2, speed: 1.35 },
+  { src: "t_k_in2.mp4", n: 4, from: 2.2, speed: 1.2, z: [1, 1] },
+  { src: "t_k_face2.mp4", n: 10, z: [1, 1.03] },
 ];
-const BEATS = SCENE.reduce((n, s) => n + s.n, 0), SAY = 13; // SAY = beat where the line appears, on the black at his side
+/** Beats: the blue of the end card grows from the dark side, the line is written on it, the blue takes the whole frame, the line leaves, then the logo. */
+const BEATS = SCENE.reduce((n, s) => n + s.n, 0), BLUE = 5.5, SAY = 7.4, FULL = 11, BYE = 13.6;
+const END_BG = "radial-gradient(ellipse 60% 60% at 50% 50%, #101827 0%, #05070D 100%)";
 const Go: React.FC<{ text: string }> = ({ text }) => {
   const { t, fps } = useT();
   const b = (t - HEY) / BEAT, f = t * fps;
   if (b < 0 || b >= BEATS) return null;
   let at = 0;
+  const edge = interpolate(prog(b, FULL, FULL + 2.2, EASE_IO), [0, 1], [38, -45]), mask = `linear-gradient(90deg, transparent ${edge}%, #000 ${edge + 36}%)`;
+  const chars = [...text];
   return (
     <AbsoluteFill style={{ overflow: "hidden", background: "#000" }}>
       {SCENE.map(({ src, n, from = 0, speed = 1, z = [1.0, 1.04] }, i) => {
         const a = at; at += n;
         const f0 = Math.round((HEY + a * BEAT) * fps), f1 = Math.round((HEY + at * BEAT) * fps);
-        if (f < f0 - 0.01 || f >= f1 - 0.01) return null;
+        if (f < f0 - 0.01 || f >= f1 - 0.01 || b > FULL + 2.3) return null;
         return (
           <Sequence key={i} from={f0} durationInFrames={f1 - f0} layout="none">
             <OffthreadVideo src={staticFile(`tr/${src}`)} startFrom={Math.round(from * fps)} playbackRate={speed} muted style={{ width: "100%", height: "100%", objectFit: "cover", transformOrigin: "30% 40%", transform: `scale(${interpolate((f - f0) / (f1 - f0), [0, 1], z)})` }} />
           </Sequence>
         );
       })}
-      {b >= SAY - 1 ? (
-        <>
-          <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.8) 58%, #000 72%)", opacity: prog(b, SAY - 1, SAY + 0.5, EASE_IO) }} />
-          <AbsoluteFill style={{ justifyContent: "center", alignItems: "flex-end", paddingRight: 110, opacity: prog(b, SAY, SAY + 1, EASE_IO) }}>
-            <div style={{ fontFamily: F, fontSize: 68, fontWeight: 400, letterSpacing: `${interpolate(b, [SAY, BEATS], [0.008, 0.02])}em`, color: "#FBF7F0", whiteSpace: "nowrap" }}>{text}</div>
-          </AbsoluteFill>
-        </>
+      {b >= BLUE ? <AbsoluteFill style={{ background: END_BG, opacity: prog(b, BLUE, SAY + 0.6, EASE_IO), maskImage: mask, WebkitMaskImage: mask }} /> : null}
+      {b >= SAY ? (
+        <AbsoluteFill style={{ justifyContent: "center", alignItems: "flex-end", paddingRight: 110, opacity: prog(b, SAY, SAY + 1, EASE_IO) }}>
+          <div style={{ display: "flex", fontFamily: F, fontSize: 68, fontWeight: 400, letterSpacing: `${interpolate(b, [SAY, BEATS], [0.008, 0.02])}em`, color: "#FBF7F0", whiteSpace: "pre" }}>
+            {chars.map((c, i) => {
+              const o = prog(b, BYE + (i / chars.length) * 1.1, BYE + (i / chars.length) * 1.1 + 0.9, EASE_IO);
+              return <span key={i} style={{ opacity: 1 - o, transform: `translateY(${-26 * o}px)`, filter: o > 0 ? `blur(${9 * o}px)` : undefined }}>{c}</span>;
+            })}
+          </div>
+        </AbsoluteFill>
       ) : null}
-      <AbsoluteFill style={{ background: "#000", opacity: prog(b, BEATS - 1, BEATS - 0.05, EASE_IO) }} />
     </AbsoluteFill>
   );
 };
@@ -163,8 +167,8 @@ export const Teaser: React.FC<{ lang?: TLang; v2?: boolean }> = ({ lang = "en", 
       {v2 ? <Go text={c.go} /> : null}
 
       {t >= L ? (
-        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", background: "radial-gradient(ellipse 60% 60% at 50% 50%, #101827 0%, #05070D 100%)", opacity: prog(t, L, L + IN, EASE_IO) * (1 - prog(t, END - 0.7, END - 0.05, EASE_IO)) }}>
-          <div style={{ transform: `scale(${interpolate(t, [L, END], [0.98, 1.03])})` }}><LogoLockup h={170} /></div>
+        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", background: END_BG, opacity: (v2 ? 1 : prog(t, L, L + IN, EASE_IO)) * (1 - prog(t, END - 0.7, END - 0.05, EASE_IO)) }}>
+          <div style={{ opacity: v2 ? prog(t, L, L + 0.7, EASE_IO) : 1, transform: `scale(${interpolate(t, [L, END], [0.98, 1.03])})` }}><LogoLockup h={170} /></div>
           <div style={{ marginTop: 52, display: "flex", alignItems: "center", gap: 18, fontFamily: F, fontSize: 32, fontWeight: 350, letterSpacing: "0.08em", color: "#D9DEE8", opacity: prog(t, L + 1.1, L + 2.0, EASE_IO) }}><Rich s={c.end} h={24} /></div>
         </AbsoluteFill>
       ) : null}
