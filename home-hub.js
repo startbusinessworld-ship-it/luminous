@@ -303,6 +303,28 @@ function openFullScreen(video, onChange, soundOn) {
   return { skip: () => { acted = true; scrollTo({ top: run, behavior: 'instant' }); } };
 }
 
+// Service cards side by side on phones: the dots follow the finger, and a tap on one goes to its card.
+(() => {
+  const row = document.querySelector('.hub-grid');
+  const dots = [...document.querySelectorAll('.hub-dots button')];
+  if (!row || !dots.length) return;
+  const cards = [...row.children];
+  const place = card => Math.min(card.offsetLeft - cards[0].offsetLeft, row.scrollWidth - row.clientWidth);
+  const follow = () => {
+    const x = row.scrollLeft;
+    const near = cards.reduce((best, card, i) => Math.abs(place(card) - x) < Math.abs(place(cards[best]) - x) ? i : best, 0);
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('is-on', i === near);
+      dot.setAttribute('aria-current', i === near);
+    });
+  };
+  row.addEventListener('scroll', follow, { passive: true });
+  addEventListener('resize', follow);
+  dots.forEach((dot, i) => dot.addEventListener('click', () => {
+    row.scrollTo({ left: place(cards[i]), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  }));
+})();
+
 // Comparison: "See more" opens the rows under the first one.
 (() => {
   const button = document.querySelector('[data-compare-more]');

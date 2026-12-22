@@ -79,7 +79,15 @@
     }, { to: wide() ? .5 : .66, anchor: wide() ? card.parentElement : card });
     tilt(item);
   });
-  deal(all('.hub-services .hub-card'), 104);
+  // Side by side under the finger (phones, tablets), the service cards slide in from the right, one behind the other.
+  const row = document.querySelector('.hub-grid');
+  if (innerWidth > 980) deal(all('.hub-services .hub-card'), 104);
+  else all('.hub-services .hub-card').forEach((card, i) => add(card, p => {
+    if (rest(card, p)) return;
+    const u = 1 - out(p);
+    card.style.transform = `perspective(1100px) translate3d(${u * (90 + i * 60)}px,0,0) rotateY(${u * -28}deg)`;
+    card.style.opacity = Math.min(1, p * 2.2);
+  }, { to: .6, anchor: row }));
   all('.resource-grid').forEach(grid => { const cards = all(':scope > a', grid); for (let i = 0; i < cards.length; i += 3) deal(cards.slice(i, i + 3), 60); });
 
   // Hong Kong and China come from each side and meet on the "VS".

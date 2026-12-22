@@ -217,7 +217,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=22"><link rel="stylesheet" href="/home-motion.css?v=1"><script src="/home-hub.js?v=13" defer></script><script src="/home-motion.js?v=1" defer></script>' + ARRIVE + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=23"><link rel="stylesheet" href="/home-motion.css?v=1"><script src="/home-hub.js?v=14" defer></script><script src="/home-motion.js?v=2" defer></script>' + ARRIVE + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -247,7 +247,8 @@ def build(lg):
                   f'<div class="hub-body"><span class="number">0{i+1}</span><h3><a href="{P(lg, LINK[k])}">{t}</a></h3><p>{d}</p><ul>{lis}</ul>'
                   f'<a class="button hub-more" href="{P(lg, LINK[k])}">{more} <span>↗</span></a></div></article>')
     services = (f'<section class="section hub-services" id="services"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{c["s_eyebrow"]}</p><h2>{c["s_h2"]}</h2></div><p>{c["s_p"]}</p></div>'
-                f'<div class="hub-grid">{cards}</div></div></section>')
+                f'<div class="hub-grid">{cards}</div><div class="hub-dots">'
+                + ''.join(f'<button type="button" aria-label="{e(x[2])}"{" class=is-on" if i == 0 else ""}></button>' for i, x in enumerate(c['services'])) + '</div></div></section>')
     k = COMPARE[lg]
     sides = list(zip(('hk', 'cn'), ('🇭🇰', '🇨🇳'), ('hong-kong', 'china'), k['names'], k['tags'], k['cta'], k['go']))
     def cmp_head(sd):
