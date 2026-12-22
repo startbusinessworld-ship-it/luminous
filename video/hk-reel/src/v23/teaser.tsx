@@ -100,7 +100,7 @@ const Line: React.FC<{ a: number; b: number; children: React.ReactNode; size?: n
 };
 
 /** Quick shots, one or two beats each: hard cut on the beat, fast push that settles. */
-const GO: [string, number, number][] = [["t_go_walk.jpg", 0, 2], ["t_go_sign.jpg", 2, 4], ["t_go_seal.jpg", 4, 5], ["t_go_hands.jpg", 5, 6], ["t_go_towers.jpg", 6, 7], ["t_go_look.jpg", 7, 8]];
+const GO: [string, number, number][] = [["t_go_walk.jpg", 0, 1], ["t_go_sign.jpg", 1, 2], ["t_go_seal.jpg", 2, 3], ["t_go_hands.jpg", 3, 4], ["t_go_towers.jpg", 4, 6], ["t_go_look.jpg", 6, 8]];
 const Go: React.FC<{ text: string }> = ({ text }) => {
   const { t } = useT();
   const b = (t - HEY) / BEAT;
@@ -137,7 +137,8 @@ export const Teaser: React.FC<{ lang?: TLang; v2?: boolean }> = ({ lang = "en", 
       <Line a={15.9} b={18}>{l[5]}</Line>
       <Line a={18.3} b={lang === "en" ? 21.3 : 21.1}>{l[6]}</Line>
       <Line a={lang === "en" ? 21.6 : 21.15} b={25.4}>{l[7]}</Line>
-      <Line a={25.6} b={v2 ? 30.7 : 30.1}>{l[8]}</Line>
+      <Line a={25.6} b={v2 ? 30.3 : 30.1}>{l[8]}</Line>
+      {v2 && t > 29.7 && t < HEY ? <AbsoluteFill style={{ background: "#000", opacity: prog(t, 29.8, 30.65, EASE_IO) }} /> : null}
       {v2 ? <Go text={c.go} /> : null}
 
       {t >= L ? (
