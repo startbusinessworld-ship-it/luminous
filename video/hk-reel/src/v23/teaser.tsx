@@ -7,23 +7,23 @@ import React from "react";
 import { AbsoluteFill, Audio, Img, interpolate, OffthreadVideo, Sequence, staticFile } from "remotion";
 import { clamp, EASE_IO, F, Flag, HKFlag, LogoLockup, prog, useT } from "../v14/brand";
 
-export const TR30_S = 39.5;
+export const TR30_S = 36.5;
 const X = 0.7; // dissolve, s
 
 type Shot = { a: number; b: number; src: string; from?: number; z?: [number, number]; x?: [number, number]; d?: number };
 const SHOTS: Shot[] = [
-  { a: 0, b: 4.9, src: "t_plane.mp4", from: 0 },
-  { a: 4.9, b: 10.3, src: "t_man.mp4", from: 0.3 },
-  { a: 10.3, b: 13.1, src: "t_shake.mp4", from: 0 },
-  { a: 13.1, b: 16.2, src: "t_box.jpg", z: [1.02, 1.09] },
-  { a: 16.2, b: 18.8, src: "t_hk.mp4", from: 0.3 },
-  { a: 18.8, b: 21.0, src: "t_gz.mp4", from: 0.3 },
-  { a: 21.0, b: 24.3, src: "t_office.jpg", z: [1.02, 1.07] },
-  { a: 24.3, b: 28.3, src: "docs" },
+  { a: 0, b: 3.9, src: "t_plane.mp4", from: 0 },
+  { a: 3.9, b: 7.3, src: "t_man.mp4", from: 0.3 },
+  { a: 7.3, b: 10.1, src: "t_shake.mp4", from: 0 },
+  { a: 10.1, b: 13.2, src: "t_files.jpg", z: [1.03, 1.09] },
+  { a: 13.2, b: 15.8, src: "t_hk.mp4", from: 0.3 },
+  { a: 15.8, b: 18, src: "t_gz.mp4", from: 0.3 },
+  { a: 18, b: 21.3, src: "t_office.jpg", z: [1.02, 1.07] },
+  { a: 21.3, b: 25.3, src: "docs" },
   // the real team at work, one after the other (scripts/v30_team.py)
-  { a: 28.3, b: 30.0, src: "t_lina.mp4", z: [1.0, 1.03] },
-  { a: 30.0, b: 31.4, src: "t_ailoun.jpg", z: [1.0, 1.05], d: 0.4 },
-  { a: 31.4, b: 33.3, src: "t_girl.mp4", z: [1.0, 1.03], d: 0.4 },
+  { a: 25.3, b: 27, src: "t_lina.mp4", z: [1.0, 1.03] },
+  { a: 27, b: 28.4, src: "t_ailoun.jpg", z: [1.0, 1.05], d: 0.4 },
+  { a: 28.4, b: 30.3, src: "t_girl.mp4", z: [1.0, 1.03], d: 0.4 },
 ];
 
 /** Real documents side by side: Hong Kong on the left, China on the right. */
@@ -73,22 +73,22 @@ const Line: React.FC<{ a: number; b: number; children: React.ReactNode; size?: n
 
 export const Teaser: React.FC = () => {
   const { t } = useT();
-  const L = 33.9;
+  const L = 30.9;
   return (
     <AbsoluteFill style={{ background: "#05070D" }}>
       <Audio src={staticFile("tr/teaser_audio.wav")} />
       {SHOTS.map((s, i) => <ShotView key={i} {...s} first={i === 0} last={i === SHOTS.length - 1} />)}
-      {t < 33.3 ? <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(4,6,12,0.4) 0%, rgba(4,6,12,0.1) 26%, rgba(4,6,12,0) 45%), radial-gradient(ellipse 80% 78% at 50% 48%, rgba(4,6,12,0) 60%, rgba(4,6,12,0.42) 100%)", opacity: 1 - prog(t, 32.5, 33.3) }} /> : null}
+      {t < 30.3 ? <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(4,6,12,0.4) 0%, rgba(4,6,12,0.1) 26%, rgba(4,6,12,0) 45%), radial-gradient(ellipse 80% 78% at 50% 48%, rgba(4,6,12,0) 60%, rgba(4,6,12,0.42) 100%)", opacity: 1 - prog(t, 29.5, 30.3) }} /> : null}
 
-      <Line a={0.7} b={4.8}>The world does business in&nbsp;<HKFlag h={30} />Hong Kong and&nbsp;<Flag h={30} />China.</Line>
-      <Line a={7.2} b={10.2}>And now, it’s your turn.</Line>
-      <Line a={10.6} b={13.55}>Behind every great business, there is a serious firm,</Line>
-      <Line a={13.6} b={16.2}>taking care of the paperwork.</Line>
-      <Line a={16.5} b={18.8}>Your company in&nbsp;<HKFlag h={30} />Hong Kong,</Line>
-      <Line a={18.9} b={21.0}>or in&nbsp;<Flag h={30} />China.</Line>
-      <Line a={21.3} b={24.3}>All in one place. At Luminos.</Line>
-      <Line a={24.6} b={28.3}>Registration. Documents. Yearly filings. All handled.</Line>
-      <Line a={28.6} b={33.1}>And behind it all, a real team.</Line>
+      <Line a={0.7} b={4.2}>The world does business in&nbsp;<HKFlag h={30} />Hong Kong and&nbsp;<Flag h={30} />China.</Line>
+      <Line a={4.6} b={7.2}>And now, it’s your turn.</Line>
+      <Line a={7.6} b={10.55}>Behind every great business, there is a serious firm,</Line>
+      <Line a={10.6} b={13.2}>taking care of the paperwork.</Line>
+      <Line a={13.5} b={15.8}>Your company in&nbsp;<HKFlag h={30} />Hong Kong,</Line>
+      <Line a={15.9} b={18}>or in&nbsp;<Flag h={30} />China.</Line>
+      <Line a={18.3} b={21.3}>All in one place. At Luminos.</Line>
+      <Line a={21.6} b={25.3}>Registration. Documents. Yearly filings. All handled.</Line>
+      <Line a={25.6} b={30.1}>And behind it all, a real team.</Line>
 
       {t >= L ? (
         <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", background: "radial-gradient(ellipse 60% 60% at 50% 50%, #101827 0%, #05070D 100%)", opacity: prog(t, L, L + 1.0, EASE_IO) * (1 - prog(t, TR30_S - 0.7, TR30_S - 0.05, EASE_IO)) }}>
