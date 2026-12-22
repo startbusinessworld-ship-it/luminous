@@ -1,5 +1,6 @@
 # Copy for the "Hong Kong or mainland China?" comparison on the home page, in EN, FR, ES, ZH.
 # Tax facts checked Dec 2026: HK two-tier profits tax (ird.gov.hk), China CIT and VAT (china-briefing.com).
+# Only the first row shows at first; the more/less button opens the others.
 # Each row: criterion, (Hong Kong headline, detail), (mainland China headline, detail).
 
 COMPARE = {
@@ -21,6 +22,7 @@ COMPARE = {
  cta=('Choose Hong Kong', 'Choose China'), go=('See the Hong Kong page', 'See the China page'),
  both='Both?',
  both_p='Many projects start in Hong Kong. That company can then own your company in China when you are ready to sell there.',
+ more='See more', less='See less',
  ask='Still unsure? Ask us on WhatsApp',
  msg='Hello Luminos, I am hesitating between a company in Hong Kong and in mainland China. Here is my project:',
 ),
@@ -42,6 +44,7 @@ COMPARE = {
  cta=('Choisir Hong Kong', 'Choisir la Chine'), go=('Voir la page Hong Kong', 'Voir la page Chine'),
  both='Les deux\xa0?',
  both_p='Beaucoup de projets commencent à Hong Kong. Cette société peut ensuite détenir votre société en Chine, quand vous êtes prêt à vendre sur place.',
+ more='Voir plus', less='Voir moins',
  ask='Vous hésitez\xa0? Écrivez-nous sur WhatsApp',
  msg='Bonjour Luminos, j’hésite entre une société à Hong Kong et une société en Chine continentale. Voici mon projet\xa0:',
 ),
@@ -63,6 +66,7 @@ COMPARE = {
  cta=('Elegir Hong Kong', 'Elegir China'), go=('Ver la página de Hong Kong', 'Ver la página de China'),
  both='¿Las dos?',
  both_p='Muchos proyectos empiezan en Hong Kong. Esa empresa puede ser después la propietaria de su empresa en China, cuando quiera vender allí.',
+ more='Ver más', less='Ver menos',
  ask='¿Tiene dudas? Escríbanos por WhatsApp',
  msg='Hola Luminos, dudo entre una empresa en Hong Kong y una en China continental. Este es mi proyecto:',
 ),
@@ -84,6 +88,7 @@ COMPARE = {
  cta=('选择香港', '选择内地'), go=('查看香港页面', '查看中国内地页面'),
  both='两者都要？',
  both_p='许多项目从香港公司起步。日后准备进入内地市场时，可由香港公司持有您的内地公司。',
+ more='查看更多', less='收起',
  ask='还在犹豫？通过 WhatsApp 联系我们',
  msg='您好 Luminos，我在香港公司和内地公司之间犹豫。我的项目是：',
 ),

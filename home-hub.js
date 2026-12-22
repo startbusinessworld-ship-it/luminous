@@ -65,3 +65,64 @@
     button.hidden = true;
   });
 })();
+
+// Comparison: "See more" opens the rows under the first one.
+(() => {
+  const button = document.querySelector('[data-compare-more]');
+  if (!button) return;
+  const table = button.closest('table');
+  button.addEventListener('click', () => {
+    const open = table.classList.toggle('is-open');
+    button.setAttribute('aria-expanded', open);
+    button.textContent = open ? button.dataset.compareLess : button.dataset.compareMore;
+    if (!open) table.scrollIntoView({ block: 'nearest' });
+  });
+})();
+
+// How it works: the steps play one after the other while the section is on screen. Pointing at it
+// pauses, choosing a step stops the automatic play. Nothing moves by itself with reduced motion.
+(() => {
+  const root = document.querySelector('[data-flow-root]');
+  if (!root || !('IntersectionObserver' in window)) return;
+  const items = [...root.querySelectorAll('.flow-list li')];
+  const scenes = [...root.querySelectorAll('.flow-scene')];
+  const duration = 7000;
+  let auto = !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let index = 0, visible = false, held = false, left = duration, started = 0, timer;
+  const stop = () => {
+    if (!timer) return;
+    clearTimeout(timer);
+    timer = null;
+    left -= performance.now() - started;
+  };
+  const run = () => {
+    stop();
+    root.classList.toggle('is-playing', auto);
+    root.classList.toggle('is-held', held || !visible);
+    if (!auto || held || !visible) return;
+    started = performance.now();
+    timer = setTimeout(() => { timer = null; show((index + 1) % items.length); }, Math.max(0, left));
+  };
+  const show = next => {
+    stop();
+    index = next;
+    left = duration;
+    items.forEach((item, i) => {
+      item.classList.toggle('is-on', i === index);
+      item.classList.toggle('is-past', i < index);
+      item.querySelector('button').setAttribute('aria-current', i === index ? 'step' : 'false');
+    });
+    scenes.forEach((scene, i) => scene.classList.toggle('is-on', i === index));
+    run();
+  };
+  const hold = value => { held = value; run(); };
+  root.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') hold(true); });
+  root.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') hold(false); });
+  root.addEventListener('focusin', event => { if (event.target.matches(':focus-visible')) hold(true); });
+  root.addEventListener('focusout', () => hold(false));
+  items.forEach((item, i) => item.querySelector('button').addEventListener('click', () => { auto = false; show(i); }));
+  new IntersectionObserver(entries => {
+    visible = entries[entries.length - 1].isIntersecting;
+    if (visible && !root.classList.contains('is-live')) { root.classList.add('is-live'); show(0); } else run();
+  }, { threshold: 0.35 }).observe(root);
+})();
