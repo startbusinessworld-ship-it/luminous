@@ -25,6 +25,7 @@
   </url>
   <url>
     <loc>https://www.luminoscorp.com/blog</loc>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-ou-chine-dossiers.webp</image:loc></image:image>
     <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/entrepreneur-etranger-hong-kong.webp</image:loc></image:image>
     <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc></image:image>
     <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc></image:image>
@@ -2722,6 +2723,7 @@
   </url>
   <url>
     <loc>https://www.luminoscorp.com/fr/blog</loc>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-ou-chine-dossiers.webp</image:loc></image:image>
     <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/entrepreneur-etranger-hong-kong.webp</image:loc></image:image>
     <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc></image:image>
     <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc></image:image>
@@ -2732,6 +2734,7 @@
   </url>
   <url>
     <loc>https://www.luminoscorp.com/es/blog</loc>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-ou-chine-dossiers.webp</image:loc></image:image>
     <image:image><image:loc>https://www.luminoscorp.com/photos/guide-formation/creer-societe-hong-kong-a-distance-banniere.webp</image:loc></image:image>
     <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc></image:image>
     <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc></image:image>
@@ -2742,6 +2745,7 @@
   </url>
   <url>
     <loc>https://www.luminoscorp.com/zh/blog</loc>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-ou-chine-dossiers.webp</image:loc></image:image>
     <image:image><image:loc>https://www.luminoscorp.com/photos/guide-formation/creer-societe-hong-kong-a-distance-banniere.webp</image:loc></image:image>
     <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/enregistrement-societe-hong-kong.webp</image:loc></image:image>
     <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/compte-professionnel-international.webp</image:loc></image:image>
@@ -3379,5 +3383,49 @@
     <image:image><image:loc>https://www.luminoscorp.com/media/reels/blog/uk.webp</image:loc></image:image>
     <image:image><image:loc>https://www.luminoscorp.com/media/reels/blog/who-does-what.webp</image:loc></image:image>
     <image:image><image:loc>https://www.luminoscorp.com/media/reels/blog/y2027.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/media/reels/blog/hong-kong-or-china.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/media/reels/blog/fr/hong-kong-or-china.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/media/reels/blog/es/hong-kong-or-china.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/media/reels/blog/zh/hong-kong-or-china.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.luminoscorp.com/articles/hong-kong-or-china-company</loc>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-ou-chine-dossiers.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/media/reels/blog/hong-kong-or-china.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/freelance-domicile-societe-hong-kong.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/boutique-chine-continentale.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/coffret-retouche.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/china/tax-bureau-yuexiu.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/atelier-production-chine.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.luminoscorp.com/articles/societe-hong-kong-ou-chine</loc>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-ou-chine-dossiers.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/media/reels/blog/fr/hong-kong-or-china.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/freelance-domicile-societe-hong-kong.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/boutique-chine-continentale.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/coffret-retouche.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/china/tax-bureau-yuexiu.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/atelier-production-chine.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.luminoscorp.com/es/articles/empresa-hong-kong-o-china</loc>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-ou-chine-dossiers.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/media/reels/blog/es/hong-kong-or-china.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/freelance-domicile-societe-hong-kong.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/boutique-chine-continentale.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/coffret-retouche.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/china/tax-bureau-yuexiu.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/atelier-production-chine.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.luminoscorp.com/zh/articles/hong-kong-or-china-company</loc>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/hong-kong-ou-chine-dossiers.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/media/reels/blog/zh/hong-kong-or-china.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/freelance-domicile-societe-hong-kong.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/boutique-chine-continentale.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/coffret-retouche.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/china/tax-bureau-yuexiu.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/atelier-production-chine.webp</image:loc></image:image>
   </url>
 </urlset>

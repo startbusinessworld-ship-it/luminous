@@ -1,7 +1,6 @@
 """Build the new Luminos hub homepage (/, /fr, /es, /zh) from the Hong Kong landing copies.
 Reads hong-kong.html and {lang}/hong-kong.html (the former homepages) and reuses their head,
 header, team, reviews, contact and footer blocks, with new hub sections in between."""
-from urllib.parse import quote
 import sys
 import re, json, html as H
 import link_arrows
@@ -253,7 +252,7 @@ def build(lg):
     rows = ''.join(f'<tr>{cmp_cell(hk, x)}<th scope="row">{a}</th>{cmp_cell(cn, y)}</tr>' for a, x, y in k['rows'])
     compare = (f'<section class="section hub-compare" id="compare"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{k["eyebrow"]}</p><h2>{k["h2"]}</h2></div><p>{k["p"]}</p></div>'
                f'<table class="cmp-table"><thead><tr>{cmp_head(hk)}<td class="cmp-vs" aria-hidden="true"><span>VS</span></td>{cmp_head(cn)}</tr></thead><tbody>{rows}</tbody><tfoot><tr>{cmp_go(hk)}<td></td>{cmp_go(cn)}</tr></tfoot></table>'
-               f'<div class="cmp-both"><span class="cmp-duo" aria-hidden="true"><i class="cmp-flag">🇭🇰</i><i class="cmp-flag">🇨🇳</i></span><div><h3>{k["both"]}</h3><p>{k["both_p"]}</p></div><a class="button" href="https://wa.me/85266455426?text={quote(k["msg"])}" target="_blank" rel="noopener">{k["ask"]}</a></div></div></section>')
+               f'<div class="cmp-both"><span class="cmp-duo" aria-hidden="true"><i class="cmp-flag">🇭🇰</i><i class="cmp-flag">🇨🇳</i></span><div><h3>{k["both"]}</h3><p>{k["both_p"]}</p></div><a class="button" href="{k["guide_href"]}">{k["guide"]} <span>↗</span></a></div></div></section>')
     w = WHO[lg]
     who = (f'<section class="section hub-who" id="about-us"><div class="wrap hub-who-grid"><div class="hero-art"><img src="/photos/coffret-retouche.jpeg" alt="{e(w[5])}" width="946" height="1663" loading="lazy" decoding="async"></div>'
            f'<div><p class="eyebrow">{w[0]}</p><h2>{w[1]}</h2><p>{w[2]}</p><ul>{"".join(f"<li>{x}</li>" for x in w[3])}</ul>'
