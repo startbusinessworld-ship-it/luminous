@@ -99,6 +99,7 @@ export const RemotionRoot: React.FC = () => (
         <Composition id="TR26-banner" component={ChannelBanner} durationInFrames={1} fps={30} width={2560} height={1440} />
         <Composition id="TR26" component={Trailer3} durationInFrames={Math.round(TR3_S * 30)} fps={30} width={1920} height={1080} />
         <Composition id="TR30" component={Teaser} durationInFrames={Math.round(TR30_S * 24)} fps={24} width={1920} height={1080} />
+        {(["fr", "es", "zh"] as const).map((lang) => <Composition key={lang} id={`TR30-${lang}`} component={Teaser} defaultProps={{ lang }} durationInFrames={Math.round(TR30_S * 24)} fps={24} width={1920} height={1080} />)}
         <Composition id="TR24" component={Trailer2} durationInFrames={Math.round(TR2_S * 30)} fps={30} width={1920} height={1080} />
         <Composition id="TR23" component={Trailer} durationInFrames={Math.round(TR_S * 30)} fps={30} width={1920} height={1080} />
         <Composition id="YT1ZH-thumb" component={YT1ZHThumb} durationInFrames={1} fps={30} width={1920} height={1080} />

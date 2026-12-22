@@ -10,12 +10,38 @@ import { clamp, EASE_IO, F, Flag, HKFlag, LogoLockup, prog, useT } from "../v14/
 export const TR30_S = 36.5;
 const X = 0.7; // dissolve, s
 
+/** On-screen lines per site language; {hk} and {cn} are the small flags. `cut` = when the voice reaches "the paperwork". */
+export type TLang = "en" | "fr" | "es" | "zh";
+type Copy = { audio: string; shot: number; cut: number; hk: string; cn: string; lines: string[]; end: string };
+const COPY: Record<TLang, Copy> = {
+  en: {
+    audio: "teaser_audio.wav", shot: 10.1, cut: 10.6, hk: "Hong Kong", cn: "China", end: "Your company in {hk}Hong Kong & {cn}China",
+    lines: ["The world does business in {hk}Hong Kong and {cn}China.", "And now, it’s your turn.", "Behind every great business, there is a serious firm,", "taking care of the paperwork.", "Your company in {hk}Hong Kong,", "or in {cn}China.", "All in one place. At Luminos.", "Registration. Documents. Yearly filings. All handled.", "And behind it all, a real team."],
+  },
+  fr: {
+    audio: "teaser_audio_fr.wav", shot: 10.9, cut: 11.3, hk: "Hong Kong", cn: "Chine", end: "Votre société à {hk}Hong Kong et en {cn}Chine",
+    lines: ["Le monde fait des affaires à {hk}Hong Kong et en {cn}Chine.", "Et maintenant, c’est votre tour.", "Derrière chaque belle entreprise, il y a un cabinet sérieux,", "qui s’occupe des papiers.", "Votre société à {hk}Hong Kong,", "ou en {cn}Chine.", "Tout au même endroit. Chez Luminos.", "Création, documents, déclarations annuelles. Tout est géré.", "Et derrière tout ça, une vraie équipe."],
+  },
+  es: {
+    audio: "teaser_audio_es.wav", shot: 10.8, cut: 11.2, hk: "Hong Kong", cn: "China", end: "Su empresa en {hk}Hong Kong y {cn}China",
+    lines: ["El mundo hace negocios en {hk}Hong Kong y en {cn}China.", "Y ahora, es su turno.", "Detrás de cada gran empresa, hay una firma seria,", "que se ocupa del papeleo.", "Su empresa en {hk}Hong Kong,", "o en {cn}China.", "Todo en un solo lugar. En Luminos.", "Registro. Documentos. Trámites anuales. Todo resuelto.", "Y detrás de todo, un equipo de verdad."],
+  },
+  zh: {
+    audio: "teaser_audio_zh.wav", shot: 11.0, cut: 11.5, hk: "香港", cn: "中国内地", end: "您在 {hk}香港和 {cn}中国内地的公司",
+    lines: ["全世界，都在 {hk}香港和 {cn}中国内地做生意。", "现在，轮到您了。", "每一家成功的企业背后，都有一家可靠的事务所，", "为它打理文书。", "您的公司可以在 {hk}香港，", "也可以在 {cn}内地。", "一站式服务，就在徕米诺。", "公司注册，文件办理，年度申报，全部办妥。", "这一切的背后，是一支真正的团队。"],
+  },
+};
+/** Text with its flags; spaces next to a flag are kept (flex would drop them). */
+const Rich: React.FC<{ s: string; h: number }> = ({ s, h }) => (
+  <>{s.split(/(\{hk\}|\{cn\})/).filter(Boolean).map((x, i) => x === "{hk}" ? <HKFlag key={i} h={h} /> : x === "{cn}" ? <Flag key={i} h={h} /> : <span key={i} style={{ whiteSpace: "pre" }}>{x}</span>)}</>
+);
+
 type Shot = { a: number; b: number; src: string; from?: number; z?: [number, number]; x?: [number, number]; d?: number };
-const SHOTS: Shot[] = [
+const shots = (cut: number): Shot[] => [
   { a: 0, b: 3.9, src: "t_plane.mp4", from: 0 },
   { a: 3.9, b: 7.3, src: "t_man.mp4", from: 0.3 },
-  { a: 7.3, b: 10.1, src: "t_shake.mp4", from: 0 },
-  { a: 10.1, b: 13.2, src: "t_files.mp4", z: [1.0, 1.04] },
+  { a: 7.3, b: cut, src: "t_shake.mp4", from: 0 },
+  { a: cut, b: 13.2, src: "t_files.mp4", z: [1.0, 1.04] },
   { a: 13.2, b: 15.8, src: "t_hk.mp4", from: 0.3 },
   { a: 15.8, b: 18, src: "t_gz.mp4", from: 0.3 },
   { a: 18, b: 21.3, src: "t_office.jpg", z: [1.02, 1.07] },
@@ -27,9 +53,9 @@ const SHOTS: Shot[] = [
 ];
 
 /** Real documents side by side: Hong Kong on the left, China on the right. */
-const Docs: React.FC<{ p: number; o: number }> = ({ p, o }) => (
+const Docs: React.FC<{ p: number; o: number; c: Copy }> = ({ p, o, c }) => (
   <AbsoluteFill style={{ opacity: o, background: "radial-gradient(ellipse 80% 80% at 50% 45%, #17202F 0%, #070A12 100%)", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 36 }}>
-    {([["t_doc_hk.jpg", "Hong Kong", HKFlag], ["t_doc_cn.jpg", "China", Flag]] as const).map(([img, name, Fl]) => (
+    {([["t_doc_hk.jpg", c.hk, HKFlag], ["t_doc_cn.jpg", c.cn, Flag]] as const).map(([img, name, Fl]) => (
       <div key={img}>
         <div style={{ width: 892, height: 738, overflow: "hidden", borderRadius: 6, boxShadow: "0 30px 80px rgba(0,0,0,0.55)" }}>
           <Img src={staticFile(`tr/${img}`)} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(0.74) contrast(1.04)", transform: `scale(${interpolate(p, [0, 1], [1, 1.035])})` }} />
@@ -40,14 +66,14 @@ const Docs: React.FC<{ p: number; o: number }> = ({ p, o }) => (
   </AbsoluteFill>
 );
 
-const ShotView: React.FC<Shot & { first: boolean; last: boolean }> = ({ a, b, src, from = 0, z = [1.0, 1.04], x = [0, 0], d = X, first, last }) => {
+const ShotView: React.FC<Shot & { first: boolean; last: boolean; c: Copy }> = ({ c, a, b, src, from = 0, z = [1.0, 1.04], x = [0, 0], d = X, first, last }) => {
   const { t, fps } = useT();
   const end = b + (last ? 0 : X);
   if (t < a || t >= end) return null;
   const p = (t - a) / (end - a);
   const style: React.CSSProperties = { width: "100%", height: "100%", objectFit: "cover", transform: `scale(${interpolate(p, [0, 1], z)}) translateX(${interpolate(p, [0, 1], x)}px)` };
   const o = (first ? 1 : prog(t, a, a + d, EASE_IO)) * (last ? 1 - prog(t, b - 0.8, b, EASE_IO) : 1);
-  if (src === "docs") return <Docs p={p} o={o} />;
+  if (src === "docs") return <Docs p={p} o={o} c={c} />;
   return (
     <AbsoluteFill style={{ overflow: "hidden", opacity: o }}>
       {src.endsWith(".mp4") ? (
@@ -71,29 +97,31 @@ const Line: React.FC<{ a: number; b: number; children: React.ReactNode; size?: n
   );
 };
 
-export const Teaser: React.FC = () => {
+export const Teaser: React.FC<{ lang?: TLang }> = ({ lang = "en" }) => {
+  const c = COPY[lang], l = c.lines.map((x, i) => <Rich key={i} s={x} h={30} />);
+  const SHOTS = shots(c.shot);
   const { t } = useT();
   const L = 30.9;
   return (
     <AbsoluteFill style={{ background: "#05070D" }}>
-      <Audio src={staticFile("tr/teaser_audio.wav")} />
-      {SHOTS.map((s, i) => <ShotView key={i} {...s} first={i === 0} last={i === SHOTS.length - 1} />)}
+      <Audio src={staticFile(`tr/${c.audio}`)} />
+      {SHOTS.map((s, i) => <ShotView key={i} {...s} c={c} first={i === 0} last={i === SHOTS.length - 1} />)}
       {t < 30.3 ? <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(4,6,12,0.4) 0%, rgba(4,6,12,0.1) 26%, rgba(4,6,12,0) 45%), radial-gradient(ellipse 80% 78% at 50% 48%, rgba(4,6,12,0) 60%, rgba(4,6,12,0.42) 100%)", opacity: 1 - prog(t, 29.5, 30.3) }} /> : null}
 
-      <Line a={0.7} b={4.2}>The world does business in&nbsp;<HKFlag h={30} />Hong Kong and&nbsp;<Flag h={30} />China.</Line>
-      <Line a={4.6} b={7.2}>And now, it’s your turn.</Line>
-      <Line a={7.6} b={10.55}>Behind every great business, there is a serious firm,</Line>
-      <Line a={10.6} b={13.2} shade={0.66}>taking care of the paperwork.</Line>
-      <Line a={13.5} b={15.8}>Your company in&nbsp;<HKFlag h={30} />Hong Kong,</Line>
-      <Line a={15.9} b={18}>or in&nbsp;<Flag h={30} />China.</Line>
-      <Line a={18.3} b={21.3}>All in one place. At Luminos.</Line>
-      <Line a={21.6} b={25.3}>Registration. Documents. Yearly filings. All handled.</Line>
-      <Line a={25.6} b={30.1}>And behind it all, a real team.</Line>
+      <Line a={0.7} b={4.2}>{l[0]}</Line>
+      <Line a={4.6} b={7.2}>{l[1]}</Line>
+      <Line a={7.6} b={c.cut - 0.05}>{l[2]}</Line>
+      <Line a={c.cut} b={13.2} shade={0.66}>{l[3]}</Line>
+      <Line a={13.5} b={15.8}>{l[4]}</Line>
+      <Line a={15.9} b={18}>{l[5]}</Line>
+      <Line a={18.3} b={lang === "en" ? 21.3 : 21.1}>{l[6]}</Line>
+      <Line a={lang === "en" ? 21.6 : 21.15} b={25.4}>{l[7]}</Line>
+      <Line a={25.6} b={30.1}>{l[8]}</Line>
 
       {t >= L ? (
         <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", background: "radial-gradient(ellipse 60% 60% at 50% 50%, #101827 0%, #05070D 100%)", opacity: prog(t, L, L + 1.0, EASE_IO) * (1 - prog(t, TR30_S - 0.7, TR30_S - 0.05, EASE_IO)) }}>
           <div style={{ transform: `scale(${interpolate(t, [L, TR30_S], [0.98, 1.03])})` }}><LogoLockup h={170} /></div>
-          <div style={{ marginTop: 52, display: "flex", alignItems: "center", gap: 18, fontFamily: F, fontSize: 32, fontWeight: 350, letterSpacing: "0.08em", color: "#D9DEE8", opacity: prog(t, L + 1.1, L + 2.0, EASE_IO) }}>Your company in&nbsp;<HKFlag h={24} />Hong Kong &amp;&nbsp;<Flag h={24} />China</div>
+          <div style={{ marginTop: 52, display: "flex", alignItems: "center", gap: 18, fontFamily: F, fontSize: 32, fontWeight: 350, letterSpacing: "0.08em", color: "#D9DEE8", opacity: prog(t, L + 1.1, L + 2.0, EASE_IO) }}><Rich s={c.end} h={24} /></div>
         </AbsoluteFill>
       ) : null}
     </AbsoluteFill>

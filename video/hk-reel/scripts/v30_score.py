@@ -1,7 +1,8 @@
 """TR30 teaser score (src/v23/teaser.tsx, 36.5 s): soft piano, warm pads, a slow heartbeat; the instruments come from v26_score.py.
-usage: python3 scripts/v30_score.py <vo dir with vo_XX.wav> <out.wav>"""
+usage: python3 scripts/v30_score.py <vo dir with vo_XX.wav> <out.wav> [fr|es|zh]"""
 import sys, pathlib
 VO_DIR, OUT = sys.argv[1], sys.argv[2]
+LANG = sys.argv[3:]
 sys.argv = [sys.argv[0], VO_DIR, OUT, "36.5"]
 exec(pathlib.Path(__file__).with_name("v26_score.py").read_text().split("# ---------- arrangement")[0])
 
@@ -43,6 +44,7 @@ ir = lp(ir.T, 4200).T * 0.035
 wet_r = np.stack([fftconvolve(wet[:, c] + dry[:, c] * 0.2, ir[:, c])[:N] for c in range(2)], 1)
 score = dry + wet * 0.45 + wet_r
 VO = {"h1": 0.8, "h2": 4.7, "c1": 7.6, "c2": 13.6, "c3": 16, "c4": 18.4, "c5": 21.6, "c6": 25.7, "c7": 31.8}
+if len(LANG): VO.update(c1=7.5, c5=21.2, c7=31.7)  # dubbed lines run a little longer (scripts/v31_vo.py)
 for k, at in VO.items():
     x, sr = sf.read(f"{VO_DIR}/vo_{k}.wav")
     put(vo, at, x / (np.abs(x).max() + 1e-9) * 0.8, 1.0)
