@@ -116,3 +116,8 @@ Generate a polished, photorealistic 16:9 wide editorial cover photograph for a F
 Logo Shopify de l’encart : `photos/brands/shopify-primary.svg`, original non modifié du [kit principal Shopify](https://shopify-assets.shopifycdn.com/static/brand-assets/shopify-primary-logo.zip).
 
 La couverture `photos/editorial/shopify-luminos-classeur-vert-hong-kong.webp` réunit deux photographies Luminos, `IMG_4435.jpg` pour le classeur vert et le Certificate of Incorporation, et `IMG_0437.HEIC` pour l’ordinateur et le bureau. Le logo officiel Luminos est superposé en haut à gauche. Les identifiants de la société sont masqués. L’écran Shopify illustre le versement fictif de 3 200 HKD du guide.
+
+## Comparatif Hong Kong ou Chine (décembre 2026)
+
+Quatre images éditoriales générées par IA (Higgsfield), signalées comme telles dans les légendes ; aucune personne réelle :
+`editorial/hong-kong-ou-chine-dossiers.webp`, `editorial/freelance-domicile-societe-hong-kong.webp`, `editorial/boutique-chine-continentale.webp`, `editorial/atelier-production-chine.webp`.

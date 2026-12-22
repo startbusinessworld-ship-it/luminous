@@ -1,0 +1,46 @@
+/* Comparison article (Hong Kong or China): tables, choice cards, profiles and structure diagram. */
+.cmpa-table{width:100%;border-collapse:separate;border-spacing:0;margin:28px 0 36px;border:1px solid #dfe4eb;border-radius:16px;overflow:hidden;font-size:15px;line-height:1.55;background:#fff}
+.cmpa-table th,.cmpa-table td{padding:15px 18px;text-align:left;vertical-align:top;border-top:1px solid #e6eaf0}
+.cmpa-table thead th{border-top:0;background:#0c1425;color:#fff;font-weight:600}
+.reel-article .cmpa-table thead a{color:#fff;text-decoration:none}
+.cmpa-table tbody th{width:22%;font-weight:600;color:#171d2b;background:#f5f7fa}
+.cmpa-table td+td{border-left:1px solid #e6eaf0}
+.cmpa-tax tbody th{width:38%}
+.cmpa-tax td{white-space:nowrap}
+.cmpa-pick,.cmpa-cases{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:26px 0}
+.cmpa-pick>div,.cmpa-cases>div{border:1px solid #dfe4eb;border-radius:16px;padding:22px 24px;background:#fff}
+.cmpa-pick>div{border-top:4px solid #d30932}
+.cmpa-pick b,.cmpa-cases b{display:block;font-size:17px;line-height:1.4;color:#171d2b}
+.cmpa-pick ul{margin:12px 0;padding-left:20px;font-size:15px;line-height:1.6}
+.reel-article .cmpa-pick li{padding:4px 0}
+.cmpa-pick a{font-weight:600;font-size:15px}
+.cmpa-cases p{margin:8px 0 14px;font-size:15px;line-height:1.6}
+.cmpa-cases span{display:inline-block;padding:5px 12px;border-radius:99px;background:#0c1425;color:#fff;font-size:13.5px;font-weight:600;line-height:1.5}
+.cmpa-cases>div:last-child:nth-child(odd){grid-column:1/-1}
+.cmpa-cta{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0}
+.reel-article .cmpa-cta a{display:inline-flex;align-items:center;gap:9px;min-height:48px;box-sizing:border-box;padding:11px 20px;border-radius:99px;background:#0c1425;color:#fff;font-weight:600;font-size:15px;line-height:1.35;text-decoration:none}
+.reel-article .cmpa-cta a:hover{background:#d30932}
+.reel-article .cmpa-cta .cmpa-wa{background:#fff;color:#171d2b;border:1px solid #b9c2cf}
+.reel-article .cmpa-cta .cmpa-wa:hover{background:#f5f7fa}
+.cmpa-org{display:flex;flex-direction:column;align-items:center;gap:8px;margin:28px 0;padding:26px;border-radius:18px;background:#f5f7fa;text-align:center}
+.cmpa-org>div{width:min(100%,380px);box-sizing:border-box;padding:14px 18px;border:1px solid #dfe4eb;border-radius:12px;background:#fff;font-weight:600;line-height:1.45}
+.cmpa-org b,.cmpa-org div small{display:block}
+.cmpa-org small{font-size:13.5px;font-weight:400;color:#5a6578}
+.cmpa-org i{font-style:normal;color:#d30932}
+.cmpa-test li{padding:9px 0}
+.cmpa-test b{color:#ad0d2e}
+figure.reading-photo.cmpa-tall{max-width:24rem}
+figure.reading-photo.cmpa-tall img{height:auto;aspect-ratio:4/5;object-fit:cover}
+@media(max-width:650px){
+.cmpa-pick,.cmpa-cases{grid-template-columns:1fr}
+.cmpa-table,.cmpa-table tbody{display:block}
+.cmpa-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cmpa-table tr{display:grid;grid-template-columns:1fr 1fr}
+.cmpa-table tbody th{grid-column:1/-1;width:auto;background:#0c1425;color:#fff;padding:10px 16px;border:0}
+.cmpa-table td{padding:12px 14px;border:0}
+.cmpa-table td::before{content:attr(data-c);display:block;margin-bottom:4px;font-size:12.5px;font-weight:600;color:#5a6578}
+.cmpa-tax td{white-space:normal}
+.cmpa-tax td:last-child{grid-column:1/-1;border:0;border-top:1px solid #e6eaf0}
+.cmpa-cta a{width:100%;justify-content:center}
+}
+figure.reading-photo.cmpa-top img{height:auto;aspect-ratio:16/10;object-position:50% 0}
