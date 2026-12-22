@@ -9,7 +9,7 @@ import { clamp, EASE_IO, F, Flag, HKFlag, LogoLockup, prog, useT } from "../v14/
 
 export const TR30_S = 36.5;
 /** v2 (user, Dec 22): fade to black, a Mercedes scene (3 bars) that ends on the call to action, four quick shots on the "hey hey hey" of the music (1 bar), then the logo. Audio: scripts/v34_music.py. */
-export const TR34_S = 42.5;
+export const TR34_S = 40.5;
 const HEY = 30.056, BEAT = 0.577, X = 0.7; // X = dissolve, s
 
 /** On-screen lines per site language; {hk} and {cn} are the small flags. `cut` = when the voice reaches "the paperwork".
@@ -110,7 +110,7 @@ const SCENE: { src: string; n: number; from?: number; speed?: number; z?: [numbe
 ];
 /** Beats: the clip itself darkens on the right; from DARK that shade keeps growing leftwards until FULL and turns into the blue of the end card (BLUE).
  * User: the passenger is gone by the middle of second 33, before he blinks. The line is written while the shade grows (SAY), leaves (BYE), then the logo (BEATS). */
-const DARK = 5, FULL = 6.05, BLUE = 5.3, SAY = 5.1, BYE = 10, BEATS = 12;
+const DARK = 5, FULL = 6.05, BLUE = 5.3, SAY = 5.1, BYE = 7.9, BEATS = 9;
 const END_BG = "radial-gradient(ellipse 60% 60% at 50% 50%, #101827 0%, #05070D 100%)";
 const Go: React.FC<{ text: string }> = ({ text }) => {
   const { t, fps } = useT();
@@ -138,9 +138,9 @@ const Go: React.FC<{ text: string }> = ({ text }) => {
       ) : null}
       {b >= SAY ? (
         <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", opacity: prog(b, SAY, SAY + 1, EASE_IO) }}>
-          <div style={{ display: "flex", fontFamily: F, fontSize: 116, fontWeight: 400, letterSpacing: `${interpolate(b, [SAY, BEATS], [0.008, 0.02])}em`, color: "#FBF7F0", textShadow: "0 1px 26px rgba(0,0,0,0.7)", whiteSpace: "pre" }}>
+          <div style={{ transform: `scale(${interpolate(b, [SAY, BYE + 0.6], [0.5, 1], { ...clamp, easing: (x) => 1 - (1 - x) ** 2 })})`, display: "flex", fontFamily: F, fontSize: 116, fontWeight: 400, letterSpacing: `${interpolate(b, [SAY, BEATS], [0.008, 0.02])}em`, color: "#FBF7F0", textShadow: "0 1px 26px rgba(0,0,0,0.7)", whiteSpace: "pre" }}>
             {chars.map((c, i) => {
-              const o = prog(b, BYE + (i / chars.length) * 1.1, BYE + (i / chars.length) * 1.1 + 0.9, EASE_IO);
+              const o = prog(b, BYE + (i / chars.length) * 0.6, BYE + (i / chars.length) * 0.6 + 0.5, EASE_IO);
               return <span key={i} style={{ opacity: 1 - o, transform: `translateY(${-26 * o}px)`, filter: o > 0 ? `blur(${9 * o}px)` : undefined }}>{c}</span>;
             })}
           </div>
