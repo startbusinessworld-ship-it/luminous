@@ -9,7 +9,7 @@ import { clamp, EASE_IO, F, Flag, HKFlag, LogoLockup, prog, useT } from "../v14/
 
 export const TR30_S = 36.5;
 /** v2 (user, Dec 22): fade to black, a Mercedes scene (3 bars) that ends on the call to action, four quick shots on the "hey hey hey" of the music (1 bar), then the logo. Audio: scripts/v34_music.py. */
-export const TR34_S = 45;
+export const TR34_S = 43.75;
 const HEY = 30.056, BEAT = 0.577, X = 0.7; // X = dissolve, s
 
 /** On-screen lines per site language; {hk} and {cn} are the small flags. `cut` = when the voice reaches "the paperwork".
@@ -101,39 +101,46 @@ const Line: React.FC<{ a: number; b: number; children: React.ReactNode; size?: n
 };
 
 /** After the black: the arrival, cut on the beat of the song. n = length in beats, from = start in the clip (s), speed = playback rate.
+ * t_k_car starts when the car accelerates; its zoom keeps the garbled shop sign (top right) out of frame.
  * t_k_in2 starts once the doorman is out of frame and ends on the first frame of t_k_face3 (scripts/v36_smile.py), so the push into the dark cabin and the portrait are one move. */
-const SCENE: { src: string; n: number; from?: number; speed?: number; z?: [number, number] }[] = [
-  { src: "t_k_car.mp4", n: 3, from: 1.0, speed: 1.35 },
-  { src: "t_k_glove.mp4", n: 1.5, from: 2.9, speed: 1.9 },
-  { src: "t_k_in2.mp4", n: 2.5, from: 2.6, speed: 1.68, z: [1, 1] },
-  { src: "t_k_face3.mp4", n: 3, speed: 1.5, z: [1, 1] },
+const SCENE: { src: string; n: number; from?: number; speed?: number; z?: [number, number]; o?: string }[] = [
+  { src: "t_k_car.mp4", n: 3, from: 2.7, speed: 0.82, z: [1.05, 1.13], o: "0% 100%" },
+  { src: "t_k_glove.mp4", n: 1, from: 3.4, speed: 2 },
+  { src: "t_k_in2.mp4", n: 4, from: 2.6, speed: 1.04, z: [1, 1] },
+  { src: "t_k_face3.mp4", n: 3.5, speed: 1.5, z: [1, 1] },
 ];
-/** Beats: the whole picture sinks into black (DARK), the black turns into the blue of the end card (BLUE), the line is written (SAY), it leaves (BYE), then the logo (BEATS). */
-const DARK = 8.1, BLUE = 9.6, SAY = 10.2, BYE = 14, BEATS = 16;
+/** Beats: the clip itself darkens on the right; from DARK that shade keeps growing leftwards until FULL and turns into the blue of the end card (BLUE).
+ * The line is written while it grows (SAY), leaves (BYE), then the logo (BEATS). */
+const DARK = 5.2, FULL = 11, BLUE = 6.4, SAY = 5, BYE = 11.8, BEATS = 14;
 const END_BG = "radial-gradient(ellipse 60% 60% at 50% 50%, #101827 0%, #05070D 100%)";
 const Go: React.FC<{ text: string }> = ({ text }) => {
   const { t, fps } = useT();
   const b = (t - HEY) / BEAT, f = t * fps;
   if (b < 0 || b >= BEATS) return null;
+  const edge = 100 - 150 * Math.pow(interpolate(b, [DARK, FULL], [0, 1], clamp), 1.6), shade = `linear-gradient(90deg, transparent ${edge}%, #000 ${edge + 50}%)`;
   let at = 0;
   const chars = [...text];
   return (
     <AbsoluteFill style={{ overflow: "hidden", background: "#000" }}>
-      {SCENE.map(({ src, n, from = 0, speed = 1, z = [1.0, 1.04] }, i) => {
+      {SCENE.map(({ src, n, from = 0, speed = 1, z = [1.0, 1.04], o = "30% 40%" }, i) => {
         const a = at; at += n;
         const f0 = Math.round((HEY + a * BEAT) * fps), f1 = Math.round((HEY + at * BEAT) * fps);
         if (f < f0 - 0.01 || f >= f1 - 0.01) return null;
         return (
           <Sequence key={i} from={f0} durationInFrames={f1 - f0} layout="none">
-            <OffthreadVideo src={staticFile(`tr/${src}`)} startFrom={Math.round(from * fps)} playbackRate={speed} muted style={{ width: "100%", height: "100%", objectFit: "cover", transformOrigin: "30% 40%", transform: `scale(${interpolate((f - f0) / (f1 - f0), [0, 1], z)})` }} />
+            <OffthreadVideo src={staticFile(`tr/${src}`)} startFrom={Math.round(from * fps)} playbackRate={speed} muted style={{ width: "100%", height: "100%", objectFit: "cover", transformOrigin: o, transform: `scale(${interpolate((f - f0) / (f1 - f0), [0, 1], z)})` }} />
           </Sequence>
         );
       })}
-      <AbsoluteFill style={{ background: "#000", opacity: prog(b, DARK, BLUE - 0.05, EASE_IO) }} />
-      {b >= BLUE ? <AbsoluteFill style={{ background: END_BG, opacity: prog(b, BLUE, BLUE + 1.1, EASE_IO) }} /> : null}
+      {b >= DARK ? (
+        <AbsoluteFill style={{ background: "#000", maskImage: shade, WebkitMaskImage: shade }}>
+          <AbsoluteFill style={{ background: END_BG, opacity: prog(b, BLUE, BLUE + 3, EASE_IO) }} />
+        </AbsoluteFill>
+      ) : null}
       {b >= SAY ? (
         <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", opacity: prog(b, SAY, SAY + 1, EASE_IO) }}>
-          <div style={{ display: "flex", fontFamily: F, fontSize: 80, fontWeight: 400, letterSpacing: `${interpolate(b, [SAY, BEATS], [0.008, 0.02])}em`, color: "#FBF7F0", whiteSpace: "pre" }}>
+          {/* on the dark side of the picture first, then to the centre as the blue takes over */}
+          <div style={{ transform: `translateX(${390 * (1 - prog(b, 8.6, FULL + 0.6, EASE_IO))}px)`, display: "flex", fontFamily: F, fontSize: 80, fontWeight: 400, letterSpacing: `${interpolate(b, [SAY, BEATS], [0.008, 0.02])}em`, color: "#FBF7F0", textShadow: "0 1px 26px rgba(0,0,0,0.7)", whiteSpace: "pre" }}>
             {chars.map((c, i) => {
               const o = prog(b, BYE + (i / chars.length) * 1.1, BYE + (i / chars.length) * 1.1 + 0.9, EASE_IO);
               return <span key={i} style={{ opacity: 1 - o, transform: `translateY(${-26 * o}px)`, filter: o > 0 ? `blur(${9 * o}px)` : undefined }}>{c}</span>;
