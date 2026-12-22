@@ -240,17 +240,20 @@ function openFullScreen(video, onChange, soundOn) {
   addEventListener('touchstart', () => { touching = true; moving = null; }, { passive: true });
   ['touchend', 'touchcancel'].forEach(type => addEventListener(type, () => { touching = false; settle(); }, { passive: true }));
   enter.addEventListener('click', () => go(run, 1000));
-  // "Full screen" on phones: one tap, with the sound. The screen turns where the browser allows it (Android),
-  // otherwise the picture lies on its side (home-hub.css) and stands up again if the phone is turned.
+  // "Full screen" on phones: one tap, with the sound, and nothing but the film on the screen. The iPhone only
+  // offers that through its own player, which grows when the phone is turned. Elsewhere the screen turns by itself.
+  // Without either (some browsers inside apps), the picture lies on its side in the page (home-hub.css).
+  const iphone = /iPhone|iPod/.test(navigator.userAgent);
   const isWide = () => root.classList.contains('is-wide');
   const openWide = async () => {
     acted = true;
     moving = null;
     scrollTo({ top: 0, behavior: 'instant' });
-    root.classList.add('is-wide');
     video.muted = false;
     soundOn();
     if (video.paused) video.play().catch(() => {});
+    if (iphone) try { return void video.webkitEnterFullscreen(); } catch (e) {}
+    root.classList.add('is-wide');
     try {
       await film.requestFullscreen({ navigationUI: 'hide' });
       // Closed again before the browser was ready.
@@ -258,7 +261,13 @@ function openFullScreen(video, onChange, soundOn) {
       await screen.orientation.lock('landscape');
     } catch (e) {}
   };
+  // The iPhone pauses the film when its player closes: it goes on in the page.
+  video.addEventListener('webkitendfullscreen', () => {
+    layout();
+    setTimeout(() => { if (!video.ended && wasFull) video.play().catch(() => {}); }, 300);
+  });
   const closeWide = () => {
+    if (video.webkitDisplayingFullscreen && iphone) video.webkitExitFullscreen();
     if (!isWide()) return;
     root.classList.remove('is-wide');
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
