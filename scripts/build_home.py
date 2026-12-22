@@ -145,7 +145,7 @@ C = {
 
 VSUF = {'en': '', 'fr': '-fr', 'es': '-es', 'zh': '-zh'}
 VIDEO_LABEL = {'en': 'Watch the video: Hong Kong company, China company or China visa', 'fr': 'Regarder la vidéo : société à Hong Kong, société en Chine ou visa Chine', 'es': 'Ver el vídeo: empresa en Hong Kong, empresa en China o visado para China', 'zh': '观看视频：香港公司、中国内地公司与中国签证'}
-TRAILER = '/media/trailer/luminos-trailer'  # self-hosted, starts by itself (muted: browsers block autoplay with sound); .mp4 / -720.mp4 / .webp
+TRAILER = '/media/trailer/luminos-trailer'  # self-hosted, starts by itself (muted: browsers block autoplay with sound); one film per language (VSUF): .mp4 / -720.mp4
 TRAILER_LABEL = {'en': 'Luminos trailer', 'fr': 'Bande-annonce Luminos', 'es': 'Tráiler de Luminos', 'zh': 'Luminos 预告片'}
 TRAILER_SOUND = {'en': 'Turn on sound', 'fr': 'Activer le son', 'es': 'Activar el sonido', 'zh': '打开声音'}
 ABOUT = {'en': ('OUR SERVICES, EXPLAINED', 'Hong Kong or China?<br>Clear in 2&nbsp;minutes.', 'When a Hong Kong company makes sense, when to choose a company in mainland China, which China visa you need, and how Luminos handles it with you.'),
@@ -195,7 +195,7 @@ def build(lg):
     head = re.sub(r'(property="og:url" content=")[^"]*"', rf'\g<1>{canon}"', head)
     head = re.sub(r'(<link rel="alternate" hreflang="(en|fr|es|zh|x-default)" href=")[^"]*"',
                   lambda m: m.group(1) + HOST + HOME['en' if m.group(2) == 'x-default' else m.group(2)] + '"', head)
-    head = re.sub(r'<link rel="preload" as="image" href="[^"]*" fetchpriority="high">', '<link rel="preload" as="image" href="' + TRAILER + '-poster.webp?v=13" fetchpriority="high">', head)
+    head = re.sub(r'<link rel="preload" as="image" href="[^"]*" fetchpriority="high">', '<link rel="preload" as="image" href="' + TRAILER + VSUF[lg] + '-poster.webp?v=17" fetchpriority="high">', head)
     # JSON-LD
     def ld(m):
         g = json.loads(m.group(1)); items = g.get('@graph', [g])
@@ -224,7 +224,7 @@ def build(lg):
     # hero
     hero = (f'<section class="hero hub-hero" id="hero"><div class="hero-copy"><p class="eyebrow"><span class="status-dot"></span> {c["eyebrow"]}</p>'
             f'<h1>{c["h1a"]}<br><span>{c["h1b"]}</span></h1>'
-            f'<div class="hero-video-wrap"><div class="hero-art hero-video"><video id="trailer" autoplay muted playsinline preload="auto" poster="{TRAILER}-poster.webp?v=13" width="1920" height="1080" aria-label="{e(TRAILER_LABEL[lg])}"><source src="{TRAILER}-720.mp4?v=16" type="video/mp4" media="(max-width:680px)"><source src="{TRAILER}.mp4?v=16" type="video/mp4"></video><button class="trailer-sound" type="button" data-trailer-sound hidden>{TRAILER_SOUND[lg]}</button></div></div>'
+            f'<div class="hero-video-wrap"><div class="hero-art hero-video"><video id="trailer" autoplay muted playsinline preload="auto" poster="{TRAILER}{VSUF[lg]}-poster.webp?v=17" width="1920" height="1080" aria-label="{e(TRAILER_LABEL[lg])}"><source src="{TRAILER}{VSUF[lg]}-720.mp4?v=17" type="video/mp4" media="(max-width:680px)"><source src="{TRAILER}{VSUF[lg]}.mp4?v=17" type="video/mp4"></video><button class="trailer-sound" type="button" data-trailer-sound hidden>{TRAILER_SOUND[lg]}</button></div></div>'
             f'<p class="lead">{c["lead"]}</p>'
             f'<div class="actions"><a class="button" href="{P(lg,"/hong-kong")}" data-open-chooser>{c["cta"]} <span>↗</span></a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
             f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div></section>')
