@@ -14,3 +14,8 @@ def part(i):
 assert not any([p.wait() for p in [part(i) for i in range(PARTS)]])
 open("/tmp/t_open.txt", "w").write("".join(f"file t_open{i}.mp4\n" for i in range(PARTS)))
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-i", "/tmp/t_open.txt", "-c", "copy", f"{OUT}/t_open.mp4"], check=True)
+# 9:16 version for the reels (tv_open.mp4), framed under the shelf so that no client name shows
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-threads", "2", "-ss", str(FROM), "-i", KIT, "-vf",
+    "crop=892:1586:900:1644,scale=1080:1920:flags=lanczos,setpts=N/24/TB,hqdn3d=0.6:0.5:4:3,nlmeans=s=1.4:p=5:r=7,cas=0.5,"
+    "eq=contrast=1.07:saturation=0.92:gamma=0.97,colorbalance=rm=0.015:bm=-0.015:rh=0.01:bh=-0.02,vignette=angle=PI/8,format=yuv420p",
+    "-r", "24", "-frames:v", "112", "-an", "-c:v", "libx264", "-crf", "12", "-preset", "fast", f"{OUT}/tv_open.mp4"], check=True)

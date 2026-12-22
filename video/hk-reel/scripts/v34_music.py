@@ -36,10 +36,12 @@ mus *= np.interp(t, [0, DUR - 2.9, DUR - 0.3], [1, 1, 0])[:, None]
 print("intro join", round(JOIN, 3), "break", round(HEY - DROP + BRK, 2))
 
 VO = {"h1": 0.35, "h2": 4.3, "c1": 7.6, "c2": 13.6, "c3": 16, "c4": 18.4, "c5": 21.4, "c6": 26.15, "c8": HEY + 5.1 * BEAT, "c7": LOGO + 0.3}
-if LANG != "en": VO.update(c1=7.5, c5=21.2, c7=LOGO + 0.3)
-if LANG == "fr": VO.update(h2=4.4, c1=7.8, c2=13.5, c3=15.95, c5=21.4)
+if LANG != "en": VO.update(c5=21.2, c1=7.5)
+if LANG == "fr": VO.update(h2=4.4, c1=7.6, c2=13.5, c3=15.95, c5=21.4)
+if LANG in ("es", "zh"): VO.update(c6=26.0)
 # pauses asked by the user: the second half of the line waits for its picture. key: (cut inside the recording, where the second half starts in the film)
-PAUSE = {"c1": (1.95, 9.62), "c6": (1.02, 27.45)} if LANG == "en" else {}
+PAUSE = {"en": {"c1": (1.95, 9.62), "c6": (1.02, 27.45)}, "fr": {"c1": (1.9, 9.58), "c6": (0.95, 27.5)},
+         "es": {"c1": (2.1, 9.62), "c6": (1.3, 27.5)}, "zh": {"c1": (2.02, 9.64), "c6": (1.46, 27.4)}}[LANG]
 vo = np.zeros(N)
 for k, at in VO.items():
     x, r = sf.read(f"{VO_DIR}/vo_{k}.wav")

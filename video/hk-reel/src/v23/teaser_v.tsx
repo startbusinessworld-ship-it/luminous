@@ -1,11 +1,11 @@
 /**
- * TR30-v: the English teaser in full-screen 9:16 for Instagram and TikTok (same voice, music and timing as TR30).
+ * TR30-v / TR34-v (v2, the Mercedes version): the English teaser in full-screen 9:16 for Instagram and TikTok (same voice, music and timing as TR30 / TR34).
  * Office shots are cut from the vertical originals (scripts/v33_vertical.py); the AI shots are framed on their subject, with slow pans.
  */
 import React from "react";
 import { AbsoluteFill, Audio, Img, interpolate, OffthreadVideo, Sequence, staticFile } from "remotion";
 import { clamp, EASE_IO, F, Flag, HKFlag, LogoLockup, prog, useT } from "../v14/brand";
-import { TR30_S } from "./teaser";
+import { BEAT, BEATS, BLUE, BYE, DARK, FULL, HEY, SAY, SCENE, TR30_S, TR34_S } from "./teaser";
 
 const X = 0.7;
 /** x = centre of the frame in the 1920 px wide source, at the start and end of the shot (vertical sources have none). */
@@ -23,6 +23,19 @@ const SHOTS: Shot[] = [
   { a: 27, b: 28.4, src: "tv_ailoun.jpg", z: [1.0, 1.04], d: 0.4 },
   { a: 28.4, b: 30.3, src: "tv_girl.mp4", z: [1.0, 1.03], d: 0.4 },
 ];
+
+const SHOTS2: Shot[] = [
+  ...SHOTS.slice(0, 2),
+  { ...SHOTS[2], b: 9.3 },
+  { a: 9.3, b: 13.2, src: "tv_open.mp4", z: [1.0, 1.03], d: 0.4 },
+  ...SHOTS.slice(4, 7),
+  { a: 21.3, b: 25.6, src: "docs" },
+  { ...SHOTS[8], a: 25.6, b: 27.2 },
+  { ...SHOTS[9], a: 27.2, b: 28.5 },
+  { ...SHOTS[10], a: 28.5, b: HEY },
+];
+/** Framing of the car scene: centre of the 9:16 window in the 1920 px wide clip, at the start and end of each shot of SCENE. */
+const PAN: [number, number][] = [[1000, 1280], [1080, 1330], [400, 440]];
 
 const Docs: React.FC<{ p: number; o: number }> = ({ p, o }) => (
   <AbsoluteFill style={{ opacity: o, background: "radial-gradient(ellipse 90% 70% at 50% 45%, #17202F 0%, #070A12 100%)", alignItems: "center", justifyContent: "center", gap: 210 }}>
@@ -60,6 +73,7 @@ const ShotView: React.FC<Shot & { first: boolean; last: boolean }> = ({ a, b, sr
   );
 };
 
+const END_BG_V = "radial-gradient(ellipse 80% 45% at 50% 50%, #101827 0%, #05070D 100%)";
 const Row: React.FC<{ children: React.ReactNode }> = ({ children }) => <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 16, whiteSpace: "pre" }}>{children}</div>;
 
 const Line: React.FC<{ a: number; b: number; rows: React.ReactNode[]; y?: number }> = ({ a, b, rows, y = 0 }) => {
@@ -73,26 +87,70 @@ const Line: React.FC<{ a: number; b: number; rows: React.ReactNode[]; y?: number
   );
 };
 
-export const TeaserV: React.FC = () => {
+/** The car scene, the shade that turns blue and the call to action: same beats as Go in teaser.tsx, line on two rows. */
+const GoV: React.FC = () => {
+  const { t, fps } = useT();
+  const b = (t - HEY) / BEAT, f = t * fps, k = 1920 / 1080;
+  if (b < 0 || b >= BEATS) return null;
+  const edge = 100 - 150 * interpolate(b, [DARK, FULL], [0, 1], clamp), shade = `linear-gradient(90deg, transparent ${edge}%, #000 ${edge + 50}%)`;
+  const rows = ["The next move", "is yours."], len = rows.join("").length;
+  let at = 0, n0 = 0;
+  return (
+    <AbsoluteFill style={{ overflow: "hidden", background: "#000" }}>
+      {SCENE.map(({ src, n, from = 0, speed = 1 }, i) => {
+        const a = at; at += n;
+        const f0 = Math.round((HEY + a * BEAT) * fps), f1 = Math.round((HEY + at * BEAT) * fps);
+        if (f < f0 - 0.01 || f >= f1 - 0.01) return null;
+        const p = i === 2 ? prog(b, a, DARK + 1, EASE_IO) : (f - f0) / (f1 - f0);
+        return (
+          <Sequence key={i} from={f0} durationInFrames={f1 - f0} layout="none">
+            <OffthreadVideo src={staticFile(`tr/${src}`)} startFrom={Math.round(from * fps)} playbackRate={speed} muted style={{ position: "absolute", top: 0, left: 540 - interpolate(p, [0, 1], PAN[i]) * k, width: 1920 * k, height: 1920, maxWidth: "none" }} />
+          </Sequence>
+        );
+      })}
+      {b >= DARK ? (
+        <AbsoluteFill style={{ background: "#000", maskImage: shade, WebkitMaskImage: shade }}>
+          <AbsoluteFill style={{ background: END_BG_V, opacity: prog(b, BLUE, BLUE + 1.5, EASE_IO) }} />
+        </AbsoluteFill>
+      ) : null}
+      {b >= SAY ? (
+        <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", opacity: prog(b, SAY, SAY + 1, EASE_IO) }}>
+          <div style={{ transform: `scale(${interpolate(b, [SAY, BYE + 0.6], [0.5, 1], { ...clamp, easing: (x) => 1 - (1 - x) ** 2 })})`, fontFamily: F, fontSize: 132, lineHeight: 1.2, fontWeight: 400, color: "#FBF7F0", textShadow: "0 1px 26px rgba(0,0,0,0.7)", whiteSpace: "pre", textAlign: "center" }}>
+            {rows.map((r) => (
+              <div key={r}>{[...r].map((c, i) => {
+                const o = prog(b, BYE + (n0++ / len) * 0.6, BYE + (n0 / len) * 0.6 + 0.5, EASE_IO);
+                return <span key={i} style={{ display: "inline-block", opacity: 1 - o, transform: `translateY(${-26 * o}px)`, filter: o > 0 ? `blur(${9 * o}px)` : undefined }}>{c}</span>;
+              })}</div>
+            ))}
+          </div>
+        </AbsoluteFill>
+      ) : null}
+    </AbsoluteFill>
+  );
+};
+
+export const TeaserV: React.FC<{ v2?: boolean }> = ({ v2 = false }) => {
   const { t } = useT();
-  const L = 30.9;
+  const L = v2 ? HEY + BEATS * BEAT : 30.9, END = v2 ? TR34_S : TR30_S, list = v2 ? SHOTS2 : SHOTS;
   const hk = <HKFlag h={40} />, cn = <Flag h={40} />;
   return (
     <AbsoluteFill style={{ background: "#05070D" }}>
-      <Audio src={staticFile("tr/teaser_audio.wav")} />
-      {SHOTS.map((s, i) => <ShotView key={i} {...s} first={i === 0} last={i === SHOTS.length - 1} />)}
-      <Line a={0.3} b={4.2} rows={["The world does business", <>in {hk}Hong Kong</>, <>and {cn}China.</>]} />
-      <Line a={4.6} b={7.2} y={330} rows={["And now,", "it’s your turn."]} />
-      <Line a={7.6} b={10.55} y={330} rows={["Behind every great business,", "there is a serious firm,"]} />
-      <Line a={10.6} b={13.2} y={-330} rows={["taking care", "of the paperwork."]} />
+      <Audio src={staticFile(v2 ? "tr/teaser_v2.wav" : "tr/teaser_audio.wav")} />
+      {list.map((s, i) => <ShotView key={i} {...s} first={i === 0} last={!v2 && i === list.length - 1} />)}
+      <Line a={v2 ? 0.15 : 0.3} b={v2 ? 3.8 : 4.2} rows={["The world does business", <>in {hk}Hong Kong</>, <>and {cn}China.</>]} />
+      <Line a={v2 ? 4.2 : 4.6} b={7.2} y={330} rows={["And now,", "it’s your turn."]} />
+      {v2 ? <><Line a={7.6} b={9.6} y={330} rows={["Behind every", "great business,"]} /><Line a={9.65} b={11.25} y={-560} rows={["there is", "a serious firm,"]} /></> : <Line a={7.6} b={10.55} y={330} rows={["Behind every great business,", "there is a serious firm,"]} />}
+      <Line a={v2 ? 11.3 : 10.6} b={13.2} y={v2 ? -560 : -330} rows={["taking care", "of the paperwork."]} />
       <Line a={13.5} b={15.8} rows={["Your company in", <>{hk}Hong Kong,</>]} />
       <Line a={15.9} b={18} rows={[<>or in {cn}China.</>]} />
       <Line a={18.3} b={21.3} rows={["All in one place.", "At Luminos."]} />
-      <Line a={21.6} b={25.3} rows={["Registration. Documents.", "Yearly filings. All handled."]} />
-      <Line a={25.6} b={30.1} y={330} rows={["And behind it all,", "a real team."]} />
+      <Line a={v2 ? 21.4 : 21.6} b={v2 ? 25.6 : 25.3} rows={["Registration. Documents.", "Yearly filings. All handled."]} />
+      {v2 ? <><Line a={26.05} b={27.25} y={330} rows={["And behind it all,"]} /><Line a={27.4} b={29.5} y={330} rows={["a real team."]} /></> : <Line a={25.6} b={30.1} y={330} rows={["And behind it all,", "a real team."]} />}
+      {v2 && t > 28.9 && t < HEY ? <AbsoluteFill style={{ background: "#000", opacity: prog(t, 29.0, 29.85, EASE_IO) }} /> : null}
+      {v2 ? <GoV /> : null}
       {t >= L ? (
-        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", background: "radial-gradient(ellipse 80% 45% at 50% 50%, #101827 0%, #05070D 100%)", opacity: prog(t, L, L + 1, EASE_IO) * (1 - prog(t, TR30_S - 0.7, TR30_S - 0.05, EASE_IO)) }}>
-          <div style={{ transform: `scale(${interpolate(t, [L, TR30_S], [0.98, 1.03])})` }}><LogoLockup h={210} /></div>
+        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", background: END_BG_V, opacity: (v2 ? 1 : prog(t, L, L + 1, EASE_IO)) * (1 - prog(t, END - 0.7, END - 0.05, EASE_IO)) }}>
+          <div style={{ opacity: v2 ? prog(t, L, L + 0.7, EASE_IO) : 1, transform: `scale(${interpolate(t, [L, END], [0.98, 1.03])})` }}><LogoLockup h={210} /></div>
           <div style={{ marginTop: 70, fontFamily: F, fontSize: 46, lineHeight: 1.5, fontWeight: 350, letterSpacing: "0.04em", color: "#D9DEE8", opacity: prog(t, L + 1.1, L + 2, EASE_IO) }}><Row>Your company in</Row><Row><HKFlag h={32} />Hong Kong & <Flag h={32} />China</Row></div>
         </AbsoluteFill>
       ) : null}

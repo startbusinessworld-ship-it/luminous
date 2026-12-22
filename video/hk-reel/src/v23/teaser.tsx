@@ -10,7 +10,8 @@ import { clamp, EASE_IO, F, Flag, HKFlag, LogoLockup, prog, useT } from "../v14/
 export const TR30_S = 36.5;
 /** v2 (user, Dec 22): fade to black, a Mercedes scene (3 bars) that ends on the call to action, four quick shots on the "hey hey hey" of the music (1 bar), then the logo. Audio: scripts/v34_music.py. */
 export const TR34_S = 40.5;
-const HEY = 30.056, BEAT = 0.577, X = 0.7; // X = dissolve, s
+export const HEY = 30.056, BEAT = 0.577;
+const X = 0.7; // X = dissolve, s
 
 /** On-screen lines per site language; {hk} and {cn} are the small flags. `cut` = when the voice reaches "the paperwork".
  * "|" = a pause in v2: the line is split in two there. `v2` = [the kit opens, "there is a serious firm", "taking care of the paperwork"], s. */
@@ -22,15 +23,15 @@ const COPY: Record<TLang, Copy> = {
     lines: ["The world does business in {hk}Hong Kong and {cn}China.", "And now, it’s your turn.", "Behind every great business,| there is a serious firm,", "taking care of the paperwork.", "Your company in {hk}Hong Kong,", "or in {cn}China.", "All in one place. At Luminos.", "Registration. Documents. Yearly filings. All handled.", "And behind it all,| a real team."],
   },
   fr: {
-    audio: "teaser_audio_fr.wav", shot: 10.8, cut: 11.2, hk: "Hong Kong", cn: "Chine", end: "Votre société à {hk}Hong Kong et en {cn}Chine", go: "À vous de jouer.",
+    audio: "teaser_audio_fr.wav", shot: 10.8, cut: 11.2, v2: [9.3, 9.65, 11], hk: "Hong Kong", cn: "Chine", end: "Votre société à {hk}Hong Kong et en {cn}Chine", go: "À vous de jouer.",
     lines: ["Le monde fait des affaires à {hk}Hong Kong et en {cn}Chine.", "Et maintenant, c’est votre tour.", "Derrière chaque belle entreprise,| il y a un cabinet sérieux,", "qui s’occupe des papiers.", "Votre société à {hk}Hong Kong,", "ou en {cn}Chine.", "Tout au même endroit. Chez Luminos.", "Création, documents, déclarations annuelles. Tout est géré.", "Et derrière tout ça,| une vraie équipe."],
   },
   es: {
-    audio: "teaser_audio_es.wav", shot: 10.8, cut: 11.2, hk: "Hong Kong", cn: "China", end: "Su empresa en {hk}Hong Kong y {cn}China", go: "El próximo paso es suyo.",
+    audio: "teaser_audio_es.wav", shot: 10.8, cut: 11.2, v2: [9.3, 9.65, 11.35], hk: "Hong Kong", cn: "China", end: "Su empresa en {hk}Hong Kong y {cn}China", go: "El próximo paso es suyo.",
     lines: ["El mundo hace negocios en {hk}Hong Kong y en {cn}China.", "Y ahora, es su turno.", "Detrás de cada gran empresa,| hay una firma seria,", "que se ocupa del papeleo.", "Su empresa en {hk}Hong Kong,", "o en {cn}China.", "Todo en un solo lugar. En Luminos.", "Registro. Documentos. Trámites anuales. Todo resuelto.", "Y detrás de todo,| un equipo de verdad."],
   },
   zh: {
-    audio: "teaser_audio_zh.wav", shot: 11.0, cut: 11.5, hk: "香港", cn: "中国内地", end: "您在 {hk}香港和 {cn}中国内地的公司", go: "下一步，由您决定。",
+    audio: "teaser_audio_zh.wav", shot: 11.0, cut: 11.5, v2: [9.3, 9.65, 11.7], hk: "香港", cn: "中国内地", end: "您在 {hk}香港和 {cn}中国内地的公司", go: "下一步，由您决定。",
     lines: ["全世界，都在 {hk}香港和 {cn}中国内地做生意。", "现在，轮到您了。", "每一家成功的企业背后，|都有一家可靠的事务所，", "为它打理文书。", "您的公司可以在 {hk}香港，", "也可以在 {cn}内地。", "一站式服务，就在徕米诺。", "公司注册，文件办理，年度申报，全部办妥。", "这一切的背后，|是一支真正的团队。"],
   },
 };
@@ -103,15 +104,15 @@ const Line: React.FC<{ a: number; b: number; children: React.ReactNode; size?: n
 /** After the black: the arrival, cut on the beat of the song. n = length in beats, from = start in the clip (s), speed = playback rate.
  * t_k_car2 = the car at real speed (scripts/v37_car.py); its zoom keeps the garbled shop sign (top right) out of frame.
  * t_k_cabin (scripts/v36_cabin.py) = the push into the car as one take that eases to a stop: no second shot of the passenger. */
-const SCENE: { src: string; n: number; from?: number; speed?: number; z?: [number, number]; o?: string }[] = [
+export const SCENE: { src: string; n: number; from?: number; speed?: number; z?: [number, number]; o?: string }[] = [
   { src: "t_k_car2.mp4", n: 3, z: [1.05, 1.17], o: "0% 100%" },
   { src: "t_k_glove.mp4", n: 1, from: 3.4, speed: 2 },
   { src: "t_k_cabin.mp4", n: 6, z: [1, 1] },
 ];
 /** Beats: the clip itself darkens on the right; from DARK that shade keeps growing leftwards until FULL and turns into the blue of the end card (BLUE).
  * User: the passenger is gone by the middle of second 33, before he blinks. The line is written while the shade grows (SAY), leaves (BYE), then the logo (BEATS). */
-const DARK = 5, FULL = 6.05, BLUE = 5.3, SAY = 5.1, BYE = 7.9, BEATS = 9;
-const END_BG = "radial-gradient(ellipse 60% 60% at 50% 50%, #101827 0%, #05070D 100%)";
+export const DARK = 5, FULL = 6.05, BLUE = 5.3, SAY = 5.1, BYE = 7.9, BEATS = 9;
+export const END_BG = "radial-gradient(ellipse 60% 60% at 50% 50%, #101827 0%, #05070D 100%)";
 const Go: React.FC<{ text: string }> = ({ text }) => {
   const { t, fps } = useT();
   const b = (t - HEY) / BEAT, f = t * fps;

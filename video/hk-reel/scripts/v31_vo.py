@@ -1,5 +1,5 @@
 """TR30 teaser voice-over in French, Spanish and Chinese, with free voices (sherpa-onnx models from its GitHub releases).
-usage: python3 scripts/v31_vo.py <models dir> <out dir> <fr|es|zh> <speaker id> [speed] [pitch]
+usage: python3 scripts/v31_vo.py <models dir> <out dir> <fr|es|zh> <speaker id> [speed] [pitch]  (ONLY=c8 does just that line)
 FR/ES = Supertonic 3 (sid 5-9 or 0-4), ZH = Kokoro multi-lang v1.0 (sid 52 = zm_yunyang)."""
 import subprocess, sys, os, numpy as np, soundfile as sf, sherpa_onnx as so
 D, OUT, LG, SID = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
@@ -15,12 +15,12 @@ LINES = {
                c1="Detrás de cada gran empresa, hay una firma seria, que se ocupa del papeleo.",
                c23="Su empresa en Hong Kong... o en China.", c4="Todo en un solo lugar. En Luminos.",
                c5="Registro. Documentos. Trámites anuales. Todo resuelto.", c6="Y detrás de todo, un equipo de verdad.",
-               c7="Luminos. Su empresa en Hong Kong y China."),
+               c7="Luminos. Su empresa en Hong Kong y China.", c8="El próximo paso es suyo."),
     "zh": dict(h1="全世界，都在香港和中国内地做生意。", h2="现在，轮到您了。",
                c1="每一家成功的企业背后，都有一家可靠的事务所，为它打理文书。",
                c23="您的公司可以在香港，也可以在内地。", c4="一站式服务，就在徕米诺。",
                c5="公司注册，文件办理，年度申报，全部办妥。", c6="这一切的背后，是一支真正的团队。",
-               c7="徕米诺，您在香港和中国内地的公司。"),
+               c7="徕米诺，您在香港和中国内地的公司。", c8="下一步，由您决定。"),
 }[LG]
 if LG == "zh":
     M = f"{D}/kokoro-multi-lang-v1_0"
@@ -39,6 +39,7 @@ tts = so.OfflineTts(cfg)
 FAST = {("fr", "c1"): 1.07, ("es", "c5"): 1.1, ("fr", "c5"): 1.05}  # lines that have to fit a shorter shot
 os.makedirs(OUT, exist_ok=True)
 for n, x in LINES.items():
+    if os.environ.get("ONLY", n) != n: continue
     g = so.GenerationConfig(); g.sid = SID; g.speed = SPEED * FAST.get((LG, n), 1)
     if LG != "zh": g.num_steps = 16; g.extra = {"lang": LG}
     a = tts.generate(x, g)
