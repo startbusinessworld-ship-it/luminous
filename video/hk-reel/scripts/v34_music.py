@@ -1,5 +1,5 @@
 """TR34 teaser with the music of the "taxes" reel (104 BPM, Eb minor), at ONE steady level behind the voice (user rule: no ducking).
-A fade to black at 30 s, then its build-up and "hey hey hey" break start with the quick call-to-action shots at 30.9 s.
+A fade to black at 30 s, then the song starts again at 30.9 s: three bars for the Mercedes scene, the "hey hey hey" bar for the quick shots, then the logo.
 usage: python3 scripts/v34_music.py <music.wav 44.1k stereo> <vo dir with vo_XX.wav> <out.wav> [fr|es|zh]"""
 import sys
 import numpy as np, soundfile as sf
@@ -7,8 +7,8 @@ from scipy.signal import butter, sosfiltfilt, resample_poly, fftconvolve
 
 SRC, VO_DIR, OUT = sys.argv[1:4]
 LANG = sys.argv[4] if len(sys.argv) > 4 else "en"
-SR, DUR, HEY, BAR = 48000, 41.1, 30.9, 2.308
-LOGO = HEY + 2 * BAR; BEAT = BAR / 4
+SR, DUR, HEY, BAR = 48000, 45.7, 30.9, 2.308
+LOGO = HEY + 4 * BAR; BEAT = BAR / 4
 N = int(DUR * SR)
 src, sr = sf.read(SRC); assert sr == 44100
 src = resample_poly(src, 160, 147, axis=0)
@@ -23,19 +23,18 @@ def lay(at, t0, d):
     seg = src[i0:i1].copy(); k = S(XF); r = np.linspace(0, 1, k)[:, None]
     seg[:k] *= r; seg[-k:] *= 1 - r
     j = S(at) - (S(t0) - i0); cut = max(0, -j); mus[j + cut:j + len(seg)] += seg[cut:]
-# User: after "a real team" the picture fades to black, then boom, the song picks up again on its build-up ("hey hey hey") with
-# "The next move is yours."
+# User: after "a real team" the picture fades to black, then boom, the song picks up again and builds up to its "hey hey hey".
 # The first 9.3 s of the source carry crowd noise (the riot shots of that reel), so only the clean bars b1 b2 b3 brk are used (user: music only).
 PH = 3 * BAR; at = HEY - PH
 while at > 0: lay(at, A["b1"], PH); at -= PH
 lay(0, A["b1"] - at, PH + at)
-lay(HEY, A["brk"], BAR)
-lay(HEY + BAR, A["b1"], DUR + 0.5 - HEY - BAR)
+lay(HEY, A["b1"], 4 * BAR)  # b1 b2 b3 under the Mercedes scene, then "hey hey hey" under the quick shots
+lay(LOGO, A["b1"], DUR + 0.5 - LOGO)
 print("first join at", round(at + PH, 2))
 mus = mus[:N]; t = np.arange(N) / SR
 mus *= np.interp(t, [0, 0.9, 29.75, HEY - 0.12, HEY - 0.02, HEY, DUR - 2.9, DUR - 0.3], [0, 1, 1, 0.04, 0.04, 1, 1, 0])[:, None]
 
-VO = {"h1": 0.8, "h2": 4.7, "c1": 7.6, "c2": 13.6, "c3": 16, "c4": 18.4, "c5": 21.6, "c6": 25.7, "c8": HEY + 0.25, "c7": LOGO + 0.9}
+VO = {"h1": 0.8, "h2": 4.7, "c1": 7.6, "c2": 13.6, "c3": 16, "c4": 18.4, "c5": 21.6, "c6": 25.7, "c8": HEY + 8.9 * BEAT, "c7": LOGO + 0.9}
 if LANG != "en": VO.update(c1=7.5, c5=21.2, c7=LOGO + 0.8)
 if LANG == "fr": VO.update(h2=4.8, c1=7.8, c2=13.5, c3=15.95, c5=21.4)
 vo = np.zeros(N)

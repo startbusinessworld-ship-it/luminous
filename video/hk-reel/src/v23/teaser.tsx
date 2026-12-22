@@ -8,8 +8,8 @@ import { AbsoluteFill, Audio, Img, interpolate, OffthreadVideo, Sequence, static
 import { clamp, EASE_IO, F, Flag, HKFlag, LogoLockup, prog, useT } from "../v14/brand";
 
 export const TR30_S = 36.5;
-/** v2 (user, Dec 22): eight quick beats and a call to action before the logo, cut on the "hey hey hey" of the music (scripts/v34_music.py). */
-export const TR34_S = 41.1;
+/** v2 (user, Dec 22): fade to black, a Mercedes scene (3 bars) that ends on the call to action, four quick shots on the "hey hey hey" of the music (1 bar), then the logo. Audio: scripts/v34_music.py. */
+export const TR34_S = 45.7;
 const HEY = 30.9, BEAT = 0.577, X = 0.7; // X = dissolve, s
 
 /** On-screen lines per site language; {hk} and {cn} are the small flags. `cut` = when the voice reaches "the paperwork". */
@@ -99,21 +99,41 @@ const Line: React.FC<{ a: number; b: number; children: React.ReactNode; size?: n
   );
 };
 
-/** Quick shots, one or two beats each: hard cut on the beat, fast push that settles. */
-const GO: [string, number, number][] = [["t_go_walk.jpg", 0, 1], ["t_go_sign.jpg", 1, 2], ["t_go_seal.jpg", 2, 3], ["t_go_hands.jpg", 3, 4], ["t_go_towers.jpg", 4, 6], ["t_go_look.jpg", 6, 8]];
+/** The arrival, in beats after the black: the car, the hand (his face stays hidden), the open door with a dark cabin, then the camera is inside. */
+const CAR = 3, HAND = 5, DOOR = 8, SCENE = 12;
+/** Quick shots on the "hey hey hey", one beat each: hard cut on the beat, fast push that settles. */
+const GO = ["t_go_sign.jpg", "t_go_seal.jpg", "t_go_hands.jpg", "t_go_towers.jpg"];
+const Pic: React.FC<{ src: string; style?: React.CSSProperties }> = ({ src, style }) => <Img src={staticFile(`tr/${src}`)} style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover", ...style }} />;
 const Go: React.FC<{ text: string }> = ({ text }) => {
   const { t } = useT();
   const b = (t - HEY) / BEAT;
-  if (b < 0 || b >= 8) return null;
-  const [src, from, to] = GO.find(([, f, e]) => b >= f && b < e)!;
-  const u = (b - from) * BEAT, whip = Math.exp(-u / 0.07), p = (b - from) / (to - from);
+  if (b < 0 || b >= SCENE + GO.length) return null;
+  if (b >= SCENE) {
+    const n = Math.floor(b - SCENE), p = b - SCENE - n, whip = Math.exp((-p * BEAT) / 0.07);
+    return <AbsoluteFill style={{ overflow: "hidden", background: "#000" }}><Pic src={GO[n]} style={{ transform: `scale(${1.03 + 0.05 * p + 0.2 * whip})`, filter: whip > 0.03 ? `blur(${10 * whip}px)` : undefined }} /></AbsoluteFill>;
+  }
+  const door = interpolate(b, [HAND, DOOR], [0, 1], clamp), push = door * door * door;
   return (
-    <AbsoluteFill style={{ overflow: "hidden" }}>
-      <Img src={staticFile(`tr/${src}`)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.03 + 0.05 * p + 0.2 * whip})`, filter: whip > 0.03 ? `blur(${10 * whip}px)` : undefined }} />
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse 52% 26% at 50% 56%, rgba(4,6,12,0.6) 0%, rgba(4,6,12,0.34) 50%, rgba(4,6,12,0) 100%)" }} />
-      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: prog(t, HEY + 0.12, HEY + 0.4), transform: "translateY(60px)" }}>
-        <div style={{ fontFamily: F, fontSize: 64, fontWeight: 400, letterSpacing: `${interpolate(b, [0, 8], [0.012, 0.03])}em`, color: "#FBF7F0", textShadow: "0 1px 22px rgba(0,0,0,0.8), 0 0 4px rgba(0,0,0,0.4)", whiteSpace: "nowrap" }}>{text}</div>
-      </AbsoluteFill>
+    <AbsoluteFill style={{ overflow: "hidden", background: "#000" }}>
+      {b < CAR ? <Pic src="t_car_hsbc.jpg" style={{ transformOrigin: "42% 62%", transform: `scale(${interpolate(b, [0, CAR], [1.02, 1.12])}) translateX(${interpolate(b, [0, CAR], [-0.6, 0.6])}%)` }} /> : null}
+      {b >= CAR && b < HAND ? <Pic src="t_car_hand.jpg" style={{ transform: `scale(${interpolate(b, [CAR, HAND], [1.02, 1.08])})` }} /> : null}
+      {b >= HAND && b < DOOR ? (
+        <>
+          <Pic src="t_car_door.jpg" style={{ transformOrigin: "31% 42%", transform: `scale(${1.01 + 0.04 * door + 1.5 * push})` }} />
+          <AbsoluteFill style={{ background: "radial-gradient(ellipse 13% 24% at 31% 38%, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.4) 60%, rgba(0,0,0,0) 100%)", opacity: 1 - push }} />
+          <AbsoluteFill style={{ background: "#000", opacity: prog(b, DOOR - 1, DOOR - 0.05, EASE_IO) }} />
+        </>
+      ) : null}
+      {b >= DOOR ? (
+        <>
+          <Pic src="t_car_reveal.jpg" style={{ transformOrigin: "30% 40%", transform: `scale(${interpolate(b, [DOOR, SCENE], [1.0, 1.07])})`, opacity: prog(b, DOOR, DOOR + 1.3, EASE_IO) }} />
+          <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(0,0,0,0) 34%, rgba(0,0,0,0.72) 56%, #000 78%)" }} />
+          <AbsoluteFill style={{ justifyContent: "center", alignItems: "flex-end", paddingRight: 130, opacity: prog(b, DOOR + 0.7, DOOR + 1.5) }}>
+            <div style={{ fontFamily: F, fontSize: 68, fontWeight: 400, letterSpacing: `${interpolate(b, [DOOR, SCENE], [0.01, 0.022])}em`, color: "#FBF7F0", whiteSpace: "nowrap" }}>{text}</div>
+          </AbsoluteFill>
+          <AbsoluteFill style={{ background: "#000", opacity: prog(b, SCENE - 0.6, SCENE - 0.05, EASE_IO) }} />
+        </>
+      ) : null}
     </AbsoluteFill>
   );
 };
@@ -122,7 +142,7 @@ export const Teaser: React.FC<{ lang?: TLang; v2?: boolean }> = ({ lang = "en", 
   const c = COPY[lang], l = c.lines.map((x, i) => <Rich key={i} s={x} h={30} />);
   const SHOTS = shots(c.shot, v2);
   const { t } = useT();
-  const L = v2 ? HEY + 8 * BEAT : 30.9, END = v2 ? TR34_S : TR30_S, IN = v2 ? 0.45 : 1;
+  const L = v2 ? HEY + (SCENE + GO.length) * BEAT : 30.9, END = v2 ? TR34_S : TR30_S, IN = v2 ? 0.45 : 1;
   return (
     <AbsoluteFill style={{ background: "#05070D" }}>
       <Audio src={staticFile(`tr/${v2 ? c.audio.replace("audio", "v2") : c.audio}`)} />
