@@ -1,0 +1,20 @@
+/* Home page motion. Only adds movement: with this file and home-motion.js removed, the page is the same. */
+.motion .section{overflow-x:clip}
+/* The older fade-in of the site (fintech.css) gives way: one movement per block. */
+.motion main .luminos-reveal{opacity:1;transform:none;transition:none}
+.motion .mo-on,.mo-on .mo-w{will-change:transform,opacity}
+.motion main .hub-card,.motion main .resource-grid>a,.motion main .review-card{transition:box-shadow .25s}
+.mo-w{display:inline-block}
+.mo-tilt{position:relative;transform-style:preserve-3d}
+.mo-glare{position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),#ffffff59,#ffffff00 60%);mix-blend-mode:soft-light}
+.mo-edge{position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;padding:1.5px;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),#d91e43,#d91e4300 70%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.mo-tilt.is-hot>.mo-glare,.mo-tilt.is-hot>.mo-edge{opacity:1}
+.mo-light{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .6s;background:radial-gradient(520px circle at var(--mx,50%) var(--my,50%),#d91e4333,#d91e4300 70%)}
+.mo-dark{position:relative}.mo-dark>.wrap{position:relative;z-index:1}
+.mo-dark.is-hot>.mo-light{opacity:1}
+.mo-line{position:fixed;left:0;right:0;top:0;z-index:150;height:3px;background:var(--red);transform:scaleX(0);transform-origin:0 0;pointer-events:none}
+.filming .mo-line{opacity:0}
+.cmp-vs span{position:relative}
+.mo-ring:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--red);animation:mo-ring .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes mo-ring{from{transform:scale(1);opacity:1}to{transform:scale(3.4);opacity:0}}
+@media print{.mo,.mo *{transform:none!important;opacity:1!important;filter:none!important;clip-path:none!important}.mo-line{display:none}}
