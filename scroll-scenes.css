@@ -1,4 +1,4 @@
-/* Home page, scene by scene (see home-scenes.js). Everything is under .scenes, a class set in the page head:
+/* Home and Hong Kong pages, scene by scene (see scroll-scenes.js). Everything is under .scenes, a class set in the page head:
    without the script, or with reduced motion, the page is the plain one. The texts and the links do not change. */
 .scenes{--vh:100vh}
 @supports(height:100lvh){.scenes{--vh:100lvh}}
@@ -6,12 +6,12 @@
 .scenes .sc{position:sticky;top:0;min-height:var(--vh);display:flex;flex-direction:column;justify-content:center;overflow:clip;padding-block:92px 56px}
 .scenes .sc>.wrap{flex:none;margin-block:0;z-index:auto}
 /* Two scenes in a row on white need their own ground, or the one below shows through */
-.scenes .sc:not(#process,#people,#compare,#contact,.hub-hero){background-color:#f6f8fc}
+.scenes .sc:not(.sc-dark,.payment-solutions){background-color:#f6f8fc}
 .scenes main .luminos-reveal{opacity:1;transform:none;transition:none}
 .scenes .sc-el{transition:box-shadow .25s!important;backface-visibility:hidden}
 .scenes .sc-up{position:relative;z-index:6}
 .scenes .sc-veil{position:absolute;inset:0;z-index:5;opacity:0;pointer-events:none;background:#f6f8fc}
-.scenes :is(#process,#people,#compare,#contact) .sc-veil{background:#0c1425}
+.scenes .sc-dark .sc-veil{background:#0c1425}
 .sc-w{display:inline-block}
 .scenes .sc h2{text-wrap:balance}
 
@@ -58,20 +58,59 @@
 @media(max-width:980px){
   .scenes .sc{padding-block:84px 40px}
   /* The steps are read one at a time, under the screen they describe */
-  .scenes #process .flow-list{display:grid}
-  .scenes #process .flow-list li{grid-area:1/1;padding-bottom:0;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .35s,transform .35s,visibility .35s}
-  .scenes #process .flow-list li.is-on{opacity:1;visibility:visible;transform:none}
-  .scenes #process .flow-list li:before,.scenes #process .flow-list li:after{display:none}
+  .scenes #process.hub-flow .flow-list{display:grid}
+  .scenes #process.hub-flow .flow-list li{grid-area:1/1;padding-bottom:0;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .35s,transform .35s,visibility .35s}
+  .scenes #process.hub-flow .flow-list li.is-on{opacity:1;visibility:visible;transform:none}
+  .scenes #process.hub-flow .flow-list li:before,.scenes #process.hub-flow .flow-list li:after{display:none}
 }
 @media(max-width:680px),(max-aspect-ratio:1/1){
   .scenes .hub-hero .film video{object-fit:contain;height:86%}
-  .scenes .hub-hero:not(.is-open) .film-wide{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#ffffff26;color:#fff;font:500 14px/1 inherit;font-family:inherit}
+  .scenes .hub-hero:not(.is-open) .film-wide{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#ffffff26;color:#fff;font:500 14px/1 inherit;font-family:inherit}
   .scenes .hub-hero .film-bar{bottom:11vh;flex-direction:column;align-items:center}
   .scenes .hub-hero .hero-copy{padding:0 24px calc(var(--vh) - 100svh + 13vh)}
   .scenes .hub-hero .hero-copy>:is(.lead,.hero-assurance){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .scenes .flow-stage{height:min(390px,45svh)}
-  .scenes #process{padding-bottom:104px}
+  .scenes #process.hub-flow{padding-bottom:104px}
 }
 .scenes #testimonials .pricing-note>a:first-child{color:#00794f;font-weight:600}
 .scenes #faq summary{font-size:clamp(18px,1.6vw,23px)}.scenes #faq details p{font-size:17px;line-height:1.65}
 @media(max-width:680px){.scenes.on-steps .floating-start{opacity:0;pointer-events:none}}
+
+/* ---- Hong Kong pages ---- */
+.hk-kit-photo .hero-art{height:min(76vh,760px);min-height:460px}
+.scenes .hub-hero .luminos-beams{display:none}
+/* All the texts of the top of the page stay, over the film */
+.scenes .hk-hero .hero-copy{padding-bottom:5vh}
+.scenes .hk-hero .eyebrow{display:flex;justify-content:center;margin:0 0 14px}
+.scenes .hk-hero .hero-copy>.lead{position:relative;width:auto;height:auto;max-width:46em;margin:0;overflow:visible;clip-path:none;font-size:17px;line-height:1.6;color:#e6eaf1}
+.scenes .hk-hero .hero-copy>.hero-assurance{position:relative;width:auto;height:auto;justify-content:center;margin:20px 0 0;overflow:visible;clip-path:none}
+.scenes .hk-hero:not(.sc) .hero-copy>:is(.eyebrow,.lead,.hero-assurance){visibility:hidden}
+.scenes .hk-hero .sc-shade{background:linear-gradient(#05070d8c,#05070db3 40%,#05070df2)}
+/* The guide has its own words on the picture: it goes out of focus behind the title, and the buttons leave its subtitles free */
+.scenes .hk-hero .film video{transition:filter .5s}
+.scenes .hk-hero.is-open .film video{filter:blur(16px) brightness(.7)}
+@media(min-width:681px) and (min-aspect-ratio:1/1){.scenes .hk-hero:not(.is-open) .film-bar{inset:auto max(20px,3vw) clamp(26px,4.4vh,46px) auto}}
+/* With the sound on, the player of the guide shows its own bar at the bottom */
+.scenes .hk-hero .film video[controls]{pointer-events:auto}
+.scenes .hk-hero:has(video[controls]) .film-bar{bottom:96px}
+.scenes .plan-bundle{backface-visibility:hidden}
+@media(max-width:680px),(max-aspect-ratio:1/1){
+  .hk-kit-photo .hero-art{height:min(66vh,560px)}
+  .scenes .hk-hero h1{font-size:clamp(28px,7.6vw,44px);margin-bottom:10px}
+  .scenes .hk-hero .hero-copy{padding:0 20px calc(var(--vh) - 100svh + 92px)}
+  .scenes .hk-hero .hero-copy>.lead{position:relative;width:auto;height:auto;overflow:visible;clip-path:none;font-size:15px;line-height:1.5}
+  .scenes .hk-hero .hero-copy>.hero-assurance{position:relative;width:auto;height:auto;overflow:visible;clip-path:none;margin-top:14px;gap:6px 14px;flex-wrap:wrap}
+  .scenes .hk-hero .actions{margin-top:16px}
+  .scenes .hk-hero .sc-shade{background:linear-gradient(#05070d00 26%,#05070d 40%)}
+}
+
+/* "Enter the site" is an arrow that blinks downwards: the words stay for screen readers */
+.scenes .hub-hero .film-enter,.scenes .hub-hero:not(.hk-hero) .actions .text-link{position:relative;flex:none;width:56px;height:56px;min-height:0;padding:0;border:0;border-radius:50%;background:none;backdrop-filter:none;font-size:0;color:#fff;transform:none}
+.scenes .hub-hero .film-enter:hover,.scenes .hub-hero:not(.hk-hero) .actions .text-link:hover{background:#ffffff24}
+.scenes .hub-hero .film-enter:before,.scenes .hub-hero .film-enter:after,.scenes .hub-hero:not(.hk-hero) .actions .text-link:before,.scenes .hub-hero:not(.hk-hero) .actions .text-link:after{content:"";position:absolute;left:50%;top:12px;width:18px;height:18px;margin:0 0 0 -9px;border:solid #fff;border-width:0 3px 3px 0;background:none;filter:drop-shadow(0 1px 5px #000a);transform:rotate(45deg);animation:scroll-hint 1.5s ease-in-out infinite}
+.scenes .hub-hero .film-enter:after,.scenes .hub-hero:not(.hk-hero) .actions .text-link:after{top:25px;animation-delay:.2s}
+@keyframes scroll-hint{0%,100%{opacity:.15;translate:0 -5px}50%{opacity:1;translate:0 5px}}
+.scenes .hub-hero:not(.hk-hero) .actions{flex-direction:column;align-items:center;gap:10px}
+.scenes .hub-hero:not(.hk-hero) .hero-copy{padding-bottom:4vh}
+@media(min-width:681px) and (min-aspect-ratio:1/1){.scenes .hub-hero:not(.hk-hero,.is-open) .film-bar{flex-direction:column;align-items:center;gap:8px;bottom:2.4vh}.scenes .hk-hero .film-bar{align-items:center}}
+@media(max-width:680px),(max-aspect-ratio:1/1){.scenes .hub-hero .film-enter{order:3}.scenes .hub-hero:not(.hk-hero) .hero-copy{padding-bottom:calc(var(--vh) - 100svh + 9vh)}}
