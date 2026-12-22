@@ -23,7 +23,7 @@ C = {
  nav=['Hong Kong', 'China', 'China visas', 'Business accounts', 'Our team', 'Guides'], cta='Set up my company',
  eyebrow='HONG KONG · CHINA · VISAS', h1a='Set up your company', h1b='in Hong Kong or mainland China.',
  lead='Luminos sets up and manages your company in Hong Kong or mainland China, and prepares your China visa. One dedicated contact, from your first question to your documents.',
- see='See our services', assure='✓ A dedicated contact at every step',
+ see='Enter the site', assure='✓ A dedicated contact at every step',
  card_small='YOUR BASE IN ASIA', card='Hong Kong. Mainland China.<br>China visas.', alt='Ailoun presenting the Luminos company kit and stamps at the office',
  s_eyebrow='OUR SERVICES', s_h2='Three ways to do business<br>in Asia.', s_p='Choose the service that fits your project. Each one has its own page with the steps, the documents and how we support you.',
  services=[
@@ -54,7 +54,7 @@ C = {
  nav=['Hong Kong', 'Chine', 'Visas Chine', 'Comptes bancaires', 'Notre équipe', 'Guides'], cta='Créer ma société',
  eyebrow='HONG KONG · CHINE · VISAS', h1a='Créez votre entreprise', h1b='à Hong Kong ou en Chine continentale.',
  lead='Luminos crée et gère votre société à Hong Kong ou en Chine continentale, et prépare votre visa pour la Chine. Un interlocuteur dédié, de votre première question à vos documents.',
- see='Voir nos services', assure='✓ Un interlocuteur dédié à chaque étape',
+ see='Accéder au site', assure='✓ Un interlocuteur dédié à chaque étape',
  card_small='VOTRE BASE EN ASIE', card='Hong Kong. Chine continentale.<br>Visas Chine.', alt='Ailoun présente le coffret société et les tampons Luminos au bureau',
  s_eyebrow='NOS SERVICES', s_h2='Trois façons de faire des affaires<br>en Asie.', s_p='Choisissez le service qui correspond à votre projet. Chacun a sa page avec les étapes, les documents et notre accompagnement.',
  services=[
@@ -85,7 +85,7 @@ C = {
  nav=['Hong Kong', 'China', 'Visados China', 'Cuentas de empresa', 'Nuestro equipo', 'Guías'], cta='Crear mi empresa',
  eyebrow='HONG KONG · CHINA · VISADOS', h1a='Cree su empresa', h1b='en Hong Kong o en China continental.',
  lead='Luminos constituye y gestiona su empresa en Hong Kong o en China continental, y prepara su visado para China. Un contacto dedicado, desde su primera pregunta hasta sus documentos.',
- see='Ver nuestros servicios', assure='✓ Un contacto dedicado en cada etapa',
+ see='Entrar al sitio', assure='✓ Un contacto dedicado en cada etapa',
  card_small='SU BASE EN ASIA', card='Hong Kong. China continental.<br>Visados para China.', alt='Ailoun presenta el kit de empresa y los sellos de Luminos en la oficina',
  s_eyebrow='NUESTROS SERVICIOS', s_h2='Tres formas de hacer negocios<br>en Asia.', s_p='Elija el servicio que corresponde a su proyecto. Cada uno tiene su página con los pasos, los documentos y nuestro acompañamiento.',
  services=[
@@ -116,7 +116,7 @@ C = {
  nav=['香港', '中国内地', '中国签证', '商业账户', '我们的团队', '指南'], cta='注册我的公司',
  eyebrow='香港 · 中国内地 · 签证', h1a='在香港或中国内地', h1b='注册您的公司。',
  lead='Luminos 为您在香港或中国内地注册并管理公司，并协助您准备中国签证。从第一个问题到拿到文件，都由专人跟进。',
- see='查看我们的服务', assure='✓ 每一步都有专人跟进',
+ see='进入网站', assure='✓ 每一步都有专人跟进',
  card_small='您在亚洲的基地', card='香港。中国内地。<br>中国签证。', alt='Ailoun 在办公室展示 Luminos 公司套装与印章',
  s_eyebrow='我们的服务', s_h2='在亚洲开展业务的三种方式。', s_p='选择适合您项目的服务。每项服务都有专属页面，介绍步骤、所需文件以及我们的协助方式。',
  services=[
@@ -147,14 +147,13 @@ VSUF = {'en': '', 'fr': '-fr', 'es': '-es', 'zh': '-zh'}
 VIDEO_LABEL = {'en': 'Watch the video: Hong Kong company, China company or China visa', 'fr': 'Regarder la vidéo : société à Hong Kong, société en Chine ou visa Chine', 'es': 'Ver el vídeo: empresa en Hong Kong, empresa en China o visado para China', 'zh': '观看视频：香港公司、中国内地公司与中国签证'}
 TRAILER = '/media/trailer/luminos-trailer'  # self-hosted, starts by itself (muted: browsers block autoplay with sound); one film per language (VSUF): .mp4 / -720.mp4
 TRAILER_LABEL = {'en': 'Luminos trailer', 'fr': 'Bande-annonce Luminos', 'es': 'Tráiler de Luminos', 'zh': 'Luminos 预告片'}
-# Full-screen opening: the film fills the window on arrival, then shrinks into its place in the hero (home-hub.js).
-# On phones the whole 16:9 film goes across the screen, its own light fills the rest, and the button under it shows it full size.
+# Opening: the film fills the window and goes on while the title and the buttons come up over it (home-scenes.js).
 TRAILER_ENTER = {'en': 'Enter the site', 'fr': 'Entrer sur le site', 'es': 'Entrar al sitio', 'zh': '进入网站'}
 TRAILER_MUTE = {'en': 'Mute', 'fr': 'Couper le son', 'es': 'Silenciar', 'zh': '静音'}
 TRAILER_WIDE = {'en': 'Full screen', 'fr': 'Plein écran', 'es': 'Pantalla completa', 'zh': '全屏观看'}
-# Not for: visitors from a Google ad (title and button first), a link to a section, the back button, a second visit to the
-# home in the same session (a reload plays it again), reduced motion, or the very tall windows search engines render in.
-ARRIVE = '''<script>(function(d,w){try{var n=(performance.getEntriesByType('navigation')[0]||{}).type,s=sessionStorage;if(innerHeight<innerWidth*2.6&&!/[?&](gclid|gbraid|wbraid|gad_source)=/.test(location.search)&&!location.hash&&n!='back_forward'&&(n=='reload'||!s.getItem('lum_film'))&&!matchMedia('(prefers-reduced-motion:reduce)').matches)d.classList.add('arriving');s.setItem('lum_film','1')}catch(e){}})(document.documentElement,window)</script>'''
+# Scroll scenes: every section is played by the scroll (home-scenes.js/.css). The class is set in the head, before the first
+# picture, and never with reduced motion or in the very tall windows search engines render in: the page is then the plain one.
+SCENES = '''<script>if(innerHeight<=2600&&'ResizeObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('scenes')</script>'''
 TRAILER_SOUND = {'en': 'Turn on sound', 'fr': 'Activer le son', 'es': 'Activar el sonido', 'zh': '打开声音'}
 ABOUT = {'en': ('OUR SERVICES, EXPLAINED', 'Hong Kong or China?<br>Clear in 2&nbsp;minutes.', 'When a Hong Kong company makes sense, when to choose a company in mainland China, which China visa you need, and how Luminos handles it with you.'),
          'fr': ('NOS SERVICES EN VIDÉO', 'Hong Kong ou Chine&nbsp;?<br>Tout est clair en 2&nbsp;minutes.', 'Quand choisir une société à Hong Kong, quand choisir une société en Chine continentale, quel visa demander, et comment Luminos s’en occupe avec vous.'),
@@ -217,7 +216,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=24"><link rel="stylesheet" href="/home-motion.css?v=1"><script src="/home-hub.js?v=15" defer></script><script src="/home-motion.js?v=2" defer></script>' + ARRIVE + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=24"><link rel="stylesheet" href="/home-scenes.css?v=1"><script src="/home-hub.js?v=15" defer></script><script src="/home-scenes.js?v=1" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + SCENES + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -234,7 +233,7 @@ def build(lg):
             f'<h1>{c["h1a"]}<br><span>{c["h1b"]}</span></h1>'
             f'<div class="hero-video-wrap"><div class="hero-art hero-video"><div class="film" data-film><video id="trailer" autoplay muted playsinline preload="auto" poster="{TRAILER}{VSUF[lg]}-poster.webp?v=17" width="1920" height="1080" aria-label="{e(TRAILER_LABEL[lg])}"><source src="{TRAILER}{VSUF[lg]}-720.mp4?v=20" type="video/mp4" media="(max-width:680px)"><source src="{TRAILER}{VSUF[lg]}.mp4?v=20" type="video/mp4"></video>'
             # full screen on a phone deserves the sharp film, unless the visitor saves data
-            + f'<script>if(innerWidth<=680&&document.documentElement.classList.contains("arriving")&&!(navigator.connection||{{}}).saveData)document.getElementById("trailer").src="{TRAILER}{VSUF[lg]}.mp4?v=20"</script>'
+            + f'<script>if(innerWidth<=680&&document.documentElement.classList.contains("scenes")&&!(navigator.connection||{{}}).saveData)document.getElementById("trailer").src="{TRAILER}{VSUF[lg]}.mp4?v=20"</script>'
             + f'<div class="film-bar"><button class="trailer-sound" type="button" data-trailer-sound data-mute="{TRAILER_MUTE[lg]}" hidden>{TRAILER_SOUND[lg]}</button><button class="film-enter" type="button" data-film-enter>{TRAILER_ENTER[lg]}</button></div><button class="film-wide" type="button" data-film-wide>{TRAILER_WIDE[lg]}</button><button class="film-close" type="button" data-film-close aria-label="{c["close"]}">×</button></div></div></div>'
             f'<p class="lead">{c["lead"]}</p>'
             f'<div class="actions"><a class="button" href="{P(lg,"/hong-kong")}" data-open-chooser>{c["cta"]} <span>↗</span></a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'

@@ -1,0 +1,77 @@
+/* Home page, scene by scene (see home-scenes.js). Everything is under .scenes, a class set in the page head:
+   without the script, or with reduced motion, the page is the plain one. The texts and the links do not change. */
+.scenes{--vh:100vh}
+@supports(height:100lvh){.scenes{--vh:100lvh}}
+.scenes .sc-track{position:relative}
+.scenes .sc{position:sticky;top:0;min-height:var(--vh);display:flex;flex-direction:column;justify-content:center;overflow:clip;padding-block:92px 56px}
+.scenes .sc>.wrap{flex:none;margin-block:0;z-index:auto}
+/* Two scenes in a row on white need their own ground, or the one below shows through */
+.scenes .sc:not(#process,#people,#compare,#contact,.hub-hero){background-color:#f6f8fc}
+.scenes main .luminos-reveal{opacity:1;transform:none;transition:none}
+.scenes .sc-el{transition:box-shadow .25s!important;backface-visibility:hidden}
+.scenes .sc-up{position:relative;z-index:6}
+.scenes .sc-veil{position:absolute;inset:0;z-index:5;opacity:0;pointer-events:none;background:#f6f8fc}
+.scenes :is(#process,#people,#compare,#contact) .sc-veil{background:#0c1425}
+.sc-w{display:inline-block}
+.scenes .sc h2{text-wrap:balance}
+
+/* Opening film, then the title and the buttons over it */
+.scenes .film-track{margin-top:calc(-1*var(--bar,85px))}
+.scenes .hub-hero{display:block;width:100%;max-width:none;height:var(--vh);min-height:0;padding:0;background:#05070d}
+.scenes .hub-hero:before,.scenes .hub-hero:after{display:none}
+.scenes .hub-hero .hero-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 6vw 8vh;text-align:center}
+.scenes .hub-hero .hero-copy>*{position:relative;z-index:3}
+.scenes .hub-hero .hero-video-wrap{position:absolute;inset:0;z-index:1;display:block;align-self:auto;width:100%;height:100%;max-width:none;margin:0}
+.scenes .hub-hero .hero-video-wrap .hero-video{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-width:none;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;overflow:hidden;background:#05070d}
+.scenes .hub-hero .hero-video:after{display:none}
+.scenes .hub-hero .film{position:absolute;inset:0;width:100%;height:100%;border-radius:0;background:#05070d}
+.scenes .hub-hero .film video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:0;background:#05070d;pointer-events:none}
+.scenes .sc-shade{position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none;background:linear-gradient(#05070d00 38%,#05070dd9)}
+.scenes .hub-hero .eyebrow{display:none}
+.scenes .hub-hero h1{max-width:22em;margin:0 0 14px;font-size:clamp(32px,4.2vw,64px);line-height:1.12;text-wrap:balance}
+.scenes .hub-hero .hero-copy>:is(.lead,.hero-assurance){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.scenes .hub-hero .actions{justify-content:center;margin:26px 0 0;gap:12px;flex-wrap:wrap}
+.scenes .hub-hero .actions .text-link{justify-content:center;padding:17px 24px;border-radius:7px;background:#ffffff2e;color:#fff;backdrop-filter:blur(8px)}
+.scenes .hub-hero .actions .text-link:hover{background:#ffffff47;color:#fff}
+.scenes .hub-hero .film-bar{inset:auto 0 clamp(26px,4.4vh,46px);display:flex;justify-content:center;gap:12px;z-index:4;pointer-events:none}
+.scenes .hub-hero .film-bar button{pointer-events:auto}
+.scenes .hub-hero .trailer-sound[hidden]{display:inline-flex}
+.scenes .hub-hero .film-enter{display:inline-flex}
+.scenes .hub-hero .film-wide,.scenes .hub-hero .film-close{display:none}
+.scenes .hub-hero .film video:fullscreen{object-fit:contain;transform:none!important;pointer-events:auto}
+/* Before the script: the film alone, as it will be */
+.scenes .film-track{min-height:var(--vh)}
+.scenes .hub-hero:not(.sc) .hero-copy>:is(h1,.actions){visibility:hidden}
+/* Once the title is there, the sound button waits in the corner */
+.scenes .is-open .film-bar{inset:calc(var(--bar,85px) + 16px) max(20px,4vw) auto auto}
+.scenes .is-open .film-enter,.scenes .is-open .film-wide,.scenes .is-open .trailer-sound:not(.is-on){display:none!important}
+.scenes .site-header{transition:transform .35s,background .35s}
+.scenes.on-film .site-header:not(:hover,:focus-within){background:linear-gradient(#0c1425cc,#0c142500);border-color:transparent;backdrop-filter:none}
+.scenes.on-film .floating-start,.scenes.on-film .floating-contact{opacity:0;pointer-events:none}
+
+.scenes #resources .wrap{width:100%;padding-inline:max(24px,calc((100vw - 1200px)/2))}
+.scenes #resources .resource-grid{display:flex;gap:26px;width:max-content;align-items:stretch}
+.scenes #resources .resource-grid>a{flex:none;width:clamp(290px,29vw,420px)}
+.scenes .sc-lit{transition:none}
+.scenes .team-gallery{z-index:auto}
+
+@media(max-width:980px){
+  .scenes .sc{padding-block:84px 40px}
+  /* The steps are read one at a time, under the screen they describe */
+  .scenes #process .flow-list{display:grid}
+  .scenes #process .flow-list li{grid-area:1/1;padding-bottom:0;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .35s,transform .35s,visibility .35s}
+  .scenes #process .flow-list li.is-on{opacity:1;visibility:visible;transform:none}
+  .scenes #process .flow-list li:before,.scenes #process .flow-list li:after{display:none}
+}
+@media(max-width:680px),(max-aspect-ratio:1/1){
+  .scenes .hub-hero .film video{object-fit:contain;height:86%}
+  .scenes .hub-hero:not(.is-open) .film-wide{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#ffffff26;color:#fff;font:500 14px/1 inherit;font-family:inherit}
+  .scenes .hub-hero .film-bar{bottom:11vh;flex-direction:column;align-items:center}
+  .scenes .hub-hero .hero-copy{padding:0 24px calc(var(--vh) - 100svh + 13vh)}
+  .scenes .hub-hero .hero-copy>:is(.lead,.hero-assurance){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .scenes .flow-stage{height:min(390px,45svh)}
+  .scenes #process{padding-bottom:104px}
+}
+.scenes #testimonials .pricing-note>a:first-child{color:#00794f;font-weight:600}
+.scenes #faq summary{font-size:clamp(18px,1.6vw,23px)}.scenes #faq details p{font-size:17px;line-height:1.65}
+@media(max-width:680px){.scenes.on-steps .floating-start{opacity:0;pointer-events:none}}
