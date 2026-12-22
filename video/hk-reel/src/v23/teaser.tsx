@@ -19,7 +19,7 @@ const COPY: Record<TLang, Copy> = {
     lines: ["The world does business in {hk}Hong Kong and {cn}China.", "And now, it’s your turn.", "Behind every great business, there is a serious firm,", "taking care of the paperwork.", "Your company in {hk}Hong Kong,", "or in {cn}China.", "All in one place. At Luminos.", "Registration. Documents. Yearly filings. All handled.", "And behind it all, a real team."],
   },
   fr: {
-    audio: "teaser_audio_fr.wav", shot: 10.9, cut: 11.3, hk: "Hong Kong", cn: "Chine", end: "Votre société à {hk}Hong Kong et en {cn}Chine",
+    audio: "teaser_audio_fr.wav", shot: 10.8, cut: 11.2, hk: "Hong Kong", cn: "Chine", end: "Votre société à {hk}Hong Kong et en {cn}Chine",
     lines: ["Le monde fait des affaires à {hk}Hong Kong et en {cn}Chine.", "Et maintenant, c’est votre tour.", "Derrière chaque belle entreprise, il y a un cabinet sérieux,", "qui s’occupe des papiers.", "Votre société à {hk}Hong Kong,", "ou en {cn}Chine.", "Tout au même endroit. Chez Luminos.", "Création, documents, déclarations annuelles. Tout est géré.", "Et derrière tout ça, une vraie équipe."],
   },
   es: {

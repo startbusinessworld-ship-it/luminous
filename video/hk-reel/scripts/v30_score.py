@@ -45,6 +45,7 @@ wet_r = np.stack([fftconvolve(wet[:, c] + dry[:, c] * 0.2, ir[:, c])[:N] for c i
 score = dry + wet * 0.45 + wet_r
 VO = {"h1": 0.8, "h2": 4.7, "c1": 7.6, "c2": 13.6, "c3": 16, "c4": 18.4, "c5": 21.6, "c6": 25.7, "c7": 31.8}
 if len(LANG): VO.update(c1=7.5, c5=21.2, c7=31.7)  # dubbed lines run a little longer (scripts/v31_vo.py)
+if LANG == ["fr"]: VO.update(h2=4.8, c1=7.8, c2=13.5, c3=15.95, c5=21.4)  # quicker, more mature voice (scripts/v32_voice.py)
 for k, at in VO.items():
     x, sr = sf.read(f"{VO_DIR}/vo_{k}.wav")
     put(vo, at, x / (np.abs(x).max() + 1e-9) * 0.8, 1.0)
