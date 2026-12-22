@@ -47,7 +47,7 @@ const Line: React.FC<{ a: number; b: number; children: React.ReactNode; size?: n
   if (t < a || t >= b) return null;
   const i = prog(t, a, a + 0.8, EASE_IO), o = i * (1 - prog(t, b - 0.5, b, EASE_IO));
   return (
-    <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-end", paddingBottom: 104, opacity: o }}>
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: o, background: "radial-gradient(ellipse 52% 26% at 50% 50%, rgba(4,6,12,0.5) 0%, rgba(4,6,12,0.28) 50%, rgba(4,6,12,0) 100%)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 18, fontFamily: F, fontSize: size, fontWeight: 350, letterSpacing: `${interpolate(t, [a, b], [0.012, 0.028], clamp)}em`, color: "#FBF7F0", filter: `blur(${(1 - i) * 5}px)`, textShadow: "0 1px 22px rgba(0,0,0,0.75), 0 0 3px rgba(0,0,0,0.35)", whiteSpace: "nowrap" }}>{children}</div>
     </AbsoluteFill>
   );
@@ -60,7 +60,7 @@ export const Teaser: React.FC = () => {
     <AbsoluteFill style={{ background: "#05070D" }}>
       <Audio src={staticFile("tr/teaser_audio.wav")} />
       {SHOTS.map((s, i) => <ShotView key={i} {...s} first={i === 0} last={i === SHOTS.length - 1} />)}
-      {t < 31.4 ? <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(4,6,12,0.82) 0%, rgba(4,6,12,0.34) 24%, rgba(4,6,12,0) 45%), radial-gradient(ellipse 80% 78% at 50% 48%, rgba(4,6,12,0) 60%, rgba(4,6,12,0.42) 100%)", opacity: 1 - prog(t, 30.6, 31.4) }} /> : null}
+      {t < 31.4 ? <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(4,6,12,0.4) 0%, rgba(4,6,12,0.1) 26%, rgba(4,6,12,0) 45%), radial-gradient(ellipse 80% 78% at 50% 48%, rgba(4,6,12,0) 60%, rgba(4,6,12,0.42) 100%)", opacity: 1 - prog(t, 30.6, 31.4) }} /> : null}
 
       <Line a={0.7} b={4.8}>The world does business in&nbsp;<HKFlag h={30} />Hong Kong and&nbsp;<Flag h={30} />China.</Line>
       <Line a={7.2} b={10.2}>And now, it’s your turn.</Line>
