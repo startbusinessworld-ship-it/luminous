@@ -101,16 +101,16 @@ const Line: React.FC<{ a: number; b: number; children: React.ReactNode; size?: n
 };
 
 /** After the black: the arrival, cut on the beat of the song. n = length in beats, from = start in the clip (s), speed = playback rate.
- * t_k_car starts when the car accelerates; its zoom keeps the garbled shop sign (top right) out of frame.
+ * t_k_car2 = the car at real speed (scripts/v37_car.py); its zoom keeps the garbled shop sign (top right) out of frame.
  * t_k_cabin (scripts/v36_cabin.py) = the push into the car as one take that eases to a stop: no second shot of the passenger. */
 const SCENE: { src: string; n: number; from?: number; speed?: number; z?: [number, number]; o?: string }[] = [
-  { src: "t_k_car.mp4", n: 3, from: 2.4, z: [1.05, 1.17], o: "0% 100%" },
+  { src: "t_k_car2.mp4", n: 3, z: [1.05, 1.17], o: "0% 100%" },
   { src: "t_k_glove.mp4", n: 1, from: 3.4, speed: 2 },
   { src: "t_k_cabin.mp4", n: 6, z: [1, 1] },
 ];
 /** Beats: the clip itself darkens on the right; from DARK that shade keeps growing leftwards until FULL and turns into the blue of the end card (BLUE).
- * The line is written while it grows (SAY), leaves (BYE), then the logo (BEATS). */
-const DARK = 5.2, FULL = 9.6, BLUE = 6, SAY = 5, BYE = 10, BEATS = 12;
+ * User: the passenger is gone by the middle of second 33, before he blinks. The line is written while the shade grows (SAY), leaves (BYE), then the logo (BEATS). */
+const DARK = 5, FULL = 6.05, BLUE = 5.3, SAY = 5.1, BYE = 10, BEATS = 12;
 const END_BG = "radial-gradient(ellipse 60% 60% at 50% 50%, #101827 0%, #05070D 100%)";
 const Go: React.FC<{ text: string }> = ({ text }) => {
   const { t, fps } = useT();
@@ -133,13 +133,12 @@ const Go: React.FC<{ text: string }> = ({ text }) => {
       })}
       {b >= DARK ? (
         <AbsoluteFill style={{ background: "#000", maskImage: shade, WebkitMaskImage: shade }}>
-          <AbsoluteFill style={{ background: END_BG, opacity: prog(b, BLUE, BLUE + 3, EASE_IO) }} />
+          <AbsoluteFill style={{ background: END_BG, opacity: prog(b, BLUE, BLUE + 1.5, EASE_IO) }} />
         </AbsoluteFill>
       ) : null}
       {b >= SAY ? (
         <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", opacity: prog(b, SAY, SAY + 1, EASE_IO) }}>
-          {/* on the dark side of the picture first, then to the centre as the blue takes over */}
-          <div style={{ transform: `translateX(${390 * (1 - prog(b, 6.8, FULL + 0.2, EASE_IO))}px)`, display: "flex", fontFamily: F, fontSize: 80, fontWeight: 400, letterSpacing: `${interpolate(b, [SAY, BEATS], [0.008, 0.02])}em`, color: "#FBF7F0", textShadow: "0 1px 26px rgba(0,0,0,0.7)", whiteSpace: "pre" }}>
+          <div style={{ display: "flex", fontFamily: F, fontSize: 116, fontWeight: 400, letterSpacing: `${interpolate(b, [SAY, BEATS], [0.008, 0.02])}em`, color: "#FBF7F0", textShadow: "0 1px 26px rgba(0,0,0,0.7)", whiteSpace: "pre" }}>
             {chars.map((c, i) => {
               const o = prog(b, BYE + (i / chars.length) * 1.1, BYE + (i / chars.length) * 1.1 + 0.9, EASE_IO);
               return <span key={i} style={{ opacity: 1 - o, transform: `translateY(${-26 * o}px)`, filter: o > 0 ? `blur(${9 * o}px)` : undefined }}>{c}</span>;
