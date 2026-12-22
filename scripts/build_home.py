@@ -155,10 +155,6 @@ TRAILER_WIDE = {'en': 'Full screen', 'fr': 'Plein écran', 'es': 'Pantalla compl
 # picture, and never with reduced motion or in the very tall windows search engines render in: the page is then the plain one.
 SCENES = '''<script>if(innerHeight<=2600&&'ResizeObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('scenes')</script>'''
 TRAILER_SOUND = {'en': 'Turn on sound', 'fr': 'Activer le son', 'es': 'Activar el sonido', 'zh': '打开声音'}
-ABOUT = {'en': ('OUR SERVICES, EXPLAINED', 'Hong Kong or China?<br>Clear in 2&nbsp;minutes.', 'When a Hong Kong company makes sense, when to choose a company in mainland China, which China visa you need, and how Luminos handles it with you.'),
-         'fr': ('NOS SERVICES EN VIDÉO', 'Hong Kong ou Chine&nbsp;?<br>Tout est clair en 2&nbsp;minutes.', 'Quand choisir une société à Hong Kong, quand choisir une société en Chine continentale, quel visa demander, et comment Luminos s’en occupe avec vous.'),
-         'es': ('NUESTROS SERVICIOS EN VÍDEO', '¿Hong Kong o China?<br>Todo claro en 2&nbsp;minutos.', 'Cuándo elegir una empresa en Hong Kong, cuándo elegir una empresa en China continental, qué visado necesita y cómo Luminos se encarga con usted.'),
-         'zh': ('服务视频介绍', '香港还是内地？<br>两分钟看懂。', '什么情况适合注册香港公司，什么情况适合注册中国内地公司，您需要哪种中国签证，以及 Luminos 如何协助您办理。')}
 # "About us": who Luminos is, with the office photo that used to sit under the hero.
 WHO = {'en': ('ABOUT US', 'One firm for<br>Hong Kong and China.', 'Luminos helps entrepreneurs set up their company in Hong Kong or in mainland China, wherever they live.',
               ['One team follows your project from the first message to the finished company', 'We prepare the paperwork, the business account application and the China visa', 'Your company kit, then the filings every year'], 'Meet the team', 'A Luminos adviser presenting the company kit and stamps at the office'),
@@ -216,7 +212,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=24"><link rel="stylesheet" href="/home-scenes.css?v=1"><script src="/home-hub.js?v=15" defer></script><script src="/home-scenes.js?v=1" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + SCENES + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=25"><link rel="stylesheet" href="/home-scenes.css?v=2"><script src="/home-hub.js?v=15" defer></script><script src="/home-scenes.js?v=2" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + SCENES + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -248,15 +244,15 @@ def build(lg):
                 f'<div class="hub-grid">{cards}</div><div class="hub-dots">'
                 + ''.join(f'<button type="button" aria-label="{e(x[2])}"{" class=is-on" if i == 0 else ""}></button>' for i, x in enumerate(c['services'])) + '</div></div></section>')
     k = COMPARE[lg]
-    sides = list(zip(('hk', 'cn'), ('🇭🇰', '🇨🇳'), ('hong-kong', 'china'), k['names'], k['tags'], k['cta'], k['go']))
+    sides = list(zip(('hk', 'cn'), ('🇭🇰', '🇨🇳'), k['names'], k['tags'], k['cta'], k['go']))
     def cmp_head(sd):
-        s_, fl, img, n, tag, _, _ = sd
-        return (f'<th scope="col" class="cmp-top"><a href="{P(lg, LINK[s_])}"><img src="/media/compare/{img}.webp" alt="" width="1200" height="600" loading="lazy" decoding="async">'
-                f'<span class="cmp-flag" aria-hidden="true">{fl}</span><strong>{n}</strong><small>{tag}</small></a></th>')
+        s_, fl, n, tag, _, _ = sd
+        return (f'<th scope="col" class="cmp-top"><a href="{P(lg, LINK[s_])}">'
+                f'<span class="cmp-flag" aria-hidden="true">{fl}</span><span><strong>{n}</strong><small>{tag}</small></span></a></th>')
     def cmp_cell(sd, v):
         return f'<td><a href="{P(lg, LINK[sd[0]])}" tabindex="-1"><strong{" class=cmp-star" if v[0] == k["rows"][4][1][0] else ""}>{v[0]}</strong>' + (f'<small>{v[1]}</small>' if v[1] else '') + '</a></td>'
     def cmp_go(sd):
-        s_, fl, _, _, _, cta, go = sd
+        s_, fl, _, _, cta, go = sd
         return f'<td><a class="cmp-go" href="{P(lg, LINK[s_])}"><span class="cmp-flag" aria-hidden="true">{fl}</span><span><strong>{cta}</strong><small>{go}</small></span></a></td>'
     hk, cn = sides
     # the criterion sits between the two countries, so each one reads as its own card
@@ -264,15 +260,14 @@ def build(lg):
     rows = (f'<tbody>{rows[0]}</tbody><tbody class="cmp-rest" id="compare-rest">{"".join(rows[1:])}</tbody>'
             f'<tbody class="cmp-more"><tr><td></td><th><button type="button" aria-expanded="false" aria-controls="compare-rest" data-compare-more="{k["more"]}" data-compare-less="{k["less"]}">{k["more"]}</button></th><td></td></tr></tbody>')
     compare = (f'<section class="section hub-compare" id="compare"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{k["eyebrow"]}</p><h2>{k["h2"]}</h2></div><p>{k["p"]}</p></div>'
+               # the 2-minute video that explains the choice, then the two countries under it
+               f'<div class="hero-art hero-video cmp-video"><video controls preload="none" playsinline poster="/media/youtube/luminos-services-{lg}.webp" aria-label="{e(VIDEO_LABEL[lg])}"><source src="/media/youtube/luminos-your-base-in-asia{VSUF[lg]}.mp4" type="video/mp4"></video></div>'
                f'<table class="cmp-table"><thead><tr>{cmp_head(hk)}<td class="cmp-vs" aria-hidden="true"><span>VS</span></td>{cmp_head(cn)}</tr></thead>{rows}<tfoot><tr>{cmp_go(hk)}<td></td>{cmp_go(cn)}</tr></tfoot></table>'
                f'<div class="cmp-both"><span class="cmp-duo" aria-hidden="true"><i class="cmp-flag">🇭🇰</i><i class="cmp-flag">🇨🇳</i></span><div><h3>{k["both"]}</h3><p>{k["both_p"]}</p></div><a class="button" href="{k["guide_href"]}">{k["guide"]} <span>↗</span></a></div></div></section>')
     w = WHO[lg]
     who = (f'<section class="section hub-who" id="about-us"><div class="wrap hub-who-grid"><div class="hero-art"><img src="/photos/coffret-retouche.jpeg" alt="{e(w[5])}" width="946" height="1663" loading="lazy" decoding="async"></div>'
            f'<div><p class="eyebrow">{w[0]}</p><h2>{w[1]}</h2><p>{w[2]}</p><ul>{"".join(f"<li>{x}</li>" for x in w[3])}</ul>'
            f'<a class="button" href="{P(lg, "/our-team")}">{w[4]} <span>↗</span></a></div></div></section>')
-    ab = ABOUT[lg]
-    about = (f'<section class="section hub-about" id="about-luminos"><div class="wrap hub-about-grid"><div><p class="eyebrow">{ab[0]}</p><h2>{ab[1]}</h2><p>{ab[2]}</p></div>'
-             f'<div class="hero-art hero-video"><video controls preload="none" playsinline poster="/media/youtube/luminos-services-{lg}.webp" aria-label="{e(VIDEO_LABEL[lg])}"><source src="/media/youtube/luminos-your-base-in-asia{VSUF[lg]}.mp4" type="video/mp4"></video></div></div></section>')
     w = FLOW[lg]
     steps = ''.join(f'<li{" class=is-on" if i == 0 else ""}><span class="flow-num" aria-hidden="true">{i+1}</span><h3><button type="button" data-flow="{i}">{t}</button></h3><p>{d}</p></li>' for i, (t, d) in enumerate(c['steps']))
     tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>'
@@ -310,7 +305,7 @@ def build(lg):
     chooser = (f'<dialog class="service-chooser" id="choose" aria-labelledby="chooser-title"><form method="dialog"><button class="chooser-close" aria-label="{c["close"]}">×</button></form>'
                f'<p class="eyebrow"><span class="status-dot"></span> LUMINOS</p><h2 id="chooser-title">{c["ch_title"]}</h2><div class="chooser-list">{opts_html}</div></dialog>')
     tail = tail.replace('</body>', chooser + '</body>', 1)
-    page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, services, about, process, who, people, office, reviews, compare, faq, contact, resources]) + '\n</main>' + tail
+    page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, services, process, who, people, office, reviews, compare, faq, contact, resources]) + '\n</main>' + tail
     (R / OUT[lg]).write_text(link_arrows.clean(page))
     print(OUT[lg], len(page))
 
