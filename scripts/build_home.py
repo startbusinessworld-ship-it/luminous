@@ -28,11 +28,11 @@ C = {
  s_eyebrow='OUR SERVICES', s_h2='Three ways to do business<br>in Asia.', s_p='Choose the service that fits your project. Each one has its own page with the steps, the documents and how we support you.',
  services=[
   ('hk', '🇭🇰 HONG KONG', 'Set up a company in Hong Kong', 'Set up your company remotely. Luminos registers it, provides a registered address and company secretary, and helps you apply for a business account.',
-   ['Remote incorporation and signing', 'Registered address and company secretary', 'Business account application support'], 'Discover Hong Kong'),
+   'Discover Hong Kong'),
   ('cn', '🇨🇳 MAINLAND CHINA', 'Set up a company in mainland China', 'Sell locally, build a team or manage local payments with a company registered in mainland China.',
-   ['City and structure reviewed with you', 'Registration file prepared together', 'Tailored quote for your project'], 'Discover China'),
+   'Discover China'),
   ('visa', '🇨🇳 CHINA VISAS', 'Prepare your China visa', 'Visiting suppliers, a trade fair, family, travelling or moving to China? We help you identify the formalities and the documents to prepare.',
-   ['Business · M, tourism · L, family · Q or S', 'Moving to China', 'Document list for your situation', 'Follow-up on WhatsApp'], 'Discover China visas'),
+   'Discover China visas'),
  ],
  p_eyebrow='HOW IT WORKS', p_h2='One project, one contact.', p_p='Whatever the service, you start with a conversation and always know what comes next.',
  steps=[('Tell us about your project', 'Choose your service and tell us what you want to do, where and with whom.'),
@@ -59,11 +59,11 @@ C = {
  s_eyebrow='NOS SERVICES', s_h2='Trois façons de faire des affaires<br>en Asie.', s_p='Choisissez le service qui correspond à votre projet. Chacun a sa page avec les étapes, les documents et notre accompagnement.',
  services=[
   ('hk', '🇭🇰 HONG KONG', 'Créer une société à Hong Kong', 'Créez votre société à distance. Luminos l’immatricule, fournit l’adresse du siège et le secrétaire de société, et vous aide à demander un compte professionnel.',
-   ['Création et signature à distance', 'Adresse du siège et secrétaire de société', 'Aide à la demande de compte professionnel'], 'Découvrir Hong Kong'),
+   'Découvrir Hong Kong'),
   ('cn', '🇨🇳 CHINE CONTINENTALE', 'Créer une société en Chine continentale', 'Vendre sur place, recruter une équipe ou gérer des paiements locaux avec une société immatriculée en Chine continentale.',
-   ['Ville et structure étudiées avec vous', 'Dossier d’immatriculation préparé ensemble', 'Devis adapté à votre projet'], 'Découvrir la Chine'),
+   'Découvrir la Chine'),
   ('visa', '🇨🇳 VISAS CHINE', 'Préparer votre visa pour la Chine', 'Visite de fournisseurs, salon, famille, voyage ou installation en Chine ? Nous vous aidons à identifier les formalités et les documents à préparer.',
-   ['Affaires · M, tourisme · L, famille · Q ou S', 'S’installer en Chine', 'Liste des documents selon votre situation', 'Suivi sur WhatsApp'], 'Découvrir les visas Chine'),
+   'Découvrir les visas Chine'),
  ],
  p_eyebrow='COMMENT ÇA MARCHE', p_h2='Un projet, un interlocuteur.', p_p='Quel que soit le service, tout commence par un échange et vous savez toujours quelle est la suite.',
  steps=[('Parlez-nous de votre projet', 'Choisissez votre service et dites-nous ce que vous voulez faire, où et avec qui.'),
@@ -90,11 +90,11 @@ C = {
  s_eyebrow='NUESTROS SERVICIOS', s_h2='Tres formas de hacer negocios<br>en Asia.', s_p='Elija el servicio que corresponde a su proyecto. Cada uno tiene su página con los pasos, los documentos y nuestro acompañamiento.',
  services=[
   ('hk', '🇭🇰 HONG KONG', 'Crear una empresa en Hong Kong', 'Constituya su empresa a distancia. Luminos la registra, le proporciona domicilio social y secretario de empresa, y le ayuda a solicitar una cuenta de empresa.',
-   ['Constitución y firma a distancia', 'Domicilio social y secretario de empresa', 'Ayuda con la solicitud de cuenta de empresa'], 'Descubrir Hong Kong'),
+   'Descubrir Hong Kong'),
   ('cn', '🇨🇳 CHINA CONTINENTAL', 'Crear una empresa en China continental', 'Vender en el mercado local, formar un equipo o gestionar pagos locales con una empresa registrada en China continental.',
-   ['Ciudad y estructura estudiadas con usted', 'Expediente de registro preparado juntos', 'Presupuesto adaptado a su proyecto'], 'Descubrir China'),
+   'Descubrir China'),
   ('visa', '🇨🇳 VISADOS CHINA', 'Preparar su visado para China', '¿Visita a proveedores, una feria, familia, un viaje o quiere instalarse en China? Le ayudamos a identificar los trámites y los documentos que debe preparar.',
-   ['Negocios · M, turismo · L, familia · Q o S', 'Instalarse en China', 'Lista de documentos según su situación', 'Seguimiento por WhatsApp'], 'Descubrir los visados'),
+   'Descubrir los visados'),
  ],
  p_eyebrow='CÓMO FUNCIONA', p_h2='Un proyecto, un contacto.', p_p='Sea cual sea el servicio, todo empieza con una conversación y siempre sabe cuál es el siguiente paso.',
  steps=[('Cuéntenos su proyecto', 'Elija su servicio y díganos qué quiere hacer, dónde y con quién.'),
@@ -121,11 +121,11 @@ C = {
  s_eyebrow='我们的服务', s_h2='在亚洲开展业务的三种方式。', s_p='选择适合您项目的服务。每项服务都有专属页面，介绍步骤、所需文件以及我们的协助方式。',
  services=[
   ('hk', '🇭🇰 香港', '在香港注册公司', '远程注册您的公司。Luminos 负责注册，提供注册地址和公司秘书，并协助您申请商业账户。',
-   ['远程注册和签署', '注册地址和公司秘书', '协助申请商业账户'], '了解香港公司'),
+   '了解香港公司'),
   ('cn', '🇨🇳 中国内地', '在中国内地注册公司', '通过在中国内地注册的公司开展本地销售、组建团队或处理本地收付款。',
-   ['与您一起确定城市和公司架构', '共同准备注册材料', '根据项目提供报价'], '了解中国内地公司'),
+   '了解中国内地公司'),
   ('visa', '🇨🇳 中国签证', '准备您的中国签证', '拜访供应商、参加展会、探亲、旅游，或计划来华长期居住？我们协助您了解所需手续和要准备的材料。',
-   ['商务 · M、旅游 · L、探亲 · Q 或 S', '来华定居', '根据您的情况列出材料清单', '通过 WhatsApp 跟进'], '了解中国签证'),
+   '了解中国签证'),
  ],
  p_eyebrow='服务流程', p_h2='一个项目，一位专属顾问。', p_p='无论选择哪项服务，都从一次沟通开始，您始终清楚下一步。',
  steps=[('告诉我们您的项目', '选择服务，并告诉我们您想做什么、在哪里、与谁合作。'),
@@ -210,14 +210,14 @@ def build(lg):
         keep = [i for i in items if i.get('@type') in ('Organization', 'WebSite')]
         if not keep: return m.group(0)
         svc = [{'@type': 'Service', '@id': f'{HOST}/#service-{k}', 'name': t, 'description': d,
-                'provider': {'@id': f'{HOST}/#organization'}, 'url': HOST + P(lg, LINK[k])} for k, _, t, d, _, _ in c['services']]
+                'provider': {'@id': f'{HOST}/#organization'}, 'url': HOST + P(lg, LINK[k])} for k, _, t, d, _ in c['services']]
         faq = {'@type': 'FAQPage', '@id': canon + '#faq', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in c['faq']]}
         return '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': keep + svc + [faq]}, ensure_ascii=False) + '</script>'
     head = re.sub(r'<script type="application/ld\+json">([\s\S]*?)</script>', ld, head)
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=23"><link rel="stylesheet" href="/home-motion.css?v=1"><script src="/home-hub.js?v=14" defer></script><script src="/home-motion.js?v=2" defer></script>' + ARRIVE + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=24"><link rel="stylesheet" href="/home-motion.css?v=1"><script src="/home-hub.js?v=15" defer></script><script src="/home-motion.js?v=2" defer></script>' + ARRIVE + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -240,11 +240,10 @@ def build(lg):
             f'<div class="actions"><a class="button" href="{P(lg,"/hong-kong")}" data-open-chooser>{c["cta"]} <span>↗</span></a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
             f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div></section></div>')
     cards = ''
-    for i, (k, tag, t, d, items, more) in enumerate(c['services']):
+    for i, (k, tag, t, d, more) in enumerate(c['services']):
         src, _ = IMG[k]
-        lis = ''.join(f'<li>{x}</li>' for x in items)
         cards += (f'<article class="hub-card hub-{k}"><a class="hub-photo" href="{P(lg, LINK[k])}" tabindex="-1" aria-hidden="true"><img src="{src}" alt="" loading="lazy" decoding="async" width="960" height="640"><span>{tag}</span>' + ('<b class="hub-badge">' + OFFSHORE[lg] + '</b>' if k == 'hk' else '') + ('<i class="hub-bubble"><img src="/photos/china/visa-stamp-bubble-v2.webp" alt="" loading="lazy" decoding="async" width="640" height="640"></i>' if k == 'visa' else '') + '</a>'
-                  f'<div class="hub-body"><span class="number">0{i+1}</span><h3><a href="{P(lg, LINK[k])}">{t}</a></h3><p>{d}</p><ul>{lis}</ul>'
+                  f'<div class="hub-body"><span class="number">0{i+1}</span><h3><a href="{P(lg, LINK[k])}">{t}</a></h3><p>{d}</p>'
                   f'<a class="button hub-more" href="{P(lg, LINK[k])}">{more} <span>↗</span></a></div></article>')
     services = (f'<section class="section hub-services" id="services"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{c["s_eyebrow"]}</p><h2>{c["s_h2"]}</h2></div><p>{c["s_p"]}</p></div>'
                 f'<div class="hub-grid">{cards}</div><div class="hub-dots">'
