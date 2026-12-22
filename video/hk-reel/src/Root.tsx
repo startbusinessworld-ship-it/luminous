@@ -6,6 +6,7 @@ import { Trailer2, TR2_S } from "./v23/trailer2";
 import { ChannelBanner, ExplainerPoster, TrailerThumb } from "./v23/covers";
 import { Trailer3, TR3_S } from "./v23/trailer3";
 import { Teaser, TR30_S } from "./v23/teaser";
+import { TeaserV } from "./v23/teaser_v";
 import { YT4, YT4_S } from "./v15/main4";
 import { YT6, YT6_S } from "./v15/main6";
 import { YT7, YT7_S } from "./v15/main7";
@@ -99,6 +100,7 @@ export const RemotionRoot: React.FC = () => (
         <Composition id="TR26-banner" component={ChannelBanner} durationInFrames={1} fps={30} width={2560} height={1440} />
         <Composition id="TR26" component={Trailer3} durationInFrames={Math.round(TR3_S * 30)} fps={30} width={1920} height={1080} />
         <Composition id="TR30" component={Teaser} durationInFrames={Math.round(TR30_S * 24)} fps={24} width={1920} height={1080} />
+        <Composition id="TR30-v" component={TeaserV} durationInFrames={Math.round(TR30_S * 24)} fps={24} width={1080} height={1920} />
         {(["fr", "es", "zh"] as const).map((lang) => <Composition key={lang} id={`TR30-${lang}`} component={Teaser} defaultProps={{ lang }} durationInFrames={Math.round(TR30_S * 24)} fps={24} width={1920} height={1080} />)}
         <Composition id="TR24" component={Trailer2} durationInFrames={Math.round(TR2_S * 30)} fps={30} width={1920} height={1080} />
         <Composition id="TR23" component={Trailer} durationInFrames={Math.round(TR_S * 30)} fps={30} width={1920} height={1080} />
