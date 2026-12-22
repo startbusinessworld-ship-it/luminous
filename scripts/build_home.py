@@ -152,6 +152,15 @@ ABOUT = {'en': ('OUR SERVICES, EXPLAINED', 'Hong Kong or China?<br>Clear in 2&nb
          'fr': ('NOS SERVICES EN VIDÉO', 'Hong Kong ou Chine&nbsp;?<br>Tout est clair en 2&nbsp;minutes.', 'Quand choisir une société à Hong Kong, quand choisir une société en Chine continentale, quel visa demander, et comment Luminos s’en occupe avec vous.'),
          'es': ('NUESTROS SERVICIOS EN VÍDEO', '¿Hong Kong o China?<br>Todo claro en 2&nbsp;minutos.', 'Cuándo elegir una empresa en Hong Kong, cuándo elegir una empresa en China continental, qué visado necesita y cómo Luminos se encarga con usted.'),
          'zh': ('服务视频介绍', '香港还是内地？<br>两分钟看懂。', '什么情况适合注册香港公司，什么情况适合注册中国内地公司，您需要哪种中国签证，以及 Luminos 如何协助您办理。')}
+# "About us": who Luminos is, with the office photo that used to sit under the hero.
+WHO = {'en': ('ABOUT US', 'One firm for<br>Hong Kong and China.', 'Luminos helps entrepreneurs set up their company in Hong Kong or in mainland China, wherever they live.',
+              ['One team follows your project from the first message to the finished company', 'We prepare the paperwork, the business account application and the China visa', 'Your company kit, then the filings every year'], 'Meet the team', 'A Luminos adviser presenting the company kit and stamps at the office'),
+       'fr': ('À PROPOS DE NOUS', 'Un seul cabinet pour<br>Hong Kong et la Chine.', 'Luminos aide les entrepreneurs à créer leur société à Hong Kong ou en Chine continentale, où qu’ils vivent.',
+              ['Une même équipe suit votre projet, du premier message à la société créée', 'Nous préparons les documents, la demande de compte professionnel et le visa Chine', 'Votre coffret société, puis les déclarations chaque année'], 'Rencontrer l’équipe', 'Un conseiller Luminos présente le coffret société et les tampons au bureau'),
+       'es': ('SOBRE NOSOTROS', 'Una sola firma para<br>Hong Kong y China.', 'Luminos ayuda a los emprendedores a crear su empresa en Hong Kong o en China continental, vivan donde vivan.',
+              ['Un mismo equipo sigue su proyecto, desde el primer mensaje hasta la empresa creada', 'Preparamos los documentos, la solicitud de cuenta empresarial y el visado para China', 'Su kit de empresa y, después, las declaraciones de cada año'], 'Conocer al equipo', 'Un asesor de Luminos presenta el kit de empresa y los sellos en la oficina'),
+       'zh': ('关于我们', '一家事务所，<br>兼顾香港与内地。', '无论您身在何处，Luminos 都能协助您在香港或中国内地注册公司。',
+              ['从第一次沟通到公司成立，由同一团队跟进', '我们准备文件、商业账户申请资料和中国签证', '交付公司套装，并办理每年的申报'], '认识我们的团队', 'Luminos 顾问在办公室展示公司套装与印章')}
 OFFSHORE = {'en': 'Offshore company', 'fr': 'Société offshore', 'es': 'Sociedad offshore', 'zh': '离岸公司'}
 IMG = {'hk': ('/kit.jpg', 'Hong Kong company kit'), 'cn': ('/photos/china/business-licence-v2.webp', 'Chinese business licence'), 'visa': ('/photos/china-arrivals.jpg', 'China')}
 LINK = {'hk': '/hong-kong', 'cn': '/china', 'visa': '/china-visa'}
@@ -186,7 +195,7 @@ def build(lg):
     head = re.sub(r'(property="og:url" content=")[^"]*"', rf'\g<1>{canon}"', head)
     head = re.sub(r'(<link rel="alternate" hreflang="(en|fr|es|zh|x-default)" href=")[^"]*"',
                   lambda m: m.group(1) + HOST + HOME['en' if m.group(2) == 'x-default' else m.group(2)] + '"', head)
-    head = re.sub(r'<link rel="preload" as="image" href="[^"]*" fetchpriority="high">', '<link rel="preload" as="image" href="/photos/coffret-retouche.jpeg" fetchpriority="high">', head)
+    head = re.sub(r'<link rel="preload" as="image" href="[^"]*" fetchpriority="high">', '<link rel="preload" as="image" href="' + TRAILER + '-poster.webp?v=13" fetchpriority="high">', head)
     # JSON-LD
     def ld(m):
         g = json.loads(m.group(1)); items = g.get('@graph', [g])
@@ -200,7 +209,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=12"><script src="/home-hub.js?v=4" defer></script></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=13"><script src="/home-hub.js?v=4" defer></script></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -215,13 +224,10 @@ def build(lg):
     # hero
     hero = (f'<section class="hero hub-hero" id="hero"><div class="hero-copy"><p class="eyebrow"><span class="status-dot"></span> {c["eyebrow"]}</p>'
             f'<h1>{c["h1a"]}<br><span>{c["h1b"]}</span></h1>'
-            f'<div class="hero-video-wrap"><div class="hero-art hero-video"><video id="trailer" autoplay muted playsinline preload="auto" poster="{TRAILER}-poster.webp?v=12" width="1920" height="1080" aria-label="{e(TRAILER_LABEL[lg])}"><source src="{TRAILER}-720.mp4?v=12" type="video/mp4" media="(max-width:680px)"><source src="{TRAILER}.mp4?v=12" type="video/mp4"></video><button class="trailer-sound" type="button" data-trailer-sound hidden>{TRAILER_SOUND[lg]}</button></div></div>'
+            f'<div class="hero-video-wrap"><div class="hero-art hero-video"><video id="trailer" autoplay muted playsinline preload="auto" poster="{TRAILER}-poster.webp?v=13" width="1920" height="1080" aria-label="{e(TRAILER_LABEL[lg])}"><source src="{TRAILER}-720.mp4?v=13" type="video/mp4" media="(max-width:680px)"><source src="{TRAILER}.mp4?v=13" type="video/mp4"></video><button class="trailer-sound" type="button" data-trailer-sound hidden>{TRAILER_SOUND[lg]}</button></div></div>'
             f'<p class="lead">{c["lead"]}</p>'
             f'<div class="actions"><a class="button" href="{P(lg,"/hong-kong")}" data-open-chooser>{c["cta"]} <span>↗</span></a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
-            f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div>'
-            f'<div class="hero-art"><img src="/photos/coffret-retouche.jpeg" alt="{e(c["alt"])}" width="946" height="1663" fetchpriority="high">'
-            f'<div class="city-label"><span>🇭🇰</span> HONG KONG <span class="city-line"></span> <span>🇨🇳</span> CHINA</div>'
-            f'<div class="hero-card"><div class="hero-card-icon">↗</div><div><small>{c["card_small"]}</small><strong>{c["card"]}</strong></div></div><div class="art-corner" aria-hidden="true"></div></div></section>')
+            f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div></section>')
     cards = ''
     for i, (k, tag, t, d, items, more) in enumerate(c['services']):
         src, _ = IMG[k]
@@ -233,15 +239,19 @@ def build(lg):
                 f'<div class="hub-grid">{cards}</div></div></section>')
     k = COMPARE[lg]
     sides = list(zip(('hk', 'cn'), ('🇭🇰', '🇨🇳'), k['names'], k['cta']))
-    heads = ''.join(f'<th scope="col"><span aria-hidden="true">{fl}</span> {n}</th>' for _, fl, n, _ in sides)
+    heads = ''.join(f'<th scope="col"><a href="{P(lg, LINK[s_])}"><span aria-hidden="true">{fl}</span> {n}</a></th>' for s_, fl, n, _ in sides)
     def cmp_rows(rows):
-        return ''.join(f'<tr><th scope="row">{a}</th>' + ''.join(f'<td data-side="{fl} {n}">{v}</td>' for v, (_, fl, n, _) in zip((x, y), sides)) + '</tr>' for a, x, y in rows)
+        return ''.join(f'<tr><th scope="row">{a}</th>' + ''.join(f'<td data-side="{fl} {n}"><a href="{P(lg, LINK[s_])}" tabindex="-1">{v}</a></td>' for v, (s_, fl, n, _) in zip((x, y), sides)) + '</tr>' for a, x, y in rows)
     def cmp_group(title, rows):
         return f'<tbody><tr class="cmp-group"><th scope="rowgroup" colspan="3">{title}</th></tr>{cmp_rows(rows)}</tbody>'
     picks = ''.join(f'<td><a class="button" href="{P(lg, LINK[s_])}">{b} <span>↗</span></a></td>' for s_, _, _, b in sides)
     compare = (f'<section class="section hub-compare" id="compare"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{k["eyebrow"]}</p><h2>{k["h2"]}</h2></div><p>{k["p"]}</p></div>'
                f'<table class="cmp-table"><thead><tr><th scope="col">{k["aspect"]}</th>{heads}</tr></thead>{cmp_group(k["groups"][0], k["fit"])}{cmp_group(k["groups"][1], k["rows"])}<tfoot><tr><td></td>{picks}</tr></tfoot></table>'
                f'<div class="cmp-both"><div><h3>{k["both"]}</h3><p>{k["both_p"]}</p></div><a class="button" href="https://wa.me/85266455426?text={quote(k["msg"])}" target="_blank" rel="noopener">{k["ask"]} <span>↗</span></a></div></div></section>')
+    w = WHO[lg]
+    who = (f'<section class="section hub-who" id="about-us"><div class="wrap hub-who-grid"><div class="hero-art"><img src="/photos/coffret-retouche.jpeg" alt="{e(w[5])}" width="946" height="1663" loading="lazy" decoding="async"></div>'
+           f'<div><p class="eyebrow">{w[0]}</p><h2>{w[1]}</h2><p>{w[2]}</p><ul>{"".join(f"<li>{x}</li>" for x in w[3])}</ul>'
+           f'<a class="button" href="{P(lg, "/our-team")}">{w[4]} <span>↗</span></a></div></div></section>')
     ab = ABOUT[lg]
     about = (f'<section class="section hub-about" id="about-luminos"><div class="wrap hub-about-grid"><div><p class="eyebrow">{ab[0]}</p><h2>{ab[1]}</h2><p>{ab[2]}</p></div>'
              f'<div class="hero-art hero-video"><video controls preload="none" playsinline poster="/media/youtube/luminos-services-{lg}.webp" aria-label="{e(VIDEO_LABEL[lg])}"><source src="/media/youtube/luminos-your-base-in-asia{VSUF[lg]}.mp4" type="video/mp4"></video></div></div></section>')
@@ -273,7 +283,7 @@ def build(lg):
     chooser = (f'<dialog class="service-chooser" id="choose" aria-labelledby="chooser-title"><form method="dialog"><button class="chooser-close" aria-label="{c["close"]}">×</button></form>'
                f'<p class="eyebrow"><span class="status-dot"></span> LUMINOS</p><h2 id="chooser-title">{c["ch_title"]}</h2><div class="chooser-list">{opts_html}</div></dialog>')
     tail = tail.replace('</body>', chooser + '</body>', 1)
-    page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, services, compare, about, office, people, process, reviews, faq, contact, resources]) + '\n</main>' + tail
+    page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, services, compare, who, about, office, people, process, reviews, faq, contact, resources]) + '\n</main>' + tail
     (R / OUT[lg]).write_text(link_arrows.clean(page))
     print(OUT[lg], len(page))
 
