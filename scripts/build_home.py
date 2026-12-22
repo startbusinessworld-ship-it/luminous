@@ -200,7 +200,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=12"><script src="/home-hub.js?v=3" defer></script></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=12"><script src="/home-hub.js?v=4" defer></script></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -215,7 +215,7 @@ def build(lg):
     # hero
     hero = (f'<section class="hero hub-hero" id="hero"><div class="hero-copy"><p class="eyebrow"><span class="status-dot"></span> {c["eyebrow"]}</p>'
             f'<h1>{c["h1a"]}<br><span>{c["h1b"]}</span></h1>'
-            f'<div class="hero-video-wrap"><div class="hero-art hero-video"><video id="trailer" autoplay muted playsinline preload="auto" width="1920" height="1080" aria-label="{e(TRAILER_LABEL[lg])}"><source src="{TRAILER}-720.mp4?v=12" type="video/mp4" media="(max-width:680px)"><source src="{TRAILER}.mp4?v=12" type="video/mp4"></video><button class="trailer-sound" type="button" data-trailer-sound hidden>{TRAILER_SOUND[lg]}</button></div></div>'
+            f'<div class="hero-video-wrap"><div class="hero-art hero-video"><video id="trailer" autoplay muted playsinline preload="auto" poster="{TRAILER}-poster.webp?v=12" width="1920" height="1080" aria-label="{e(TRAILER_LABEL[lg])}"><source src="{TRAILER}-720.mp4?v=12" type="video/mp4" media="(max-width:680px)"><source src="{TRAILER}.mp4?v=12" type="video/mp4"></video><button class="trailer-sound" type="button" data-trailer-sound hidden>{TRAILER_SOUND[lg]}</button></div></div>'
             f'<p class="lead">{c["lead"]}</p>'
             f'<div class="actions"><a class="button" href="{P(lg,"/hong-kong")}" data-open-chooser>{c["cta"]} <span>↗</span></a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
             f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div>'

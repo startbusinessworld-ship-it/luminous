@@ -13,23 +13,46 @@
   if (location.hash === '#choose') dialog.showModal();
 })();
 
-// Hero trailer: the video starts by itself, muted (browsers refuse autoplay with sound).
-// The button restarts it from the beginning with sound and shows the normal player controls.
+// Hero trailer: starts by itself, with sound when the browser allows it. Most browsers refuse sound
+// before the visitor has touched the page: it then starts muted and the first tap, click or key turns
+// the sound on, from the beginning.
 (() => {
   const video = document.getElementById('trailer');
   const button = document.querySelector('[data-trailer-sound]');
   if (!video || !button) return;
-  button.hidden = false;
-  button.addEventListener('click', () => {
+  const gestures = ['click', 'touchend', 'keydown'];
+  const soundOn = () => {
+    button.hidden = true;
+    video.controls = true;
+    gestures.forEach(type => document.removeEventListener(type, onGesture, true));
+  };
+  const withSound = () => {
     video.muted = false;
     video.currentTime = 0;
+    return video.play().then(soundOn);
+  };
+  const muted = () => {
+    video.muted = true;
+    button.hidden = false;
+    return video.play();
+  };
+  function onGesture(event) {
+    // A scroll gives no permission to play sound; links, buttons and pop-ups keep their own job.
+    if (navigator.userActivation && !navigator.userActivation.isActive) return;
+    if (event.target.closest && event.target.closest('a,button,input,select,textarea,summary,dialog,video')) return;
+    const box = video.getBoundingClientRect();
+    if (video.ended || box.bottom < 0 || box.top > innerHeight) return;
+    withSound().catch(() => muted().catch(() => {}));
+  }
+  gestures.forEach(type => document.addEventListener(type, onGesture, true));
+  button.addEventListener('click', () => { withSound().then(() => video.focus()).catch(() => {}); });
+  // Until the player controls are shown, a tap on the picture itself also turns the sound on.
+  video.addEventListener('click', () => { if (!video.controls) withSound().catch(() => {}); });
+  video.addEventListener('ended', () => { video.controls = true; });
+  withSound().catch(muted).catch(() => {
+    // Autoplay refused altogether (data saver, low power mode): poster and player controls, sound ready.
+    video.muted = false;
     video.controls = true;
     button.hidden = true;
-    video.play().catch(() => {});
-    video.focus();
   });
-  video.addEventListener('ended', () => { video.controls = true; });
-  // Autoplay refused (data saver, low power mode): leave the first frame with the player controls.
-  const start = video.play();
-  if (start) start.catch(() => { video.controls = true; });
 })();
