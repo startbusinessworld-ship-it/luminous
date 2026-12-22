@@ -209,7 +209,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=13"><script src="/home-hub.js?v=4" defer></script></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=14"><script src="/home-hub.js?v=4" defer></script></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -238,16 +238,22 @@ def build(lg):
     services = (f'<section class="section hub-services" id="services"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{c["s_eyebrow"]}</p><h2>{c["s_h2"]}</h2></div><p>{c["s_p"]}</p></div>'
                 f'<div class="hub-grid">{cards}</div></div></section>')
     k = COMPARE[lg]
-    sides = list(zip(('hk', 'cn'), ('🇭🇰', '🇨🇳'), k['names'], k['cta']))
-    heads = ''.join(f'<th scope="col"><a href="{P(lg, LINK[s_])}"><span aria-hidden="true">{fl}</span> {n}</a></th>' for s_, fl, n, _ in sides)
-    def cmp_rows(rows):
-        return ''.join(f'<tr><th scope="row">{a}</th>' + ''.join(f'<td data-side="{fl} {n}"><a href="{P(lg, LINK[s_])}" tabindex="-1">{v}</a></td>' for v, (s_, fl, n, _) in zip((x, y), sides)) + '</tr>' for a, x, y in rows)
-    def cmp_group(title, rows):
-        return f'<tbody><tr class="cmp-group"><th scope="rowgroup" colspan="3">{title}</th></tr>{cmp_rows(rows)}</tbody>'
-    picks = ''.join(f'<td><a class="button" href="{P(lg, LINK[s_])}">{b} <span>↗</span></a></td>' for s_, _, _, b in sides)
+    sides = list(zip(('hk', 'cn'), ('🇭🇰', '🇨🇳'), ('hong-kong', 'china'), k['names'], k['tags'], k['cta'], k['go']))
+    def cmp_head(sd):
+        s_, fl, img, n, tag, _, _ = sd
+        return (f'<th scope="col" class="cmp-top"><a href="{P(lg, LINK[s_])}"><img src="/media/compare/{img}.webp" alt="" width="1200" height="600" loading="lazy" decoding="async">'
+                f'<span class="cmp-flag" aria-hidden="true">{fl}</span><strong>{n}</strong><small>{tag}</small></a></th>')
+    def cmp_cell(sd, v):
+        return f'<td><a href="{P(lg, LINK[sd[0]])}" tabindex="-1"><strong{" class=cmp-star" if v[0] == k["rows"][4][1][0] else ""}>{v[0]}</strong>' + (f'<small>{v[1]}</small>' if v[1] else '') + '</a></td>'
+    def cmp_go(sd):
+        s_, fl, _, _, _, cta, go = sd
+        return f'<td><a class="cmp-go" href="{P(lg, LINK[s_])}"><span class="cmp-flag" aria-hidden="true">{fl}</span><span><strong>{cta}</strong><small>{go}</small></span></a></td>'
+    hk, cn = sides
+    # the criterion sits between the two countries, so each one reads as its own card
+    rows = ''.join(f'<tr>{cmp_cell(hk, x)}<th scope="row">{a}</th>{cmp_cell(cn, y)}</tr>' for a, x, y in k['rows'])
     compare = (f'<section class="section hub-compare" id="compare"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{k["eyebrow"]}</p><h2>{k["h2"]}</h2></div><p>{k["p"]}</p></div>'
-               f'<table class="cmp-table"><thead><tr><th scope="col">{k["aspect"]}</th>{heads}</tr></thead>{cmp_group(k["groups"][0], k["fit"])}{cmp_group(k["groups"][1], k["rows"])}<tfoot><tr><td></td>{picks}</tr></tfoot></table>'
-               f'<div class="cmp-both"><div><h3>{k["both"]}</h3><p>{k["both_p"]}</p></div><a class="button" href="https://wa.me/85266455426?text={quote(k["msg"])}" target="_blank" rel="noopener">{k["ask"]} <span>↗</span></a></div></div></section>')
+               f'<table class="cmp-table"><thead><tr>{cmp_head(hk)}<td class="cmp-vs" aria-hidden="true"><span>VS</span></td>{cmp_head(cn)}</tr></thead><tbody>{rows}</tbody><tfoot><tr>{cmp_go(hk)}<td></td>{cmp_go(cn)}</tr></tfoot></table>'
+               f'<div class="cmp-both"><span class="cmp-duo" aria-hidden="true"><i class="cmp-flag">🇭🇰</i><i class="cmp-flag">🇨🇳</i></span><div><h3>{k["both"]}</h3><p>{k["both_p"]}</p></div><a class="button" href="https://wa.me/85266455426?text={quote(k["msg"])}" target="_blank" rel="noopener">{k["ask"]}</a></div></div></section>')
     w = WHO[lg]
     who = (f'<section class="section hub-who" id="about-us"><div class="wrap hub-who-grid"><div class="hero-art"><img src="/photos/coffret-retouche.jpeg" alt="{e(w[5])}" width="946" height="1663" loading="lazy" decoding="async"></div>'
            f'<div><p class="eyebrow">{w[0]}</p><h2>{w[1]}</h2><p>{w[2]}</p><ul>{"".join(f"<li>{x}</li>" for x in w[3])}</ul>'

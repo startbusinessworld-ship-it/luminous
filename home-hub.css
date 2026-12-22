@@ -66,42 +66,70 @@
 .hub-who li{padding:15px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.55}
 .hub-who li:last-child{border-bottom:1px solid var(--line)}
 @media(max-width:980px){.hub-who-grid{grid-template-columns:1fr;gap:32px}.hub-who .hero-art{aspect-ratio:1}}
-/* Hong Kong or mainland China: one table, who each company is for then the differences. */
+/* Hong Kong or mainland China: two country cards facing each other, the criterion between them. */
 .hub-compare{background:var(--soft)}
-.cmp-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left}
-.cmp-table th,.cmp-table td{padding:20px 24px;font-size:15px;line-height:1.55;vertical-align:top}
-.cmp-table thead th{background:#0c1425;color:#fff;font-size:16px;font-weight:600}
-.cmp-table thead th:first-child{width:22%;color:#b9c2d3;font-weight:500;font-size:14px}
-.cmp-table tbody th{font-weight:600}
-.cmp-table .cmp-group th{padding-block:13px;background:var(--soft);color:var(--red-hover);font-size:14px}
-.cmp-table tbody+tbody .cmp-group th,.cmp-table tfoot td{border-top:1px solid var(--line)}
-/* Every Hong Kong or China cell opens that country's page: the link covers the whole cell. */
-.cmp-table th:has(>a),.cmp-table td{position:relative}
-.cmp-table th>a,.cmp-table td>a:not(.button){color:inherit;text-decoration:none}
-.cmp-table th>a:after,.cmp-table td>a:not(.button):after{content:"";position:absolute;inset:0}
-.cmp-table thead th>a:focus-visible{outline:2px solid #fff;outline-offset:4px}
-@media(hover:hover){.cmp-table tbody td{transition:background .15s}.cmp-table tbody td:hover{background:var(--soft);color:var(--red-hover)}.cmp-table thead th:has(>a):hover{background:#1a2540}}
-.cmp-table .button{width:100%;justify-content:space-between}
-.cmp-table tbody tr+tr>*{border-top:1px solid var(--line)}
-.cmp-both{display:flex;align-items:center;justify-content:space-between;gap:40px;margin-top:22px;padding:28px 32px;border-radius:14px;background:#0c1425;color:#fff}
+.cmp-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:center}
+.cmp-table th,.cmp-table td{position:relative;padding:0;vertical-align:middle}
+.cmp-table a{text-decoration:none}
+.cmp-table strong,.cmp-table small{display:block}
+.cmp-flag{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#fff;font-size:31px;font-style:normal;line-height:1;box-shadow:0 12px 26px -10px #0c1425b3}
+.cmp-top a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:290px;padding:28px 24px;overflow:hidden;border-radius:20px 20px 0 0;background:#0c1425;color:#fff;isolation:isolate}
+.cmp-top img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.cmp-top a:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0c142500 15%,#0c1425d9 88%)}
+.cmp-top strong{margin-top:14px;font-size:clamp(25px,2.5vw,34px);font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.cmp-top small{margin-top:7px;font-size:16px;font-weight:400;line-height:1.4;color:#eef1f6}
+.cmp-vs{width:190px}
+.cmp-vs span{display:grid;place-items:center;width:58px;height:58px;margin:auto;border-radius:50%;background:#0c1425;color:#fff;font-size:16px;font-weight:600;letter-spacing:.04em}
+.cmp-table tbody th{padding:0 18px;font-size:14px;font-weight:600;line-height:1.35;color:var(--muted)}
+.cmp-table tbody td{background:#fff;border-inline:1px solid var(--line);transition:background .15s}
+.cmp-table tbody td a{display:block;padding:21px 30px;color:inherit}
+.cmp-table tbody td a:after{content:"";position:absolute;inset:0}
+.cmp-table tbody tr+tr td:before{content:"";position:absolute;top:0;left:30px;right:30px;height:1px;background:var(--line)}
+.cmp-table tbody strong{font-size:20px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.cmp-table tbody .cmp-star{font-size:24px;font-weight:700;color:var(--red-hover)}
+.cmp-table tbody small{max-width:360px;margin:5px auto 0;font-size:14.5px;line-height:1.5;color:var(--muted)}
+.cmp-table tfoot td:not(:empty){padding:20px 24px 24px;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 20px 20px}
+.cmp-go{display:flex;align-items:center;justify-content:center;gap:16px;padding:11px 26px 11px 12px;border-radius:999px;background:#0c1425;color:#fff;text-align:left;transition:background .2s,transform .2s}
+.cmp-go .cmp-flag{flex:none;width:52px;height:52px;font-size:29px;box-shadow:none}
+.cmp-go strong{font-size:18px;font-weight:600;line-height:1.25}
+.cmp-go small{margin-top:2px;font-size:14px;line-height:1.35;color:#c5cddb}
+.cmp-table a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media(hover:hover){.cmp-table tbody td:hover{background:#fdf1f3}.cmp-top a:hover img{transform:scale(1.05)}.cmp-go:hover{background:var(--red);transform:translateY(-2px)}.cmp-go:hover small{color:#fff}}
+@media(prefers-reduced-motion:reduce){.cmp-top img,.cmp-go{transition:none}.cmp-top a:hover img,.cmp-go:hover{transform:none}}
+.cmp-both{display:flex;align-items:center;gap:26px;margin-top:26px;padding:26px 32px;border-radius:20px;background:#0c1425;color:#fff}
+.cmp-both>div{flex:1}
+.cmp-duo{display:flex;flex:none}
+.cmp-duo .cmp-flag+.cmp-flag{margin-left:-14px}
 .cmp-both h3{margin:0 0 6px;font-size:21px;font-weight:550}
 .cmp-both p{margin:0;max-width:620px;font-size:15px;line-height:1.6;color:#b9c2d3}
 .cmp-both .button{flex:none}
+@media(max-width:980px){.cmp-vs{width:130px}.cmp-table tbody th{padding:0 10px}.cmp-table tbody td a{padding:18px}.cmp-both{flex-wrap:wrap}}
 @media(max-width:760px){
-.cmp-table,.cmp-table tbody,.cmp-table tfoot,.cmp-table tr,.cmp-table tbody th,.cmp-table td{display:block}
-.cmp-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.cmp-table tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;padding:18px 20px}
-.cmp-table tbody tr+tr{border-top:1px solid var(--line)}
-.cmp-table tbody tr>*,.cmp-table tbody tr+tr>*{padding:0;border:0}
-.cmp-table tbody th{grid-column:1/-1;margin-bottom:10px;font-size:16px}
-.cmp-table td{font-size:14px}
-.cmp-table tbody .cmp-group{padding:12px 20px;background:var(--soft)}
-.cmp-table tbody .cmp-group th{margin:0;font-size:14px}
-.cmp-table tbody+tbody,.cmp-table tfoot{border-top:1px solid var(--line)}
-.cmp-table tfoot tr{display:grid;gap:12px;padding:20px}
-.cmp-table tfoot td{padding:0;border:0}
-.cmp-table tfoot td:empty,.cmp-table tfoot td:before{display:none}
-.cmp-table td:before{content:attr(data-side);display:block;margin-bottom:4px;font-size:12px;font-weight:600;color:var(--muted)}
-.cmp-both{flex-direction:column;align-items:stretch;gap:20px;padding:24px 22px}
-.cmp-both .button{justify-content:space-between}
+.cmp-table,.cmp-table thead,.cmp-table tbody,.cmp-table tfoot{display:block}
+.cmp-table tr{display:grid;grid-template-columns:1fr 1fr}
+.cmp-table thead{position:relative}
+.cmp-top a{justify-content:flex-start;height:216px;padding:36px 10px 14px;border-radius:18px 0 0 0}
+.cmp-top:last-child a{border-radius:0 18px 0 0}
+.cmp-top a:after{background:linear-gradient(180deg,#0c142540 0%,#0c1425cc 60%,#0c1425e0 100%)}
+.cmp-top strong{margin-top:10px;font-size:20px}
+.cmp-top small{font-size:14px}
+.cmp-top .cmp-flag{width:46px;height:46px;font-size:26px}
+.cmp-vs{position:absolute!important;z-index:1;top:59px;left:50%;width:auto;transform:translate(-50%,-50%)}
+.cmp-vs span{width:42px;height:42px;font-size:13px;box-shadow:0 0 0 3px #fff}
+.cmp-table tbody{background:#fff;border-inline:1px solid var(--line)}
+.cmp-table tbody tr{padding:16px 0 18px;border-top:1px solid var(--line)}
+.cmp-table tbody th{grid-column:1/-1;order:-1;margin-bottom:10px;font-size:14px}
+.cmp-table tbody td{border:0}
+.cmp-table tbody td+th+td{border-left:1px solid var(--line)}
+.cmp-table tbody tr+tr td:before{display:none}
+.cmp-table tbody td a{padding:0 12px}
+.cmp-table tbody strong{font-size:16px}
+.cmp-table tbody .cmp-star{font-size:19px}
+.cmp-table tbody small{font-size:13.5px;line-height:1.45}
+.cmp-table tfoot tr{grid-template-columns:1fr;gap:12px;padding:20px 16px;background:#fff;border:1px solid var(--line);border-radius:0 0 18px 18px}
+.cmp-table tfoot td:not(:empty){padding:0;border:0}
+.cmp-table tfoot td:empty{display:none}
+.cmp-go{justify-content:flex-start}
+.cmp-both{flex-direction:column;align-items:flex-start;gap:18px;padding:24px 22px}
+.cmp-both .button{width:100%;justify-content:center}
 }
