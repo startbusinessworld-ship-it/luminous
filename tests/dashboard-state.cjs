@@ -36,7 +36,13 @@ context.show('process');assert.equal(mobile,'uploads');assert.ok(classes.has('ac
 // A successful submission must refresh the in-memory dossier before rendering.
 const nodes = Object.fromEntries(['name1','name2','name3','activity','submit-msg','submit-error','button'].map(id=>[id,{value:id,style:{},textContent:''}]));
 let rendered;
-Object.assign(context,{currentUser:{id:'test-user'},dossier:{id:'test-dossier',status:'payment_confirmed'},profile:{full_name:'Test'},T:{en:{}},getLang:()=> 'en',alert:()=>assert.fail('Unexpected alert'),renderProcess:()=>{rendered=context.dossier.status;},SB:{from:()=>({upsert:async()=>({error:null}),insert:async()=>({error:null})})}});
+const fakeTable = () => {
+ let row = {id:'test-dossier',status:'payment_confirmed'};
+ const q = {select:()=>q,eq:()=>q,order:()=>q,limit:()=>q,update:f=>{row={...row,...f};return q;},insert:async()=>({error:null}),
+  maybeSingle:async()=>({data:row,error:null}),single:async()=>({data:row,error:null})};
+ return q;
+};
+Object.assign(context,{currentUser:{id:'test-user'},dossier:{id:'test-dossier',status:'payment_confirmed'},profile:{full_name:'Test'},T:{en:{}},getLang:()=> 'en',alert:()=>assert.fail('Unexpected alert'),renderProcess:()=>{rendered=context.dossier.status;},SB:{from:()=>fakeTable()}});
 context.document={getElementById:id=>nodes[id],querySelector:()=>nodes.button};
 vm.runInContext(html.slice(html.indexOf('async function submitDossier()'),html.indexOf('// ── OFFICIAL DOCS')),context);
 (async()=>{await context.submitDossier();assert.equal(rendered,'docs_submitted');assert.equal(context.dossier.id,'test-dossier');assert.equal(context.dossier.company_name,'name1');console.log('PASS: dashboard script syntax, status progression, bank/completion states, invalid navigation and post-submission refresh.');})().catch(e=>{console.error(e);process.exitCode=1;});

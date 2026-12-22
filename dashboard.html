@@ -1454,6 +1454,12 @@ function getProgressState(status) {
   };
 }
 
+// A client can have several dossiers (e.g. formation then renewal): use the latest one.
+function latestDossier() {
+  return SB.from('dossiers').select('*').eq('user_id', currentUser.id)
+    .order('order_date', {ascending:false}).limit(1).maybeSingle();
+}
+
 // ── INIT ──
 async function init() {
   try {
@@ -1482,7 +1488,7 @@ async function init() {
   }
 
   // Load dossier
-  const {data:d} = await SB.from('dossiers').select('*').eq('user_id', currentUser.id).maybeSingle();
+  const {data:d} = await latestDossier();
   dossier = d;
   document.getElementById('file-form').hidden = false;
   renderProcess();
@@ -1668,15 +1674,22 @@ async function submitDossier() {
     return;
   }
 
-  const {error} = await SB.from('dossiers').upsert({
-    user_id: currentUser.id,
+  const fields = {
     company_name: name1,
     company_name_2: name2,
     company_name_3: name3,
     business_activity: activity,
     status: 'docs_submitted',
     updated_at: new Date().toISOString()
-  }, { onConflict: 'user_id' });
+  };
+  // Look the dossier up again: the payment may have created it since the page loaded.
+  let {data:saved, error} = await latestDossier();
+  if (!error) {
+    ({data:saved, error} = await (saved
+      ? SB.from('dossiers').update(fields).eq('id', saved.id)
+      : SB.from('dossiers').insert({user_id: currentUser.id, ...fields})
+    ).select().single());
+  }
 
   if (!error) {
     await SB.from('notifications').insert({
@@ -1685,7 +1698,7 @@ async function submitDossier() {
       title: 'Dossier submitted',
       message: (profile?.full_name||'A client') + ' submitted their dossier. Company: ' + name1 + ' / ' + name2 + ' / ' + name3
     });
-    dossier = { ...dossier, user_id: currentUser.id, company_name: name1, company_name_2: name2, company_name_3: name3, business_activity: activity, status: 'docs_submitted' };
+    dossier = saved;
     renderProcess();
     const dSm=T[getLang()]||T['en'];
     const smEl=document.getElementById('submit-msg');
