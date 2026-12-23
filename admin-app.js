@@ -709,7 +709,7 @@
   // Clients see the figures as soon as their document is read. Here the team corrects lines, sets the offshore
   // and filing status, and switches the service on.
   const A = window.LuminosAccounting;
-  const ACC_CAT = {sales: 'Ventes', other_income: 'Autres revenus', goods: 'Marchandises', ads: 'Publicité', software: 'Logiciels', fees: 'Frais bancaires', services: 'Services', other_expense: 'Autres dépenses', transfer: 'Virement interne (non compté)', owner: 'Dirigeant (non compté)'};
+  const ACC_CAT = {sales: 'Ventes', other_income: 'Autres revenus', goods: 'Marchandises et fournisseurs', shipping: 'Livraison', ads: 'Publicité', software: 'Abonnements et logiciels', salaries: 'Salaires et freelances', services: 'Comptable, avocat, conseil', hotels: 'Hôtels', flights: 'Billets d\'avion', transport: 'Taxis et transports', meals: 'Restaurants', rent: 'Loyer et bureau', telecom: 'Téléphone et internet', company: 'Frais de société et impôts', fees: 'Frais bancaires', cash: 'Retraits d\'espèces', misc: 'Autres', other_expense: 'À classer', transfer: 'Virement interne (non compté)', owner: 'Dirigeant (non compté)'};
   const ACC_TAX = {review: 'Offshore à l\'étude', onshore: 'Imposable à Hong Kong', offshore_claim: 'Demande offshore en cours', offshore_confirmed: 'Offshore confirmé'};
   const ACC_FILING = {none: 'Pas commencé', preparing: 'Comptes en préparation', audit: 'Audit', filed: 'Comptes déposés'};
   const ACC_ERR = {photo: 'Photo pas assez lisible', scan: 'PDF scanné illisible', balance: 'Les montants ne correspondent pas au solde', format: 'Présentation non reconnue', empty: 'Aucune opération trouvée', currency: 'Devise à préciser', password: 'PDF protégé par mot de passe', too_long: 'Document trop long', invoice: 'Facture incomplète', locked: 'Période déjà déposée', server: 'Erreur de lecture'};
@@ -772,7 +772,7 @@
       catch { w?.close(); toast('Impossible d\'ouvrir ce document.', true); }
     });
     const fields = l => `<label class="field">Date<input class="input" type="date" name="day" required value="${esc(l?.line_date || '')}"></label>${l ? '' : '<label class="field">Libellé<input class="input" name="label" required maxlength="200"></label>'}<label class="field">Montant (négatif pour une dépense)<input class="input" type="number" step="0.01" name="amount" required value="${l ? l.amount : ''}"></label>`;
-    $('#acc-add').onclick = () => dialog({title: 'Ajouter une opération', ok: 'Ajouter', body: fields() + `<label class="field">Devise<input class="input" name="cur" required pattern="[A-Za-z]{3}" value="USD"></label><label class="field">Catégorie${pick(ACC_CAT, 'other_expense', 'name="cat"')}</label>`,
+    $('#acc-add').onclick = () => dialog({title: 'Ajouter une opération', ok: 'Ajouter', body: fields() + `<label class="field">Devise<input class="input" name="cur" required pattern="[A-Za-z]{3}" value="USD"></label><label class="field">Catégorie${pick(ACC_CAT, 'misc', 'name="cat"')}</label>`,
       onOk: f => run({do: 'add', line_date: f.day.value, description: f.label.value, amount: +f.amount.value, currency: f.cur.value, category: f.cat.value}, 'Opération ajoutée')});
     $$('[data-acc-edit]', box).forEach(b => b.onclick = () => {
       const l = d.lines.find(x => x.id === b.dataset.accEdit);

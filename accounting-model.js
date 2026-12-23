@@ -5,7 +5,8 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   const INCOME = ['sales', 'other_income'];
-  const EXPENSE = ['goods', 'ads', 'software', 'fees', 'services', 'other_expense'];
+  // other_expense: not recognised, waiting for someone to choose. misc: chosen as "other".
+  const EXPENSE = ['goods', 'shipping', 'ads', 'software', 'salaries', 'services', 'hotels', 'flights', 'transport', 'meals', 'rent', 'telecom', 'company', 'fees', 'cash', 'misc', 'other_expense'];
   // Money that moves without being income or a cost: transfers between own accounts, owner funds in or out.
   const NEUTRAL = ['transfer', 'owner'];
   const CATEGORIES = [...INCOME, ...EXPENSE, ...NEUTRAL];
