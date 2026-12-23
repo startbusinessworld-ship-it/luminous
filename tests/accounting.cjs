@@ -41,6 +41,23 @@ const tests = {
     assert.deepEqual(R.categorise('Refund BOOKING.COM', 10), {category: 'hotels', flag: null});
     assert.equal(R.categorise('Grand Hotel Ltd', 500).category, 'sales');
   },
+  async 'Airwallex labels: the merchant, not the name of the card'() {
+    const cat = (l, a = -10, learned) => R.categorise(l, a, null, learned).category;
+    assert.equal(cat('Card BKG*HOTEL AT BOOKING.C, (888)850-1234, NLD, (Luminos, **1234): HKD 900.79 1 USD = 7.8123'), 'hotels');
+    assert.equal(cat('Card WEIXIN*Didi Shunfeng, Shenzhen, CHN, (Anna, **1234): CNY 124.00 1 USD = 0.1412'), 'transport');
+    assert.equal(cat('Card mytrip_123456, Helsingfors, FIN, (Luminos, **1234): EUR 114.92 1 USD = 1.1 Global Account Collection'), 'flights');
+    assert.equal(cat('Card PTCENTERPAG, WWW.EXAMPLE, PRT, (Luminos, **1234): EUR 47.49 1 USD = 1.1'), 'other_expense');
+    assert.equal(cat('Fee Reason: Deposit to account 12345 Global Account Collection STRIPE'), 'fees');
+    const paid = 'Payout Pay CNY 5000.21 to JADE HARBOUR CO., LTD 1 USD = 6.7812 Page 4 of 17', key = R.labelKey(paid);
+    assert.equal(key, R.labelKey('Pay HKD 616.90 to JADE HARBOUR CO., LTD')); assert.equal(key, R.labelKey('Payout Payout Refund CNY 9.25 to JADE HARBOUR CO., LTD'));
+    assert.equal(cat(paid, -10, {[key]: 'goods'}), 'goods'); assert.equal(cat('Payout Refund CNY 9.25 to JADE HARBOUR CO., LTD', 9, {[key]: 'goods'}), 'goods'); assert.equal(cat('JADE HARBOUR CO., LTD', 9, {[key]: 'goods'}), 'sales');
+  },
+  async 'Bank PDF without any movement: read, nothing added'() {
+    const page = close => ['Example Bank EUR account', 'Statement period 01 Jul 2026 to 30 Sep 2026', table([60, 180, 70, 70, 70], [['Date', 'Description', right('Withdrawal'), right('Deposit'), right('Balance')], ['01 Jul 2026', 'Opening balance', '', '', right('120.00')], ['30 Sep 2026', 'Closing balance', '', '', right(close)]])];
+    const r = await doc(page('120.00'), 'statement');
+    assert.equal(r.lines.length, 0); assert.equal(r.details.currency, 'EUR'); assert.equal(r.details.closing_balance, 120);
+    await reason(doc(page('90.00'), 'statement'), 'empty');
+  },
   async 'Zip: documents in order, folders and system files left out'() {
     const files = await Z.open(zip([['2026/releve-10.pdf', 'ten'], ['2026/', ''], ['2026/releve-2.pdf', 'two', {store: true}], ['__MACOSX/2026/._releve-2.pdf', 'x'], ['.DS_Store', 'x'], [Buffer.from('relev\x82.csv', 'latin1'), 'old']]));
     assert.deepEqual(files.map(f => f.name), ['releve-2.pdf', 'releve-10.pdf', 'relevé.csv']);
