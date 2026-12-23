@@ -16,6 +16,9 @@ const ease = t => t * t * (3 - 2 * t), out = t => 1 - (1 - t) ** 3;
 /* The Hong Kong pages have their own sections, some of them under the same names as the home */
 const hk = !!$('.hk-hero');
 const touch = matchMedia('(pointer:coarse)').matches;
+/* Time to read. PACE: how much scroll a scene takes (1 = the lengths written below). PLAY: the scene is over
+   at this share of its scroll, and the section then stays still, complete, before it leaves */
+const PACE = 1.7, PLAY = .86;
 let W = 0, H = 0, tall = false, dirty = true, y = scrollY;
 
 /* ---- Tools for the scenes ---- */
@@ -184,7 +187,7 @@ function homeScenes() {
     return (p, e) => {
       title(seg(e, .45, 1)); line(rest, e, .5, 1);
       const a = ease(seg(p, .28, .4)), b = ease(seg(p, .62, .74)), turn = t => t < .5 ? t * 180 : t * 180 - 180, now = a < .5 ? 0 : b < .5 ? 1 : 2;
-      root.classList.toggle('on-steps', e > .5 && p < 1);
+      root.classList.toggle('on-steps', e > .5 && y < S.top + S.run + H * .3);
       if (now !== at && e > .3) { at = now; $('button', steps[now]).click(); }
       const up = out(seg(e, .3, 1)), end = 1 - seg(p, .84, 1);
       el3(stage, `perspective(1500px) translate3d(0,${(1 - up) * 160}px,0) rotateX(${(1 - up) * 50 + 4 * end}deg) rotateY(${turn(a) + turn(b) + end * (Math.sin(p * 9) * 6 - 9)}deg) scale(${lerp(.8, 1, up)})`, clamp(e * 3 - .6));
@@ -408,7 +411,7 @@ scene('contact', [70, 40], (S, one) => {
 });
 
 /* 11. The guides pass by, sideways */
-scene('resources', [300, 330], (S, one) => {
+scene('resources', [230, 250], (S, one) => {
   const title = words(one('h2')), row = one('.resource-grid'), cards = [...row.children], rest = [one('.eyebrow'), one('.section-heading>a')];
   const travel = () => Math.max(0, row.offsetWidth - W + 2 * S.box(row).x);
   /* With the keyboard, the page follows the card */
@@ -448,7 +451,7 @@ function measure() {
     /* Taller than the window: the scene is played once its main block is in the window */
     /* "See more" makes the comparison longer: its scene stays where it was */
     if (!$('.is-open.cmp-table', S.el)) S.pin = key && h > H ? Math.min(0, Math.max(H - h, H - 24 - S.box(key).y - S.box(key).h)) : 0;
-    S.run = Math.max(1, Math.round(H * S.len[W > 980 ? 0 : 1] / 100));
+    S.run = Math.max(1, Math.round(H * S.len[W > 980 ? 0 : 1] / 100 * PACE));
     S.track.style.height = h + S.run + 'px';
     /* pan: a section taller than the window passes by during its scene, from its top to its bottom */
     S.end = S.pan && h > H ? H - h : S.pin;
@@ -461,7 +464,7 @@ function measure() {
 }
 function draw() {
   for (const S of scenes) {
-    const p = S.held ? 1 : clamp((y - S.top) / S.run), e = S.held ? 1 : clamp((y - (S.top + S.pin - H)) / (H - S.pin));
+    const p = S.held ? 1 : clamp((y - S.top) / (S.run * PLAY)), e = S.held ? 1 : clamp((y - (S.top + S.pin - H)) / (H - S.pin));
     const near = y > S.top + S.pin - H && y < S.top + S.run + S.h + 40;
     const low = S.top + S.run + S.end + S.h - y, from = Math.min(H, S.end + S.h);
     const x = S.held || p < 1 ? 0 : clamp((from - low) / from);
@@ -477,7 +480,7 @@ function draw() {
 const pan = () => { for (const S of scenes) if (S.end !== S.pin) S.el.style.top = lerp(S.pin, S.end, clamp((scrollY - S.top) / S.run)) + 'px'; };
 function tick() {
   const d = scrollY - y;
-  if (Math.abs(d) > .3) { y = Math.abs(d) > H * 3 ? scrollY : y + d * (touch ? .32 : .15); dirty = true; }
+  if (Math.abs(d) > .3) { y = Math.abs(d) > H * 3 ? scrollY : y + d * (touch ? .22 : .1); dirty = true; }
   else if (d) { y = scrollY; dirty = true; }
   if (dirty) { dirty = false; draw(); }
   requestAnimationFrame(tick);
@@ -509,7 +512,7 @@ document.addEventListener('focusin', event => {
   if (!S || !event.target.matches(':focus-visible')) return;
   if (S.el.id === 'contact') { S.held = true; dirty = true; return; }
   if (S === scenes[0] && event.target.closest('.film-bar')) return;
-  if (S.focus) scrollTo({ top: S.top + S.run * S.focus(event.target), behavior: 'instant' });
+  if (S.focus) scrollTo({ top: S.top + S.run * PLAY * S.focus(event.target), behavior: 'instant' });
   else if (y < S.top + S.run) scrollTo({ top: S.top + S.run, behavior: 'instant' });
 });
 let size = '';
