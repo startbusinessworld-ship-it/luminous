@@ -4,11 +4,22 @@
   "description": "Luminous — Hong Kong Company Formation",
   "private": true,
   "dependencies": {
-    "@supabase/supabase-js": "^2.39.0",
+    "@supabase/supabase-js": "2.120.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "pdfjs-dist": "5.6.205",
     "pdfmake": "^0.2.23",
-    "stripe": "^14.0.0"
+    "stripe": "^14.0.0",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0"
   },
   "engines": {
     "node": ">=18.x"
+  },
+  "scripts": {
+    "postinstall": "node lib/accounting-scan-vendor.cjs",
+    "test:accounting": "node tests/accounting.cjs && node tests/accounting-estimates.cjs && node tests/accounting-api.cjs && node tests/accounting-scan.cjs && node tests/admin-model.cjs && node tests/dashboard-state.cjs && node tests/dashboard-submit.cjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4"
   }
 }

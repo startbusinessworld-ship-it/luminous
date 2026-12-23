@@ -44,6 +44,7 @@
     todo: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
     board: '<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
     users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    ledger: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2"/>',
     doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/>',
     renew: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
     link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
@@ -82,6 +83,7 @@
     if (raw.status !== 'fulfilled') throw raw.reason;
     S.raw = raw.value;
     S.role = S.raw.role || 'admin';
+    S.booksReady = S.role==='admin' && !!(await window.LuminosBooks?.admin().ready());
     S.payments = pay.status === 'fulfilled' ? pay.value.payments : null;
     S.leadsRecent = pay.status === 'fulfilled' ? pay.value.leads : null;
     S.visits = visits.status === 'fulfilled' && visits.value.available ? visits.value : null;
@@ -127,12 +129,14 @@
   $('#me-change').addEventListener('click', askName);
 
   // ---------- Navigation ----------
+  const booksLabel = ({fr: 'Comptabilité', en: 'Accounting', zh: '会计账务'})[LANG];
   const ROUTES = [
     {id: 'accueil', label: 'Tableau de bord', icon: 'home'},
     {id: 'a-faire', label: 'À faire', icon: 'todo', count: () => S.todos.filter(t => t.priority === 1).length},
     {id: 'dossiers', label: 'Dossiers', icon: 'board', count: () => S.clients.filter(c => M.ACTIVE.has(c.stage) && !c.archived).length, grey: true},
     {id: 'clients', label: 'Clients', icon: 'users'},
     {id: 'documents', label: 'Documents', icon: 'doc', count: () => S.clients.reduce((n, c) => n + c.docsToReview, 0)},
+    {id: 'comptabilite', label: booksLabel, icon: 'ledger', admin: true},
     {id: 'renouvellements', label: 'Renouvellements', icon: 'renew', count: () => S.clients.filter(c => c.renewalAt && c.renewalAt - Date.now() < 60 * DAY && c.renewalAt - Date.now() > -90 * DAY && c.stage !== 'lead' && !c.archived).length, grey: true},
     {sep: 'Partenaires'},
     {id: 'affilies', label: 'Affiliés', icon: 'link', count: () => S.raw.payoutRequests.filter(r => r.status === 'pending').length + S.raw.referrals.filter(r => r.status === 'pending').length},
@@ -140,7 +144,7 @@
     {id: 'equipe', label: 'Équipe et accès', icon: 'users', admin: true}
   ];
   function renderNav(current) {
-    $('#nav').innerHTML = ROUTES.filter(r => !r.admin || isAdmin()).map(r => r.sep ? `<div class="sep"></div><div class="label">${esc(r.sep)}</div>` : (() => {
+    $('#nav').innerHTML = ROUTES.filter(r => (!r.admin || isAdmin()) && (r.id !== 'comptabilite' || S.booksReady)).map(r => r.sep ? `<div class="sep"></div><div class="label">${esc(r.sep)}</div>` : (() => {
       const n = r.count ? r.count() : 0;
       return `<a class="nav ${current === r.id ? 'on' : ''}" href="#/${r.id}">${icon(r.icon)}${esc(r.label)}${n ? `<span class="count ${r.grey ? 'grey' : ''}">${n}</span>` : ''}</a>`;
     })()).join('');
@@ -154,11 +158,19 @@
     renderNav(route === 'client' ? 'clients' : route);
     const page = $('#page');
     const banner = S.raw.missing.length ? `<div class="banner"><b>Une étape reste à faire :</b> lancer le script <code>SUPABASE-ADMIN-CRM.sql</code> dans Supabase (SQL Editor). Sans lui, les notes, tâches, fiches CRM et le programme d'affiliation volontaire ne sont pas enregistrés.</div>` : '';
-    const views = {accueil: viewDashboard, 'a-faire': viewTodo, dossiers: viewPipeline, clients: viewClients, client: () => viewClient(decodeURIComponent(rest.join('/'))), documents: viewDocuments, renouvellements: viewRenewals, affilies: viewAffiliates, activite: viewActivity, equipe: () => isAdmin() ? viewTeam() : viewDashboard()};
+    const views = {accueil: viewDashboard, 'a-faire': viewTodo, dossiers: viewPipeline, clients: viewClients, client: () => viewClient(decodeURIComponent(rest.join('/'))), documents: viewDocuments, comptabilite: () => isAdmin() && S.booksReady ? viewAccounting(rest) : viewDashboard(), renouvellements: viewRenewals, affilies: viewAffiliates, activite: viewActivity, equipe: () => isAdmin() ? viewTeam() : viewDashboard()};
     page.innerHTML = banner + (views[route] || viewDashboard)();
     after.splice(0).forEach(f => f());
   }
   const after = [];
+
+  // Load financial documents only on the accounting page, behind its own server check.
+  function viewAccounting(path) {
+    after.push(() => window.LuminosAccountingAdmin($('#accounting'), {
+      path, profiles: S.raw.profiles, esc, toast, dialog, showLogin
+    }));
+    return '<div id="accounting" data-no-i18n></div>';
+  }
 
   // ---------- Dashboard ----------
   const METRICS = [
@@ -521,7 +533,7 @@
     const docs = c.currentDocs, olderDocs = c.documents.filter(d => d.superseded);
     return `<div class="client-hd"><a class="btn ghost sm" href="#/clients">← Clients</a></div>
       <div class="client-hd"><div class="avatar">${esc((c.name || c.email).slice(0, 1))}</div><div style="flex:1;min-width:200px"><h1>${esc(c.name || c.email)}</h1><div class="muted">${flag(c.country)}${[c.company, M.SERVICES[c.service], c.country && countryName(c.country)].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join(' · ') || esc(c.email)}</div></div>
-        <div class="row">${c.phone ? waLink(c.phone, 'WhatsApp') : ''}<a class="btn sm" href="mailto:${esc(c.email)}">Email</a><button class="btn sm" id="client-task" type="button">+ Tâche</button><button class="btn sm primary" id="edit-client" type="button">Modifier</button></div></div>
+        <div class="row">${isAdmin() && S.booksReady && c.dossier?.id ? `<a class="btn sm" href="#/comptabilite/${enc(c.dossier.id)}">${booksLabel}</a>` : ''}${c.phone ? waLink(c.phone, 'WhatsApp') : ''}<a class="btn sm" href="mailto:${esc(c.email)}">Email</a><button class="btn sm" id="client-task" type="button">+ Tâche</button><button class="btn sm primary" id="edit-client" type="button">Modifier</button></div></div>
       <section class="card" style="margin-bottom:16px"><div class="bd"><div class="stepper">${stages.map((s, i) => `<button type="button" class="step ${s.key === 'lost' ? 'lost' : ''} ${s.key === c.stage ? 'cur' : (c.stage !== 'lost' && i < curIdx ? 'done' : '')}" data-stage-set="${s.key}" title="Passer à : ${esc(s.label)}">${esc(s.short)}</button>`).join('')}</div>
         <p class="small muted" style="margin:8px 0 0">Étape actuelle : <b>${esc(M.stageLabel(c.stage))}</b>${c.stageChangedAt ? ' <span>depuis ' + Math.floor((Date.now() - c.stageChangedAt) / DAY) + ' j. ' + (c.dossier ? 'Le client voit cette étape dans son espace.' : 'Pas d\'espace client sur le site : étape suivie dans le CRM.') + '</span>' : ''}</p></div></section>
       <div class="grid g-main">
@@ -593,7 +605,7 @@
       });
       $('#staff-off')?.addEventListener('click', async () => { if (await confirmBox('Couper l\'accès employé ?', 'Les employés connectés seront déconnectés et ne pourront plus se connecter.', 'Couper l\'accès', true)) act('set_staff_password', {password: null}, 'Accès employé coupé').catch(() => {}); });
     });
-    const can = [['Voir les clients, dossiers, documents et statistiques', 1, 1], ['Ajouter des notes et des tâches, changer les étapes', 1, 1], ['Valider ou refuser les documents', 1, 1], ['Exporter les contacts (CSV)', 1, 0], ['Valider les commissions et payer les affiliés', 1, 0], ['Gérer l\'accès employé', 1, 0], ['Changer le mot de passe admin', 1, 0]];
+    const can = [['Voir les clients, dossiers, documents et statistiques', 1, 1], ['Ajouter des notes et des tâches, changer les étapes', 1, 1], ['Valider ou refuser les documents', 1, 1], [booksLabel, 1, 0], ['Exporter les contacts (CSV)', 1, 0], ['Valider les commissions et payer les affiliés', 1, 0], ['Gérer l\'accès employé', 1, 0], ['Changer le mot de passe admin', 1, 0]];
     return `<div class="ph"><div><h1>Équipe et accès</h1><p>Deux accès au dashboard : le tien (admin) et un accès employé.</p></div></div>
       <div class="grid g2">
         <section class="card"><div class="hd"><h2>Ce que chaque accès peut faire</h2></div><div class="bd"><table class="t"><thead><tr><th></th><th>Admin</th><th>Employé</th></tr></thead><tbody>
@@ -677,10 +689,10 @@
   }
 
   // ---------- Dialogs ----------
-  function dialog({title, body, ok = 'Enregistrer', danger = false, onOk, wide = false}) {
+  function dialog({title, body, ok = 'Enregistrer', danger = false, onOk, wide = false, onClose}) {
     const o = document.createElement('div'); o.className = 'overlay';
     o.innerHTML = `<form class="dialog ${wide ? 'viewer' : ''}" novalidate><div class="dh"><h2>${esc(title)}</h2><button class="btn ghost sm" type="button" data-close>✕</button></div><div class="db">${body}</div>${onOk ? `<div class="df"><button class="btn" type="button" data-close>Annuler</button><button class="btn ${danger ? 'red' : 'primary'}" type="submit">${esc(ok)}</button></div>` : ''}</form>`;
-    const close = () => { o.remove(); document.removeEventListener('keydown', key); };
+    const close = () => { o.remove(); document.removeEventListener('keydown', key); onClose?.(); };
     const key = e => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', key);
     o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) close(); });
