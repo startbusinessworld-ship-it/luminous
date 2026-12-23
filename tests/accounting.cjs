@@ -30,6 +30,17 @@ function zip(files) {
 const code = (p, message) => assert.rejects(p, e => e.message === message);
 
 const tests = {
+  async 'Expense categories: known merchants, and nothing guessed'() {
+    const out = {hotels: ['BOOKING.COM AMSTERDAM', 'Hôtel Ibis Lyon', 'AIRBNB * HM123'], flights: ['CATHAY PACIFIC 160', 'RYANAIR 224', 'AIR FRANCE 057'], transport: ['UBER *TRIP', 'SNCF INTERNET', 'MTR HK'],
+      meals: ['UBER EATS PARIS', 'STARBUCKS 1123', '美团'], software: ['SHOPIFY* 1234', 'NOTION LABS', 'ABONNEMENT CANAL', 'SHOPIFY CHARGE'], ads: ['GOOGLE *ADS 123', 'FACEBK ADS'], goods: ['Alibaba.com'], shipping: ['DHL EXPRESS', 'FRAIS DE PORT'],
+      salaries: ['UPWORK FEE', 'SALAIRE MARTIN'], services: ['LEGAL ADVICE', 'ANNUAL AUDIT FEE'], rent: ['LOYER NOVEMBRE', 'WEWORK'], telecom: ['CHINA MOBILE HK'], company: ['COMPANIES REGISTRY', 'PROFITS TAX 2025', 'LUMINOS'],
+      cash: ['ATM CENTRAL', 'RETRAIT DAB'], fees: ['Monthly bank fee', 'ATM FEE', 'Currency conversion fee', 'FRAIS BANCAIRES', 'Commission'], transfer: ['Currency conversion', 'TRANSFER BETWEEN ACCOUNTS'],
+      other_expense: ['AMAZON MKTPLACE', 'TRIP.COM', 'EXPEDIA', 'AVIS DE VIREMENT', 'ATM TRANSFER 123', 'TAX INVOICE 881', 'EMIRATES NBD', 'INTERNET TRANSFER', 'WANG LI']};
+    for (const [category, labels] of Object.entries(out)) for (const l of labels) assert.equal(R.categorise(l, -10).category, category, l);
+    assert.equal(R.categorise('WANG LI', -10).flag, 'unsure');
+    assert.deepEqual(R.categorise('Refund BOOKING.COM', 10), {category: 'hotels', flag: null});
+    assert.equal(R.categorise('Grand Hotel Ltd', 500).category, 'sales');
+  },
   async 'Zip: documents in order, folders and system files left out'() {
     const files = await Z.open(zip([['2026/releve-10.pdf', 'ten'], ['2026/', ''], ['2026/releve-2.pdf', 'two', {store: true}], ['__MACOSX/2026/._releve-2.pdf', 'x'], ['.DS_Store', 'x'], [Buffer.from('relev\x82.csv', 'latin1'), 'old']]));
     assert.deepEqual(files.map(f => f.name), ['releve-2.pdf', 'releve-10.pdf', 'relevé.csv']);
