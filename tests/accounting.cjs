@@ -58,7 +58,7 @@ txn_2,payout,po_1,-192.90,0.00,-192.90,usd,2026-11-15 08:00,2026-11-16 00:00,STR
     assert.equal((await csv('Date,Description,Amount,Currency\n11/03/2026,Meta Ads,-10.00,USD\n')).lines[0].line_date, '2026-11-03');
   },
   async 'Bank PDF: dates printed once, labels on several rows'() {
-    const r = await doc(['HSBC Business Direct HKD Savings', table([45, 200, 70, 70, 70], [
+    const r = await doc(['HSBC Business Direct HKD Savings', 'Statement date 30 Nov 2026', table([45, 200, 70, 70, 70], [
       ['Date', 'Transaction Details', right('Deposit'), right('Withdrawal'), right('Balance')],
       ['1 Nov', 'B/F BALANCE', '', '', right('10,000.00')],
       ['3 Nov', 'CR TO 123-456', '', '', ''],
@@ -69,6 +69,26 @@ txn_2,payout,po_1,-192.90,0.00,-192.90,usd,2026-11-15 08:00,2026-11-16 00:00,STR
     assert.deepEqual(brief(r), [['2026-11-03', 6200, 'HKD', 'sales'], ['2026-11-03', -50, 'HKD', 'fees'], ['2026-11-20', -3900, 'HKD', 'goods']]);
     assert.match(r.lines[0].description, /CR TO 123-456 BERGMANN/);
     assert.equal(M.balanceCheck(r.details, r.lines).ok, true);
+  },
+  async 'Bank PDF: dates without a year take the printed one, and are refused without it'() {
+    const rows = table([45, 200, 70, 70], [
+      ['Date', 'Nature des opérations', right('Débit'), right('Crédit')],
+      ['', 'SOLDE CREDITEUR AU 31.10.2025', '', right('1 000,00')],
+      ['04.11', 'VIR DUPRE SARL', '', right('2 400,00')],
+      ['14.11', 'FRAIS DE TENUE', right('12,50'), ''],
+      ['', 'SOLDE CREDITEUR AU 30.11.2025', '', right('3 387,50')]]);
+    const r = await doc(['Relevé de compte en EUR', rows], 'statement');
+    assert.deepEqual(brief(r), [['2025-11-04', 2400, 'EUR', 'sales'], ['2025-11-14', -12.5, 'EUR', 'fees']]);
+    assert.deepEqual([r.details.opening_balance, r.details.closing_balance], [1000, 3387.5]);
+    await reason(doc(['Account statement USD', table([45, 200, 70], [['Date', 'Description', right('Amount')], ['4 Nov', 'Client payment received', right('-10.00')]])], 'statement'), 'format');
+  },
+  async 'Bank PDF: two accounts in two currencies, and nothing kept when one does not add up'() {
+    const part = (title, last) => [title, table([45, 200, 70, 70, 70], [
+      ['Date', 'Transaction Details', right('Deposit'), right('Withdrawal'), right('Balance')],
+      ['1 Nov', 'B/F BALANCE', '', '', right('5,000.00')], ['3 Nov', 'BERGMANN GMBH', right('200.00'), '', right('5,200.00')], ['9 Nov', 'META ADS', '', right('50.00'), right(last)]])];
+    const r = await doc(['Statement date 30 Nov 2026', ...part('HKD Current', '5,150.00'), ...part('USD Savings', '5,150.00')], 'statement');
+    assert.deepEqual(r.lines.map(l => l.amount + l.currency), ['200HKD', '-50HKD', '200USD', '-50USD']);
+    await reason(doc(['Statement date 30 Nov 2026', ...part('HKD Current', '5,150.00'), ...part('USD Savings', '5,100.00')], 'statement'), 'balance');
   },
   async 'Wise PDF: date under the movement'() {
     const w = [260, 70, 70, 70];
