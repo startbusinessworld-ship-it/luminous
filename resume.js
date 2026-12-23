@@ -1,6 +1,11 @@
 (async () => {
   const params = new URLSearchParams(location.hash.slice(1));
-  const emailHint = params.get('email');
+  // The order paid in this browser, kept until an account is tied to it (also read by the dashboard after /login).
+  if (params.get('session')) try { localStorage.setItem('lum_paid', JSON.stringify({id:params.get('session'), tab:'uploads', at:Date.now()})); } catch {}
+  let order = params.get('session');
+  try { const kept = JSON.parse(localStorage.getItem('lum_paid') || 'null'); if (kept && Date.now() - kept.at < 7 * 864e5) order = kept.id; } catch {}
+  const forget = () => { order = null; try { localStorage.removeItem('lum_paid'); } catch {} };
+  let emailHint = params.get('email');
   const token = params.get('token');
   const tab = params.get('tab') === 'renewal' ? 'renewal' : 'uploads';
   if (token) history.replaceState(null, '', location.pathname);
@@ -9,7 +14,7 @@
     sessionStorage.setItem('luminos-payment-email', emailHint);
     history.replaceState(null, '', location.pathname + location.search);
   }
-  const expected = emailHint || sessionStorage.getItem('luminos-payment-email') || '';
+  let expected = emailHint || sessionStorage.getItem('luminos-payment-email') || '';
   const db = supabase.createClient(
   'https://nyqmhhtxqszlffqwjumw.supabase.co',
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im55cW1oaHR4cXN6bGZmcXdqdW13Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQyNjExMjMsImV4cCI6MjA4OTgzNzEyM30.ukSPu2axVpGkJ_op42qdROwjmvo0ml83QStPwixU7ls'
@@ -22,15 +27,34 @@
   email.value = expected;
   const message = text => { note.textContent = text; };
   if (new URLSearchParams(location.search).has('pending')) {
-    message('Your payment is processing. You will receive an email once it is confirmed.');
-    return;
+    document.querySelector('#heading').textContent = 'Your payment is being confirmed';
+    message('This page continues by itself, usually within a few seconds. Do not pay again.');
+    const id = params.get('session');
+    for (const seconds of id ? [0, 2, 3, 5, 8, 12, 15, 15] : []) {
+      await new Promise(done => setTimeout(done, seconds * 1000));
+      const answer = await fetch('/api/project-confirm?check=1&session_id=' + encodeURIComponent(id)).then(r => r.ok ? r.json() : null).catch(() => null);
+      if (answer?.paid) { emailHint = expected = answer.email; break; }
+    }
+    if (!emailHint) { message('Your bank is taking longer. Do not pay again: you will receive an email as soon as the payment is confirmed.'); return; }
+    window.luminosProgress?.clear(emailHint);
+    sessionStorage.setItem('luminos-payment-email', emailHint);
+    history.replaceState(null, '', location.pathname);
+    email.value = emailHint;
+    message('');
   }
   async function openDashboard(session) {
     next.disabled = true;
     try {
-      const response = await fetch('/api/project-access', {method:'POST',headers:{Authorization:'Bearer ' + session.access_token}});
+      const response = await fetch('/api/project-access', {method:'POST',headers:{Authorization:'Bearer ' + session.access_token,'Content-Type':'application/json'},body:JSON.stringify(order ? {session_id:order} : {})});
       if (!response.ok) throw Error();
-      const {paid, needsPassword} = await response.json();
+      const {paid, needsPassword, pending, elsewhere} = await response.json();
+      if (pending) { location.replace('/dashboard?tab=uploads'); return; } // the dashboard waits for the confirmation
+      if (!paid) forget(); // paid: the dashboard finishes with it
+      if (elsewhere) {
+        message('This payment is already used by another account. Sign in with that account.');
+        form.hidden = false;
+        return;
+      }
       if (!paid) {
         message('No confirmed payment was found for this email. Use the email from checkout.');
         form.hidden = false;
@@ -55,14 +79,14 @@
             if (result.error) throw result.error;
             field.value = '';
             sessionStorage.removeItem('luminos-payment-email');
-            location.replace('/dashboard?tab=' + tab);
+            location.replace('/dashboard?paid=1&tab=' + tab);
           } catch { message('Your password could not be saved. Please try again.'); }
           finally { button.disabled = false; }
         };
         return;
       }
       sessionStorage.removeItem('luminos-payment-email');
-      location.replace('/dashboard?tab=' + tab);
+      location.replace('/dashboard?paid=1&tab=' + tab);
     } catch {
       message('Your dashboard could not open. Please try again.');
     } finally { next.disabled = false; }
@@ -96,7 +120,7 @@
   };
   const {data:{session}} = await db.auth.getSession();
   // An emailed sign-in link can be opened on a device used for another order.
-  if (!token && session && (params.has('access_token') || !expected || expected.toLowerCase() === session.user.email?.toLowerCase())) {
+  if (!token && session && (params.has('access_token') || order || !expected || expected.toLowerCase() === session.user.email?.toLowerCase())) {
     next.hidden = false;
     next.onclick = () => openDashboard(session);
     await openDashboard(session);
