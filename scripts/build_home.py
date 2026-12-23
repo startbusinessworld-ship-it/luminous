@@ -46,7 +46,7 @@ C = {
       ('How much does it cost?', 'Hong Kong company formation has fixed plans, shown on the pricing page. Company formation in mainland China and visa support are quoted for each project.'),
       ('How do I contact Luminos?', 'Write to us on WhatsApp at +852 6645 5426 or use the form below. Your enquiry opens in WhatsApp so you can review it before sending.')],
  options=['Set up a company in Hong Kong', 'Set up a company in China', 'Get a China visa', 'Open a business account', 'Ask a question'],
- ch_title='What would you like to do?', ch=['Set up a company in Hong Kong', 'Set up a company in mainland China', 'Prepare a China visa'],
+ ch_title='What would you like to do?', ch_note='On profits, if your company meets the offshore conditions.', ch=['Set up a company in Hong Kong <span class="chooser-tax">(0% tax*)</span>', 'Set up a company in mainland China', 'Prepare a China visa'],
  ch_sub=['Plans, steps and video guide', 'Tailored quote', 'Business, tourism, family or moving to China'], close='Close', pricing='Pricing',
  foot=['Hong Kong', 'China', 'China visas'], bottom='Company formation · China visas',
 ),
@@ -79,7 +79,7 @@ C = {
       ('Combien ça coûte ?', 'La création de société à Hong Kong a des formules à prix fixe, présentées sur la page des tarifs. La création de société en Chine continentale et l’aide aux visas font l’objet d’un devis pour chaque projet.'),
       ('Comment contacter Luminos ?', 'Écrivez-nous sur WhatsApp au +852 6645 5426 ou utilisez le formulaire ci-dessous. Votre demande s’ouvre dans WhatsApp pour que vous puissiez la relire avant l’envoi.')],
  options=['Créer une société à Hong Kong', 'Créer une société en Chine', 'Obtenir un visa pour la Chine', 'Ouvrir un compte professionnel', 'Poser une question'],
- ch_title='Que souhaitez-vous faire ?', ch=['Créer une société à Hong Kong', 'Créer une société en Chine continentale', 'Préparer un visa pour la Chine'],
+ ch_title='Que souhaitez-vous faire ?', ch_note='Sur les bénéfices, si votre société remplit les conditions offshore.', ch=['Créer une société à Hong Kong <span class="chooser-tax">(0\xa0% de taxe*)</span>', 'Créer une société en Chine continentale', 'Préparer un visa pour la Chine'],
  ch_sub=['Formules, étapes et guide vidéo', 'Devis sur mesure', 'Affaires, tourisme, famille ou installation en Chine'], close='Fermer', pricing='Tarifs',
  foot=['Hong Kong', 'Chine', 'Visas Chine'], bottom='Création de société · Visas Chine',
 ),
@@ -112,7 +112,7 @@ C = {
       ('¿Cuánto cuesta?', 'La constitución en Hong Kong tiene planes a precio fijo, que figuran en la página de precios. La constitución en China continental y la ayuda con visados se presupuestan para cada proyecto.'),
       ('¿Cómo contacto con Luminos?', 'Escríbanos por WhatsApp al +852 6645 5426 o use el formulario de abajo. Su solicitud se abre en WhatsApp para que pueda revisarla antes de enviarla.')],
  options=['Crear una empresa en Hong Kong', 'Crear una empresa en China', 'Obtener un visado para China', 'Abrir una cuenta empresarial', 'Hacer una pregunta'],
- ch_title='¿Qué desea hacer?', ch=['Crear una empresa en Hong Kong', 'Crear una empresa en China continental', 'Preparar un visado para China'],
+ ch_title='¿Qué desea hacer?', ch_note='Sobre los beneficios, si su empresa cumple las condiciones offshore.', ch=['Crear una empresa en Hong Kong <span class="chooser-tax">(0\xa0% de impuestos*)</span>', 'Crear una empresa en China continental', 'Preparar un visado para China'],
  ch_sub=['Planes, pasos y guía en vídeo', 'Presupuesto a medida', 'Negocios, turismo, familia o instalarse en China'], close='Cerrar', pricing='Precios',
  foot=['Hong Kong', 'China', 'Visados China'], bottom='Constitución de empresas · Visados para China',
 ),
@@ -145,7 +145,7 @@ C = {
       ('费用是多少？', '香港公司注册有固定价格方案，详见价格页面。中国内地公司注册和签证协助会根据每个项目单独报价。'),
       ('如何联系 Luminos？', '请通过 WhatsApp +852 6645 5426 联系我们，或使用下方表单。您的咨询会在 WhatsApp 中打开，发送前可以先查看。')],
  options=['在香港成立公司', '在中国成立公司', '办理中国签证', '开立商业账户', '咨询问题'],
- ch_title='您想办理什么？', ch=['在香港注册公司', '在中国内地注册公司', '准备中国签证'],
+ ch_title='您想办理什么？', ch_note='针对利润，且公司须符合离岸条件。', ch=['在香港注册公司<span class="chooser-tax">（0% 税率*）</span>', '在中国内地注册公司', '准备中国签证'],
  ch_sub=['方案、步骤和视频指南', '按项目报价', '商务、旅游、探亲或来华长期居住'], close='关闭', pricing='价格',
  foot=['香港', '中国内地', '中国签证'], bottom='公司注册 · 中国签证',
 ),
@@ -223,7 +223,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=26"><link rel="stylesheet" href="/scroll-scenes.css?v=4"><script src="/home-hub.js?v=15" defer></script><script src="/scroll-scenes.js?v=4" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + SCENES + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=27"><link rel="stylesheet" href="/scroll-scenes.css?v=4"><script src="/home-hub.js?v=15" defer></script><script src="/scroll-scenes.js?v=4" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + SCENES + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -320,7 +320,7 @@ def build(lg):
     opts_html = ''.join(f'<a class="chooser-option" href="{u}"><span class="chooser-flag" aria-hidden="true">{fl}</span><span><strong>{t}</strong><small>{sub}</small></span><span aria-hidden="true">↗</span></a>'
                         for u, fl, t, sub in zip(chooser_links, flags, c['ch'], c['ch_sub']))
     chooser = (f'<dialog class="service-chooser" id="choose" aria-labelledby="chooser-title"><form method="dialog"><button class="chooser-close" aria-label="{c["close"]}">×</button></form>'
-               f'<p class="eyebrow"><span class="status-dot"></span> LUMINOS</p><h2 id="chooser-title">{c["ch_title"]}</h2><div class="chooser-list">{opts_html}</div></dialog>')
+               f'<p class="eyebrow"><span class="status-dot"></span> LUMINOS</p><h2 id="chooser-title">{c["ch_title"]}</h2><div class="chooser-list">{opts_html}</div><p class="chooser-note">* {c["ch_note"]}</p></dialog>')
     tail = tail.replace('</body>', chooser + '</body>', 1)
     page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, services, process, reviews, who, people, office, compare, faq, contact, resources]) + '\n</main>' + tail
     (R / OUT[lg]).write_text(link_arrows.clean(page))
