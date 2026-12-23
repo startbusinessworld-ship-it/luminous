@@ -145,7 +145,7 @@ def build(a):
             f'<meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(lead)}">'
             f'<meta property="article:published_time" content="{date}"><meta property="article:modified_time" content="{date}">\n'
             f'<meta property="og:video" content="{SITE}{mp4}">')
-    out = ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n'
+    out = ('<!doctype html>\n<html lang="en"><head><script async src="/google-ads.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n'
            + meta + '\n<link rel="stylesheet" href="/site-design.css?v=1"><link rel="stylesheet" href="/reel-guides.css?v=1"><script src="/site-design.js?v=1" defer></script>'
            + '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>'
            + '<link rel="stylesheet" href="/article-photos.css?v=20261211b">'

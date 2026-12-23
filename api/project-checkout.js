@@ -19,7 +19,7 @@ module.exports = async function handler(req,res) {
   if (bookkeeping!=='none' && (!monthly || type!=='creation')) return res.status(400).json({error:'Invalid accounting plan'});
   const items=[{quantity:1,price_data:{currency:'usd',unit_amount:amount,product_data:{name}}}];
   if (monthly) items.push({quantity:1,price_data:{currency:'usd',unit_amount:monthly[1],recurring:{interval:'month'},product_data:{name:'Monthly accounting · '+monthly[0]}}});
-  const referral=await require('../lib/referral').checkoutCode(req.body.ref);
+  const referral=await require('../lib/referral').checkoutCode(req.body.ref,req);
   const preview = process.env.VERCEL_ENV === 'preview';
   const secret = process.env.STRIPE_SECRET_KEY || '';
   if (preview && !/^(sk|rk)_test_/.test(secret)) {

@@ -15,10 +15,19 @@
   // (same keys as fintech.js, which already does this on the main pages) and count the click once.
   try {
     var refParam = new URLSearchParams(location.search).get('ref');
-    if (refParam && /^[A-Za-z0-9_-]{2,40}$/.test(refParam) && !document.querySelector('script[src*="fintech.js"]')) {
+    if (refParam && /^[A-Za-z0-9][A-Za-z0-9._-]{1,39}$/.test(refParam) && !document.querySelector('script[src*="fintech.js"]')) {
+      var again = localStorage.getItem('lum_ref') === refParam && Date.now() - Number(localStorage.getItem('lum_ref_ts') || 0) < 864e5;
       localStorage.setItem('lum_ref', refParam);
       localStorage.setItem('lum_ref_ts', Date.now().toString());
-      fetch('/api/track', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({code: refParam}), keepalive: true}).catch(function () {});
+      fetch('/api/track', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({code: refParam, again: again}), keepalive: true}).catch(function () {});
+    } else if (!refParam) {
+      // /api/track also keeps the code in a cookie shared by luminoscorp.com and www.luminoscorp.com, for the
+      // visitor who moves from one to the other or comes back in Safari after a week. Newest click wins.
+      var kept = document.cookie.match(/(?:^|;\s*)lum_ref=([^;~]+)~(\d+)/);
+      if (kept && Number(kept[2]) > Number(localStorage.getItem('lum_ref_ts') || 0) + 6e4) {
+        localStorage.setItem('lum_ref', kept[1]);
+        localStorage.setItem('lum_ref_ts', kept[2]);
+      }
     }
   } catch (e) {}
   // The partner code kept for this visitor, or '' (used to tag WhatsApp messages).

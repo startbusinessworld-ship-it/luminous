@@ -1,6 +1,7 @@
 import Stripe from 'stripe';
 import sendAccountingInvoice from '../lib/accounting-invoice-email.js';
 import recordPayment from '../lib/project-payment.js';
+import paymentLinkReferral from '../lib/payment-link-referral.js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
@@ -44,6 +45,11 @@ export default async function handler(req, res) {
     }
   } else if (checkoutPaid) {
     console.info('Stripe checkout paid', session.id);
+    try { await paymentLinkReferral(stripe, session); }
+    catch (error) {
+      console.error('Referral not recorded', session.id, error?.message);
+      return res.status(503).json({received: false});
+    }
   }
 
   res.status(200).json({ received: true });

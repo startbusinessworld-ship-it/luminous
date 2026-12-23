@@ -92,15 +92,18 @@ const actions = {
   },
 
   async attach_referral(sb, user, req) {
-    const code = typeof req.body?.code === 'string' ? req.body.code.trim().toUpperCase().slice(0, 40) : '';
-    if (!code) return;
+    const {activeAffiliate, cookieCode} = require('../lib/referral');
+    const aff = await activeAffiliate(sb, req.body?.code || cookieCode(req));
+    if (!aff || aff.user_id === user.id) return;
     const {data: profile} = await sb.from('profiles').select('referred_by').eq('id', user.id).maybeSingle();
     if (profile?.referred_by) return;
-    const {data: aff} = await sb.from('affiliates').select('*').eq('referral_code', code).maybeSingle();
-    if (!aff || aff.user_id === user.id || ('joined_at' in aff && !aff.joined_at)) return;
     const {data: already} = await sb.from('referrals').select('id').eq('referred_user_id', user.id).maybeSingle();
     if (already) return;
-    await sb.from('referrals').insert({affiliate_id: aff.id, referred_user_id: user.id, referred_email: user.email, status: 'registered', commission: aff.commission_rate ?? 150});
+    // Paid first, account created after: the order is already there, link it to the account instead of adding a second line.
+    const {data: orders} = await sb.from('referrals').select('id').eq('affiliate_id', aff.id).eq('referred_email', user.email.toLowerCase()).is('referred_user_id', null);
+    if (orders?.length) await sb.from('referrals').update({referred_user_id: user.id}).in('id', orders.map(r => r.id));
+    // The commission is set when an order is paid, from what was bought.
+    else await sb.from('referrals').insert({affiliate_id: aff.id, referred_user_id: user.id, referred_email: user.email.toLowerCase(), status: 'registered', commission: null});
     await sb.from('profiles').update({referred_by: aff.id}).eq('id', user.id);
   }
 };
