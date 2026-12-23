@@ -211,7 +211,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-design.css?v=1"><script src="/site-design.js?v=1" defer></script>
 <script src="/invoice-list.js" defer></script>
-<link rel="stylesheet" href="/accounting-client.css?v=4"><link rel="stylesheet" href="/client-companies.css?v=1"><script src="/client-companies.js?v=1" defer></script><script src="/accounting-model.js?v=3" defer></script><script src="/accounting-zip.js" defer></script><script src="/accounting-client.js?v=4" defer></script></head>
+<link rel="stylesheet" href="/accounting-client.css?v=4"><link rel="stylesheet" href="/client-companies.css?v=2"><script src="/client-companies.js?v=2" defer></script><script src="/accounting-model.js?v=3" defer></script><script src="/accounting-zip.js" defer></script><script src="/accounting-client.js?v=4" defer></script></head>
 <body data-page="dashboard">
 
 <div class="topbar">
@@ -306,6 +306,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 
     <!-- UPLOADS -->
     <div class="panel act" id="panel-uploads">
+      <div id="new-company"></div>
       <div id="file-form" hidden>
       <div class="ph">
         <div class="pey"><span data-t="dash.tab.file">New company</span></div>
@@ -383,7 +384,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       <!-- SUBMIT -->
       <div style="margin-top:24px;">
         <div id="submit-error" style="display:none;background:rgba(200,16,46,0.1);border:1px solid rgba(200,16,46,0.3);border-radius:3px;padding:10px 14px;font-size:.76rem;color:#ff7070;margin-bottom:12px;">Please fill in all fields highlighted in red.</div>
-        <button onclick="submitDossier()" style="background:var(--red);color:#fff;padding:13px 32px;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;border:none;border-radius:2px;cursor:pointer;font-family:inherit;transition:background .3s;" onmouseover="this.style.background='var(--rd)'" onmouseout="this.style.background='var(--red)'"><span data-t="dash.submit.btn">Submit my file →</span></button>
+        <button id="submit-file" onclick="submitDossier()" style="background:var(--red);color:#fff;padding:13px 32px;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;border:none;border-radius:2px;cursor:pointer;font-family:inherit;transition:background .3s;" onmouseover="this.style.background='var(--rd)'" onmouseout="this.style.background='var(--red)'"><span data-t="dash.submit.btn">Submit my file →</span></button>
       </div>
 
       <input type="file" id="fileInput" style="display:none" accept="image/*,.pdf" onchange="handleUpload(this)">
@@ -1423,7 +1424,6 @@ const SB = supabase.createClient(
 
 let currentUser = null;
 let profile = null;
-let dossier = null;
 let affiliate = null;
 let uploadType = '';
 let uploadName = '';
@@ -1453,26 +1453,11 @@ function getProgressState(status) {
   };
 }
 
-// One dossier = one company. The form fills the one still waiting for its documents: paid first, else the one
-// started by an earlier upload. A dossier already sent is never touched; none waiting = a new company.
-async function creationDossier() {
-  const {data, error} = await SB.from('dossiers').select('*').eq('user_id', currentUser.id).order('order_date', {ascending:true});
-  if (error) throw error;
-  const waiting = data.filter(d => d.product_type !== 'renewal' && !getProgressState(d.status).hasSubmittedDocs);
-  return waiting.find(d => d.status === 'payment_confirmed') || waiting[0] || null;
-}
-let opening = null;
+// One paid creation = one company. The server says whether one is open, and is the only one to open or send a file.
+let creation = null, justSent = false, opening = null;
 function ensureDossier() {
-  if (dossier) return Promise.resolve(dossier);
-  return opening ||= (async () => {
-    dossier = await creationDossier();
-    if (!dossier) {
-      const {data, error} = await SB.from('dossiers').insert({user_id: currentUser.id, status: 'pending'}).select().single();
-      if (error) throw error;
-      dossier = data;
-    }
-    return dossier;
-  })().finally(() => { opening = null; });
+  if (creation.id && creation.started) return Promise.resolve(creation.id);
+  return opening ||= companiesApi({do: 'start'}).then(answer => { setCreation(answer.creation); creation.started = true; return creation.id; }).finally(() => { opening = null; });
 }
 
 // ── INIT ──
@@ -1506,8 +1491,6 @@ async function init() {
     profile = { id: currentUser.id, email: currentUser.email, full_name: displayName };
   }
 
-  // Company being created, and the companies the client already has
-  await openCreation().catch(err => { console.error('New company form', err); document.getElementById('file-form').hidden = false; });
   // The scripts and the mobile menu below this one are needed from here
   if (document.readyState === 'loading') await new Promise(done => document.addEventListener('DOMContentLoaded', done));
   const params = new URLSearchParams(window.location.search);
@@ -1517,11 +1500,11 @@ async function init() {
   if (wanted) show(wanted);
   const paidSession = params.get('session_id');
   const loaded = companiesView.load();
-  if (paidSession && wanted === 'renewal') {
-    history.replaceState({}, '', location.pathname + '?tab=renewal');
-    loaded.then(() => companiesView.confirm(paidSession));
+  if (paidSession && ['renewal', 'uploads'].includes(wanted)) {
+    history.replaceState({}, '', location.pathname + '?tab=' + wanted);
+    loaded.then(() => companiesView.confirm(paidSession, wanted === 'renewal' ? 'renewal' : 'creation'));
   }
-  if (!wanted) loaded.then(() => { if (!dossier && companyCount && document.getElementById('panel-uploads').classList.contains('act')) show('documents'); });
+  if (!wanted) loaded.then(() => { if (creation?.state !== 'open' && companyCount && document.getElementById('panel-uploads').classList.contains('act')) show('documents'); });
 
   // Load affiliate: only people who chose to join the programme are affiliates
   await loadAffiliate();
@@ -1534,18 +1517,21 @@ async function init() {
 // ── NEW COMPANY FORM ──
 const DOC_BUTTONS = {passport: 'btn-passport', selfie: 'btn-selfie', address_proof: 'btn-address'};
 let receivedTypes = new Set();
-async function openCreation() {
-  dossier = await creationDossier();
-  receivedTypes = new Set();
-  if (dossier) {
-    const {data} = await SB.from('documents').select('type,status').eq('dossier_id', dossier.id);
-    for (const d of data || []) if (d.status !== 'rejected') receivedTypes.add(d.type);
-    const name1 = document.getElementById('name1');
-    if (dossier.company_name && !name1.value) name1.value = dossier.company_name;
-  }
+function setCreation(next) {
+  if (next.id !== creation?.id) receivedTypes = new Set();
+  creation = {...next, started: next.id === creation?.id && creation.started};
+  next.received.forEach(type => receivedTypes.add(type));
+  const name1 = document.getElementById('name1');
+  if (next.state === 'open' && next.name && !name1.value) name1.value = next.name;
   markReceived();
-  document.getElementById('file-form').hidden = false;
-  document.getElementById('file-sent').hidden = true;
+  drawCreation();
+}
+// The form when a creation is paid, else what to do to open one (client-companies.js).
+function drawCreation() {
+  const open = creation?.state === 'open';
+  document.getElementById('file-sent').hidden = !justSent;
+  document.getElementById('file-form').hidden = justSent || !open;
+  document.getElementById('new-company').hidden = justSent || open;
 }
 function markReceived() {
   const d = T[getLang()] || T.en;
@@ -1558,11 +1544,13 @@ function markReceived() {
 }
 function newCreation() {
   ['name1','name2','name3','activity'].forEach(id => { document.getElementById(id).value = ''; });
-  return openCreation();
+  justSent = false;
+  drawCreation();
+  window.scrollTo(0, 0);
 }
 
 // ── MY COMPANIES, RENEWAL ──
-var companiesView, companyCount = 0;
+var companiesView, companyCount = 0, shownCreation = null;
 async function companiesApi(body) {
   const {data:{session}} = await SB.auth.getSession();
   const res = await fetch('/api/project-access?companies=1', {
@@ -1576,14 +1564,16 @@ async function companiesApi(body) {
 }
 function openCompanies() {
   companiesView = LuminosCompanies.mount({
-    list: document.getElementById('companies'), renewal: document.getElementById('renewal'), banners: [document.getElementById('renew-note')],
+    list: document.getElementById('companies'), renewal: document.getElementById('renewal'), creation: document.getElementById('new-company'), email: currentUser.email, banners: [document.getElementById('renew-note')],
     lang: getLang(), openTab: show,
     onState({data, due}) {
       companyCount = data?.companies.length || 0;
+      if (data && data.creation !== shownCreation) setCreation(shownCreation = data.creation);
       document.querySelectorAll('#mn-renewal,.ni[onclick="show(\'renewal\')"]').forEach(b => b.classList.toggle('has-dot', due > 0));
     },
     api: {
-      load: () => companiesApi(), act: companiesApi, create: () => show('uploads'),
+      load: () => companiesApi(), act: companiesApi, create: () => { justSent = false; drawCreation(); show('uploads'); },
+      ref() { try { return Date.now() - Number(localStorage.getItem('lum_ref_ts') || 0) < 30 * 864e5 ? localStorage.getItem('lum_ref') || undefined : undefined; } catch { return undefined; } },
       pay: url => { location.href = url; },
       upload: ({type, name, file, company}) => sendDocument(type, name, file, company),
       async invoices(box, lang) {
@@ -1721,9 +1711,10 @@ async function handleUpload(input) {
   btn.textContent = d['dash.uploading'];
   btn.style.pointerEvents = 'none';
   try {
-    await sendDocument(type, name, file, (await ensureDossier()).id);
+    await sendDocument(type, name, file, await ensureDossier());
     receivedTypes.add(type);
   } catch (error) {
+    if (error.message === 'unpaid') return companiesView.refused();
     alert(d['dash.upload.fail'] + ': ' + error.message);
   }
   markReceived();
@@ -1754,39 +1745,20 @@ async function submitDossier() {
     return;
   }
 
-  const fields = {
-    company_name: name1,
-    company_name_2: name2,
-    company_name_3: name3,
-    business_activity: activity,
-    status: 'docs_submitted',
-    updated_at: new Date().toISOString()
-  };
-  // Look the dossier up again: the payment may have created it since the page loaded.
-  let saved, error;
+  const button = document.getElementById('submit-file');
+  button.disabled = true;
   try {
-    const target = await creationDossier();
-    ({data:saved, error} = await (target
-      ? SB.from('dossiers').update(fields).eq('id', target.id)
-      : SB.from('dossiers').insert({user_id: currentUser.id, ...fields})
-    ).select().single());
-  } catch (e) { error = e; }
-
-  if (!error) {
-    await SB.from('notifications').insert({
-      type: 'dossier_submitted',
-      user_id: currentUser.id,
-      title: 'Dossier submitted',
-      message: (profile?.full_name||'A client') + ' submitted their dossier. Company: ' + name1 + ' / ' + name2 + ' / ' + name3
-    });
-    dossier = null; // sent: the form is free for another company
+    const answer = await companiesApi({do: 'send_creation', fields: {company_name: name1, company_name_2: name2, company_name_3: name3, business_activity: activity}});
+    justSent = true; // the form is free for another company, once it is paid
+    ['name1','name2','name3','activity'].forEach(id => { document.getElementById(id).value = ''; });
     document.getElementById('submit-msg').textContent = (T[getLang()]||T['en'])['dash.submit.success'];
-    document.getElementById('file-form').hidden = true;
-    document.getElementById('file-sent').hidden = false;
+    setCreation(answer.creation);
     companiesView?.load();
-  } else {
-    alert('Error: ' + error.message);
+  } catch (error) {
+    if (error.message === 'unpaid') companiesView.refused();
+    else alert((T[getLang()]||T['en'])['dash.upload.fail'] + ': ' + error.message);
   }
+  button.disabled = false;
 }
 
 // ── COPY LINK ──
