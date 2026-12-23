@@ -31,6 +31,7 @@
     "Date inconnue": ["Unknown date", "日期未知"],
     "Date à renseigner": ["Date to fill in", "待填写日期"],
     "Commande passée avant l'espace client. Crée la fiche pour lui donner un nom et y ranger ses documents.": ["Order made before the client space. Create the record to name it and file its documents.", "此订单早于客户空间。请创建档案以命名并归类文件。"],
+    "Plusieurs créations payées : le client est prévenu à la date de la première. Crée une fiche par société pour les suivre séparément.": ["Several formations paid: the client is notified on the date of the first one. Create one file per company to follow them separately.", "已付款多次注册：将按第一家公司的日期通知客户。请为每家公司建立档案以便分别跟进。"],
     "Un renouvellement payé n'est rattaché à aucune société : renseigne la date de renouvellement de chaque société.": ["A paid renewal is not attached to any company: fill in the renewal date of each company.", "有一笔续期付款未归入任何公司：请填写每家公司的续期日期。"],
     "Emails de renouvellement": ["Renewal emails", "续期邮件"],
     "Pas encore installés": ["Not installed yet", "尚未安装"],

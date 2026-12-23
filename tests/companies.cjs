@@ -47,6 +47,19 @@ for (const lang of ['en', 'fr', 'es', 'zh']) for (const china of [false, true]) 
   assert.equal(mail.html.includes('/dashboard?tab=renewal'), !china);
 }
 
+// Dates start from the payment, whatever the price; refunded orders do not count.
+const yearAgo = M.addMonths(now, -11), pay = (id, more) => ({stripe_session_id: id, email: 'z@x.io', recorded_at: iso(yearAgo), amount_paid: 120000, currency: 'eur', ...more});
+const guest = payments => M.buildClients({}, payments)[0];
+c = guest([pay('cs_a', {plan: 'formation-1'})]); // paid by link, no account
+assert.deepEqual([c.companies.length, day(c.companies[0].renewalAt), M.renewalEmail(c.companies[0], null, now - DAY)], [1, day(M.addMonths(yearAgo, 12)), 'm3']);
+c = guest([pay('cs_a', {plan: 'formation-1'}), pay('cs_b', {plan: 'formation-1', recorded_at: iso(now)})]); // two formations: the first one counts
+assert.deepEqual([c.companies.length, day(c.companies[0].renewalAt), c.companies[0].several, !!c.companies[0].unsure], [1, day(M.addMonths(yearAgo, 12)), true, false]);
+assert.equal(guest([pay('cs_a', {plan: 'formation-1', refunded: true})]).companies.length, 0);
+c = guest([pay('cs_a', {plan: 'formation-1', refunded: true}), pay('cs_b', {plan: 'formation-1', recorded_at: iso(now)})]);
+assert.deepEqual([c.companies.length, M.renewalStatus(c.companies[0]).phase, c.companies[0].several], [1, 'later', false]);
+c = build({dossiers: [{id: A, user_id: U1, company_name: 'Alpha Ltd', status: 'completed', order_date: iso(yearAgo), amount_paid: 149000, stripe_session_id: 'cs_a'}], payments: [pay('cs_a', {email: 'a@x.io', plan: 'formation-1', refunded: true})]});
+assert.equal(c.companies[0].renewalAt, null);
+
 // ---------- Client API ----------
 const tables = {};
 const sessions = [], recorded = [];

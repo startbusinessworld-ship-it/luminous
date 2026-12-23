@@ -84,16 +84,18 @@
 
   // Companies of a client: one per dossier, plus one with no dossier (id null) for orders made before the client space.
   // Nothing is guessed: what cannot be tied to one company goes to c.unassigned and the team decides.
+  // `several` = more than one formation paid without a dossier: reminded once, on the date of the first one.
   function buildCompanies(c) {
+    const payments = c.payments.filter(p => !p.refunded), refunded = c.payments.filter(p => p.refunded); // given back = no company to renew
     const byDate = (a, b) => (time(a.order_date) || 0) - (time(b.order_date) || 0);
     const real = c.dossiers.filter(d => !isDraft(d)).sort(byDate);
     const linked = (p, d) => p.dossier_id === d.id || (d.stripe_session_id && p.stripe_session_id === d.stripe_session_id);
-    const free = c.payments.filter(p => !c.dossiers.some(d => linked(p, d)));
+    const free = payments.filter(p => !c.dossiers.some(d => linked(p, d)));
     let formations = free.filter(p => /^formation/.test(p.plan || ''));
-    if (!formations.length && !real.length && c.service === 'hong_kong' && c.payments[0] && c.payments[0].plan !== 'renewal') formations = [c.payments[0]];
+    if (!formations.length && !real.length && c.service === 'hong_kong' && payments[0] && payments[0].plan !== 'renewal') formations = [payments[0]];
     c.companies = real.map(d => {
-      let formation = c.payments.find(p => linked(p, d) && p.plan !== 'renewal');
-      if (!formation && d.product_type !== 'renewal' && Number(d.amount_paid) > 0) formation = {recorded_at: d.order_date, plan: Number(d.amount_paid) === 249000 ? 'formation-2' : 'formation-1'};
+      let formation = payments.find(p => linked(p, d) && p.plan !== 'renewal');
+      if (!formation && d.product_type !== 'renewal' && Number(d.amount_paid) > 0 && !refunded.some(p => linked(p, d))) formation = {recorded_at: d.order_date, plan: Number(d.amount_paid) === 249000 ? 'formation-2' : 'formation-1'};
       return {id: d.id, client: c, dossier: d, name: d.company_name || (real.length === 1 ? c.company : '') || '', service: (real.length === 1 && c.crm?.service) || d.service || 'hong_kong',
         stage: c.stage === 'lost' ? 'lost' : normalizeStage(d.status) || 'payment_confirmed', formation, documents: [], official: []};
     });
@@ -103,9 +105,9 @@
       x.formation = formations.sort((a, b) => Math.abs(time(a.recorded_at) - at) - Math.abs(time(b.recorded_at) - at)).shift();
     }
     const loose = c.documents.some(d => !d.dossier_id) || c.official.some(d => !d.dossier_id);
-    if (formations.length || (!real.length && (c.isPaid || loose || c.crm?.renewal_date || c.crm?.incorporation_date)))
+    if (formations.length || (!real.length && ((c.isPaid && !(refunded.length && !payments.length)) || loose || c.crm?.renewal_date || c.crm?.incorporation_date)))
       c.companies.unshift({id: null, client: c, dossier: null, name: (!real.length && c.company) || '', service: c.service || 'hong_kong', stage: real.length ? 'completed' : c.stage,
-        formation: formations.sort((a, b) => time(a.recorded_at) - time(b.recorded_at))[0], unsure: formations.length > 1, documents: [], official: []});
+        formation: formations.sort((a, b) => time(a.recorded_at) - time(b.recorded_at))[0], several: formations.length > 1, documents: [], official: []});
     const only = c.companies.length === 1 ? c.companies[0] : null;
     const old = c.companies.find(x => !x.id), firstDossier = real.length ? time(real[0].order_date) : null;
     c.unassigned = [];
@@ -115,7 +117,7 @@
       const x = d.dossier_id ? c.companies.find(y => y.id === d.dossier_id) : only || (old && at && firstDossier && at < firstDossier ? old : null);
       if (x) x[list].push(d); else c.unassigned.push({...d, table: list === 'official' ? 'official_documents' : 'documents'});
     }
-    const paid = c.payments.filter(p => p.plan === 'renewal');
+    const paid = payments.filter(p => p.plan === 'renewal');
     const lost = !only && paid.some(p => !c.companies.some(x => x.id && linked(p, x.dossier)) && Date.now() - time(p.recorded_at) < 450 * DAY);
     for (const x of c.companies) {
       if (lost) x.unsure = true; // a recent renewal payment could be for any of them
