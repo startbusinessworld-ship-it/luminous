@@ -102,7 +102,10 @@
     // Orders paid by an old link: each goes to the dossier without payment closest in time.
     for (const x of c.companies) if (!x.formation && x.dossier.product_type !== 'renewal' && formations.length) {
       const at = time(x.dossier.order_date) || 0;
-      x.formation = formations.sort((a, b) => Math.abs(time(a.recorded_at) - at) - Math.abs(time(b.recorded_at) - at)).shift();
+      // A company already in progress was not paid by an order made long after: that one is for a new company.
+      const near = formations.filter(p => ['docs_submitted', 'docs_verified'].includes(x.stage) || !(time(p.recorded_at) - at > 30 * DAY))
+        .sort((a, b) => Math.abs(time(a.recorded_at) - at) - Math.abs(time(b.recorded_at) - at));
+      if (near.length) x.formation = formations.splice(formations.indexOf(near[0]), 1)[0];
     }
     c.unusedFormations = formations.filter(p => /^formation/.test(p.plan || '')); // paid, no company opened with it yet
     const loose = c.documents.some(d => !d.dossier_id) || c.official.some(d => !d.dossier_id);

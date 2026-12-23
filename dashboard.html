@@ -211,7 +211,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-design.css?v=1"><script src="/site-design.js?v=1" defer></script>
 <script src="/invoice-list.js" defer></script>
-<link rel="stylesheet" href="/accounting-client.css?v=5"><link rel="stylesheet" href="/client-companies.css?v=2"><script src="/client-companies.js?v=2" defer></script><script src="/accounting-model.js?v=3" defer></script><script src="/accounting-zip.js" defer></script><script src="/accounting-client.js?v=5" defer></script></head>
+<link rel="stylesheet" href="/accounting-client.css?v=5"><link rel="stylesheet" href="/client-companies.css?v=2"><script src="/client-companies.js?v=3" defer></script><script src="/accounting-model.js?v=3" defer></script><script src="/accounting-zip.js" defer></script><script src="/accounting-client.js?v=5" defer></script></head>
 <body data-page="dashboard">
 
 <div class="topbar">
@@ -1460,6 +1460,16 @@ function ensureDossier() {
   return opening ||= companiesApi({do: 'start'}).then(answer => { setCreation(answer.creation); creation.started = true; return creation.id; }).finally(() => { opening = null; });
 }
 
+// Order just paid, kept by this browser until it is tied to the account that signs in (also written by resume.js).
+function paidOrder(id, tab) {
+  try {
+    if (id) localStorage.setItem('lum_paid', JSON.stringify({id, tab: tab || 'uploads', at: Date.now()}));
+    const kept = JSON.parse(localStorage.getItem('lum_paid') || 'null');
+    return kept && Date.now() - kept.at < 7 * 864e5 ? kept : null;
+  } catch { return id ? {id, tab: tab || 'uploads'} : null; }
+}
+const forgetOrder = () => { try { localStorage.removeItem('lum_paid'); } catch {} };
+
 // ── INIT ──
 async function init() {
   try {
@@ -1467,6 +1477,7 @@ async function init() {
   if (!session) {
     const wanted = new URLSearchParams(location.search).get('tab');
     if (wanted) sessionStorage.setItem('lum_goto', wanted); // e.g. ?tab=renewal from an email
+    paidOrder(new URLSearchParams(location.search).get('session_id'), wanted);
     window.location.href = 'login.html'; return;
   }
   currentUser = session.user;
@@ -1494,16 +1505,20 @@ async function init() {
   // The scripts and the mobile menu below this one are needed from here
   if (document.readyState === 'loading') await new Promise(done => document.addEventListener('DOMContentLoaded', done));
   const params = new URLSearchParams(window.location.search);
-  const wanted = params.get('tab') || sessionStorage.getItem('lum_goto');
+  const order = paidOrder(params.get('session_id'), params.get('tab'));
+  const wanted = order?.tab || params.get('tab') || sessionStorage.getItem('lum_goto');
   sessionStorage.removeItem('lum_goto');
-  openCompanies();
+  openCompanies(order?.tab === 'uploads');
   if (wanted) show(wanted);
-  const paidSession = params.get('session_id');
   const loaded = companiesView.load();
-  if (paidSession && ['renewal', 'uploads'].includes(wanted)) {
+  if (order) {
     history.replaceState({}, '', location.pathname + '?tab=' + wanted);
-    loaded.then(() => companiesView.confirm(paidSession, wanted === 'renewal' ? 'renewal' : 'creation'));
+    loaded.then(() => companiesView.confirm(order.id, order.tab === 'renewal' ? 'renewal' : 'creation')).then(result => {
+      if (result !== 'slow') forgetOrder();
+    });
   }
+  // Paid, but the file of this company is already sent: nothing to fill in, nothing to pay.
+  else if (params.get('paid') && wanted === 'uploads') loaded.then(() => { if (creation && creation.state !== 'open') show('documents'); });
   if (!wanted) loaded.then(() => { if (creation?.state !== 'open' && companyCount && document.getElementById('panel-uploads').classList.contains('act')) show('documents'); });
 
   // Load affiliate: only people who chose to join the programme are affiliates
@@ -1562,9 +1577,9 @@ async function companiesApi(body) {
   if (!res.ok) throw new Error(answer.error || 'server');
   return answer;
 }
-function openCompanies() {
+function openCompanies(paying) {
   companiesView = LuminosCompanies.mount({
-    list: document.getElementById('companies'), renewal: document.getElementById('renewal'), creation: document.getElementById('new-company'), email: currentUser.email, banners: [document.getElementById('renew-note')],
+    list: document.getElementById('companies'), renewal: document.getElementById('renewal'), creation: document.getElementById('new-company'), paying, email: currentUser.email, banners: [document.getElementById('renew-note')],
     lang: getLang(), openTab: show,
     onState({data, due}) {
       companyCount = data?.companies.length || 0;

@@ -11,7 +11,29 @@
     option.lang = languages[i];
     picker.add(option);
   });
-  const dictionary = new Map(`Email me one reminder if I don’t finish.|Envoyez-moi un rappel si je ne termine pas.|Envíenme un recordatorio si no termino.|如果我未完成，请发送一次邮件提醒。
+  const dictionary = new Map(`Continue your application|Continuer votre dossier|Continúe su expediente|继续您的申请
+Payment received|Paiement reçu|Pago recibido|已收到付款
+Payment email|Adresse e-mail du paiement|Correo utilizado para el pago|付款时使用的邮箱
+Code from your email|Code reçu par e-mail|Código recibido por correo|邮件中的验证码
+Continue with code|Continuer avec le code|Continuar con el código|使用验证码继续
+Email me a secure link|Recevoir un lien sécurisé par e-mail|Recibir un enlace seguro por correo|通过邮件接收安全链接
+Sign in with my password|Me connecter avec mon mot de passe|Iniciar sesión con mi contraseña|使用密码登录
+Continue with Google or another email|Continuer avec Google ou une autre adresse e-mail|Continuar con Google u otro correo|使用 Google 或其他邮箱继续
+Continue to my dashboard|Ouvrir mon espace client|Abrir mi espacio de cliente|进入我的客户中心
+Create your password|Créez votre mot de passe|Cree su contraseña|设置您的密码
+Create a password to access your company file.|Créez un mot de passe pour accéder à votre dossier.|Cree una contraseña para acceder a su expediente.|请设置密码以访问您的公司档案。
+Enter the code from your payment email to create your password and open your company file. If you already have a password, sign in below.|Entrez le code reçu par e-mail après votre paiement pour ouvrir votre dossier et envoyer vos documents. Si vous avez déjà un mot de passe, connectez-vous plus bas.|Introduzca el código que recibió por correo tras el pago para abrir su expediente y enviar sus documentos. Si ya tiene contraseña, inicie sesión más abajo.|请输入付款后邮件中的验证码，以打开您的档案并上传文件。如已有密码，请在下方登录。
+Your payment is being confirmed|Votre paiement est en cours de confirmation|Estamos confirmando su pago|正在确认您的付款
+This page continues by itself, usually within a few seconds. Do not pay again.|Cette page continue toute seule, en général en quelques secondes. Ne payez pas une deuxième fois.|Esta página continúa sola, normalmente en unos segundos. No pague otra vez.|本页会自动继续，通常只需几秒。请勿重复付款。
+Your bank is taking longer. Do not pay again: you will receive an email as soon as the payment is confirmed.|Votre banque prend plus de temps. Ne payez pas une deuxième fois : vous recevrez un e-mail dès que le paiement sera confirmé.|Su banco tarda más. No pague otra vez: recibirá un correo en cuanto se confirme el pago.|银行处理时间较长。请勿重复付款：付款确认后您会收到邮件。
+No confirmed payment was found for this email. Use the email from checkout.|Aucun paiement confirmé pour cette adresse. Utilisez l’adresse saisie au moment du paiement.|No hay ningún pago confirmado con este correo. Use el correo del pago.|未找到该邮箱的付款。请使用付款时填写的邮箱。
+This payment is already used by another account. Sign in with that account.|Ce paiement est déjà utilisé par un autre compte. Connectez-vous avec ce compte.|Este pago ya lo usa otra cuenta. Inicie sesión con esa cuenta.|该付款已用于另一个账户。请使用该账户登录。
+Your dashboard could not open. Please try again.|Votre espace client n’a pas pu s’ouvrir. Réessayez.|No se pudo abrir su espacio de cliente. Inténtelo de nuevo.|无法打开客户中心，请重试。
+Your secure link is ready.|Votre lien sécurisé est prêt.|Su enlace seguro está listo.|您的安全链接已就绪。
+This link has expired. Request a new link below.|Ce lien a expiré. Demandez un nouveau lien ci-dessous.|Este enlace ha caducado. Solicite uno nuevo abajo.|该链接已过期，请在下方重新获取。
+Check the code or request a new link.|Vérifiez le code ou demandez un nouveau lien.|Compruebe el código o solicite un nuevo enlace.|请检查验证码或重新获取链接。
+Check your inbox for your secure sign-in link.|Consultez votre boîte mail : le lien de connexion y est.|Revise su correo: le hemos enviado el enlace de acceso.|请查收邮件中的安全登录链接。
+Email me one reminder if I don’t finish.|Envoyez-moi un rappel si je ne termine pas.|Envíenme un recordatorio si no termino.|如果我未完成，请发送一次邮件提醒。
 Renew for one year|Renouveler pour un an|Renovar por un año|续期一年
 Includes your annual return filing, business registration renewal, registered address and company secretary for one year.|Comprend le dépôt de la déclaration annuelle, le renouvellement de l’enregistrement commercial, le siège social et le secrétaire de société pour un an.|Incluye la declaración anual, la renovación del registro comercial, el domicilio social y la secretaría societaria durante un año.|包括提交周年申报表、续办商业登记，以及一年的注册地址及公司秘书服务。
 Guides|Guides|Guías|指南
