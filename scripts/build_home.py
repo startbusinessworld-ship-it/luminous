@@ -35,9 +35,11 @@ C = {
    'Discover China visas'),
  ],
  p_eyebrow='HOW IT WORKS', p_h2='You pay online. We do the rest.', p_p='For Hong Kong, everything happens online, in 3 to 5 days. For China and visas, we start with a quote.',
- steps=[('Let us guide you', 'Answer a few questions, pay on the site, then add your documents to your client area.'),
-        ('We take care of your file', 'One dedicated person follows it from start to finish and answers you in real time on WhatsApp.'),
-        ('Everything is in your client area', 'Your Hong Kong company is ready in 3 to 5 days. Download your documents and follow your accounting.')],
+ steps=[('Let us guide you', 'Answer a few questions about your project, choose your plan and pay online by card. No appointment needed.'),
+        ('Add your documents', 'It all happens in your client area: three name ideas for your company, your activity, a photo of your passport, a selfie and a proof of address.'),
+        ('We handle your file', 'One dedicated person checks your documents, prepares the paperwork and files it with the Hong Kong registry. Allow 3 to 5 days.'),
+        ('Follow it on WhatsApp', 'A question about your file? Write straight to the person in charge of it. They answer in real time and tell you where it stands.'),
+        ('Collect everything in your client area', 'Download your certificate of incorporation, your articles and your business registration. Then follow your accounting in the same place.')],
  f_eyebrow='YOUR QUESTIONS, ANSWERED', f_h2='Before you get started.',
  faq=[('What does Luminos do?', 'Luminos sets up companies in Hong Kong and in mainland China, and helps you prepare your China visa application.'),
       ('Do I need to travel to set up my company?', 'For a Hong Kong company, no: you sign remotely. For mainland China, the requirements depend on your project, and we tell you what applies to you.'),
@@ -66,9 +68,11 @@ C = {
    'Découvrir les visas Chine'),
  ],
  p_eyebrow='COMMENT ÇA MARCHE', p_h2='Vous payez en ligne. On s’occupe du reste.', p_p='Pour Hong Kong, tout se passe en ligne, en 3 à 5 jours. Pour la Chine et les visas, on commence par un devis.',
- steps=[('Laissez-vous guider', 'Répondez à quelques questions, payez sur le site, puis déposez vos documents dans votre espace client.'),
-        ('On traite votre dossier', 'Une personne dédiée le suit du début à la fin et vous répond en temps réel sur WhatsApp.'),
-        ('Tout est dans votre espace client', 'Votre société à Hong Kong est prête en 3 à 5 jours. Récupérez vos documents et suivez votre comptabilité.')],
+ steps=[('Laissez-vous guider', 'Répondez à quelques questions sur votre projet, choisissez votre formule et payez en ligne, par carte. Pas besoin de rendez-vous.'),
+        ('Déposez vos documents', 'Tout se passe dans votre espace client : trois idées de nom pour votre société, votre activité, une photo de votre passeport, un selfie et un justificatif de domicile.'),
+        ('On traite votre dossier', 'Une personne dédiée vérifie vos documents, prépare les formalités et les dépose au registre de Hong Kong. Comptez 3 à 5 jours.'),
+        ('Suivez l’avancée sur WhatsApp', 'Une question sur votre dossier ? Écrivez directement à la personne qui s’en occupe. Elle vous répond en temps réel et vous dit où ça en est.'),
+        ('Récupérez tout dans votre espace client', 'Téléchargez votre certificat d’immatriculation, vos statuts et votre enregistrement commercial. Ensuite, suivez votre comptabilité au même endroit.')],
  f_eyebrow='VOS QUESTIONS, NOS RÉPONSES', f_h2='Avant de commencer.',
  faq=[('Que fait Luminos ?', 'Luminos crée des sociétés à Hong Kong et en Chine continentale, et vous aide à préparer votre demande de visa pour la Chine.'),
       ('Dois-je me déplacer pour créer ma société ?', 'Pour une société à Hong Kong, non : vous signez à distance. Pour la Chine continentale, cela dépend de votre projet et nous vous disons ce qui s’applique à vous.'),
@@ -97,9 +101,11 @@ C = {
    'Descubrir los visados'),
  ],
  p_eyebrow='CÓMO FUNCIONA', p_h2='Usted paga en línea. Nosotros hacemos el resto.', p_p='Para Hong Kong, todo se hace en línea, en 3 a 5 días. Para China y los visados, empezamos con un presupuesto.',
- steps=[('Déjese guiar', 'Responda a unas preguntas, pague en el sitio y suba sus documentos a su área de cliente.'),
-        ('Tramitamos su expediente', 'Una persona dedicada lo sigue de principio a fin y le responde en tiempo real por WhatsApp.'),
-        ('Todo está en su área de cliente', 'Su empresa en Hong Kong está lista en 3 a 5 días. Descargue sus documentos y siga su contabilidad.')],
+ steps=[('Déjese guiar', 'Responda a unas preguntas sobre su proyecto, elija su plan y pague en línea con tarjeta. Sin necesidad de cita.'),
+        ('Suba sus documentos', 'Todo se hace en su área de cliente: tres ideas de nombre para su empresa, su actividad, una foto de su pasaporte, un selfi y un justificante de domicilio.'),
+        ('Tramitamos su expediente', 'Una persona dedicada revisa sus documentos, prepara los trámites y los presenta en el registro de Hong Kong. Cuente de 3 a 5 días.'),
+        ('Siga el avance por WhatsApp', '¿Una pregunta sobre su expediente? Escriba directamente a la persona que lo lleva. Le responde en tiempo real y le dice cómo va.'),
+        ('Recoja todo en su área de cliente', 'Descargue su certificado de constitución, sus estatutos y su registro mercantil. Después, siga su contabilidad en el mismo lugar.')],
  f_eyebrow='SUS PREGUNTAS, RESPONDIDAS', f_h2='Antes de empezar.',
  faq=[('¿Qué hace Luminos?', 'Luminos constituye empresas en Hong Kong y en China continental, y le ayuda a preparar su solicitud de visado para China.'),
       ('¿Tengo que viajar para crear mi empresa?', 'Para una empresa en Hong Kong, no: firma a distancia. Para China continental, depende de su proyecto y le indicamos lo que se aplica a su caso.'),
@@ -128,9 +134,11 @@ C = {
    '了解中国签证'),
  ],
  p_eyebrow='服务流程', p_h2='在线付款，其余交给我们。', p_p='香港公司全程在线办理，3 至 5 天完成。中国内地公司和签证，先为您报价。',
- steps=[('跟着指引操作', '回答几个问题，在网站上付款，然后把材料上传到您的客户中心。'),
-        ('我们办理您的材料', '专人全程跟进，并通过 WhatsApp 实时回复您。'),
-        ('一切都在客户中心', '香港公司 3 至 5 天即可办妥。您可以下载公司文件，并查看账务情况。')],
+ steps=[('跟着指引操作', '回答几个关于项目的问题，选择方案，然后在线刷卡付款，无需预约。'),
+        ('上传您的材料', '一切都在客户中心完成：三个备选公司名称、业务范围、护照照片、手持护照自拍和地址证明。'),
+        ('我们办理您的材料', '专人审核您的文件，准备手续，并提交至香港公司注册处。预计 3 至 5 天。'),
+        ('在 WhatsApp 上了解进度', '对办理情况有疑问？直接联系负责您项目的顾问，实时回复，告诉您进展。'),
+        ('在客户中心领取全部文件', '下载公司注册证明书、章程和商业登记证，之后在同一处查看账务情况。')],
  f_eyebrow='常见问题', f_h2='开始之前。',
  faq=[('Luminos 提供哪些服务？', 'Luminos 协助在香港和中国内地注册公司，并协助您准备中国签证申请。'),
       ('注册公司需要亲自前往吗？', '香港公司无需亲自前往，可以远程签署。中国内地公司视项目而定，我们会告诉您适用的要求。'),
@@ -215,7 +223,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=25"><link rel="stylesheet" href="/scroll-scenes.css?v=3"><script src="/home-hub.js?v=15" defer></script><script src="/scroll-scenes.js?v=3" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + SCENES + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
+    head = head.replace('</head>', '') + '<link rel="stylesheet" href="/home-hub.css?v=26"><link rel="stylesheet" href="/scroll-scenes.css?v=4"><script src="/home-hub.js?v=15" defer></script><script src="/scroll-scenes.js?v=4" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + SCENES + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -235,7 +243,7 @@ def build(lg):
             + f'<script>if(innerWidth<=680&&document.documentElement.classList.contains("scenes")&&!(navigator.connection||{{}}).saveData)document.getElementById("trailer").src="{TRAILER}{VSUF[lg]}.mp4?v=20"</script>'
             + f'<div class="film-bar"><button class="trailer-sound" type="button" data-trailer-sound data-mute="{TRAILER_MUTE[lg]}" hidden>{TRAILER_SOUND[lg]}</button><button class="film-enter" type="button" data-film-enter>{TRAILER_ENTER[lg]}</button></div><button class="film-wide" type="button" data-film-wide>{TRAILER_WIDE[lg]}</button><button class="film-close" type="button" data-film-close aria-label="{c["close"]}">×</button></div></div></div>'
             f'<p class="lead">{c["lead"]}</p>'
-            f'<div class="actions"><a class="button" href="{P(lg,"/hong-kong")}" data-open-chooser>{c["cta"]} <span>↗</span></a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
+            f'<div class="actions"><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
             f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div></section></div>')
     cards = ''
     for i, (k, tag, t, d, more) in enumerate(c['services']):
@@ -274,15 +282,21 @@ def build(lg):
     w = FLOW[lg]
     steps = ''.join(f'<li{" class=is-on" if i == 0 else ""}><span class="flow-num" aria-hidden="true">{i+1}</span><h3><button type="button" data-flow="{i}">{t}</button></h3><p>{d}</p></li>' for i, (t, d) in enumerate(c['steps']))
     tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>'
+    def paper(kind, title, rows, ready):
+        return (f'<div class="flow-scene flow-file{kind}"><div class="flow-paper"><b>{title}</b><div class="flow-bar"><i></i></div><ul>'
+                + ''.join(f'<li style="--i:{i}"><span>{tick}</span>{x}</li>' for i, x in enumerate(rows)) + f'</ul><em>{tick}{ready}</em></div></div>')
+    def picture(kind, src, size, rows):
+        return (f'<div class="flow-scene flow-done{kind}"><img src="{src}" alt="" {size} loading="lazy" decoding="async"><ul>'
+                + ''.join(f'<li style="--i:{i}"><span>{tick}</span>{x}</li>' for i, x in enumerate(rows)) + '</ul></div>')
     chat = (f'<div class="flow-scene flow-chat"><div class="flow-top"><img src="/favicon.svg" alt="" width="40" height="40"><div><b>{w["person"]}</b><small>{w["online"]}</small></div></div>'
             f'<p class="flow-in" style="--i:0">{w["hello"]}</p><p class="flow-out" style="--i:2">{w["ask"]}</p><p class="flow-in" style="--i:5">{w["answer"]}</p><span class="flow-typing"><i></i><i></i><i></i></span>'
             f'<div class="flow-chips">{"".join(f"<span>{x}</span>" for x in w["chips"])}</div></div>')
-    file = (f'<div class="flow-scene flow-file is-on"><div class="flow-paper"><b>{w["file"]}</b><div class="flow-bar"><i></i></div><ul>'
-            + ''.join(f'<li style="--i:{i}"><span>{tick}</span>{x}</li>' for i, x in enumerate(w['docs'])) + f'</ul><em>{tick}{w["ready"]}</em></div></div>')
-    done = (f'<div class="flow-scene flow-done"><img src="/media/process/company-kit.webp" alt="" width="1600" height="900" loading="lazy" decoding="async"><ul>'
-            + ''.join(f'<li style="--i:{i}"><span>{tick}</span>{x}</li>' for i, x in enumerate(w['done'])) + '</ul></div>')
+    # one scene per step, in the same order
+    scenes = [paper(' is-on', w['order'], w['pay'], w['paid']), paper('', w['file'], w['docs'], w['ready']),
+              picture(' flow-desk', '/photos/ailoun-office-portrait-polished.webp', 'width="943" height="1667"', w['desk']), chat,
+              picture('', '/media/process/company-kit.webp', 'width="1600" height="900"', w['done'])]
     process = (f'<section class="section hub-flow" id="process"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{c["p_eyebrow"]}</p><h2>{c["p_h2"]}</h2></div><p>{c["p_p"]}</p></div>'
-               f'<div class="flow" data-flow-root><ol class="flow-list">{steps}</ol><div class="flow-stage" aria-hidden="true">{file}{chat}{done}</div></div></div></section>')
+               f'<div class="flow" data-flow-root><ol class="flow-list">{steps}</ol><div class="flow-stage" aria-hidden="true">{"".join(scenes)}</div></div></div></section>')
     faqs = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in c['faq'])
     faq = (f'<section class="section faq" id="faq"><div class="wrap faq-grid"><div><p class="eyebrow">{c["f_eyebrow"]}</p><h2>{c["f_h2"]}</h2></div>'
            f'<div class="faq-list">{faqs}</div></div></section>')

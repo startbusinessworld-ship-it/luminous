@@ -161,38 +161,20 @@ const photo = (frameQ, textQ, focus, round) => (S, one, list) => {
 };
 /* ---- Sections of the home page ---- */
 function homeScenes() {
-  /* 2. Services: the three cards are presented one by one, then line up */
-  scene('services', [270, 190], (S, one, list) => {
-    const title = words(one('h2')), cards = all('.hub-card', S.el), row = one('.hub-grid'), rest = [one('.eyebrow'), one('.section-heading>p')];
-    let auto = -1;
-    return (p, e) => {
-      title(seg(e, .45, 1)); line(rest, e, .5, 1);
-      if (W > 980) {
-        if (auto >= 0) { auto = -1; }
-        S.veil(.93 * Math.max(...cards.map((card, i) => show(S, card, p, .02 + i * .31, .33 + i * .31, i % 2 ? -1 : 1))));
-        return;
-      }
-      /* On a phone they stay side by side: the scroll brings each one under the thumb, and the finger can still push them */
-      S.veil(0);
-      const max = row.scrollWidth - row.clientWidth, t = p * 2.6 - .3, k = clamp((Math.floor(t) + ease(seg(t % 1, .25, .75))) / 2);
-      if (t > 0 && Math.abs(k - auto) > .001) { auto = k; row.style.scrollSnapType = 'none'; row.scrollLeft = k * max; if (k === 0 || k === 1 || k === .5) row.style.scrollSnapType = ''; }
-      cards.forEach((card, i) => { const u = 1 - out(seg(e, .4 + i * .12, 1)), d = i - k * 2; el3(card, `perspective(1100px) translate3d(${u * 160}px,0,${-Math.abs(d) * 70}px) rotateY(${d * -16}deg)`, 1 - u); });
-    };
-  }, '.hub-grid');
-
   /* 3. How it works: the screen turns on itself between two steps, and changes when it is edge-on */
-  scene('process', [250, 230], (S, one, list) => {
+  scene('process', [420, 400], (S, one, list) => {
     const title = words(one('h2')), stage = one('.flow-stage'), steps = all('.flow-list li', S.el), rest = [one('.eyebrow'), one('.section-heading>p')];
     /* The scroll chooses the step: the automatic play of home-hub.js never starts */
     one('.flow').classList.add('is-live');
     let at = -1;
     return (p, e) => {
       title(seg(e, .45, 1)); line(rest, e, .5, 1);
-      const a = ease(seg(p, .28, .4)), b = ease(seg(p, .62, .74)), turn = t => t < .5 ? t * 180 : t * 180 - 180, now = a < .5 ? 0 : b < .5 ? 1 : 2;
+      /* One turn between two steps: whole number = the step, decimals = how far the screen has turned */
+      const n = steps.length - 1, at01 = seg(p, 0, .94) * (n + 1) - .5, k = Math.min(n, Math.max(0, at01)), turned = Math.floor(k) + ease(seg(k % 1, .32, .68)), now = Math.round(turned), turn = (turned - now) * 180;
       root.classList.toggle('on-steps', e > .5 && y < S.top + S.run + H * .3);
       if (now !== at && e > .3) { at = now; $('button', steps[now]).click(); }
-      const up = out(seg(e, .3, 1)), end = 1 - seg(p, .84, 1);
-      el3(stage, `perspective(1500px) translate3d(0,${(1 - up) * 160}px,0) rotateX(${(1 - up) * 50 + 4 * end}deg) rotateY(${turn(a) + turn(b) + end * (Math.sin(p * 9) * 6 - 9)}deg) scale(${lerp(.8, 1, up)})`, clamp(e * 3 - .6));
+      const up = out(seg(e, .3, 1)), end = 1 - seg(p, .88, 1);
+      el3(stage, `perspective(1500px) translate3d(0,${(1 - up) * 160}px,0) rotateX(${(1 - up) * 50 + 4 * end}deg) rotateY(${turn + end * (Math.sin(p * 9) * 6 - 9)}deg) scale(${lerp(.8, 1, up)})`, clamp(e * 3 - .6));
       if (W > 980) line(steps, e, .5, 1, 0, -80);
     };
   }, '.flow');
@@ -291,7 +273,7 @@ function homeScenes() {
 function lightEntrances() {
   const parts = all(`.section-heading,.section>.wrap>:is(.eyebrow,h2,.section-intro,.profile-tabs,#profile-panel,.plan-bundle,.hero-art),
     .banking-grid>div>:is(.eyebrow,h2,.body-large),.pay-panel,.bank-strip-intro,.offshore-grid>*,.hk-picture,.hk-skyline,.kit-copy,
-    .office-feedback-photo,.office-feedback-copy,.team-gallery,.reviews-copy,.review-visual,.faq-grid>*,.contact-grid>*,.hub-who-grid>*,.cmp-table,.cmp-both`)
+    .office-feedback-photo,.office-feedback-copy,.team-gallery,.reviews-copy,.review-visual,.faq-grid>*,.contact-grid>*,.hub-who-grid>*,.hub-grid,.cmp-table,.cmp-both`)
     .filter(q => !q.closest('.sc,.luminos-reveal') && !$('.luminos-reveal', q));
   parts.forEach(q => q.classList.add('luminos-reveal'));
   const seen = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting, intersectionRatio, boundingClientRect: r }) => {
