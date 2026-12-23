@@ -3,8 +3,13 @@
     "api/project-lead.js": {
       "maxDuration": 60
     },
-    "api/accounting.js": {
-      "maxDuration": 60
+    "api/project-access.js": {
+      "maxDuration": 60,
+      "includeFiles": "{lib/ocr/**,node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.*}"
+    },
+    "api/admin.js": {
+      "maxDuration": 60,
+      "includeFiles": "{lib/ocr/**,node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.*}"
     }
   },
   "cleanUrls": true,

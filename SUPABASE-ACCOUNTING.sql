@@ -1,106 +1,78 @@
--- Luminos accounting. Run after SUPABASE-ADMIN-CRM.sql on the Luminos project.
--- The server provisions the private bucket via the Storage API on first upload.
+-- =====================================================
+-- LUMINOS — Client accounting (Dec 2026)
+-- Run once in Supabase > SQL Editor > New query. Safe to run again.
+--
+-- Clients drop bank statements and the invoices they issued. The site reads them
+-- and the client sees the new figures at once. The team corrects and files later.
+-- Every table is server-only: the browser never reads them directly. The API
+-- (lib/accounting.js) filters on the signed-in user, so a client can only
+-- ever receive their own accounts. Files go to a private storage bucket.
+-- =====================================================
 begin;
 
-create table if not exists public.accounting_months (
-  dossier_id uuid not null references public.dossiers(id) on delete restrict,
-  owner_id uuid not null,
-  month text not null check (month ~ '^20[0-9]{2}-(0[1-9]|1[0-2])$'),
-  version integer not null check (version > 0),
-  status text not null check (status in ('collecting','submitted','requested','published')),
-  note text not null default '' check (length(note) <= 500),
-  no_invoices boolean not null default false,
-  files jsonb not null default '[]' check (jsonb_typeof(files) = 'array' and jsonb_array_length(files) <= 100),
-  entries jsonb not null default '[]' check (jsonb_typeof(entries) = 'array' and jsonb_array_length(entries) <= 5000),
-  counts jsonb not null,
-  totals jsonb not null check (jsonb_typeof(totals) = 'array' and (status='published' or totals='[]')),
-  last_action text not null check (last_action in ('attach','remove','submit','request','save','publish','reopen')),
-  updated_at timestamptz not null default now(),
-  primary key (dossier_id, month)
+-- One row per client who has the service.
+create table if not exists public.accounting_clients (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  enabled boolean not null default false,            -- switched on by the team, without a Stripe subscription
+  tax_status text not null default 'review' check (tax_status in ('review','onshore','offshore_claim','offshore_confirmed')),
+  filing_year int,
+  filing_status text not null default 'none' check (filing_status in ('none','preparing','audit','filed')),
+  updated_at timestamptz not null default now()
 );
-alter table public.accounting_months add column if not exists estimate_totals jsonb not null default '[]'
-  check (jsonb_typeof(estimate_totals)='array');
-create index if not exists accounting_months_owner on public.accounting_months(owner_id, month);
 
--- Every signed upload has one random, non-overwritable object key. The ticket is
--- tied to one owner/dossier/month/version and can only be attached once.
-create table if not exists public.accounting_uploads (
+create table if not exists public.accounting_files (
   id uuid primary key default gen_random_uuid(),
-  owner_id uuid not null,
-  dossier_id uuid not null,
-  month text not null,
-  version integer not null,
-  name text not null,
-  kind text not null check (kind in ('bank','purchase','sale')),
-  size integer not null check (size between 1 and 15728640),
-  state text not null default 'pending' check (state in ('pending','linked','removed')),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  kind text not null check (kind in ('statement','sales_invoice')),
+  file_name text not null,
+  file_size int,
+  mime text not null,
+  storage_path text not null unique,
+  sha256 text,
+  status text not null default 'uploading' check (status in ('uploading','reading','read','failed')),
+  error text,                                        -- why it could not be read
+  details jsonb,                                     -- balances of a statement, or number/date/total of an invoice
+  read_started_at timestamptz,
+  uploaded_at timestamptz not null default now()
+);
+create index if not exists accounting_files_user_idx on public.accounting_files(user_id, uploaded_at);
+
+create table if not exists public.accounting_lines (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  file_id uuid references public.accounting_files(id) on delete cascade,   -- null = typed by hand
+  line_date date not null,
+  description text not null,
+  amount numeric(16,2) not null,                     -- money in > 0, money out < 0
+  currency text not null check (currency ~ '^[A-Z]{3}$'),
+  category text not null,
+  flag text check (flag in ('unsure','duplicate')),   -- category guessed, already in another file
+  excluded boolean not null default false,
+  confirmed boolean not null default false,          -- category chosen by the team
   created_at timestamptz not null default now()
 );
-create index if not exists accounting_pending on public.accounting_uploads(owner_id, created_at) where state='pending';
-create index if not exists accounting_cleanup on public.accounting_uploads(created_at) where state<>'linked';
+create index if not exists accounting_lines_user_idx on public.accounting_lines(user_id, line_date);
+create index if not exists accounting_lines_file_idx on public.accounting_lines(file_id);
 
--- Keep the publication history when an accountant reopens and corrects a period.
-create table if not exists public.accounting_history (
-  dossier_id uuid not null, owner_id uuid not null, month text not null,
-  version integer not null, action text not null, status text not null,
-  occurred_at timestamptz not null default now(), publication jsonb,
-  primary key (dossier_id, month, version)
+-- Value of 1 unit in USD at the end of each month (European Central Bank rates).
+create table if not exists public.accounting_rates (
+  month date primary key,
+  rates jsonb not null,
+  final boolean not null default false,
+  updated_at timestamptz not null default now()
 );
-alter table public.accounting_months enable row level security;
-alter table public.accounting_uploads enable row level security;
-alter table public.accounting_history enable row level security;
-revoke all on public.accounting_months, public.accounting_uploads, public.accounting_history
-  from public, anon, authenticated, service_role;
-grant select, insert, update on public.accounting_months to service_role;
-grant select, insert, update, delete on public.accounting_uploads to service_role;
-grant select, insert on public.accounting_history to service_role;
 
--- Restrict this bucket even if some other feature has permissive Storage policies.
-drop policy if exists luminos_accounting_isolated on storage.objects;
-create policy luminos_accounting_isolated on storage.objects as restrictive for all
-  to anon, authenticated using (bucket_id <> 'luminos-accounts-v1')
-  with check (bucket_id <> 'luminos-accounts-v1');
-
-create or replace function public.accounting_revision() returns trigger
-language plpgsql security invoker set search_path = '' as $$
-declare
-  prior jsonb := '[]';
-  doc jsonb;
-begin
-  if tg_op='UPDATE' then
-    if (old.dossier_id, old.owner_id, old.month, old.version+1)
-       is distinct from (new.dossier_id, new.owner_id, new.month, new.version)
-    then raise exception 'Invalid accounting revision'; end if;
-    prior := old.files;
-  elsif new.version<>1 then raise exception 'Invalid first accounting revision';
-  end if;
-  perform 1 from public.dossiers where id=new.dossier_id and user_id=new.owner_id for share;
-  if not found then raise exception 'Accounting owner mismatch'; end if;
-
-  if prior is distinct from new.files then
-    for doc in select value from jsonb_array_elements(new.files) except select value from jsonb_array_elements(prior) loop
-      update public.accounting_uploads set state='linked'
-      where id=(doc->>'id')::uuid and owner_id=new.owner_id and dossier_id=new.dossier_id
-        and month=new.month and version=new.version-1 and state='pending'
-        and created_at > now() - interval '2 hours';
-      if not found then raise exception 'Invalid upload'; end if;
-    end loop;
-    for doc in select value from jsonb_array_elements(prior) except select value from jsonb_array_elements(new.files) loop
-      update public.accounting_uploads set state='removed' where id=(doc->>'id')::uuid
-        and owner_id=new.owner_id and dossier_id=new.dossier_id and month=new.month and state='linked';
-      if not found then raise exception 'Invalid removal'; end if;
-    end loop;
-  end if;
-  new.updated_at := now();
-  insert into public.accounting_history(dossier_id,owner_id,month,version,action,status,publication)
-  values(new.dossier_id,new.owner_id,new.month,new.version,new.last_action,new.status,
-    case when new.status='published' then jsonb_build_object('files',new.files,'entries',new.entries,'totals',new.totals) end);
-  return new;
+do $$ declare t text; begin
+  foreach t in array array['accounting_clients','accounting_files','accounting_lines','accounting_rates'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('revoke all on public.%I from public, anon, authenticated', t);
+    execute format('grant select, insert, update, delete on public.%I to service_role', t);
+  end loop;
 end $$;
-revoke all on function public.accounting_revision() from public, anon, authenticated;
-grant execute on function public.accounting_revision() to service_role;
-drop trigger if exists record_accounting_revision on public.accounting_months;
-create trigger record_accounting_revision before insert or update on public.accounting_months
-  for each row execute function public.accounting_revision();
-notify pgrst, 'reload schema';
+
+-- Private bucket, no policy: files are reachable only through short-lived links signed by the server.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('accounting', 'accounting', false, 10485760, array['application/pdf','image/jpeg','image/png','image/webp','text/csv'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
 commit;

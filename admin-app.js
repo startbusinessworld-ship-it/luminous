@@ -44,8 +44,8 @@
     todo: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
     board: '<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
     users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
-    ledger: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2"/>',
     doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/>',
+    calc: '<path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/>',
     renew: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
     link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
     bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
@@ -83,7 +83,6 @@
     if (raw.status !== 'fulfilled') throw raw.reason;
     S.raw = raw.value;
     S.role = S.raw.role || 'admin';
-    S.booksReady = S.role==='admin' && !!(await window.LuminosBooks?.admin().ready());
     S.payments = pay.status === 'fulfilled' ? pay.value.payments : null;
     S.leadsRecent = pay.status === 'fulfilled' ? pay.value.leads : null;
     S.visits = visits.status === 'fulfilled' && visits.value.available ? visits.value : null;
@@ -129,22 +128,21 @@
   $('#me-change').addEventListener('click', askName);
 
   // ---------- Navigation ----------
-  const booksLabel = ({fr: 'Comptabilité', en: 'Accounting', zh: '会计账务'})[LANG];
   const ROUTES = [
     {id: 'accueil', label: 'Tableau de bord', icon: 'home'},
     {id: 'a-faire', label: 'À faire', icon: 'todo', count: () => S.todos.filter(t => t.priority === 1).length},
     {id: 'dossiers', label: 'Dossiers', icon: 'board', count: () => S.clients.filter(c => M.ACTIVE.has(c.stage) && !c.archived).length, grey: true},
     {id: 'clients', label: 'Clients', icon: 'users'},
     {id: 'documents', label: 'Documents', icon: 'doc', count: () => S.clients.reduce((n, c) => n + c.docsToReview, 0)},
-    {id: 'comptabilite', label: booksLabel, icon: 'ledger', admin: true},
     {id: 'renouvellements', label: 'Renouvellements', icon: 'renew', count: () => S.clients.filter(c => c.renewalAt && c.renewalAt - Date.now() < 60 * DAY && c.renewalAt - Date.now() > -90 * DAY && c.stage !== 'lead' && !c.archived).length, grey: true},
+    {id: 'comptabilite', label: 'Comptabilité', icon: 'calc'},
     {sep: 'Partenaires'},
     {id: 'affilies', label: 'Affiliés', icon: 'link', count: () => S.raw.payoutRequests.filter(r => r.status === 'pending').length + S.raw.referrals.filter(r => r.status === 'pending').length},
     {id: 'activite', label: 'Activité', icon: 'bell', count: () => S.raw.notifications.filter(n => !n.read).length, grey: true},
     {id: 'equipe', label: 'Équipe et accès', icon: 'users', admin: true}
   ];
   function renderNav(current) {
-    $('#nav').innerHTML = ROUTES.filter(r => (!r.admin || isAdmin()) && (r.id !== 'comptabilite' || S.booksReady)).map(r => r.sep ? `<div class="sep"></div><div class="label">${esc(r.sep)}</div>` : (() => {
+    $('#nav').innerHTML = ROUTES.filter(r => !r.admin || isAdmin()).map(r => r.sep ? `<div class="sep"></div><div class="label">${esc(r.sep)}</div>` : (() => {
       const n = r.count ? r.count() : 0;
       return `<a class="nav ${current === r.id ? 'on' : ''}" href="#/${r.id}">${icon(r.icon)}${esc(r.label)}${n ? `<span class="count ${r.grey ? 'grey' : ''}">${n}</span>` : ''}</a>`;
     })()).join('');
@@ -158,19 +156,11 @@
     renderNav(route === 'client' ? 'clients' : route);
     const page = $('#page');
     const banner = S.raw.missing.length ? `<div class="banner"><b>Une étape reste à faire :</b> lancer le script <code>SUPABASE-ADMIN-CRM.sql</code> dans Supabase (SQL Editor). Sans lui, les notes, tâches, fiches CRM et le programme d'affiliation volontaire ne sont pas enregistrés.</div>` : '';
-    const views = {accueil: viewDashboard, 'a-faire': viewTodo, dossiers: viewPipeline, clients: viewClients, client: () => viewClient(decodeURIComponent(rest.join('/'))), documents: viewDocuments, comptabilite: () => isAdmin() && S.booksReady ? viewAccounting(rest) : viewDashboard(), renouvellements: viewRenewals, affilies: viewAffiliates, activite: viewActivity, equipe: () => isAdmin() ? viewTeam() : viewDashboard()};
+    const views = {accueil: viewDashboard, 'a-faire': viewTodo, dossiers: viewPipeline, clients: viewClients, client: () => viewClient(decodeURIComponent(rest.join('/'))), documents: viewDocuments, renouvellements: viewRenewals, comptabilite: () => viewAccounting(rest[0]), affilies: viewAffiliates, activite: viewActivity, equipe: () => isAdmin() ? viewTeam() : viewDashboard()};
     page.innerHTML = banner + (views[route] || viewDashboard)();
     after.splice(0).forEach(f => f());
   }
   const after = [];
-
-  // Load financial documents only on the accounting page, behind its own server check.
-  function viewAccounting(path) {
-    after.push(() => window.LuminosAccountingAdmin($('#accounting'), {
-      path, profiles: S.raw.profiles, esc, toast, dialog, showLogin
-    }));
-    return '<div id="accounting" data-no-i18n></div>';
-  }
 
   // ---------- Dashboard ----------
   const METRICS = [
@@ -533,7 +523,7 @@
     const docs = c.currentDocs, olderDocs = c.documents.filter(d => d.superseded);
     return `<div class="client-hd"><a class="btn ghost sm" href="#/clients">← Clients</a></div>
       <div class="client-hd"><div class="avatar">${esc((c.name || c.email).slice(0, 1))}</div><div style="flex:1;min-width:200px"><h1>${esc(c.name || c.email)}</h1><div class="muted">${flag(c.country)}${[c.company, M.SERVICES[c.service], c.country && countryName(c.country)].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join(' · ') || esc(c.email)}</div></div>
-        <div class="row">${isAdmin() && S.booksReady && c.dossier?.id ? `<a class="btn sm" href="#/comptabilite/${enc(c.dossier.id)}">${booksLabel}</a>` : ''}${c.phone ? waLink(c.phone, 'WhatsApp') : ''}<a class="btn sm" href="mailto:${esc(c.email)}">Email</a><button class="btn sm" id="client-task" type="button">+ Tâche</button><button class="btn sm primary" id="edit-client" type="button">Modifier</button></div></div>
+        <div class="row">${c.phone ? waLink(c.phone, 'WhatsApp') : ''}<a class="btn sm" href="mailto:${esc(c.email)}">Email</a><button class="btn sm" id="client-task" type="button">+ Tâche</button><button class="btn sm primary" id="edit-client" type="button">Modifier</button></div></div>
       <section class="card" style="margin-bottom:16px"><div class="bd"><div class="stepper">${stages.map((s, i) => `<button type="button" class="step ${s.key === 'lost' ? 'lost' : ''} ${s.key === c.stage ? 'cur' : (c.stage !== 'lost' && i < curIdx ? 'done' : '')}" data-stage-set="${s.key}" title="Passer à : ${esc(s.label)}">${esc(s.short)}</button>`).join('')}</div>
         <p class="small muted" style="margin:8px 0 0">Étape actuelle : <b>${esc(M.stageLabel(c.stage))}</b>${c.stageChangedAt ? ' <span>depuis ' + Math.floor((Date.now() - c.stageChangedAt) / DAY) + ' j. ' + (c.dossier ? 'Le client voit cette étape dans son espace.' : 'Pas d\'espace client sur le site : étape suivie dans le CRM.') + '</span>' : ''}</p></div></section>
       <div class="grid g-main">
@@ -605,7 +595,7 @@
       });
       $('#staff-off')?.addEventListener('click', async () => { if (await confirmBox('Couper l\'accès employé ?', 'Les employés connectés seront déconnectés et ne pourront plus se connecter.', 'Couper l\'accès', true)) act('set_staff_password', {password: null}, 'Accès employé coupé').catch(() => {}); });
     });
-    const can = [['Voir les clients, dossiers, documents et statistiques', 1, 1], ['Ajouter des notes et des tâches, changer les étapes', 1, 1], ['Valider ou refuser les documents', 1, 1], [booksLabel, 1, 0], ['Exporter les contacts (CSV)', 1, 0], ['Valider les commissions et payer les affiliés', 1, 0], ['Gérer l\'accès employé', 1, 0], ['Changer le mot de passe admin', 1, 0]];
+    const can = [['Voir les clients, dossiers, documents et statistiques', 1, 1], ['Ajouter des notes et des tâches, changer les étapes', 1, 1], ['Valider ou refuser les documents', 1, 1], ['Exporter les contacts (CSV)', 1, 0], ['Valider les commissions et payer les affiliés', 1, 0], ['Gérer l\'accès employé', 1, 0], ['Changer le mot de passe admin', 1, 0]];
     return `<div class="ph"><div><h1>Équipe et accès</h1><p>Deux accès au dashboard : le tien (admin) et un accès employé.</p></div></div>
       <div class="grid g2">
         <section class="card"><div class="hd"><h2>Ce que chaque accès peut faire</h2></div><div class="bd"><table class="t"><thead><tr><th></th><th>Admin</th><th>Employé</th></tr></thead><tbody>
@@ -651,6 +641,83 @@
       ${buckets.map(([title, f]) => { const items = list.filter(f); return items.length ? `<section class="card" style="margin-bottom:16px"><div class="hd"><h2>${title} <span class="faint">${items.length}</span></h2></div><div class="tablewrap"><table class="t" style="margin-top:8px"><tbody>${items.map(c => `<tr class="click" data-go="#/client/${enc(c.key)}"><td><b>${esc(c.name || c.email)}</b><div class="small muted">${esc(c.company || c.email)}</div></td><td>${esc(fmtDate(c.renewalAt))} ${c.renewalEstimated ? '<span class="badge amber">estimé</span>' : ''}</td><td class="small muted hide-sm">${dshort(Math.round((c.renewalAt - now) / DAY))}</td><td class="num">${c.phone ? waLink(c.phone, 'Relancer') : ''}</td></tr>`).join('')}</tbody></table></div></section>` : ''; }).join('') || '<div class="card empty">Aucune date de renouvellement connue.</div>'}`;
   }
 
+  // ---------- Accounting ----------
+  // Clients see the figures as soon as their document is read. Here the team corrects lines, sets the offshore
+  // and filing status, and switches the service on.
+  const A = window.LuminosAccounting;
+  const ACC_CAT = {sales: 'Ventes', other_income: 'Autres revenus', goods: 'Marchandises', ads: 'Publicité', software: 'Logiciels', fees: 'Frais bancaires', services: 'Services', other_expense: 'Autres dépenses', transfer: 'Virement interne (non compté)', owner: 'Dirigeant (non compté)'};
+  const ACC_TAX = {review: 'Offshore à l\'étude', onshore: 'Imposable à Hong Kong', offshore_claim: 'Demande offshore en cours', offshore_confirmed: 'Offshore confirmé'};
+  const ACC_FILING = {none: 'Pas commencé', preparing: 'Comptes en préparation', audit: 'Audit', filed: 'Comptes déposés'};
+  const ACC_ERR = {photo: 'Photo pas assez lisible', scan: 'PDF scanné illisible', balance: 'Les montants ne correspondent pas au solde', format: 'Présentation non reconnue', empty: 'Aucune opération trouvée', currency: 'Devise à préciser', password: 'PDF protégé par mot de passe', too_long: 'Document trop long', invoice: 'Facture incomplète', locked: 'Période déjà déposée', server: 'Erreur de lecture'};
+  const pick = (map, value, attrs) => `<select class="input" style="width:auto" ${attrs}>${Object.entries(map).map(([k, l]) => `<option value="${k}" ${k === value ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  const accClient = id => S.clients.find(c => c.profile?.id === id);
+  const accYear = {}; let accOnly = false;
+
+  function viewAccounting(id) {
+    after.push(async () => {
+      const box = $('#acc');
+      try { const data = await getJSON('/api/admin?r=accounting' + (id ? '&user=' + enc(id) : '')); if (box.isConnected) id ? accSheet(box, id, data) : accList(box, data.clients); }
+      catch (e) { if (e.message !== 'session') box.innerHTML = '<div class="card empty">Comptabilité indisponible. Le script <code>SUPABASE-ACCOUNTING.sql</code> doit être lancé une fois dans Supabase (SQL Editor).</div>'; }
+    });
+    return '<div id="acc"><div class="loading">Chargement…</div></div>';
+  }
+
+  function accList(box, clients) {
+    clients.sort((a, b) => (b.failed + b.unsure > 0) - (a.failed + a.unsure > 0) || M.time(b.last) - M.time(a.last) || 0);
+    box.innerHTML = `<div class="ph"><div><h1>Comptabilité</h1><p>Le client dépose ses relevés et ses factures, ses chiffres s'affichent aussitôt dans son espace.</p></div><button class="btn primary" type="button" id="acc-on">Activer un client</button></div>
+      <section class="card">${clients.length ? `<div class="tablewrap"><table class="t"><thead><tr><th>Client</th><th>Accès</th><th>Offshore</th><th>Dépôt des comptes</th><th class="num">Documents</th><th class="num">Catégories à vérifier</th></tr></thead><tbody>${clients.map(a => { const c = accClient(a.user_id);
+        return `<tr class="click" data-go="#/comptabilite/${esc(a.user_id)}"><td><b>${esc(c?.name || c?.email || 'Compte supprimé')}</b><div class="small muted">${esc(c?.company || c?.email || '')}</div></td><td>${a.subscribed ? '<span class="badge green">Abonné</span>' : a.enabled ? '<span class="badge green">Activé</span>' : '<span class="badge">Inactif</span>'}</td><td>${esc(ACC_TAX[a.tax_status])}</td><td>${esc(ACC_FILING[a.filing_status])}${a.filing_year ? ` <span class="muted">${a.filing_year}</span>` : ''}</td><td class="num">${a.files}${a.failed ? ` <span class="badge red">${a.failed} non lu${a.failed > 1 ? 's' : ''}</span>` : ''}</td><td class="num">${a.unsure || ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="empty">Aucun client n\'a encore la comptabilité.</div>'}</section>`;
+    $('#acc-on').onclick = () => dialog({title: 'Activer la comptabilité', ok: 'Activer', body: `<label class="field">Client<select class="input" name="user" required><option value="">Choisir…</option>${S.clients.filter(c => c.profile && !clients.some(a => a.user_id === c.profile.id && (a.enabled || a.subscribed))).sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email)).map(c => `<option value="${esc(c.profile.id)}">${esc((c.name ? c.name + ' · ' : '') + c.email)}</option>`).join('')}</select></label><p class="small muted" style="margin:0">Les abonnés à 99 USD par mois ont déjà l'accès.</p>`,
+      onOk: async f => { await accPost({user_id: f.user.value, enabled: true}); location.hash = '#/comptabilite/' + f.user.value; }});
+  }
+  async function accPost(settings) { try { await post('accounting_settings', settings); toast('Enregistré'); } catch (e) { toast(e.message, true); throw e; } }
+
+  function accSheet(box, id, d) {
+    const c = accClient(id), years = [...new Set([...d.lines.map(l => +l.line_date.slice(0, 4)), new Date().getFullYear()])].sort((a, b) => b - a);
+    const y = years.includes(accYear[id]) ? accYear[id] : d.lines.length ? +d.lines[0].line_date.slice(0, 4) : years[0], f = A.year(d.lines, y, d.rates, d.tax_status);
+    const sum = (n, cur) => new Intl.NumberFormat(LOC, {style: 'currency', currency: cur}).format(n);
+    const lines = d.lines.filter(l => +l.line_date.slice(0, 4) === y && (!accOnly || l.flag));
+    box.innerHTML = `<div class="client-hd"><a class="btn ghost sm" href="#/comptabilite">← Comptabilité</a></div>
+      <div class="ph"><div><h1>${esc(c?.name || c?.email || 'Compte supprimé')}</h1><p>${esc(c?.company || c?.email || '')}</p></div><div class="row"><select class="input" style="width:auto" id="acc-year" aria-label="Année">${years.map(v => `<option ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select>${c ? `<a class="btn" href="#/client/${enc(c.key)}">Fiche client</a>` : ''}</div></div>
+      <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">${[['Ce qui rentre', f.income], ['Ce qui sort', f.expense], ['Impôt estimé', f.tax], ['Ce qui reste', f.left]].map(([l, v]) => `<div class="kpi" style="cursor:default"><span class="l" style="border:0">${l}</span><div class="v">${esc(sum(v, 'USD'))}</div></div>`).join('')}</div>
+      ${f.missing.length ? `<div class="banner"><b>Taux de change manquant :</b> ${esc(f.missing.join(', '))}</div>` : ''}
+      <section class="card" style="margin-bottom:16px"><div class="hd"><h2>Ce que le client voit</h2>${d.access ? `<span class="badge green">${d.enabled ? 'Accès ouvert' : 'Abonné'}</span>` : '<span class="badge">Inactif</span>'}</div><div class="bd row" style="align-items:end">
+        <label class="field">Offshore${pick(ACC_TAX, d.tax_status, 'id="acc-tax"')}</label><label class="field">Dépôt des comptes ${y}${pick(ACC_FILING, d.filing_year === y ? d.filing_status : 'none', 'id="acc-filing"')}</label>
+        ${d.access && !d.enabled ? '' : `<button class="btn" type="button" id="acc-access">${d.access ? 'Fermer l\'accès offert' : 'Ouvrir l\'accès'}</button>`}</div>
+        <p class="small muted" style="margin:0;padding:0 16px 16px">À partir de l'audit, le client ne peut plus modifier cette année.</p></section>
+      <section class="card" style="margin-bottom:16px"><div class="hd"><h2>Documents <span class="faint">${d.files.length}</span></h2></div><div class="bd">${d.files.map(x => `<div class="doc"><div class="tx"><b>${esc(x.file_name)}</b><div class="s">${esc(fmtDT(M.time(x.uploaded_at)))} · ${x.status === 'failed' ? `<span style="color:var(--red)">${esc(ACC_ERR[x.error] || ACC_ERR.server)}</span>` : `<span>${x.kind === 'sales_invoice' ? 'Facture' : 'Relevé'}</span>`}</div></div><div class="row"><button class="btn sm" type="button" data-acc-open="${esc(x.id)}">Ouvrir</button>${x.status === 'failed' ? `<button class="btn sm" type="button" data-acc-read="${esc(x.id)}">Relire</button>` : ''}<button class="btn sm ghost" type="button" data-acc-del="${esc(x.id)}">Retirer</button></div></div>`).join('') || '<div class="muted small">Aucun document.</div>'}</div></section>
+      <section class="card"><div class="hd"><h2>Opérations <span class="faint">${lines.length}</span></h2><div class="row"><button class="chip" type="button" id="acc-only" aria-pressed="${accOnly}">À vérifier</button><button class="btn sm" type="button" id="acc-add">Ajouter une opération</button></div></div>
+        <div class="tablewrap"><table class="t" style="margin-top:8px"><thead><tr><th>Date</th><th>Libellé</th><th>Catégorie</th><th class="num">Montant</th><th></th></tr></thead><tbody>${lines.map(l => `<tr ${l.excluded ? 'style="opacity:.55"' : ''}><td style="white-space:nowrap">${esc(fmtDate(l.line_date))}</td><td data-no-i18n>${esc(l.description)}</td><td>${pick(ACC_CAT, l.category, `data-acc-cat="${esc(l.id)}" aria-label="Catégorie"`)} ${l.flag === 'unsure' ? '<span class="badge amber">à vérifier</span>' : l.flag === 'duplicate' ? '<span class="badge">déjà compté</span>' : ''}</td><td class="num">${esc(sum(l.amount, l.currency))}</td><td class="num"><button class="btn sm ghost" type="button" data-acc-edit="${esc(l.id)}">Corriger</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty">Aucune opération.</td></tr>'}</tbody></table></div></section>`;
+
+    const run = async (body, ok) => {
+      try { const next = await post('accounting', {user_id: id, ...body}); if (ok) toast(ok); if (box.isConnected) accSheet(box, id, next); }
+      catch (e) { toast('Modification impossible', true); throw e; }
+    };
+    const save = async v => { await accPost({user_id: id, ...v}); const next = await getJSON('/api/admin?r=accounting&user=' + enc(id)); if (box.isConnected) accSheet(box, id, next); };
+    $('#acc-year').onchange = e => { accYear[id] = +e.target.value; accSheet(box, id, d); };
+    $('#acc-only').onclick = () => { accOnly = !accOnly; accSheet(box, id, d); };
+    $('#acc-tax').onchange = e => save({tax_status: e.target.value}).catch(() => {});
+    $('#acc-filing').onchange = e => save({filing_status: e.target.value, filing_year: y}).catch(() => {});
+    $('#acc-access')?.addEventListener('click', () => save({enabled: !d.enabled}).catch(() => {}));
+    $$('[data-acc-cat]', box).forEach(s => s.onchange = () => run({do: 'line', id: s.dataset.accCat, category: s.value}, 'Catégorie enregistrée').catch(() => {}));
+    $$('[data-acc-read]', box).forEach(b => b.onclick = () => { b.disabled = true; run({do: 'read', id: b.dataset.accRead}).catch(() => { b.disabled = false; }); });
+    $$('[data-acc-del]', box).forEach(b => b.onclick = async () => { if (await confirmBox('Retirer ce document ?', 'Le document et ses opérations disparaissent aussi de l\'espace du client.', 'Retirer', true)) run({do: 'remove', id: b.dataset.accDel}, 'Document retiré').catch(() => {}); });
+    $$('[data-acc-open]', box).forEach(b => b.onclick = async () => {
+      const w = window.open('', '_blank');
+      try { const {url} = await getJSON('/api/admin?r=accounting&file=' + enc(b.dataset.accOpen)); if (w) { w.opener = null; w.location = url; } else location.href = url; }
+      catch { w?.close(); toast('Impossible d\'ouvrir ce document.', true); }
+    });
+    const fields = l => `<label class="field">Date<input class="input" type="date" name="day" required value="${esc(l?.line_date || '')}"></label>${l ? '' : '<label class="field">Libellé<input class="input" name="label" required maxlength="200"></label>'}<label class="field">Montant (négatif pour une dépense)<input class="input" type="number" step="0.01" name="amount" required value="${l ? l.amount : ''}"></label>`;
+    $('#acc-add').onclick = () => dialog({title: 'Ajouter une opération', ok: 'Ajouter', body: fields() + `<label class="field">Devise<input class="input" name="cur" required pattern="[A-Za-z]{3}" value="USD"></label><label class="field">Catégorie${pick(ACC_CAT, 'other_expense', 'name="cat"')}</label>`,
+      onOk: f => run({do: 'add', line_date: f.day.value, description: f.label.value, amount: +f.amount.value, currency: f.cur.value, category: f.cat.value}, 'Opération ajoutée')});
+    $$('[data-acc-edit]', box).forEach(b => b.onclick = () => {
+      const l = d.lines.find(x => x.id === b.dataset.accEdit);
+      const box2 = dialog({title: 'Corriger l\'opération', body: `<p style="margin:0" data-no-i18n>${esc(l.description)}</p>${fields(l)}<label class="row small"><input type="checkbox" name="off" ${l.excluded ? 'checked' : ''}> Ne pas compter cette opération</label>${l.file_id ? '' : '<button class="btn sm" type="button" data-gone>Supprimer cette opération</button>'}`,
+        onOk: f => run({do: 'line', id: l.id, line_date: f.day.value, amount: +f.amount.value, ...f.off.checked !== l.excluded && {excluded: f.off.checked}}, 'Opération corrigée')});
+      const gone = $('[data-gone]', box2.el); if (gone) gone.onclick = () => run({do: 'removeLine', id: l.id}, 'Opération supprimée').then(box2.close, () => {});
+    });
+  }
+
   // ---------- Affiliates ----------
   function viewAffiliates() {
     const raw = S.raw, profiles = new Map(raw.profiles.map(p => [p.id, p]));
@@ -689,10 +756,10 @@
   }
 
   // ---------- Dialogs ----------
-  function dialog({title, body, ok = 'Enregistrer', danger = false, onOk, wide = false, onClose}) {
+  function dialog({title, body, ok = 'Enregistrer', danger = false, onOk, wide = false}) {
     const o = document.createElement('div'); o.className = 'overlay';
     o.innerHTML = `<form class="dialog ${wide ? 'viewer' : ''}" novalidate><div class="dh"><h2>${esc(title)}</h2><button class="btn ghost sm" type="button" data-close>✕</button></div><div class="db">${body}</div>${onOk ? `<div class="df"><button class="btn" type="button" data-close>Annuler</button><button class="btn ${danger ? 'red' : 'primary'}" type="submit">${esc(ok)}</button></div>` : ''}</form>`;
-    const close = () => { o.remove(); document.removeEventListener('keydown', key); onClose?.(); };
+    const close = () => { o.remove(); document.removeEventListener('keydown', key); };
     const key = e => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', key);
     o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) close(); });
