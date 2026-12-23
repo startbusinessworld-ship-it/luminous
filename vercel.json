@@ -2,9 +2,6 @@
   "functions": {
     "api/project-lead.js": {
       "maxDuration": 60
-    },
-    "api/accounting.js": {
-      "maxDuration": 60
     }
   },
   "cleanUrls": true,
