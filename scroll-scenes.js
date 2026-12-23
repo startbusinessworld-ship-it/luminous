@@ -1,4 +1,4 @@
-/* Home page and Hong Kong pages, scene by scene. Each section stays on screen for a while and the scroll plays it: a scene is a function
+/* Home page and Hong Kong pages, scene by scene down to the section LAST; below it the page scrolls as usual. Each section stays on screen for a while and the scroll plays it: a scene is a function
    of one number, p, from 0 (the section has just filled the window) to 1 (it leaves), so scrolling up plays it
    backwards. e, from 0 to 1, is the moment before: the section comes up from the bottom of the window.
    x, from 0 to 1, is the moment after: it folds away through the top, and unfolds when the visitor comes back up.
@@ -13,8 +13,10 @@ const clamp = x => Math.min(1, Math.max(0, x));
 const seg = (p, a, b) => clamp((p - a) / (b - a));
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => t * t * (3 - 2 * t), out = t => 1 - (1 - t) ** 3;
-/* The Hong Kong pages have their own sections, some of them under the same names as the home */
 const hk = !!$('.hk-hero');
+/* The last section played by the scroll (its id). The ones below only get light entrances: see lightEntrances.
+   To move the limit, change the id: every section of the home still has its scene */
+const LAST = document.getElementById(hk ? 'hero' : 'testimonials');
 const touch = matchMedia('(pointer:coarse)').matches;
 /* Time to read. PACE: how much scroll a scene takes (1 = the lengths written below). PLAY: the scene is over
    at this share of its scroll, and the section then stays still, complete, before it leaves */
@@ -70,7 +72,7 @@ const scenes = [];
    A length of 0 on a phone: the section scrolls as usual and its parts come in one by one. */
 function scene(id, len, make, key) {
   const el = document.getElementById(id) || $(id.startsWith('.') ? id : '#none');
-  if (!el) return;
+  if (!el || LAST.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) return;
   let track = el.parentElement;
   if (!track.classList.contains('film-track')) { track = document.createElement('div'); el.replaceWith(track); track.append(el); }
   track.classList.add('sc-track');
@@ -157,7 +159,7 @@ const photo = (frameQ, textQ, focus, round) => (S, one, list) => {
     flow(S, texts, p, .56, .98, 26);
   };
 };
-/* ---- Sections of the home page only ---- */
+/* ---- Sections of the home page ---- */
 function homeScenes() {
   /* 2. Services: the three cards are presented one by one, then line up */
   scene('services', [270, 190], (S, one, list) => {
@@ -215,218 +217,92 @@ function homeScenes() {
       flow(S, cells.filter(c => c.offsetWidth), p, .8, .99, 40);
     };
   }, '.cmp-table thead');
-}
 
-/* ---- Sections of the Hong Kong pages only ---- */
-/* On a phone, tall blocks scroll as usual: each one tips up as it comes in */
-const tip = (S, el, dx = 0) => { const t = S.seen(el, .3), u = 1 - out(t); el3(el, u ? `perspective(1100px) translate3d(${u * dx}px,${u * 70}px,0) rotateX(${u * 34}deg) scale(${1 - u * .08})` : '', clamp(t * 2.5)); };
-/* Blocks presented one by one, large, then put in their place */
-const parade = (S, els, p, a, b, share) => {
-  if (!S.len[W > 980 ? 0 : 1]) { S.veil(0); els.forEach((q, i) => tip(S, q, i % 2 ? 60 : -60)); return; }
-  const n = (b - a) / els.length;
-  S.veil(.94 * Math.max(...els.map((q, i) => show(S, q, p, a + i * n, a + (i + 1.12) * n, i % 2 ? -1 : 1, share))));
-};
-/* The links and notes at the end of a section */
-const after = (S, q, p, a = .85) => flow(S, all(q, S.el), p, a, 1, 30);
-
-function hongKongScenes() {
-  /* The advantages: the photo fills the window, moves back beside the list, and the list lights up */
-  scene('hong-kong', [190, 110], (S, one) => {
-    const title = words(one('h2')), rest = [one('.eyebrow'), one('.section-heading>p')], frame = one('.hk-picture'), items = all('.benefits article', S.el), view = one('.hk-skyline');
-    return (p, e) => {
-      title(seg(e, .3, .8)); line(rest, e, .35, .9);
-      const b = S.box(frame), t = seg(p, .08, .5), s = cover(b), half = b.h * s / 2;
-      dock(S, frame, t, { x: W / 2, y: Math.min(half, Math.max(H - half, H / 2 + .36 * half)), s });
-      const img = $('img', frame); if (img) img.style.transform = t < 1 ? `scale(${lerp(1.14, 1, ease(t))})` : '';
-      flow(S, items, p, .4, .98, 50, 90);
-      after(S, '.section-page-link', p, .9);
-      const v = S.seen(view, .7), u = 1 - out(v);
-      el3(view, u ? `perspective(1300px) translate3d(0,${u * 90}px,0) rotateX(${u * 38}deg) scale(${1 - u * .28})` : '', clamp(v * 4));
-    };
-  }, ['.why-grid', '.hk-picture']);
-
-  /* Bank account: the three steps, one at a time */
-  scene('banking', [200, 150], (S, one) => {
-    const title = words(one('h2')), rest = [one('.eyebrow'), one('.body-large')], steps = all('.banking-step', S.el);
-    return (p, e) => {
-      title(seg(e, .4, 1)); line(rest, e, .45, 1);
-      parade(S, steps, p, 0, .82, .5);
-      after(S, '.bank-benefit-links,.button,.fine', p, .78);
+  /* 5. The team: each one steps forward, then they stand together */
+  scene('people', [230, 190], (S, one, list) => {
+    const title = words(one('h2')), faces = all('.team-portraits img', S.el), texts = all('.team-gallery-note,.team-copy>p,.team-points span,.team-copy>a,.section-page-link', S.el);
+    return p => {
+      S.veil(.94 * Math.max(...faces.map((face, i) => show(S, face, p, .0 + i * .23, .3 + i * .23, i % 2 ? -1 : 1, .78))));
+      title(S.late(one('h2')) ? S.seen(one('h2')) : seg(p, .7, .92));
+      flow(S, texts, p, .74, .99, 30);
     };
   });
 
-  /* Stripe, Airwallex, PayPal and Wise: each card is shown in full, then joins the others */
-  scene('paiements', [320, 0], (S, one) => {
-    const title = words(one('h2')), cards = all('.pay-panel', S.el);
-    /* A link to one of the cards goes to the moment it is shown */
-    S.spot = q => S.len[W > 980 ? 0 : 1] ? .01 + .24 * (cards.indexOf(q) + .5) : null;
-    return (p, e) => { title(seg(e, .15, .7)); parade(S, cards, p, .01, .97, .8); };
-  }, '.pay-grid');
+  scene('office-feedback', [170, 130], photo('.office-feedback-photo>a', '.eyebrow,.office-feedback-copy>p:not(.eyebrow),.office-feedback-copy>a,figcaption', .27, true));
 
-  /* The band of bank logos: its three parts come in, no more */
-  scene('.bank-strip', [0, 0], (S, one) => {
-    const title = words(one('h2')), parts = [...S.el.children].filter(q => q.tagName !== 'I');
-    return () => { title(S.seen(one('h2'), .35)); parts.forEach((q, i) => come(q, S.seen(q, .3), 60, i === 1 ? 120 : 0)); };
-  });
-
-  /* Offshore: the three examples, one after the other */
-  scene('offshore', [120, 60], (S, one) => {
-    const title = words(one('h2')), rest = [one('.eyebrow'), one('.body-large'), one('.text-link')], box = one('.offshore-explanation'), parts = [...box.children];
+  /* 7. Reviews: one at a time, large enough to be read, then side by side */
+  scene('testimonials', [240, 110], (S, one, list) => {
+    const title = words(one('h2')), cards = all('.review-card,.review-visual>a', S.el), rest = all('.review-visual figcaption,.pricing-note', S.el);
     return (p, e) => {
-      title(seg(e, .4, 1)); line(rest, e, .5, 1);
-      const now = parts.filter(q => !S.late(q));
-      now.forEach((q, i) => {
-        const k = Math.floor(i / 2), a = .02 + k * .24, t = seg(p, a + (i % 2) * .06, a + .22), u = 1 - out(t);
-        el3(q, u ? `perspective(1100px) translate3d(${u * 180}px,0,0) rotateY(${u * -42}deg)` : '', t);
-      });
-      parts.forEach(q => { if (S.late(q)) come(q, S.seen(q), 0, 90); });
+      title(seg(e, .45, 1)); come(one('.eyebrow'), seg(e, .5, .9));
+      const on = cards.filter(c => c.offsetWidth), n = 1 / on.length;
+      S.veil(.94 * Math.max(...on.map((card, i) => show(S, card, p, i * n * .94, (i + 1) * n * .94 + .04, i % 2 ? -1 : 1, .8))));
+      flow(S, rest, p, .85, 1);
+    };
+  }, '.review-visual>a');
+
+  /* 9. Questions: they open one after the other. A tap on one, and the visitor is in charge */
+  scene('faq', [190, 170], (S, one, list) => {
+    const title = words(one('h2')), box = one('.faq-list'), items = all('details', box);
+    let auto = true, at = -1, width = 0;
+      items.forEach(d => $('summary', d).addEventListener('click', event => { if (event.isTrusted) auto = false; }));
+    return (p, e) => {
+      /* Room for the longest answer, so that nothing jumps */
+      if (width !== W) { width = W; box.style.minHeight = ''; const was = items.map(d => d.open); items.forEach(d => { d.open = false; }); const h0 = box.offsetHeight; let more = 0; items.forEach(d => { d.open = true; more = Math.max(more, box.offsetHeight - h0); d.open = false; }); items.forEach((d, i) => { d.open = was[i]; }); box.style.minHeight = h0 + more + 'px'; }
+      title(seg(e, .45, 1)); line(all('.faq-grid>div:first-child>:not(h2)', S.el), e, .5, 1); line(items, e, .4, 1, 0, 140);
+      const now = p < .06 ? -1 : Math.min(items.length - 1, Math.floor(seg(p, .06, .98) * items.length));
+      if (auto && now !== at) items.forEach((d, i) => { d.open = i === now; });
+      at = now;
     };
   });
 
-  /* Three activities: the panel turns on itself, and changes when it is edge-on. A click on a tab, and the visitor is in charge */
-  scene('activities', [240, 200], (S, one) => {
-    const title = words(one('h2')), tabs = all('[data-profile]', S.el), panel = one('#profile-panel');
-    let auto = true, at = 0, width = 0, room = 0;
-    tabs.forEach(b => b.addEventListener('click', event => { if (event.isTrusted) auto = false; }));
+  /* 10. The form stands up in front of the visitor */
+  scene('contact', [70, 40], (S, one) => {
+    const title = words(one('h2')), form = one('form'), texts = all('.contact-grid>div>:not(h2)', S.el);
+    form.style.transformOrigin = '50% 100%';
     return (p, e) => {
-      title(seg(e, .4, 1)); come(one('.eyebrow'), seg(e, .45, .9)); line(tabs, e, .55, 1);
-      const a = ease(seg(p, .26, .4)), b = ease(seg(p, .6, .74)), turn = t => t < .5 ? t * 180 : t * 180 - 180, now = a < .5 ? 0 : b < .5 ? 1 : 2;
-      if (auto && now !== at) { at = now; tabs[now].click(); }
-      /* Room for the longest text, so that nothing jumps */
-      if (width !== W) { width = W; room = 0; panel.style.minHeight = ''; }
-      if (panel.offsetHeight > room) { room = panel.offsetHeight; panel.style.minHeight = room + 'px'; }
-      const u = 1 - out(seg(e, .3, 1)), tilt = 1 - seg(p, .84, 1);
-      el3(panel, u || p < 1 ? `perspective(1700px) translate3d(0,${u * 150}px,0) rotateX(${u * 44 + tilt * 3}deg) rotateY(${auto ? turn(a) + turn(b) : 0}deg) scale(${lerp(.95, 1, 1 - tilt) - u * .1})` : '', clamp(e * 3 - .6));
+      title(seg(e, .4, 1)); line(texts, e, .45, 1);
+      const t = S.held ? 1 : S.late(form) || tall ? S.seen(form) : e * .55 + p * .9, u = 1 - out(clamp(t));
+      el3(form, u ? `perspective(1300px) translate3d(0,${u * 110}px,0) rotateX(${u * 58}deg) scale(${1 - u * .12})` : '', clamp(t * 3));
     };
-  }, '#profile-panel');
+  });
 
-  /* Why Luminos: the scroll turns the cards, the finger and the arrows still can */
-  scene('services', [240, 190], (S, one) => {
-    const title = words(one('h2')), rest = [one('.eyebrow'), one('.section-heading>p')], view = one('.approach-motion-viewport'), cards = all('.solution-card', S.el);
-    let auto = -1;
-    if (view) view.style.scrollBehavior = 'auto';
+  /* 11. The guides pass by, sideways */
+  scene('resources', [230, 250], (S, one) => {
+    const title = words(one('h2')), row = one('.resource-grid'), cards = [...row.children], rest = [one('.eyebrow'), one('.section-heading>a')];
+    const travel = () => Math.max(0, row.offsetWidth - W + 2 * S.box(row).x);
+    /* With the keyboard, the page follows the card */
+    S.focus = target => { const card = target.closest('.resource-grid>a'); return card ? .04 + .92 * clamp((card.offsetLeft - cards[0].offsetLeft) / travel()) : 0; };
     return (p, e) => {
-      title(seg(e, .3, .9)); line(rest, e, .35, .95);
-      if (!view) return;
-      const max = view.scrollWidth - view.clientWidth, k = ease(seg(p, .1, .95));
-      if (p > .02 && p < 1 && Math.abs(k - auto) > .001) { auto = k; view.style.scrollSnapType = 'none'; view.scrollLeft = k * max; }
-      if (p === 1) view.style.scrollSnapType = '';
+      title(seg(e, .45, 1)); line(rest, e, .5, 1);
+      const x = travel() * seg(p, .04, .96);
+      row.style.transform = `translate3d(${-x}px,0,0)`;
       cards.forEach((card, i) => {
-        const x = card.offsetLeft - cards[0].offsetLeft + card.offsetWidth / 2 - view.scrollLeft - view.clientWidth / 2, d = Math.max(-1, Math.min(1, x / view.clientWidth)), u = 1 - out(seg(e, .35 + i * .1, 1)), flat = 1 - seg(p, .92, 1);
-        el3(card, u || flat ? `perspective(1300px) translate3d(${u * 220}px,0,${-Math.abs(d) * 90 * flat}px) rotateY(${d * -26 * flat}deg)` : '', 1 - u);
+        const b = S.box(card), d = (b.x + b.w / 2 - x - W / 2) / W, u = 1 - out(seg(e, .3 + i * .1, .9 + i * .1));
+        el3(card, `perspective(1300px) translate3d(${u * 260}px,0,${-Math.min(1, Math.abs(d)) * 90}px) rotateY(${Math.max(-1, Math.min(1, d)) * -24}deg)`, 1 - u);
+        const img = $('img', card); if (img) img.style.objectPosition = `${50 + Math.max(-1, Math.min(1, d)) * 40}% 50%`;
       });
-      after(S, '.section-page-link', p, .85);
-    };
-  }, '.approach-motion-viewport');
-
-  /* The four steps come forward in turn */
-  scene('process', [240, 0], (S, one) => {
-    const title = words(one('h2')), rest = [one('.eyebrow'), one('.section-heading>p')], steps = all('.steps li', S.el);
-    return (p, e) => { title(seg(e, .4, .95)); line(rest, e, .45, 1); parade(S, steps, p, 0, .86, .62); after(S, '.process-note,.section-page-link', p, .82); };
-  });
-
-  /* The box and the stamps: the photo that was at the top of the page */
-  scene('coffret', [100, 60], (S, one) => {
-    const art = one('.hero-art'), img = one('.hero-art>img'), label = one('.city-label'), card = one('.hero-card');
-    return (p, e) => {
-      const t = seg(e, .25, 1) * .55 + seg(p, 0, .5) * .45, u = 1 - out(t);
-      el3(art, u ? `perspective(1500px) translate3d(0,${u * 130}px,0) rotateX(${u * 52}deg) rotateZ(${u * -4}deg) scale(${1 - u * .3})` : '', clamp(t * 4));
-      img.style.transform = p < 1 ? `scale(${lerp(1.16, 1, ease(p))})` : '';
-      come(label, seg(p, .3, .55), -30); come(card, seg(p, .45, .8), 90);
     };
   });
-
-  /* The two photos of the file, then the list of documents */
-  scene('dossier', [190, 0], (S, one) => {
-    const title = words(one('h2')), rest = [one('.eyebrow'), one('.section-heading>p')], photos = all('.kit-grid figure', S.el), texts = all('.kit-copy>:not(ul),.kit-copy li', S.el);
-    return (p, e) => { title(seg(e, .25, .85)); line(rest, e, .3, .9); parade(S, photos, p, 0, .68, .9); flow(S, texts, p, .62, .99, 24, 60); };
-  }, '.kit-grid');
-
-  /* The plans stand up in front of the visitor */
-  scene('pricing', [90, 40], (S, one) => {
-    const title = words(one('h2')), rest = [one('.eyebrow'), one('.section-intro')], box = one('.plan-bundle'), options = all('.bundle-option', S.el), lines = all('.bundle-cta,.bundle-panel li', S.el);
-    box.style.transformOrigin = '50% 100%';
-    return (p, e) => {
-      title(seg(e, .3, .9)); line(rest, e, .35, .95);
-      const t = seg(e, .35, 1) * .5 + seg(p, 0, .45) * .5, u = 1 - out(t);
-      el3(box, u ? `perspective(1400px) translate3d(0,${u * 110}px,0) rotateX(${u * 56}deg) scale(${1 - u * .14})` : '', clamp(t * 3));
-      options.forEach((q, i) => come(q, seg(p, .2 + i * .14, .55 + i * .14), 0, i ? 160 : -160));
-      flow(S, lines.filter(q => q.offsetWidth), p, .5, 1, 18);
-      after(S, '.pricing-note,.section-page-link', p, .85);
-    };
-  }, '.pricing-grid');
 }
 
-if (hk) hongKongScenes(); else homeScenes();
+/* ---- Below LAST: light entrances only ----
+   Same movement as the rest of the site (.luminos-reveal), given to every section and played again on the way back up. */
+function lightEntrances() {
+  const parts = all(`.section-heading,.section>.wrap>:is(.eyebrow,h2,.section-intro,.profile-tabs,#profile-panel,.plan-bundle,.hero-art),
+    .banking-grid>div>:is(.eyebrow,h2,.body-large),.pay-panel,.bank-strip-intro,.offshore-grid>*,.hk-picture,.hk-skyline,.kit-copy,
+    .office-feedback-photo,.office-feedback-copy,.team-gallery,.reviews-copy,.review-visual,.faq-grid>*,.contact-grid>*,.hub-who-grid>*,.cmp-table,.cmp-both`)
+    .filter(q => !q.closest('.sc,.luminos-reveal') && !$('.luminos-reveal', q));
+  parts.forEach(q => q.classList.add('luminos-reveal'));
+  const seen = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting, intersectionRatio, boundingClientRect: r }) => {
+    if (intersectionRatio >= .08) target.classList.add('is-visible');
+    else if (!isIntersecting) { target.classList.toggle('is-above', r.bottom <= 0); target.classList.remove('is-visible'); }
+  }), { threshold: [0, .08] });
+  all('main .luminos-reveal').forEach(q => { if (!q.closest('.sc')) seen.observe(q); });
+}
 
-/* ---- Sections of both ---- */
-/* 5. The team: each one steps forward, then they stand together */
-scene('people', [230, 190], (S, one, list) => {
-  const title = words(one('h2')), faces = all('.team-portraits img', S.el), texts = all('.team-gallery-note,.team-copy>p,.team-points span,.team-copy>a,.section-page-link', S.el);
-  return p => {
-    S.veil(.94 * Math.max(...faces.map((face, i) => show(S, face, p, .0 + i * .23, .3 + i * .23, i % 2 ? -1 : 1, .78))));
-    title(S.late(one('h2')) ? S.seen(one('h2')) : seg(p, .7, .92));
-    flow(S, texts, p, .74, .99, 30);
-  };
-});
-
-scene('office-feedback', [170, 130], photo('.office-feedback-photo>a', '.eyebrow,.office-feedback-copy>p:not(.eyebrow),.office-feedback-copy>a,figcaption', .27, true));
-
-/* 7. Reviews: one at a time, large enough to be read, then side by side */
-scene('testimonials', [240, 110], (S, one, list) => {
-  const title = words(one('h2')), cards = all('.review-card,.review-visual>a', S.el), rest = all('.review-visual figcaption,.pricing-note', S.el);
-  return (p, e) => {
-    title(seg(e, .45, 1)); come(one('.eyebrow'), seg(e, .5, .9));
-    const on = cards.filter(c => c.offsetWidth), n = 1 / on.length;
-    S.veil(.94 * Math.max(...on.map((card, i) => show(S, card, p, i * n * .94, (i + 1) * n * .94 + .04, i % 2 ? -1 : 1, .8))));
-    flow(S, rest, p, .85, 1);
-  };
-}, '.review-visual>a');
-
-/* 9. Questions: they open one after the other. A tap on one, and the visitor is in charge */
-scene('faq', [190, 170], (S, one, list) => {
-  const title = words(one('h2')), box = one('.faq-list'), items = all('details', box);
-  let auto = true, at = -1, width = 0;
-  S.pan = hk;
-  items.forEach(d => $('summary', d).addEventListener('click', event => { if (event.isTrusted) auto = false; }));
-  return (p, e) => {
-    /* Room for the longest answer, so that nothing jumps */
-    if (width !== W) { width = W; box.style.minHeight = ''; const was = items.map(d => d.open); items.forEach(d => { d.open = false; }); const h0 = box.offsetHeight; let more = 0; items.forEach(d => { d.open = true; more = Math.max(more, box.offsetHeight - h0); d.open = false; }); items.forEach((d, i) => { d.open = was[i]; }); box.style.minHeight = h0 + more + 'px'; }
-    title(seg(e, .45, 1)); line(all('.faq-grid>div:first-child>:not(h2)', S.el), e, .5, 1); line(items, e, .4, 1, 0, 140);
-    const now = p < .06 ? -1 : Math.min(items.length - 1, Math.floor(seg(p, .06, .98) * items.length));
-    if (auto && now !== at) items.forEach((d, i) => { d.open = i === now; });
-    at = now;
-  };
-});
-
-/* 10. The form stands up in front of the visitor */
-scene('contact', [70, 40], (S, one) => {
-  const title = words(one('h2')), form = one('form'), texts = all('.contact-grid>div>:not(h2)', S.el);
-  form.style.transformOrigin = '50% 100%';
-  return (p, e) => {
-    title(seg(e, .4, 1)); line(texts, e, .45, 1);
-    const t = S.held ? 1 : S.late(form) || tall ? S.seen(form) : e * .55 + p * .9, u = 1 - out(clamp(t));
-    el3(form, u ? `perspective(1300px) translate3d(0,${u * 110}px,0) rotateX(${u * 58}deg) scale(${1 - u * .12})` : '', clamp(t * 3));
-  };
-});
-
-/* 11. The guides pass by, sideways */
-scene('resources', [230, 250], (S, one) => {
-  const title = words(one('h2')), row = one('.resource-grid'), cards = [...row.children], rest = [one('.eyebrow'), one('.section-heading>a')];
-  const travel = () => Math.max(0, row.offsetWidth - W + 2 * S.box(row).x);
-  /* With the keyboard, the page follows the card */
-  S.focus = target => { const card = target.closest('.resource-grid>a'); return card ? .04 + .92 * clamp((card.offsetLeft - cards[0].offsetLeft) / travel()) : 0; };
-  return (p, e) => {
-    title(seg(e, .45, 1)); line(rest, e, .5, 1);
-    const x = travel() * seg(p, .04, .96);
-    row.style.transform = `translate3d(${-x}px,0,0)`;
-    cards.forEach((card, i) => {
-      const b = S.box(card), d = (b.x + b.w / 2 - x - W / 2) / W, u = 1 - out(seg(e, .3 + i * .1, .9 + i * .1));
-      el3(card, `perspective(1300px) translate3d(${u * 260}px,0,${-Math.min(1, Math.abs(d)) * 90}px) rotateY(${Math.max(-1, Math.min(1, d)) * -24}deg)`, 1 - u);
-      const img = $('img', card); if (img) img.style.objectPosition = `${50 + Math.max(-1, Math.min(1, d)) * 40}% 50%`;
-    });
-  };
-});
+homeScenes();
+lightEntrances();
 
 /* The way out, which is also the way in when scrolling up: the section leans back, and stands up again */
 function leave(S, x) {
@@ -453,20 +329,16 @@ function measure() {
     if (!$('.is-open.cmp-table', S.el)) S.pin = key && h > H ? Math.min(0, Math.max(H - h, H - 24 - S.box(key).y - S.box(key).h)) : 0;
     S.run = Math.max(1, Math.round(H * S.len[W > 980 ? 0 : 1] / 100 * PACE));
     S.track.style.height = h + S.run + 'px';
-    /* pan: a section taller than the window passes by during its scene, from its top to its bottom */
-    S.end = S.pan && h > H ? H - h : S.pin;
-    S.run += S.pin - S.end;
-    if (S.end === S.pin) S.el.style.top = S.pin + 'px';
+    S.el.style.top = S.pin + 'px';
   }
   for (const S of scenes) { let t = 0; for (let n = S.track; n; n = n.offsetParent) t += n.offsetTop; S.top = t - S.pin; S.h = S.el.offsetHeight; S.last = ''; }
   dirty = true;
-  pan();
 }
 function draw() {
   for (const S of scenes) {
     const p = S.held ? 1 : clamp((y - S.top) / (S.run * PLAY)), e = S.held ? 1 : clamp((y - (S.top + S.pin - H)) / (H - S.pin));
     const near = y > S.top + S.pin - H && y < S.top + S.run + S.h + 40;
-    const low = S.top + S.run + S.end + S.h - y, from = Math.min(H, S.end + S.h);
+    const low = S.top + S.run + S.pin + S.h - y, from = Math.min(H, S.pin + S.h);
     const x = S.held || p < 1 ? 0 : clamp((from - low) / from);
     const key = [p, e, near && p === 1 ? y : 0].join();
     if (key === S.last || (!near && S.last)) { if (near || S.off) continue; }
@@ -477,7 +349,6 @@ function draw() {
   }
   runFilm();
 }
-const pan = () => { for (const S of scenes) if (S.end !== S.pin) S.el.style.top = lerp(S.pin, S.end, clamp((scrollY - S.top) / S.run)) + 'px'; };
 function tick() {
   const d = scrollY - y;
   if (Math.abs(d) > .3) { y = Math.abs(d) > H * 3 ? scrollY : y + d * (touch ? .22 : .1); dirty = true; }
@@ -492,10 +363,9 @@ const target = hash => scenes.find(S => '#' + S.el.id === hash);
 const inside = hash => {
   let q;
   try { q = hash.length > 1 && $(hash); } catch (e) {}
-  const S = q && scenes.find(s => s.el.contains(q)), at = S && S.spot && S.spot(q);
+  const S = q && scenes.find(s => s.el.contains(q));
   if (!S) return null;
-  if (at) return S.top + S.run * at;
-  const place = S.box(q).y + S.end - 100;
+  const place = S.box(q).y + S.pin - 100;
   return S.run > 1 ? S.top + S.run + Math.max(0, place) : S.top + place;
 };
 const goal = hash => { const S = target(hash); return S ? settled(S) : inside(hash); };
@@ -519,8 +389,9 @@ let size = '';
 new ResizeObserver(() => { const now = scenes.map(S => S.el.offsetHeight).join() + root.clientWidth + innerHeight; if (now !== size) { size = now; measure(); } }).observe($('main'));
 for (const S of scenes) new ResizeObserver(() => measure()).observe(S.el);
 addEventListener('resize', measure);
-addEventListener('scroll', pan, { passive: true });
-addEventListener('load', () => { measure(); const top = goal(location.hash); if (top != null) scrollTo({ top, behavior: 'instant' }); });
+addEventListener('load', () => { measure(); const top = goal(location.hash);
+  if (top != null) scrollTo({ top, behavior: 'instant' });
+  else if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' }); });
 measure();
 tick();
 })();
