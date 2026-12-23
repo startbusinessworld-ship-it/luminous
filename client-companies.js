@@ -5,7 +5,11 @@ const LuminosCompanies = (() => {
   const OFFICIAL = ['certificate', 'articles', 'br_certificate', 'directors_register'];
   const DOCS = ['passport', 'selfie', 'address_proof'];
   const T = {
-    en: {companies: 'My companies', companiesSub: 'Click a company to open its documents.', back: 'All my companies', unnamed: 'Unnamed company', create: 'Create a company', none: 'You have no company here yet.',
+    en: {N: {title: 'Create a Hong Kong company', sub: 'Choose your plan and pay. The form to send your company names and documents opens right after.', again: 'Each company is paid separately. Choose the plan for this new one.', y1: '1 year', y2: '2 years', plan: 'Length',
+        inc: ['Company registration and government fees', 'Registered address and company secretary', 'Certificate of Incorporation and Business Registration', 'Help opening your business account'], then: 'Then', steps: ['You pay online.', 'You send 3 company names, your activity and your documents.', 'We register your company in Hong Kong.'],
+        kept: 'What you already sent is kept. You will find it here after the payment.', waiting: n => `Your file for ${n} is already received. It is only waiting for its payment.`, waitingPay: 'Pay for this file', paid: 'Already paid?', paidSub: 'If you paid with another email address or by bank transfer, write to us. We will open your access.', paidMsg: e => `Hello, I already paid for my Hong Kong company. My account: ${e}`,
+        china: 'A company in mainland China or a visa?', chinaSub: 'These are quoted case by case. Write to us and we will send you the price.', chinaMsg: 'Hello, I would like a quote for mainland China (company or visa).', closed: 'The payment for this company was not found. Your answers are not lost: pay below, or write to us if you already paid.'},
+      companies: 'My companies', companiesSub: 'Click a company to open its documents.', back: 'All my companies', unnamed: 'Unnamed company', create: 'Create a company', none: 'You have no company here yet.',
       open: 'Open', docsReady: n => n === 1 ? '1 official document' : n + ' official documents', official: 'Official documents', sent: 'Documents you sent', nothingSent: 'No document sent for this company.',
       download: 'Download', soon: 'Not available yet', processing: 'Your file is being processed. Documents appear here as they are issued.', invoices: 'Invoices', loose: 'Documents to sort', looseSub: 'Our team is matching these documents to the right company. You can still open them.',
       service: {china: 'Mainland China', hong_kong: 'Hong Kong', renewal: 'Hong Kong', china_visa: 'China visa'}, stage: {payment_confirmed: 'Documents to send', docs_submitted: 'Documents received', docs_verified: 'Documents approved', filing: 'Filing in progress', certificate_issued: 'Company registered', bank_opened: 'Bank account', completed: 'Completed', lost: 'Closed'},
@@ -18,7 +22,11 @@ const LuminosCompanies = (() => {
       step2: 'Payment', year: 'for one year', includes: ['Annual return and government renewal fees', 'Business Registration renewal', 'Registered address in Hong Kong', 'Company secretary', 'Updated company documents'], excluded: 'Accounting, audit and tax filing are separate.', pay: a => 'Pay ' + a, opening: 'Opening the payment page…', secure: 'Secure payment by Stripe',
       paidOn: d => 'Payment received on ' + d + '. We take care of the filing.', next: d => 'Next renewal: ' + d, stillDocs: 'We only need your documents now.', processingPay: 'Your payment is being confirmed. This page will show it in a moment.',
       banner: (c, d) => `${c}: renewal ${d}`, bannerMany: n => n + ' companies to renew', see: 'Renew', failed: 'Something went wrong. Try again in a moment.', big: 'This file is too large (20 MB maximum).', type: 'Send a photo or a PDF.', retry: 'Try again'},
-    fr: {companies: 'Mes sociétés', companiesSub: 'Cliquez sur une société pour ouvrir ses documents.', back: 'Toutes mes sociétés', unnamed: 'Société sans nom', create: 'Créer une société', none: 'Vous n’avez pas encore de société ici.',
+    fr: {N: {title: 'Créer une société à Hong Kong', sub: 'Choisissez votre formule et payez. Le formulaire pour envoyer vos noms de société et vos documents s’ouvre juste après.', again: 'Chaque société se paie séparément. Choisissez la formule pour cette nouvelle société.', y1: '1 an', y2: '2 ans', plan: 'Durée',
+        inc: ['Immatriculation de la société et frais officiels', 'Adresse de la société et secrétaire de société', 'Certificat d’immatriculation et Business Registration', 'Aide à l’ouverture du compte professionnel'], then: 'Ensuite', steps: ['Vous payez en ligne.', 'Vous envoyez 3 noms de société, votre activité et vos documents.', 'Nous immatriculons votre société à Hong Kong.'],
+        kept: 'Ce que vous avez déjà envoyé est gardé. Vous le retrouverez ici après le paiement.', waiting: n => `Votre dossier pour ${n} est déjà reçu. Il n’attend que son paiement.`, waitingPay: 'Payer ce dossier', paid: 'Vous avez déjà payé ?', paidSub: 'Si vous avez payé avec une autre adresse e-mail ou par virement, écrivez-nous. Nous ouvrons votre accès.', paidMsg: e => `Bonjour, j’ai déjà payé la création de ma société à Hong Kong. Mon compte : ${e}`,
+        china: 'Une société en Chine continentale ou un visa ?', chinaSub: 'C’est sur devis. Écrivez-nous et nous vous envoyons le prix.', chinaMsg: 'Bonjour, je voudrais un devis pour la Chine continentale (société ou visa).', closed: 'Le paiement de cette société n’a pas été trouvé. Vos réponses ne sont pas perdues : payez ci-dessous, ou écrivez-nous si vous avez déjà payé.'},
+      companies: 'Mes sociétés', companiesSub: 'Cliquez sur une société pour ouvrir ses documents.', back: 'Toutes mes sociétés', unnamed: 'Société sans nom', create: 'Créer une société', none: 'Vous n’avez pas encore de société ici.',
       open: 'Ouvrir', docsReady: n => n === 1 ? '1 document officiel' : n + ' documents officiels', official: 'Documents officiels', sent: 'Documents que vous avez envoyés', nothingSent: 'Aucun document envoyé pour cette société.',
       download: 'Télécharger', soon: 'Pas encore disponible', processing: 'Votre dossier est en cours de traitement. Les documents apparaissent ici dès qu’ils sont délivrés.', invoices: 'Factures', loose: 'Documents à classer', looseSub: 'Notre équipe rattache ces documents à la bonne société. Vous pouvez déjà les ouvrir.',
       service: {china: 'Chine continentale', hong_kong: 'Hong Kong', renewal: 'Hong Kong', china_visa: 'Visa Chine'}, stage: {payment_confirmed: 'Documents à envoyer', docs_submitted: 'Documents reçus', docs_verified: 'Documents validés', filing: 'Dépôt en cours', certificate_issued: 'Société immatriculée', bank_opened: 'Compte bancaire', completed: 'Terminé', lost: 'Clôturé'},
@@ -31,7 +39,11 @@ const LuminosCompanies = (() => {
       step2: 'Paiement', year: 'pour un an', includes: ['Déclaration annuelle et frais officiels de renouvellement', 'Renouvellement du Business Registration', 'Adresse de la société à Hong Kong', 'Secrétaire de société', 'Mise à jour des documents de la société'], excluded: 'La comptabilité, l’audit et la déclaration fiscale sont à part.', pay: a => 'Payer ' + a, opening: 'Ouverture du paiement…', secure: 'Paiement sécurisé par Stripe',
       paidOn: d => 'Paiement reçu le ' + d + '. Nous nous occupons du dépôt.', next: d => 'Prochain renouvellement : ' + d, stillDocs: 'Il ne nous manque plus que vos documents.', processingPay: 'Votre paiement est en cours de confirmation. Il s’affichera ici dans un instant.',
       banner: (c, d) => `${c} : à renouveler ${d}`, bannerMany: n => n + ' sociétés à renouveler', see: 'Renouveler', failed: 'Un problème est survenu. Réessayez dans un instant.', big: 'Ce fichier est trop lourd (20 Mo maximum).', type: 'Envoyez une photo ou un PDF.', retry: 'Réessayer'},
-    es: {companies: 'Mis empresas', companiesSub: 'Haz clic en una empresa para abrir sus documentos.', back: 'Todas mis empresas', unnamed: 'Empresa sin nombre', create: 'Crear una empresa', none: 'Todavía no tienes ninguna empresa aquí.',
+    es: {N: {title: 'Crear una empresa en Hong Kong', sub: 'Elige tu plan y paga. El formulario para enviar los nombres de la empresa y tus documentos se abre justo después.', again: 'Cada empresa se paga por separado. Elige el plan para esta nueva empresa.', y1: '1 año', y2: '2 años', plan: 'Duración',
+        inc: ['Registro de la empresa y tasas oficiales', 'Dirección de la empresa y secretario', 'Certificado de constitución y Business Registration', 'Ayuda para abrir la cuenta de empresa'], then: 'Después', steps: ['Pagas en línea.', 'Envías 3 nombres de empresa, tu actividad y tus documentos.', 'Registramos tu empresa en Hong Kong.'],
+        kept: 'Lo que ya enviaste está guardado. Lo encontrarás aquí después del pago.', waiting: n => `Ya hemos recibido tu expediente de ${n}. Solo falta el pago.`, waitingPay: 'Pagar este expediente', paid: '¿Ya has pagado?', paidSub: 'Si pagaste con otro correo o por transferencia, escríbenos. Te abrimos el acceso.', paidMsg: e => `Hola, ya he pagado la creación de mi empresa en Hong Kong. Mi cuenta: ${e}`,
+        china: '¿Una empresa en China continental o un visado?', chinaSub: 'Se presupuesta caso por caso. Escríbenos y te enviamos el precio.', chinaMsg: 'Hola, quisiera un presupuesto para China continental (empresa o visado).', closed: 'No hemos encontrado el pago de esta empresa. Tus respuestas no se han perdido: paga abajo, o escríbenos si ya pagaste.'},
+      companies: 'Mis empresas', companiesSub: 'Haz clic en una empresa para abrir sus documentos.', back: 'Todas mis empresas', unnamed: 'Empresa sin nombre', create: 'Crear una empresa', none: 'Todavía no tienes ninguna empresa aquí.',
       open: 'Abrir', docsReady: n => n === 1 ? '1 documento oficial' : n + ' documentos oficiales', official: 'Documentos oficiales', sent: 'Documentos que enviaste', nothingSent: 'Ningún documento enviado para esta empresa.',
       download: 'Descargar', soon: 'Aún no disponible', processing: 'Tu expediente está en trámite. Los documentos aparecen aquí a medida que se emiten.', invoices: 'Facturas', loose: 'Documentos por clasificar', looseSub: 'Nuestro equipo está asignando estos documentos a la empresa correcta. Ya puedes abrirlos.',
       service: {china: 'China continental', hong_kong: 'Hong Kong', renewal: 'Hong Kong', china_visa: 'Visado China'}, stage: {payment_confirmed: 'Documentos por enviar', docs_submitted: 'Documentos recibidos', docs_verified: 'Documentos validados', filing: 'Registro en curso', certificate_issued: 'Empresa registrada', bank_opened: 'Cuenta bancaria', completed: 'Terminado', lost: 'Cerrado'},
@@ -44,7 +56,11 @@ const LuminosCompanies = (() => {
       step2: 'Pago', year: 'por un año', includes: ['Declaración anual y tasas oficiales de renovación', 'Renovación del Business Registration', 'Dirección de la empresa en Hong Kong', 'Secretario de la empresa', 'Actualización de los documentos de la empresa'], excluded: 'La contabilidad, la auditoría y los impuestos van aparte.', pay: a => 'Pagar ' + a, opening: 'Abriendo el pago…', secure: 'Pago seguro con Stripe',
       paidOn: d => 'Pago recibido el ' + d + '. Nos ocupamos del trámite.', next: d => 'Próxima renovación: ' + d, stillDocs: 'Solo nos faltan tus documentos.', processingPay: 'Tu pago se está confirmando. Aparecerá aquí en un momento.',
       banner: (c, d) => `${c}: renovar ${d}`, bannerMany: n => n + ' empresas por renovar', see: 'Renovar', failed: 'Ha ocurrido un problema. Inténtalo en un momento.', big: 'El archivo es demasiado grande (20 MB como máximo).', type: 'Envía una foto o un PDF.', retry: 'Reintentar'},
-    zh: {companies: '我的公司', companiesSub: '点击公司即可查看其文件。', back: '所有公司', unnamed: '未命名公司', create: '新建公司', none: '您在这里还没有公司。',
+    zh: {N: {title: '注册香港公司', sub: '请选择套餐并付款。付款后即可填写公司名称并上传文件。', again: '每家公司需单独付款。请为这家新公司选择套餐。', y1: '1 年', y2: '2 年', plan: '期限',
+        inc: ['公司注册及政府费用', '注册地址及公司秘书', '公司注册证明书及商业登记证', '协助开立商业账户'], then: '接下来', steps: ['在线付款。', '提交 3 个公司名称、业务范围和文件。', '我们在香港为您注册公司。'],
+        kept: '您已提交的内容已保留，付款后可在此查看。', waiting: n => `已收到${n}的档案，仅待付款。`, waitingPay: '为该档案付款', paid: '已经付款？', paidSub: '如果您使用其他邮箱付款或通过银行转账付款，请联系我们，我们会为您开通。', paidMsg: e => `您好，我已支付香港公司注册费用。我的账户：${e}`,
+        china: '需要中国内地公司或签证？', chinaSub: '需单独报价。请联系我们获取价格。', chinaMsg: '您好，我想咨询中国内地公司或签证的报价。', closed: '未找到该公司的付款。您填写的内容不会丢失：请在下方付款，如已付款请联系我们。'},
+      companies: '我的公司', companiesSub: '点击公司即可查看其文件。', back: '所有公司', unnamed: '未命名公司', create: '新建公司', none: '您在这里还没有公司。',
       open: '打开', docsReady: n => n + ' 份官方文件', official: '官方文件', sent: '您上传的文件', nothingSent: '尚未为该公司上传文件。',
       download: '下载', soon: '暂未提供', processing: '您的档案正在办理中，文件签发后会显示在这里。', invoices: '发票', loose: '待归类文件', looseSub: '我们的团队正在将这些文件归入对应的公司。您现在就可以打开它们。',
       service: {china: '中国内地', hong_kong: '香港', renewal: '香港', china_visa: '中国签证'}, stage: {payment_confirmed: '待上传文件', docs_submitted: '已收到文件', docs_verified: '文件已审核', filing: '注册办理中', certificate_issued: '公司已注册', bank_opened: '银行账户', completed: '已完成', lost: '已关闭'},
@@ -62,11 +78,11 @@ const LuminosCompanies = (() => {
   const PRESSING = ['open', 'late'];
 
   // api: load(), act(body), upload({type, name, file, company}), download(doc), invoices(box), pay(url), create()
-  function mount({list, renewal, banners, api, lang = 'en', onState = () => {}, openTab}) {
-    let t, loc, data = null, error = false, opened, picked, busy = '', note = null, pending = false, changes = {};
+  function mount({list, renewal, creation, email = '', banners, api, lang = 'en', onState = () => {}, openTab}) {
+    let t, loc, years = 1, data = null, error = false, opened, picked, busy = '', note = null, pending = false, changes = {};
     const setTexts = l => { t = T[l] || T.en; loc = LOCALE[l] || LOCALE.en; lang = l; };
     setTexts(lang);
-    list.classList.add('acc', 'cos'); renewal.classList.add('acc', 'cos');
+    for (const el of [list, renewal, creation]) el?.classList.add('acc', 'cos');
     const date = d => new Date(d).toLocaleDateString(loc, {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
     const usd = n => new Intl.NumberFormat(loc, {style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0}).format(n);
     const keyOf = c => c.id || 'first';
@@ -100,8 +116,8 @@ const LuminosCompanies = (() => {
       api.invoices(list.querySelector('[data-invoices]'), lang);
     }
 
-    // A creation submitted without payment, for a client who already has another company.
-    const unpaid = c => !c.paid && c.id && data.companies.length > 1 && ['docs_submitted', 'docs_verified'].includes(c.stage);
+    // A file sent without payment.
+    const unpaid = c => !!c.id && c.id === data.creation.waiting?.id;
 
     function drawCompany(c) {
       const extra = c.official.filter(d => !OFFICIAL.includes(d.type));
@@ -109,12 +125,29 @@ const LuminosCompanies = (() => {
       const r = c.renewal;
       list.innerHTML = `<div><button type="button" class="x" data-do="back">‹ ${esc(t.back)}</button></div>
         <div class="hd"><div><h2 tabindex="-1">${esc(name(c))}</h2><p class="mu">${esc(t.service[c.service] || '')}</p></div>${pill(c.stage === 'completed' ? 'ok' : 'go', t.stage[c.stage] || t.stage.payment_confirmed)}</div>
-        ${unpaid(c) ? `<section class="card call"><div><h3>${esc(t.unpaid)}</h3><p>${esc(t.unpaidSub)}</p></div><a class="go" href="/start?lang=${esc(lang)}">${esc(t.payCreate)}</a></section>` : ''}
+        ${unpaid(c) ? `<section class="card call"><div><h3>${esc(t.unpaid)}</h3><p>${esc(t.unpaidSub)}</p></div><button type="button" class="r" data-do="create">${esc(t.payCreate)}</button></section>` : ''}
         ${['open', 'late', 'expired'].includes(r.phase) ? `<section class="card call"><div><h3>${esc(t.renewal)}</h3><p>${esc(t.P[r.phase] + ', ' + when(r))}</p></div><button type="button" class="r" data-renew="${esc(keyOf(c))}">${esc(t.see)}</button></section>` : ''}
         ${said('company')}
         <section class="card"><h3>${esc(t.official)}</h3>${c.official.length || !['docs_submitted', 'docs_verified', 'filing'].includes(c.stage) ? '' : `<p class="mu">${esc(t.processing)}</p>`}<ul class="docs">${OFFICIAL.map(row).join('')}${extra.map(d => docLine({...d, official: true})).join('')}</ul></section>
         <section class="card"><h3>${esc(t.sent)}</h3>${c.documents.length ? `<ul class="docs">${c.documents.map(d => docLine(d, d.status === 'rejected' && c.id ? sendButton(d.type, c, t.replace, true) : '')).join('')}</ul>` : `<p class="mu">${esc(t.nothingSent)}</p>`}</section>
         ${r.due && ['later', 'paid'].includes(r.phase) ? `<p class="mu">${esc(t.next((r.phase === 'paid' ? r.next : r.due) ? date(r.phase === 'paid' ? r.next : r.due) : ''))}</p>` : ''}`;
+    }
+
+    // New company: the payment comes first. Once it is paid the dashboard shows its form instead (api.creation).
+    function drawCreation() {
+      if (!creation) return;
+      if (!data) { creation.innerHTML = loading(); return; }
+      const c = data.creation, n = t.N, w = c.waiting;
+      if (c.state === 'open') { creation.innerHTML = said('creation'); return; }
+      const link = text => `<a class="go alt" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${esc(t.ask)}</a>`;
+      creation.innerHTML = `<div class="hd"><div><h2>${esc(n.title)}</h2>${w ? '' : `<p class="mu">${esc(data.companies.length ? n.again : n.sub)}</p>`}</div></div>${pending ? `<p class="good" role="status">${esc(t.processingPay)}</p>` : ''}${said('creation')}
+        ${w ? `<section class="card call"><p>${esc(n.waiting(w.name || t.unnamed))}</p></section>` : c.received.length ? `<p class="good">${esc(n.kept)}</p>` : ''}
+        <div class="two"><section class="card"><fieldset class="plans"><legend>${esc(n.plan)}</legend>${[1, 2].map(y => `<label><input type="radio" name="years" value="${y}" ${y === years ? 'checked' : ''}><span><b>${esc(n['y' + y])}</b>${esc(usd(c.prices[y]))}</span></label>`).join('')}</fieldset>
+          <p class="price">${esc(usd(c.prices[years]))} <small class="mu">USD</small></p><ul class="inc">${n.inc.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+          <button type="button" class="r" data-do="pay_creation" ${w ? `data-company="${esc(w.id)}"` : ''} ${busy === 'pay_creation' ? 'disabled' : ''}>${esc(busy === 'pay_creation' ? t.opening : w ? n.waitingPay : t.pay(usd(c.prices[years])))}</button><p class="mu">${esc(t.secure)}</p></section>
+        <section class="card"><h3>${esc(n.then)}</h3><ol class="next">${n.steps.filter((_, i) => !w || i !== 1).map(x => `<li>${esc(x)}</li>`).join('')}</ol></section></div>
+        <div class="two"><section class="card"><h3>${esc(n.paid)}</h3><p class="mu">${esc(n.paidSub)}</p>${link(n.paidMsg(email))}</section>
+        <section class="card"><h3>${esc(n.china)}</h3><p class="mu">${esc(n.chinaSub)}</p>${link(n.chinaMsg)}</section></div>`;
     }
 
     function drawRenewal() {
@@ -164,7 +197,7 @@ const LuminosCompanies = (() => {
       }
       onState({data, due: due.length});
     }
-    function draw() { drawList(); drawRenewal(); drawBanner(); }
+    function draw() { drawList(); drawCreation(); drawRenewal(); drawBanner(); }
 
     async function load() {
       error = false;
@@ -180,6 +213,8 @@ const LuminosCompanies = (() => {
       } catch (e) { busy = ''; note = {where, bad: true, text: e.message === 'documents' ? t.needAll : t.failed}; }
       draw();
     }
+    // The server refused the file: no payment. Says so above the payment.
+    async function refused() { data = await api.load(); note = {where: 'creation', bad: true, text: t.N.closed}; draw(); }
     function send(id) {
       const [type, key] = id.split('|'), company = data.companies.find(c => keyOf(c) === key), where = type.startsWith('renewal_') ? 'renewal' : 'company';
       const input = document.createElement('input');
@@ -208,6 +243,7 @@ const LuminosCompanies = (() => {
       else if (d.do === 'back') { opened = null; drawList(); }
       else if (d.do === 'create') api.create();
       else if (d.do === 'reload') load();
+      else if (d.do === 'pay_creation') act({do: 'pay_creation', years, lang, ref: api.ref?.(), ...(d.company && {company: d.company})}, 'pay_creation', 'creation');
       else if (d.do === 'submit' || d.do === 'pay') {
         const c = data.companies.find(x => keyOf(x) === d.company);
         act(d.do === 'pay' ? {do: 'pay', company: c.id, lang} : {do: 'submit', company: c.id, changes: changes[d.company] ?? c.renewal.changes}, d.do, 'renewal');
@@ -215,11 +251,13 @@ const LuminosCompanies = (() => {
     }
     list.addEventListener('click', onClick);
     renewal.addEventListener('click', onClick);
+    creation?.addEventListener('click', onClick);
+    creation?.addEventListener('change', e => { if (e.target.name === 'years') { years = Number(e.target.value); drawCreation(); creation.querySelector('[name=years]:checked').focus(); } });
     renewal.addEventListener('input', e => { if (e.target.matches('[data-changes]')) changes[renewal.querySelector('[data-do=submit]').dataset.company] = e.target.value; });
     // Back from the browser's "previous" button on the Stripe page: the pay button works again.
     addEventListener('pageshow', e => { if (e.persisted) { busy = ''; draw(); } });
     draw();
-    return {load, confirm: id => act({do: 'confirm', session_id: id}, 'confirm', 'renewal'), setLang(l) { setTexts(l); draw(); }, open(id) { opened = id; drawList(); }};
+    return {load, refused, confirm: (id, where = 'renewal') => act({do: 'confirm', session_id: id}, 'confirm', where), setLang(l) { setTexts(l); draw(); }, open(id) { opened = id; drawList(); }};
   }
   return {mount, T};
 })();

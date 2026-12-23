@@ -92,7 +92,7 @@
     const linked = (p, d) => p.dossier_id === d.id || (d.stripe_session_id && p.stripe_session_id === d.stripe_session_id);
     const free = payments.filter(p => !c.dossiers.some(d => linked(p, d)));
     let formations = free.filter(p => /^formation/.test(p.plan || ''));
-    if (!formations.length && !real.length && c.service === 'hong_kong' && payments[0] && payments[0].plan !== 'renewal') formations = [payments[0]];
+    if (!formations.length && !real.length && c.service === 'hong_kong' && payments[0] && !['renewal', 'accounting'].includes(payments[0].plan)) formations = [payments[0]];
     c.companies = real.map(d => {
       let formation = payments.find(p => linked(p, d) && p.plan !== 'renewal');
       if (!formation && d.product_type !== 'renewal' && Number(d.amount_paid) > 0 && !refunded.some(p => linked(p, d))) formation = {recorded_at: d.order_date, plan: Number(d.amount_paid) === 249000 ? 'formation-2' : 'formation-1'};
@@ -104,6 +104,7 @@
       const at = time(x.dossier.order_date) || 0;
       x.formation = formations.sort((a, b) => Math.abs(time(a.recorded_at) - at) - Math.abs(time(b.recorded_at) - at)).shift();
     }
+    c.unusedFormations = formations.filter(p => /^formation/.test(p.plan || '')); // paid, no company opened with it yet
     const loose = c.documents.some(d => !d.dossier_id) || c.official.some(d => !d.dossier_id);
     if (formations.length || (!real.length && ((c.isPaid && !(refunded.length && !payments.length)) || loose || c.crm?.renewal_date || c.crm?.incorporation_date)))
       c.companies.unshift({id: null, client: c, dossier: null, name: (!real.length && c.company) || '', service: c.service || 'hong_kong', stage: real.length ? 'completed' : c.stage,
@@ -127,6 +128,19 @@
       setRenewal(x, {explicit: time(x.dossier?.renewal_date || crm?.renewal_date), incorporated: time(x.dossier?.incorporation_date || crm?.incorporation_date), renewals: own});
     }
     c.renewalsPaid = paid.length;
+  }
+
+  // May this client send a new company file? One paid formation opens one creation.
+  // open = a company waiting for its documents, or a recent payment not used yet. locked = to pay first; `waiting` is a
+  // file already sent without payment. Older orders without a dossier were handled before the client space: the team opens those.
+  const CREDIT_DAYS = 90;
+  function creationStatus(c, now = Date.now()) {
+    const mine = c.dossiers.filter(d => d.product_type !== 'renewal').sort((a, b) => (time(a.order_date) || 0) - (time(b.order_date) || 0));
+    const refunded = d => c.payments.some(p => p.refunded && (p.dossier_id === d.id || (d.stripe_session_id && p.stripe_session_id === d.stripe_session_id)));
+    const paid = mine.find(d => normalizeStage(d.status) === 'payment_confirmed' && !refunded(d)), draft = mine.find(d => !normalizeStage(d.status)) || null;
+    const payment = paid ? null : c.unusedFormations.find(p => now - time(p.recorded_at) < CREDIT_DAYS * DAY) || null;
+    const waiting = c.companies.find(x => x.id && !x.formation && x.service === 'hong_kong' && x.dossier.product_type !== 'renewal' && ['docs_submitted', 'docs_verified'].includes(x.stage)) || null;
+    return {state: paid || payment ? 'open' : 'locked', dossier: paid || draft, payment, waiting};
   }
 
   // Merge every source into one record per email address.
@@ -436,7 +450,7 @@
     return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
   }
 
-  const api = {locale: 'fr-FR', serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, clientLang, renewalRow, pipelineItems, todos, followupTodo, periodStats, bucket, change, money, planLabel, stageLabel, matches, normalizeStage, startOfDay};
+  const api = {locale: 'fr-FR', serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, creationStatus, clientLang, renewalRow, pipelineItems, todos, followupTodo, periodStats, bucket, change, money, planLabel, stageLabel, matches, normalizeStage, startOfDay};
   root.LuminosAdminModel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
