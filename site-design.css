@@ -44,3 +44,5 @@ html{scroll-padding-top:100px}body{margin:0;background:#fff;color:var(--ink);fon
   white-space: nowrap;
   margin-top: 2px;
 }
+/* An iPhone zooms in on a field written smaller than 16px, and the page then slides sideways */
+@media(pointer:coarse){input:not([type=checkbox],[type=radio],[type=file]),select,textarea{font-size:16px!important}}
