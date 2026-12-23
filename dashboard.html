@@ -210,7 +210,8 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-design.css?v=1"><script src="/site-design.js?v=1" defer></script>
-<script src="/invoice-list.js" defer></script></head>
+<script src="/invoice-list.js" defer></script>
+<link rel="stylesheet" href="/accounting-client.css?v=1"><script src="/accounting-model.js?v=1" defer></script><script src="/accounting-client.js?v=1" defer></script></head>
 <body data-page="dashboard">
 
 <div class="topbar">
@@ -249,6 +250,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span data-t="dash.tab.docs">Docs</span>
       </button>
       <button class="ni" onclick="show('bank')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-6 9 6H3zm2 11h14M6 11v6m6-6v6m6-6v6"/></svg><span data-t="dash.tab.bank">Bank</span></button>
+      <button class="ni" onclick="show('accounting')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg><span data-t="dash.tab.accounting">Accounting</span></button>
     </div>
     <div class="sb-div"></div>
     <div class="sb-sec">
@@ -317,6 +319,9 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       </section>
       <p class="psub" data-t="dash.bank.airwallex.hint">You can open your Airwallex account as soon as your Certificate of Incorporation is issued.</p>
     </div>
+
+    <!-- ACCOUNTING -->
+    <div class="panel" id="panel-accounting"><div id="accounting"></div></div>
 
     <!-- UPLOADS -->
     <div class="panel act" id="panel-uploads">
@@ -756,6 +761,7 @@ en: {
   "dash.processing": "Your file is being processed. Documents will appear here as they are issued.",
   "dash.bank.label": "Bank account",
   "dash.tab.bank": "Bank",
+  "dash.tab.accounting": "Accounting",
   "dash.bank.open": "Open account →",
   "dash.perk.transfer": "International transfers",
   "dash.perk.receive": "Receive payments",
@@ -956,6 +962,7 @@ fr: {
   "dash.processing": "Votre dossier est en cours de traitement. Les documents apparaîtront ici au fur et à mesure.",
   "dash.bank.label": "Compte bancaire",
   "dash.tab.bank": "Banque",
+  "dash.tab.accounting": "Compta",
   "dash.bank.open": "Ouvrir un compte →",
   "dash.perk.transfer": "Virements internationaux",
   "dash.perk.receive": "Recevoir des paiements",
@@ -1156,6 +1163,7 @@ es: {
   "dash.processing": "Tu expediente está siendo procesado. Los documentos aparecerán aquí a medida que se emitan.",
   "dash.bank.label": "Cuenta bancaria",
   "dash.tab.bank": "Banco",
+  "dash.tab.accounting": "Contabilidad",
   "dash.bank.open": "Abrir una cuenta →",
   "dash.perk.transfer": "Transferencias internacionales",
   "dash.perk.receive": "Recibir pagos",
@@ -1356,6 +1364,7 @@ zh: {
   "dash.processing": "您的档案正在处理中。文件将在签发后逐步显示。",
   "dash.bank.label": "银行账户",
   "dash.tab.bank": "银行",
+  "dash.tab.accounting": "账目",
   "dash.bank.open": "开立账户 →",
   "dash.perk.transfer": "国际汇款",
   "dash.perk.receive": "接收付款",
@@ -1408,6 +1417,7 @@ function setLangAll(lang) {
   // Re-render dynamic panels that use JS-generated content
   if (typeof renderProcess === 'function') renderProcess();
   if (typeof renderAffiliate === 'function' && affiliate) renderAffiliate();
+  if (typeof accountingView !== 'undefined') accountingView?.setLang(lang);
 }
 
 function initLang() {
@@ -1792,12 +1802,42 @@ function show(name) {
   panel.classList.add('act');
   setMobileNav(name);
   if (name === 'documents') loadOfficialDocs();
+  if (name === 'accounting') openAccounting();
   document.querySelectorAll('.ni').forEach(n => {
     if (n.getAttribute('onclick') === `show('${name}')`) n.classList.add('act');
   });
   window.scrollTo(0,0);
 }
 
+
+// ── ACCOUNTING ──
+var accountingView;
+function openAccounting() {
+  if (accountingView) return;
+  const call = async body => {
+    const { data: { session } } = await SB.auth.getSession();
+    const res = await fetch('/api/project-access?accounting=1', {
+      method: body ? 'POST' : 'GET',
+      headers: { Authorization: 'Bearer ' + session?.access_token, ...(body && { 'Content-Type': 'application/json' }) },
+      body: body && JSON.stringify(body)
+    });
+    const answer = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(answer.error || 'server');
+    return { access: true, ...answer };
+  };
+  accountingView = LuminosAccountingView.mount(document.getElementById('accounting'), { lang: getLang(), api: {
+    load: () => call(),
+    async send(file, mime, reading) {
+      const { id, url } = await call({ do: 'upload', mime, size: file.size, name: file.name });
+      const sent = await fetch(url, { method: 'PUT', headers: { 'Content-Type': mime }, body: file });
+      if (!sent.ok) throw new Error('server');
+      reading();
+      return call({ do: 'read', id });
+    },
+    retry: (id, currency) => call({ do: 'read', id, currency }),
+    remove: id => call({ do: 'remove', id })
+  } });
+}
 
 // ══════════════════════════════
 //  STRIPE CONNECT PAYOUT
@@ -1929,6 +1969,7 @@ init();
       <span data-t="dash.tab.docs">Docs</span>
     </button>
       <button class="mn-btn" id="mn-bank" onclick="show('bank')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-6 9 6H3zm2 11h14M6 11v6m6-6v6m6-6v6"/></svg><span data-t="dash.tab.bank">Bank</span></button>
+    <button class="mn-btn" id="mn-accounting" onclick="show('accounting')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg><span data-t="dash.tab.accounting">Accounting</span></button>
     <button class="mn-btn" id="mn-affiliate" onclick="show('affiliate');setMobileNav('affiliate')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
       <span data-t="dash.affiliate">Affiliate</span>
@@ -1955,6 +1996,7 @@ function updateFlag(lang){
 }
 // Set flag on load
 updateFlag(getLang());
+initLang(); // the mobile menu is below the first script
 function setMobileNav(name) {
   document.querySelectorAll('.mn-btn').forEach(b => b.classList.remove('act'));
   const btn = document.getElementById('mn-' + name);
