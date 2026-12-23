@@ -5,52 +5,48 @@
   'use strict';
   const M = window.LuminosAccounting;
   const LOCALE = {en: 'en-GB', fr: 'fr-FR', es: 'es-ES', zh: 'zh-CN'};
-  const ACCEPT = {'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'text/csv': 'csv'};
+  const ACCEPT = {'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'text/csv': 'csv'}, ZIP_DOCS = 30;
   const T = {
-    en: {title: 'Accounting', drop: 'Drop your bank statement or your invoices', dropSub: 'The PDF downloaded from your bank is best. CSV and photos also work.', choose: 'Choose a document',
+    en: {title: 'Accounting', drop: 'Drop your bank statement or your invoices', dropSub: 'The PDF downloaded from your bank is best. CSV, photos and zip files also work.', choose: 'Choose a document',
       reading: 'Reading…', sending: 'Sending…', read: 'Read', moves: n => n === 1 ? '1 transaction' : n + ' transactions', no: 'Not read', again: 'Send another document', remove: 'Remove',
       in: 'Money in', out: 'Money out', tax: 'Estimated tax', left: 'What you keep', est: 'Automatic estimate in US dollars. The Luminos team checks everything before filing.',
-      offshore: 'Your offshore status', filing: y => 'Filing your ' + y + ' accounts', months: 'Month by month', where: 'Where your money goes', inv: 'Invoices you issued', paid: 'Paid', due: 'Waiting for payment', noDate: 'No figures yet',
+      months: 'Month by month', where: 'Where your money goes', inv: 'Invoices you issued', paid: 'Paid', due: 'Waiting for payment', noDate: 'No figures yet',
       list: 'Transactions read', date: 'Date', label: 'Label', cat: 'Category', amount: 'Amount', more: 'Show all', twice: 'Already counted', empty: 'Your figures appear here as soon as you drop your first statement.', which: 'Which currency is this account in?', use: 'Use this currency',
-      missing: c => 'Not included yet, no exchange rate: ' + c, dup: 'This document was already there. Nothing was counted twice.', failed: 'Something went wrong. Try again in a moment.', big: 'This file is too large (10 MB maximum).', type: 'This format is not accepted. Send a PDF, a CSV or a photo (JPG, PNG).', many: 'You have sent many documents this month. Contact us on WhatsApp.',
+      missing: c => 'Not included yet, no exchange rate: ' + c, dup: 'This document was already there. Nothing was counted twice.', failed: 'Something went wrong. Try again in a moment.', big: 'This file is too large (10 MB maximum).', type: 'This format is not accepted. Send a PDF, a CSV, a photo (JPG, PNG) or a zip.', many: 'You have sent many documents this month. Contact us on WhatsApp.',
+      opening: 'Opening…', waiting: 'Waiting', stay: 'Keep this page open until everything has been read.', skipped: n => 'Left out, format not accepted: ' + n, zipNone: 'This zip contains no PDF, CSV or photo.', zipMany: 'This zip contains more than 30 documents. Split it into several zips.', zipBig: 'This zip is too large (50 MB maximum). Split it into several zips.', zipPassword: 'This zip is protected by a password. Send a version without a password.', zipBad: 'We could not open this zip. Choose the documents directly, you can select several at once.',
       offer: 'Follow your accounting here', offerSub: 'Drop your bank statements and invoices. You see what comes in, what goes out and what you keep. We file your accounts.', offerPrice: 'USD 99 per month, up to 30 transactions, cancel anytime. Audit and tax filing on quote.', ask: 'Activate on WhatsApp', wa: 'Hello, I would like to activate accounting in my client space.',
       E: {photo: 'This photo is not sharp enough to be read. Take it again flat, in good light, with the whole page visible, or send the PDF downloaded from your bank. No figure was added.', scan: 'This PDF only contains a picture that we cannot read. Send the PDF downloaded from your bank. No figure was added.', password: 'This PDF is protected by a password. Send a version without a password.', format: 'We do not recognise this document. Send the statement in PDF, downloaded from your bank. No figure was added.', balance: 'The amounts read do not match the balance printed on the statement. Send the PDF downloaded from your bank. No figure was added.', empty: 'We found no transaction in this document.', too_long: 'This document is too long. Send one month at a time.', invoice: 'We could not read the total or the date of this invoice. Send it in PDF.', locked: 'The accounts for this period are already with our team. Contact us on WhatsApp.', server: 'The reading was interrupted. Try again.'},
-      C: {sales: 'Sales', other_income: 'Other income', goods: 'Goods', ads: 'Advertising', software: 'Software', fees: 'Bank fees', services: 'Services', other_expense: 'Other expenses', transfer: 'Transfer, not counted', owner: 'Owner, not counted'},
-      X: {review: ['Being studied', 'Our team is studying your case. Until then, keep the estimated tax aside.', 'wt'], onshore: ['Taxable in Hong Kong', 'Your profits are taxed in Hong Kong, 8.25% on the first HKD 2 million.', 'go'], offshore_claim: ['Claim in progress', 'Until the tax office accepts your offshore claim, keep the estimated tax aside.', 'wt'], offshore_confirmed: ['Offshore confirmed', 'The tax office accepted your claim. No estimated tax on these profits.', 'ok']},
-      F: ['Accounts in preparation', 'Audit', 'Accounts filed']},
-    fr: {title: 'Comptabilité', drop: 'Déposez votre relevé bancaire ou vos factures', dropSub: 'Le PDF téléchargé depuis votre banque est l’idéal. Le CSV et la photo marchent aussi.', choose: 'Choisir un document',
+      C: {sales: 'Sales', other_income: 'Other income', goods: 'Goods', ads: 'Advertising', software: 'Software', fees: 'Bank fees', services: 'Services', other_expense: 'Other expenses', transfer: 'Transfer, not counted', owner: 'Owner, not counted'}},
+    fr: {title: 'Comptabilité', drop: 'Déposez votre relevé bancaire ou vos factures', dropSub: 'Le PDF téléchargé depuis votre banque est l’idéal. Le CSV, la photo et le zip marchent aussi.', choose: 'Choisir un document',
       reading: 'Lecture…', sending: 'Envoi…', read: 'Lu', moves: n => n === 1 ? '1 opération' : n + ' opérations', no: 'Non lu', again: 'Envoyer un autre document', remove: 'Retirer',
       in: 'Ce qui rentre', out: 'Ce qui sort', tax: 'Impôt estimé', left: 'Ce qui vous reste', est: 'Estimation automatique en dollars US. L’équipe Luminos contrôle tout avant de déposer vos comptes.',
-      offshore: 'Votre statut offshore', filing: y => 'Dépôt de vos comptes ' + y, months: 'Mois par mois', where: 'Où part votre argent', inv: 'Vos factures émises', paid: 'Payée', due: 'En attente de paiement', noDate: 'Pas encore de chiffres',
+      months: 'Mois par mois', where: 'Où part votre argent', inv: 'Vos factures émises', paid: 'Payée', due: 'En attente de paiement', noDate: 'Pas encore de chiffres',
       list: 'Opérations lues', date: 'Date', label: 'Libellé', cat: 'Catégorie', amount: 'Montant', more: 'Tout afficher', twice: 'Déjà compté', empty: 'Vos chiffres s’affichent ici dès votre premier relevé.', which: 'Quelle est la devise de ce compte ?', use: 'Utiliser cette devise',
-      missing: c => 'Pas encore compté, taux de change indisponible : ' + c, dup: 'Ce document était déjà là. Rien n’est compté deux fois.', failed: 'Un problème est survenu. Réessayez dans un instant.', big: 'Ce fichier est trop lourd (10 Mo maximum).', type: 'Ce format n’est pas accepté. Envoyez un PDF, un CSV ou une photo (JPG, PNG).', many: 'Vous avez envoyé beaucoup de documents ce mois-ci. Écrivez-nous sur WhatsApp.',
+      missing: c => 'Pas encore compté, taux de change indisponible : ' + c, dup: 'Ce document était déjà là. Rien n’est compté deux fois.', failed: 'Un problème est survenu. Réessayez dans un instant.', big: 'Ce fichier est trop lourd (10 Mo maximum).', type: 'Ce format n’est pas accepté. Envoyez un PDF, un CSV, une photo (JPG, PNG) ou un zip.', many: 'Vous avez envoyé beaucoup de documents ce mois-ci. Écrivez-nous sur WhatsApp.',
+      opening: 'Ouverture…', waiting: 'En attente', stay: 'Gardez cette page ouverte jusqu’à la fin de la lecture.', skipped: n => 'Laissés de côté, format non accepté : ' + n, zipNone: 'Ce zip ne contient ni PDF, ni CSV, ni photo.', zipMany: 'Ce zip contient plus de 30 documents. Répartissez-les dans plusieurs zips.', zipBig: 'Ce zip est trop lourd (50 Mo maximum). Répartissez les documents dans plusieurs zips.', zipPassword: 'Ce zip est protégé par un mot de passe. Envoyez une version sans mot de passe.', zipBad: 'Nous n’avons pas pu ouvrir ce zip. Choisissez directement les documents, vous pouvez en sélectionner plusieurs à la fois.',
       offer: 'Suivez votre comptabilité ici', offerSub: 'Déposez vos relevés bancaires et vos factures. Vous voyez ce qui rentre, ce qui sort et ce qui vous reste. Nous déposons vos comptes.', offerPrice: '99 USD par mois, jusqu’à 30 opérations, sans engagement. Audit et déclaration fiscale sur devis.', ask: 'Activer sur WhatsApp', wa: 'Bonjour, je souhaite activer la comptabilité dans mon espace client.',
       E: {photo: 'Cette photo n’est pas assez lisible. Reprenez-la bien à plat, avec de la lumière et la page entière, ou envoyez le PDF téléchargé depuis votre banque. Aucun chiffre n’a été ajouté.', scan: 'Ce PDF contient seulement une image que nous n’arrivons pas à lire. Envoyez le PDF téléchargé depuis votre banque. Aucun chiffre n’a été ajouté.', password: 'Ce PDF est protégé par un mot de passe. Envoyez une version sans mot de passe.', format: 'Nous ne reconnaissons pas ce document. Envoyez le relevé en PDF, téléchargé depuis votre banque. Aucun chiffre n’a été ajouté.', balance: 'Les montants lus ne correspondent pas au solde du relevé. Envoyez le PDF téléchargé depuis votre banque. Aucun chiffre n’a été ajouté.', empty: 'Nous n’avons trouvé aucune opération dans ce document.', too_long: 'Ce document est trop long. Envoyez un mois à la fois.', invoice: 'Nous n’avons pas pu lire le total ou la date de cette facture. Envoyez-la en PDF.', locked: 'Les comptes de cette période sont déjà chez notre équipe. Écrivez-nous sur WhatsApp.', server: 'La lecture a été interrompue. Réessayez.'},
-      C: {sales: 'Ventes', other_income: 'Autres revenus', goods: 'Marchandises', ads: 'Publicité', software: 'Logiciels', fees: 'Frais bancaires', services: 'Services', other_expense: 'Autres dépenses', transfer: 'Virement interne, non compté', owner: 'Dirigeant, non compté'},
-      X: {review: ['À l’étude', 'Notre équipe étudie votre situation. En attendant, gardez l’impôt estimé de côté.', 'wt'], onshore: ['Imposable à Hong Kong', 'Vos bénéfices sont imposés à Hong Kong, 8,25 % sur les 2 premiers millions de HKD.', 'go'], offshore_claim: ['Demande en cours', 'Tant que l’administration fiscale n’a pas accepté votre demande offshore, gardez l’impôt estimé de côté.', 'wt'], offshore_confirmed: ['Offshore confirmé', 'L’administration fiscale a accepté votre demande. Aucun impôt estimé sur ces bénéfices.', 'ok']},
-      F: ['Comptes en préparation', 'Audit', 'Comptes déposés']},
-    es: {title: 'Contabilidad', drop: 'Suelta tu extracto bancario o tus facturas', dropSub: 'Lo ideal es el PDF descargado de tu banco. También sirven el CSV y la foto.', choose: 'Elegir un documento',
+      C: {sales: 'Ventes', other_income: 'Autres revenus', goods: 'Marchandises', ads: 'Publicité', software: 'Logiciels', fees: 'Frais bancaires', services: 'Services', other_expense: 'Autres dépenses', transfer: 'Virement interne, non compté', owner: 'Dirigeant, non compté'}},
+    es: {title: 'Contabilidad', drop: 'Suelta tu extracto bancario o tus facturas', dropSub: 'Lo ideal es el PDF descargado de tu banco. También sirven el CSV, la foto y el zip.', choose: 'Elegir un documento',
       reading: 'Leyendo…', sending: 'Enviando…', read: 'Leído', moves: n => n === 1 ? '1 movimiento' : n + ' movimientos', no: 'No leído', again: 'Enviar otro documento', remove: 'Quitar',
       in: 'Lo que entra', out: 'Lo que sale', tax: 'Impuesto estimado', left: 'Lo que te queda', est: 'Estimación automática en dólares de EE. UU. El equipo de Luminos lo revisa todo antes de presentar tus cuentas.',
-      offshore: 'Tu estado offshore', filing: y => 'Presentación de tus cuentas ' + y, months: 'Mes a mes', where: 'Adónde va tu dinero', inv: 'Facturas que emitiste', paid: 'Pagada', due: 'Pendiente de pago', noDate: 'Aún sin cifras',
+      months: 'Mes a mes', where: 'Adónde va tu dinero', inv: 'Facturas que emitiste', paid: 'Pagada', due: 'Pendiente de pago', noDate: 'Aún sin cifras',
       list: 'Movimientos leídos', date: 'Fecha', label: 'Concepto', cat: 'Categoría', amount: 'Importe', more: 'Ver todo', twice: 'Ya contado', empty: 'Tus cifras aparecen aquí con tu primer extracto.', which: '¿En qué divisa está esta cuenta?', use: 'Usar esta divisa',
-      missing: c => 'Aún sin contar, no hay tipo de cambio: ' + c, dup: 'Este documento ya estaba. Nada se cuenta dos veces.', failed: 'Ha ocurrido un problema. Inténtalo en un momento.', big: 'El archivo es demasiado grande (10 MB como máximo).', type: 'Formato no aceptado. Envía un PDF, un CSV o una foto (JPG, PNG).', many: 'Has enviado muchos documentos este mes. Escríbenos por WhatsApp.',
+      missing: c => 'Aún sin contar, no hay tipo de cambio: ' + c, dup: 'Este documento ya estaba. Nada se cuenta dos veces.', failed: 'Ha ocurrido un problema. Inténtalo en un momento.', big: 'El archivo es demasiado grande (10 MB como máximo).', type: 'Formato no aceptado. Envía un PDF, un CSV, una foto (JPG, PNG) o un zip.', many: 'Has enviado muchos documentos este mes. Escríbenos por WhatsApp.',
+      opening: 'Abriendo…', waiting: 'En espera', stay: 'Deja esta página abierta hasta que termine la lectura.', skipped: n => 'Omitidos, formato no aceptado: ' + n, zipNone: 'Este zip no contiene ningún PDF, CSV ni foto.', zipMany: 'Este zip contiene más de 30 documentos. Repártelos en varios zips.', zipBig: 'Este zip es demasiado grande (50 MB como máximo). Reparte los documentos en varios zips.', zipPassword: 'Este zip tiene contraseña. Envía una versión sin contraseña.', zipBad: 'No hemos podido abrir este zip. Elige directamente los documentos, puedes seleccionar varios a la vez.',
       offer: 'Sigue tu contabilidad aquí', offerSub: 'Suelta tus extractos y facturas. Ves lo que entra, lo que sale y lo que te queda. Nosotros presentamos tus cuentas.', offerPrice: '99 USD al mes, hasta 30 movimientos, sin permanencia. Auditoría y declaración fiscal con presupuesto.', ask: 'Activar por WhatsApp', wa: 'Hola, quiero activar la contabilidad en mi espacio de cliente.',
       E: {photo: 'Esta foto no se lee bien. Repítela en plano, con buena luz y la página entera, o envía el PDF descargado de tu banco. No se ha añadido ninguna cifra.', scan: 'Este PDF solo contiene una imagen que no podemos leer. Envía el PDF descargado de tu banco. No se ha añadido ninguna cifra.', password: 'Este PDF tiene contraseña. Envía una versión sin contraseña.', format: 'No reconocemos este documento. Envía el extracto en PDF, descargado de tu banco. No se ha añadido ninguna cifra.', balance: 'Los importes leídos no coinciden con el saldo del extracto. Envía el PDF descargado de tu banco. No se ha añadido ninguna cifra.', empty: 'No hemos encontrado movimientos en este documento.', too_long: 'El documento es demasiado largo. Envía un mes cada vez.', invoice: 'No hemos podido leer el total o la fecha de esta factura. Envíala en PDF.', locked: 'Las cuentas de este período ya las tiene nuestro equipo. Escríbenos por WhatsApp.', server: 'La lectura se interrumpió. Inténtalo de nuevo.'},
-      C: {sales: 'Ventas', other_income: 'Otros ingresos', goods: 'Mercancías', ads: 'Publicidad', software: 'Software', fees: 'Comisiones bancarias', services: 'Servicios', other_expense: 'Otros gastos', transfer: 'Traspaso, no cuenta', owner: 'Propietario, no cuenta'},
-      X: {review: ['En estudio', 'Nuestro equipo estudia tu caso. Mientras tanto, reserva el impuesto estimado.', 'wt'], onshore: ['Sujeto a impuestos en Hong Kong', 'Tus beneficios tributan en Hong Kong, 8,25 % sobre los primeros 2 millones de HKD.', 'go'], offshore_claim: ['Solicitud en curso', 'Hasta que Hacienda acepte tu solicitud offshore, reserva el impuesto estimado.', 'wt'], offshore_confirmed: ['Offshore confirmado', 'Hacienda aceptó tu solicitud. Sin impuesto estimado sobre estos beneficios.', 'ok']},
-      F: ['Cuentas en preparación', 'Auditoría', 'Cuentas presentadas']},
-    zh: {title: '账目', drop: '上传银行对账单或发票', dropSub: '建议上传从银行下载的 PDF。CSV 和照片也可以。', choose: '选择文件',
+      C: {sales: 'Ventas', other_income: 'Otros ingresos', goods: 'Mercancías', ads: 'Publicidad', software: 'Software', fees: 'Comisiones bancarias', services: 'Servicios', other_expense: 'Otros gastos', transfer: 'Traspaso, no cuenta', owner: 'Propietario, no cuenta'}},
+    zh: {title: '账目', drop: '上传银行对账单或发票', dropSub: '建议上传从银行下载的 PDF。CSV、照片和 zip 压缩包也可以。', choose: '选择文件',
       reading: '读取中…', sending: '上传中…', read: '已读取', moves: n => n + ' 笔交易', no: '未读取', again: '重新上传', remove: '移除',
       in: '收入', out: '支出', tax: '预计税款', left: '结余', est: '自动估算，以美元显示。Luminos 团队会在报送前全部核对。',
-      offshore: '离岸状态', filing: y => y + ' 年账目报送', months: '每月情况', where: '支出去向', inv: '您开出的发票', paid: '已付款', due: '等待付款', noDate: '暂无数据',
+      months: '每月情况', where: '支出去向', inv: '您开出的发票', paid: '已付款', due: '等待付款', noDate: '暂无数据',
       list: '已读取的交易', date: '日期', label: '摘要', cat: '类别', amount: '金额', more: '显示全部', twice: '已计入', empty: '上传第一份对账单后，数据会显示在这里。', which: '该账户使用哪种货币？', use: '使用该货币',
-      missing: c => '暂无汇率，尚未计入：' + c, dup: '该文件已上传过，没有重复计算。', failed: '出现问题，请稍后重试。', big: '文件过大（最大 10 MB）。', type: '不支持该格式。请上传 PDF、CSV 或照片（JPG、PNG）。', many: '本月上传的文件较多，请通过 WhatsApp 联系我们。',
+      missing: c => '暂无汇率，尚未计入：' + c, dup: '该文件已上传过，没有重复计算。', failed: '出现问题，请稍后重试。', big: '文件过大（最大 10 MB）。', type: '不支持该格式。请上传 PDF、CSV、照片（JPG、PNG）或 zip 压缩包。', many: '本月上传的文件较多，请通过 WhatsApp 联系我们。',
+      opening: '打开中…', waiting: '等待中', stay: '读取完成前请不要关闭此页面。', skipped: n => '已跳过，格式不支持：' + n, zipNone: '该压缩包中没有 PDF、CSV 或照片。', zipMany: '该压缩包中的文件超过 30 个，请分成多个压缩包。', zipBig: '压缩包过大（最大 50 MB），请分成多个压缩包。', zipPassword: '该压缩包有密码保护，请上传无密码的版本。', zipBad: '无法打开该压缩包。请直接选择文件，可一次选择多个。',
       offer: '在这里查看您的账目', offerSub: '上传银行对账单和发票，即可看到收入、支出和结余。由我们报送账目。', offerPrice: '每月 99 美元，最多 30 笔交易，可随时取消。审计和报税另行报价。', ask: '通过 WhatsApp 开通', wa: '您好，我想在客户空间开通账目服务。',
       E: {photo: '照片不够清晰，无法读取。请在光线充足处平放重拍整页，或上传从银行下载的 PDF。未添加任何数据。', scan: '该 PDF 只包含无法读取的图片。请上传从银行下载的 PDF。未添加任何数据。', password: '该 PDF 有密码保护，请上传无密码的版本。', format: '无法识别该文件。请上传从银行下载的 PDF 对账单。未添加任何数据。', balance: '读取的金额与对账单余额不符。请上传从银行下载的 PDF。未添加任何数据。', empty: '该文件中没有找到交易。', too_long: '文件过长，请每次上传一个月。', invoice: '无法读取该发票的总额或日期，请上传 PDF。', locked: '该期间的账目已交给我们的团队，请通过 WhatsApp 联系我们。', server: '读取中断，请重试。'},
-      C: {sales: '销售', other_income: '其他收入', goods: '货物', ads: '广告', software: '软件', fees: '银行费用', services: '服务', other_expense: '其他支出', transfer: '内部转账，不计入', owner: '股东往来，不计入'},
-      X: {review: ['评估中', '我们的团队正在评估您的情况。在此之前，请预留预计税款。', 'wt'], onshore: ['在香港纳税', '利润在香港纳税，首 200 万港元税率为 8.25%。', 'go'], offshore_claim: ['申请中', '税务局接受离岸申请之前，请预留预计税款。', 'wt'], offshore_confirmed: ['离岸已确认', '税务局已接受您的申请，这些利润没有预计税款。', 'ok']},
-      F: ['账目准备中', '审计', '账目已报送']}
+      C: {sales: '销售', other_income: '其他收入', goods: '货物', ads: '广告', software: '软件', fees: '银行费用', services: '服务', other_expense: '其他支出', transfer: '内部转账，不计入', owner: '股东往来，不计入'}}
   };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
@@ -84,17 +80,14 @@
       const y = current(), now = figures(data), old = before && figures(before), ys = years(), has = data.lines.length > 0;
       const kpi = (key, label, color, sign) => { const d = old ? now[key] - old[key] : 0;
         return `<div><span class="mu">${color ? `<i class="key" style="background:var(--${color})"></i>` : ''}${esc(label)}</span><strong>${esc(usd(now[key]))}</strong>${Math.round(d) ? `<em>${d > 0 ? '+' : '−'} ${esc(usd(Math.abs(d)))}</em>` : ''}</div>`; };
-      const x = t.X[data.tax_status] || t.X.review, step = {none: 0, preparing: 0, audit: 1, filed: 3}[data.filing_status] || 0;
-      const spent = M.EXPENSE.map(k => [t.C[k], -(now.byCategory[k] || 0)]).filter(c => c[1] > 0).sort((a, b) => b[1] - a[1]), top = spent[0]?.[1];
+            const spent = M.EXPENSE.map(k => [t.C[k], -(now.byCategory[k] || 0)]).filter(c => c[1] > 0).sort((a, b) => b[1] - a[1]), top = spent[0]?.[1];
       const bills = data.files.filter(f => f.kind === 'sales_invoice' && f.status === 'read'), paid = M.matchInvoices(bills, data.lines).paid;
       const mine = data.lines.filter(l => +l.line_date.slice(0, 4) === y).sort((a, b) => a.line_date < b.line_date ? 1 : -1), shown = all ? mine : mine.slice(0, 8);
       root.innerHTML = `<div class="hd"><h2>${esc(t.title)}</h2>${ys.length > 1 ? `<select data-year aria-label="${esc(t.date)}">${ys.map(v => `<option ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select>` : has ? `<span class="mu">${y}</span>` : ''}</div>
-        <div class="drop" data-drop><b>${esc(t.drop)}</b><span class="mu">${esc(t.dropSub)}</span><button class="r" type="button" data-pick>${esc(t.choose)}</button><input type="file" multiple hidden accept=".pdf,.csv,.jpg,.jpeg,.png,.webp" aria-label="${esc(t.choose)}"></div>
-        <ul class="files" aria-live="polite">${notes.map(n => `<li class="${n.bad ? 'no' : ''}"><span class="nm">${esc(n.name ? n.name + ' : ' : '')}${esc(n.text)}</span></li>`).join('')}${busy.map(b => `<li><span class="nm">${esc(b.name)}</span><span class="pill go">${esc(t[b.step])}</span></li>`).join('')}${data.files.filter(f => f.status === 'failed').map(fileRow).join('')}</ul>
+        <div class="drop" data-drop><b>${esc(t.drop)}</b><span class="mu">${esc(t.dropSub)}</span><button class="r" type="button" data-pick>${esc(t.choose)}</button><input type="file" multiple hidden accept=".pdf,.csv,.jpg,.jpeg,.png,.webp,.zip" aria-label="${esc(t.choose)}"></div>
+        <ul class="files" aria-live="polite">${notes.map(n => `<li class="${n.bad ? 'no' : ''}"><span class="nm">${esc(n.name ? n.name + ' : ' : '')}${esc(n.text)}</span></li>`).join('')}${busy.map(b => `<li><span class="nm">${esc(b.name)}</span><span class="pill go">${esc(t[b.step])}</span></li>`).join('')}${busy.length > 1 ? `<li><span class="mu">${esc(t.stay)}</span></li>` : ''}${data.files.filter(f => f.status === 'failed').map(fileRow).join('')}</ul>
         <section class="card kp">${kpi('income', t.in, 'in')}${kpi('expense', t.out, 'out')}${kpi('tax', t.tax)}${kpi('left', t.left)}</section>
         <p class="mu">${esc(has ? t.est : t.empty)}${now.missing.length ? ' ' + esc(t.missing(now.missing.join(', '))) : ''}</p>
-        <div class="two"><section class="card"><h3>${esc(t.offshore)}</h3><p style="margin:12px 0 8px"><span class="pill ${x[2]}">${esc(x[0])}</span></p><p class="mu">${esc(x[1])}</p></section>
-        <section class="card"><h3>${esc(t.filing(data.filing_year || y))}</h3><ul class="st">${t.F.map((f, i) => `<li class="${i < step ? 'ok' : i === step ? 'now' : ''}"><i>${i < step ? '✓' : ''}</i>${esc(f)}</li>`).join('')}</ul></section></div>
         ${has ? `<section class="card ch"><h3>${esc(t.months)}</h3><p class="mu"><i class="key" style="background:var(--in)"></i>${esc(t.in)} &nbsp; <i class="key" style="background:var(--out)"></i>${esc(t.out)}</p><svg class="g" role="img" aria-label="${esc(now.months.filter(m => m.count).map(m => month(m.month, 'long') + ': ' + usd(m.income) + ' / ' + usd(m.expense)).join('; '))}"></svg><div class="tip" hidden></div></section>` : ''}
         ${spent.length || bills.length ? `<div class="two">${spent.length ? `<section class="card"><h3>${esc(t.where)}</h3>${spent.map(([n, v]) => `<div class="bar"><div><span>${esc(n)}</span><b>${esc(usd(v))}</b></div><i style="width:${v / top * 100}%"></i></div>`).join('')}</section>` : ''}${bills.length ? `<section class="card"><h3>${esc(t.inv)}</h3><table><tbody>${bills.map(b => `<tr><td>${esc([b.details.number, b.details.customer].filter(Boolean).join(', ') || b.file_name)}<br><span class="mu">${esc(sum(b.details.total, b.details.currency))}</span></td><td class="n"><span class="pill ${paid[b.id] ? 'ok' : 'wt'}">${esc(paid[b.id] ? t.paid : t.due)}</span></td></tr>`).join('')}</tbody></table></section>` : ''}</div>` : ''}
         ${mine.length ? `<section class="card"><h3>${esc(t.list)}</h3><table><thead><tr><th>${esc(t.date)}</th><th>${esc(t.label)}</th><th class="c">${esc(t.cat)}</th><th class="n">${esc(t.amount)}</th></tr></thead><tbody>${shown.map(l => `<tr class="${l.excluded ? 'off' : ''}"><td>${esc(date(l.line_date))}</td><td>${esc(l.description)}</td><td class="c">${esc(l.excluded ? t.twice : t.C[l.category] || l.category)}</td><td class="n">${esc(sum(l.amount, l.currency))}</td></tr>`).join('')}</tbody></table>${mine.length > shown.length ? `<button type="button" data-all style="margin-top:12px">${esc(t.more)} (${mine.length})</button>` : ''}</section>` : ''}
@@ -122,27 +115,55 @@
       s.onpointerleave = () => { root.querySelector('.tip').hidden = true; };
     }
 
-    const known = {too_many: 'many', size: 'big', type: 'type'};
-    const oops = (e, name) => { notes = [{name, bad: true, text: t[known[e?.message]] || t.failed}]; draw(); };
-    function settle(next) { before = data; data = next; if (next.notice === 'duplicate') notes = [{text: t.dup}]; draw(); }
+    const known = {too_many: 'many', size: 'big', type: 'type', zip_none: 'zipNone', zip_many: 'zipMany', zip_big: 'zipBig', zip_password: 'zipPassword', zip_bad: 'zipBad'};
+    const oops = (e, name) => { notes.push({name, bad: true, text: t[known[e?.message]] || t.failed}); draw(); };
+    function settle(next, name) { before = data; data = next; if (next.notice === 'duplicate') notes.push({name, text: t.dup}); draw(); }
+
+    const EXT = {pdf: 'application/pdf', csv: 'text/csv', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp'};
+    const extension = name => /\.([a-z0-9]+)$/i.exec(name)?.[1].toLowerCase();
+    const isZip = file => extension(file.name) === 'zip' || /^application\/(x-)?zip(-compressed)?$/.test(file.type);
+
+    // Sends one document. The answer says whether the next ones are worth sending.
+    async function sendOne(row, mime, content) {
+      try { const file = await content(), next = await api.send(file, mime, () => { row.step = 'reading'; draw(); }); busy = busy.filter(b => b !== row); settle(next, row.name); }
+      catch (e) { busy = busy.filter(b => b !== row); oops(e, row.name); return e?.message !== 'too_many'; }
+      return true;
+    }
+
+    // The zip is opened here and never sent: each document inside follows the same path as if it had been dropped alone.
+    async function sendZip(file, row) {
+      let docs;
+      try {
+        const inside = await window.LuminosZip.open(file), other = inside.filter(f => !EXT[extension(f.name)]).map(f => f.name);
+        docs = inside.filter(f => EXT[extension(f.name)]);
+        if (other.length) notes.push({name: file.name, text: t.skipped(other.slice(0, 10).join(', ') + (other.length > 10 ? '… (' + other.length + ')' : ''))});
+        if (!docs.length) throw new Error('zip_none');
+        if (docs.length > ZIP_DOCS) throw new Error('zip_many');
+      } catch (e) { busy = busy.filter(b => b !== row); return oops(e, file.name); }
+      const rows = docs.map(d => ({name: d.name, step: 'waiting'}));
+      busy.splice(busy.indexOf(row), 1, ...rows); draw();
+      for (const [i, d] of docs.entries()) {
+        const mime = EXT[extension(d.name)]; rows[i].step = 'sending'; draw();
+        if (!await sendOne(rows[i], mime, async () => new File([await d.bytes()], d.name, {type: mime}))) { busy = busy.filter(b => !rows.includes(b)); draw(); break; }
+      }
+    }
 
     // One document at a time, so that overlapping statements are compared with what is already there.
     let queue = Promise.resolve();
     function add(files) {
       notes = [];
       for (const file of files) {
-        const type = file.type || (/\.csv$/i.test(file.name) ? 'text/csv' : ''), mime = /\.csv$/i.test(file.name) ? 'text/csv' : type;
+        if (isZip(file)) { const row = {name: file.name, step: 'opening'}; busy.push(row); queue = queue.then(() => sendZip(file, row)); continue; }
+        const mime = extension(file.name) === 'csv' ? 'text/csv' : file.type;
         if (!ACCEPT[mime]) { notes.push({name: file.name, bad: true, text: t.type}); continue; }
         if (file.size > 10 * 1024 * 1024) { notes.push({name: file.name, bad: true, text: t.big}); continue; }
         const row = {name: file.name, step: 'sending'}; busy.push(row);
-        queue = queue.then(async () => {
-          try { const next = await api.send(file, mime, () => { row.step = 'reading'; draw(); }); busy = busy.filter(b => b !== row); settle(next); }
-          catch (e) { busy = busy.filter(b => b !== row); oops(e, file.name); }
-        });
+        queue = queue.then(() => sendOne(row, mime, async () => file));
       }
       draw();
       return queue;
     }
+    window.addEventListener('beforeunload', e => { if (busy.length) e.preventDefault(); });
     let replaced = null;
     root.addEventListener('click', async e => {
       const b = e.target.closest('button'); if (!b) return;
