@@ -180,6 +180,59 @@
   const button = (label, href, color, icon) => `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:26px 0 10px"><tr><td align="center" bgcolor="${color}" style="border-radius:10px;background:${color}">
 <a href="${esc(href)}" style="display:block;padding:17px 18px;font-family:${FONT};font-size:17px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:10px">${icon ? `<img src="${IMG}${icon}" width="20" height="20" alt="" style="vertical-align:-4px;margin-right:8px;border:0">` : ''}${esc(label)}&nbsp;&rarr;</a></td></tr></table>`;
 
+  // Shared frame of every designed email: header, photo, title, footer.
+  function layout({lang, subject, preview, image, width, eyebrow, title, content, footer, unsubscribeUrl, unsubscribe}) {
+    return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:0;background:#EEF1F6">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preview.slice(0, 110))}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF1F6"><tr><td align="center" style="padding:24px 10px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden">
+<tr><td align="center" bgcolor="${NAVY}" style="background:${NAVY};padding:22px 20px 18px;border-bottom:3px solid ${RED}"><a href="${SITE}"><img src="${IMG}logo-white.png" width="200" height="62" alt="Luminos 徕米诺" style="display:block;border:0"></a></td></tr>
+<tr><td style="padding:0;line-height:0"><img src="${IMG}${image}" width="${width}" alt="" style="display:block;width:100%;max-width:${width}px;height:auto;border:0"></td></tr>
+<tr><td style="padding:30px 32px 32px">
+<p style="margin:0 0 10px;font-family:${FONT};font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:${RED};font-weight:bold"><span style="display:inline-block;width:7px;height:7px;border-radius:4px;background:${RED};vertical-align:1px;margin-right:7px"></span>${esc(eyebrow)}</p>
+<h1 style="margin:0 0 18px;font-family:${FONT};font-size:28px;line-height:34px;font-weight:600;letter-spacing:-0.4px;color:${INK}">${esc(title)}</h1>
+${content}
+</td></tr>
+<tr><td bgcolor="${NAVY}" style="background:${NAVY};padding:24px 32px;text-align:center">
+<p style="margin:0 0 6px;font-family:${FONT};font-size:14px;color:#ffffff;font-weight:bold">Luminos <span style="font-weight:normal;color:#9AA6BA">徕米诺</span></p>
+<p style="margin:0 0 12px;font-family:${FONT};font-size:13px;line-height:19px;color:#9AA6BA">${esc(X[lang].tagline)}</p>
+<p style="margin:0 0 14px;font-family:${FONT};font-size:13px"><a href="https://wa.me/${WHATSAPP}" style="color:#ffffff;text-decoration:none">WhatsApp +852 6645 5426</a> <span style="color:#59667B">&nbsp;·&nbsp;</span> <a href="${SITE}" style="color:#ffffff;text-decoration:none">luminoscorp.com</a></p>
+<p style="margin:0;font-family:${FONT};font-size:11px;line-height:17px;color:#7D899C">${esc(footer)}${unsubscribeUrl ? ` <a href="${esc(unsubscribeUrl)}" style="color:#7D899C">${esc(unsubscribe)}</a>` : ''}</p>
+</td></tr></table></td></tr></table></body></html>`;
+  }
+  const para = txt => `<p style="margin:0 0 14px;font-family:${FONT};font-size:16px;line-height:26px;color:${INK}">${esc(txt)}</p>`;
+
+  const numbered = list => list.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 4px">${list.map((item, i) => `<tr><td width="44" valign="top" style="padding:0 0 14px"><div style="width:32px;height:32px;line-height:32px;border-radius:16px;background:${RED};color:#fff;text-align:center;font-family:${FONT};font-weight:bold;font-size:15px">${i + 1}</div></td><td valign="top" style="padding:5px 0 14px;font-family:${FONT};font-size:16px;line-height:24px;color:${INK}">${esc(item)}</td></tr>`).join('')}</table>` : '';
+
+  // Renewal reminder, sent 3 months and 1 month before a company's date.
+  const RENEWAL = {
+    en: {eyebrow: 'Annual renewal', loc: 'en-GB', co: 'Your company', subject: (c, d) => `${c}: renewal due ${d}`, title: 'Time to renew your company', on: 'by', around: 'around',
+      body: (c, d) => `${c} must be renewed ${d}. You can do it now, online, in a few minutes:`, steps: ['Open the “Renewal” tab in your client space.', 'Send your documents, as you did when you set up the company.', 'Pay online. We handle the filing in Hong Kong.'],
+      china: (c, d) => `${c} must be renewed ${d}. Write to us on WhatsApp and we will send you a quote.`, button: 'Renew my company', ask: 'Get my quote on WhatsApp', login: e => `Sign in with this email address: ${e}`, footer: 'You are receiving this email because Luminos looks after your company.'},
+    fr: {eyebrow: 'Renouvellement annuel', loc: 'fr-FR', co: 'Votre société', subject: (c, d) => `${c} : à renouveler ${d}`, title: 'C’est le moment de renouveler votre société', on: 'avant le', around: 'vers le',
+      body: (c, d) => `${c} est à renouveler ${d}. Vous pouvez le faire dès maintenant, en ligne, en quelques minutes :`, steps: ['Ouvrez l’onglet « Renouvellement » de votre espace client.', 'Envoyez vos documents, comme pour la création de votre société.', 'Payez en ligne. Nous nous occupons du dépôt à Hong Kong.'],
+      china: (c, d) => `${c} est à renouveler ${d}. Écrivez-nous sur WhatsApp et nous vous envoyons un devis.`, button: 'Renouveler ma société', ask: 'Recevoir mon devis sur WhatsApp', login: e => `Connectez-vous avec cette adresse : ${e}`, footer: 'Vous recevez cet email parce que Luminos s’occupe de votre société.'},
+    es: {eyebrow: 'Renovación anual', loc: 'es-ES', co: 'Tu empresa', subject: (c, d) => `${c}: renovación ${d}`, title: 'Es momento de renovar tu empresa', on: 'antes del', around: 'hacia el',
+      body: (c, d) => `${c} debe renovarse ${d}. Puedes hacerlo ya, en línea, en unos minutos:`, steps: ['Abre la pestaña «Renovación» de tu espacio de cliente.', 'Envía tus documentos, como al crear la empresa.', 'Paga en línea. Nosotros nos ocupamos del trámite en Hong Kong.'],
+      china: (c, d) => `${c} debe renovarse ${d}. Escríbenos por WhatsApp y te enviamos un presupuesto.`, button: 'Renovar mi empresa', ask: 'Recibir mi presupuesto por WhatsApp', login: e => `Inicia sesión con esta dirección: ${e}`, footer: 'Recibes este email porque Luminos se ocupa de tu empresa.'},
+    zh: {eyebrow: '年度续期', loc: 'zh-CN', co: '您的公司', subject: (c, d) => `${c}：请于${d}续期`, title: '您的公司需要续期了', on: '', around: '',
+      body: (c, d) => `${c}需于${d}续期。现在即可在线办理，只需几分钟：`, steps: ['打开客户空间中的“续期”页面。', '像注册公司时一样上传文件。', '在线付款，我们负责在香港递交。'],
+      china: (c, d) => `${c}需于${d}续期。请通过 WhatsApp 联系我们获取报价。`, button: '为公司续期', ask: '通过 WhatsApp 获取报价', login: e => `请使用此邮箱登录：${e}`, footer: '您收到此邮件是因为 Luminos 正在为您的公司提供服务。'}
+  };
+  function renewalEmail({lang, name, company, due, estimated, china, address}) {
+    const l = pickLang(lang), r = RENEWAL[l], c = company || r.co;
+    const date = new Date(due).toLocaleDateString(r.loc, {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
+    const when = l === 'zh' ? date + (estimated ? '左右' : '前') : (estimated ? r.around : r.on) + ' ' + date;
+    const subject = r.subject(c, when), body = (china ? r.china : r.body)(c, when), steps = china ? [] : r.steps;
+    const url = china ? `https://wa.me/${WHATSAPP}` : SITE + '/dashboard?tab=renewal', label = china ? r.ask : r.button, login = address && !china ? r.login(address) : '';
+    const content = para(T[l].hi(firstName(name))) + para(body) + numbered(steps) + button(label, url, china ? GREEN : RED, china ? 'whatsapp.png' : '')
+      + (login ? `<p style="margin:0;text-align:center;font-family:${FONT};font-size:14px;color:${MUTED}">${esc(login)}</p>` : '');
+    const html = layout({lang: l, subject, preview: body, image: china ? 'guangzhou.jpg' : 'hong-kong.jpg', width: 600, eyebrow: r.eyebrow, title: r.title, content, footer: r.footer});
+    const text = [T[l].hi(firstName(name)), '', body, ...steps.map((s, i) => `${i + 1}. ${s}`), '', `${label}: ${url}`, login, '', 'Luminos · WhatsApp +852 6645 5426 · luminoscorp.com', '', r.footer].join('\n');
+    return {subject, html, text};
+  }
+
   // Email for a step: {subject, html, text}. `unsubscribeUrl` goes in the footer.
   function email(step, {lang, name, service, reviewUrl, unsubscribeUrl} = {}) {
     const l = pickLang(lang), t = T[l], x = X[l], m = t[step], n = firstName(name), [s, g, page, start] = svc(l, service);
@@ -188,40 +241,24 @@
     const list = step === 'd3' ? (HOW[l][service] || HOW[l].hong_kong) : [];
     const subject = m.subject(s);
     const [hero, hw, hh] = heroFor(step, service);
-    const p = txt => `<p style="margin:0 0 14px;font-family:${FONT};font-size:16px;line-height:26px;color:${INK}">${esc(txt)}</p>`;
+    const p = para;
     let main = '';
     if (step === 'd1' || step === 'd7') main = button(m.button, wa, GREEN, 'whatsapp.png') + `<p style="margin:0;text-align:center;font-family:${FONT};font-size:14px;color:${MUTED}">${esc(x.orReply)}</p>`;
     else if (step === 'd3') main = button(start, SITE + page, RED) + `<p style="margin:0;text-align:center;font-family:${FONT};font-size:14px"><a href="${wa}" style="color:#128C4B;font-weight:bold;text-decoration:none"><img src="${IMG}whatsapp-green.png" width="16" height="16" alt="" style="vertical-align:-3px;margin-right:6px;border:0">WhatsApp +852 6645 5426</a></p>`;
     else main = (reviewUrl ? button(m.button, reviewUrl, RED) : '');
-    const steps = list.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 4px">${list.map((item, i) => `<tr><td width="44" valign="top" style="padding:0 0 14px"><div style="width:32px;height:32px;line-height:32px;border-radius:16px;background:${RED};color:#fff;text-align:center;font-family:${FONT};font-weight:bold;font-size:15px">${i + 1}</div></td><td valign="top" style="padding:5px 0 14px;font-family:${FONT};font-size:16px;line-height:24px;color:${INK}">${esc(item)}</td></tr>`).join('')}</table>` : '';
+    const steps = numbered(list);
     const trust = step === 'd3' && (service || 'hong_kong') === 'hong_kong' ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 6px;background:#F6F8FC;border-radius:10px"><tr>${x.trust.map(w => `<td align="center" width="33%" style="padding:14px 6px;font-family:${FONT};font-size:13px;line-height:18px;color:${INK};font-weight:bold"><span style="color:${RED};font-size:16px">&#10003;</span><br>${esc(w)}</td>`).join('')}</tr></table>` : '';
     const team = step === 'd1' || step === 'd7' ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:26px 0 0;border-top:1px solid #E4E8EF"><tr><td style="padding:20px 0 0" width="112" valign="middle"><img src="${IMG}ailoun.jpg" width="48" height="48" alt="Ailoun" style="border-radius:24px;border:2px solid #fff;display:inline-block;vertical-align:middle"><img src="${IMG}lina.jpg" width="48" height="48" alt="Lina" style="border-radius:24px;border:2px solid #fff;display:inline-block;vertical-align:middle;margin-left:-10px"></td><td style="padding:20px 0 0;font-family:${FONT};font-size:14px;line-height:21px;color:${MUTED}" valign="middle">${esc(x.team)}</td></tr></table>` : '';
     const photos = step === 'd3' ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td width="50%" style="padding-right:6px"><img src="${IMG}certificate.jpg" width="262" alt="" style="width:100%;height:auto;border-radius:10px;display:block;border:0"></td><td width="50%" style="padding-left:6px"><img src="${IMG}office.jpg" width="262" alt="" style="width:100%;height:auto;border-radius:10px;display:block;border:0"></td></tr><tr><td colspan="2" style="padding-top:10px;font-family:${FONT};font-size:13px;line-height:19px;color:${MUTED};text-align:center">${esc(x.proof)}</td></tr></table>` : '';
     const stars = step === 'review' ? `<p style="margin:4px 0 0;text-align:center;font-size:30px;letter-spacing:6px;color:#F5B301">&#9733;&#9733;&#9733;&#9733;&#9733;</p><p style="margin:2px 0 0;text-align:center;font-family:${FONT};font-size:13px;color:${MUTED}">${esc(x.stars)}</p>` : '';
-    const html = `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(subject)}</title></head>
-<body style="margin:0;padding:0;background:#EEF1F6">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(body.slice(0, 110))}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF1F6"><tr><td align="center" style="padding:24px 10px">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden">
-<tr><td align="center" bgcolor="${NAVY}" style="background:${NAVY};padding:22px 20px 18px;border-bottom:3px solid ${RED}"><a href="${SITE}"><img src="${IMG}logo-white.png" width="200" height="62" alt="Luminos 徕米诺" style="display:block;border:0"></a></td></tr>
-<tr><td style="padding:0;line-height:0"><img src="${IMG}${hero}" width="${hw}" alt="" style="display:block;width:100%;max-width:${hw}px;height:auto;border:0"></td></tr>
-<tr><td style="padding:30px 32px 32px">
-<p style="margin:0 0 10px;font-family:${FONT};font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:${RED};font-weight:bold"><span style="display:inline-block;width:7px;height:7px;border-radius:4px;background:${RED};vertical-align:1px;margin-right:7px"></span>${esc(x.eyebrow[step])}</p>
-<h1 style="margin:0 0 18px;font-family:${FONT};font-size:28px;line-height:34px;font-weight:600;letter-spacing:-0.4px;color:${INK}">${esc(m.title)}</h1>
-${p(t.hi(n))}${p(body)}${steps}${trust}${stars}${main}${photos}${team}
-</td></tr>
-<tr><td bgcolor="${NAVY}" style="background:${NAVY};padding:24px 32px;text-align:center">
-<p style="margin:0 0 6px;font-family:${FONT};font-size:14px;color:#ffffff;font-weight:bold">Luminos <span style="font-weight:normal;color:#9AA6BA">徕米诺</span></p>
-<p style="margin:0 0 12px;font-family:${FONT};font-size:13px;line-height:19px;color:#9AA6BA">${esc(x.tagline)}</p>
-<p style="margin:0 0 14px;font-family:${FONT};font-size:13px"><a href="${wa}" style="color:#ffffff;text-decoration:none">WhatsApp +852 6645 5426</a> <span style="color:#59667B">&nbsp;·&nbsp;</span> <a href="${SITE}" style="color:#ffffff;text-decoration:none">luminoscorp.com</a></p>
-<p style="margin:0;font-family:${FONT};font-size:11px;line-height:17px;color:#7D899C">${esc(t.footer)}${unsubscribeUrl ? ` <a href="${esc(unsubscribeUrl)}" style="color:#7D899C">${esc(t.unsubscribe)}</a>` : ''}</p>
-</td></tr></table></td></tr></table></body></html>`;
+    const html = layout({lang: l, subject, preview: body, image: hero, width: hw, eyebrow: x.eyebrow[step], title: m.title,
+      content: `${p(t.hi(n))}${p(body)}${steps}${trust}${stars}${main}${photos}${team}`, footer: t.footer, unsubscribeUrl, unsubscribe: t.unsubscribe});
     const cta = step === 'd3' ? `${start}: ${SITE}${page}` : step === 'review' ? (reviewUrl ? `${m.button}: ${reviewUrl}` : '') : `${m.button}: ${wa}`;
     const text = [t.hi(n), '', body, ...list.map((item, i) => `${i + 1}. ${item}`), '', cta, '', 'Luminos · WhatsApp +852 6645 5426 · luminoscorp.com', '', t.footer + (unsubscribeUrl ? ' ' + t.unsubscribe + ': ' + unsubscribeUrl : '')].join('\n');
     return {subject, html, text};
   }
 
-  const api = {DAY, STEPS, EXPIRES, WHATSAPP, dueStep, whatsappText, email, pickLang, firstName};
+  const api = {DAY, STEPS, EXPIRES, WHATSAPP, dueStep, whatsappText, email, renewalEmail, pickLang, firstName};
   root.LuminosFollowups = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
