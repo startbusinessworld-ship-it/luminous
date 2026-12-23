@@ -157,7 +157,8 @@ const LuminosCompanies = (() => {
       const text = due.length > 1 ? t.bannerMany(due.length) : due[0] ? t.banner(name(due[0]), when(due[0].renewal)) : '';
       for (const box of banners || []) {
         box.hidden = !text;
-        box.className = 'renew-note' + (due.some(c => c.renewal.phase === 'late') ? ' late' : '');
+        box.classList.add('renew-note');
+        box.classList.toggle('late', due.some(c => c.renewal.phase === 'late'));
         box.innerHTML = text ? `<span>${esc(text)}</span><button type="button">${esc(t.see)}</button>` : '';
         if (text) box.querySelector('button').onclick = () => { picked = due.length === 1 ? keyOf(due[0]) : null; drawRenewal(); openTab('renewal'); };
       }
