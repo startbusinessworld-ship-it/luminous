@@ -60,6 +60,8 @@
   /* The steps are read one at a time, under the screen they describe */
   .scenes #process.hub-flow .flow-list{display:grid}
   .scenes #process.hub-flow .flow-list li{grid-area:1/1;padding-bottom:0;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .35s,transform .35s,visibility .35s}
+  /* Clear of the floating WhatsApp button */
+  .scenes #process.hub-flow .flow-list p{padding-right:46px}
   .scenes #process.hub-flow .flow-list li.is-on{opacity:1;visibility:visible;transform:none}
   .scenes #process.hub-flow .flow-list li:before,.scenes #process.hub-flow .flow-list li:after{display:none}
 }
