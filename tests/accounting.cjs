@@ -12,7 +12,36 @@ const right = t => ({text: t, alignment: 'right'});
 const table = (widths, body) => ({layout: 'noBorders', table: {widths, body}});
 const reason = (p, why) => assert.rejects(p, e => e.reason === why);
 
+const Z = require('../accounting-zip.js');
+// A small zip writer: [name, content, options] → Blob.
+function zip(files) {
+  const {deflateRawSync} = require('node:zlib'), local = [], central = []; let at = 0;
+  for (const [name, content, o = {}] of files) {
+    const n = Buffer.isBuffer(name) ? name : Buffer.from(name), raw = Buffer.from(content), data = o.store ? raw : deflateRawSync(raw), size = o.size ?? raw.length;
+    const l = Buffer.alloc(30), c = Buffer.alloc(46);
+    l.writeUInt32LE(0x04034b50, 0); l.writeUInt16LE(o.flags || 0, 6); l.writeUInt16LE(o.store ? 0 : 8, 8); l.writeUInt32LE(data.length, 18); l.writeUInt32LE(size, 22); l.writeUInt16LE(n.length, 26);
+    c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(o.flags || 0, 8); c.writeUInt16LE(o.store ? 0 : 8, 10); c.writeUInt32LE(data.length, 20); c.writeUInt32LE(size, 24); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(at, 42);
+    local.push(l, n, data); central.push(c, n); at += 30 + n.length + data.length;
+  }
+  const dir = Buffer.concat(central), end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10); end.writeUInt32LE(dir.length, 12); end.writeUInt32LE(at, 16);
+  return new Blob([...local, dir, end]);
+}
+const code = (p, message) => assert.rejects(p, e => e.message === message);
+
 const tests = {
+  async 'Zip: documents in order, folders and system files left out'() {
+    const files = await Z.open(zip([['2026/releve-10.pdf', 'ten'], ['2026/', ''], ['2026/releve-2.pdf', 'two', {store: true}], ['__MACOSX/2026/._releve-2.pdf', 'x'], ['.DS_Store', 'x'], [Buffer.from('relev\x82.csv', 'latin1'), 'old']]));
+    assert.deepEqual(files.map(f => f.name), ['releve-2.pdf', 'releve-10.pdf', 'relevé.csv']);
+    assert.deepEqual(await Promise.all(files.map(async f => Buffer.from(await f.bytes()).toString())), ['two', 'ten', 'old']);
+  },
+  async 'Zip: password, damaged file, false size'() {
+    await code(Z.open(zip([['a.pdf', 'x', {flags: 1}]])), 'zip_password');
+    await code(Z.open(new Blob(['not a zip at all, only some text here'])), 'zip_bad');
+    await code(Z.open({size: 51 * 1024 * 1024}), 'zip_big');
+    const [liar, huge] = await Z.open(zip([['a.pdf', 'x'.repeat(5000), {size: 10}], ['b.pdf', 'x', {size: 11 * 1024 * 1024}]]));
+    await code(liar.bytes(), 'zip_bad'); await code(huge.bytes(), 'size');
+  },
   async 'Wise balance statement, newest first'() {
     const r = await csv(`"TransferWise ID",Date,Amount,Currency,Description,"Payment Reference","Running Balance"
 CARD-3,18-11-2026,-1.40,USD,"Wise Charges for: CARD-2",,6198.60
