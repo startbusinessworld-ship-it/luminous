@@ -7,7 +7,7 @@
 .scenes .sc>.wrap{flex:none;margin-block:0;z-index:auto}
 /* Two scenes in a row on white need their own ground, or the one below shows through */
 .scenes .sc:not(.sc-dark,.payment-solutions){background-color:#f6f8fc}
-.scenes main .luminos-reveal{opacity:1;transform:none;transition:none}
+.scenes .sc .luminos-reveal{opacity:1;transform:none;transition:none}
 .scenes .sc-el{transition:box-shadow .25s!important;backface-visibility:hidden}
 .scenes .sc-up{position:relative;z-index:6}
 .scenes .sc-veil{position:absolute;inset:0;z-index:5;opacity:0;pointer-events:none;background:#f6f8fc}
@@ -49,9 +49,9 @@
 .scenes.on-film .site-header:not(:hover,:focus-within){background:linear-gradient(#0c1425cc,#0c142500);border-color:transparent;backdrop-filter:none}
 .scenes.on-film .floating-start,.scenes.on-film .floating-contact{opacity:0;pointer-events:none}
 
-.scenes #resources .wrap{width:100%;padding-inline:max(24px,calc((100vw - 1200px)/2))}
-.scenes #resources .resource-grid{display:flex;gap:26px;width:max-content;align-items:stretch}
-.scenes #resources .resource-grid>a{flex:none;width:clamp(290px,29vw,420px)}
+.scenes #resources.sc .wrap{width:100%;padding-inline:max(24px,calc((100vw - 1200px)/2))}
+.scenes #resources.sc .resource-grid{display:flex;gap:26px;width:max-content;align-items:stretch}
+.scenes #resources.sc .resource-grid>a{flex:none;width:clamp(290px,29vw,420px)}
 .scenes .sc-lit{transition:none}
 .scenes .team-gallery{z-index:auto}
 
@@ -95,7 +95,8 @@
 /* With the sound on, the player of the guide shows its own bar at the bottom */
 .scenes .hk-hero .film video[controls]{pointer-events:auto}
 .scenes .hk-hero:has(video[controls]) .film-bar{bottom:96px}
-.scenes .plan-bundle{backface-visibility:hidden}
+/* Light entrances: a part that left through the top comes back from the top */
+.scenes main .luminos-reveal.is-above:not(.is-visible){transform:translate3d(0,-28px,0);transition:none}
 @media(max-width:680px),(max-aspect-ratio:1/1){
   .hk-kit-photo .hero-art{height:min(66vh,560px)}
   .scenes .hk-hero h1{font-size:clamp(28px,7.6vw,44px);margin-bottom:10px}
