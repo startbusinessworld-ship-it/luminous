@@ -1,0 +1,117 @@
+// Reading of statements and invoices, and the accounting calculations. Run: node tests/accounting.cjs
+const assert = require('node:assert/strict');
+const M = require('../accounting-model.js');
+const R = require('../lib/accounting-reader.js');
+const pdfmake = require('pdfmake/build/pdfmake');
+pdfmake.addVirtualFileSystem(require('pdfmake/build/vfs_fonts'));
+const pdf = content => new Promise(done => pdfmake.createPdf({content, defaultStyle: {fontSize: 9}}).getBuffer(done));
+const csv = (text, o = {}) => R.read({buffer: Buffer.from(text), mime: 'text/csv', kind: 'statement', month: '2026-11-01', ...o});
+const doc = async (content, kind, o = {}) => R.read({buffer: await pdf(content), mime: 'application/pdf', kind, month: '2026-11-01', ...o});
+const brief = r => r.lines.map(l => [l.line_date, l.amount, l.currency, l.category]);
+const right = t => ({text: t, alignment: 'right'});
+const table = (widths, body) => ({layout: 'noBorders', table: {widths, body}});
+const reason = (p, why) => assert.rejects(p, e => e.reason === why);
+
+const tests = {
+  async 'Wise balance statement, newest first'() {
+    const r = await csv(`"TransferWise ID",Date,Amount,Currency,Description,"Payment Reference","Running Balance"
+CARD-3,18-11-2026,-1.40,USD,"Wise Charges for: CARD-2",,6198.60
+CARD-2,05-11-2026,-1850.00,USD,"Card transaction issued by Meta Platforms",,6200.00
+TRANSFER-1,03-11-2026,6200.00,USD,"Received money from Bergmann GmbH","INV 041",8050.00`);
+    assert.deepEqual(brief(r), [['2026-11-18', -1.4, 'USD', 'fees'], ['2026-11-05', -1850, 'USD', 'ads'], ['2026-11-03', 6200, 'USD', 'sales']]);
+    assert.equal(r.details.opening_balance, 1850); assert.equal(r.details.closing_balance, 6198.6);
+    assert.equal(M.balanceCheck(r.details, r.lines).ok, true);
+  },
+  async 'Wise history: fees, conversions, cancelled'() {
+    const r = await csv(`ID,Status,Direction,Created on,Finished on,Source fee amount,Source fee currency,Source name,Source amount (after fees),Source currency,Target name,Target amount (after fees),Target currency,Exchange rate,Reference
+1,COMPLETED,OUT,2026-11-07 10:00:00,2026-11-07 10:01:00,4.50,USD,Atlas,5400.00,USD,Shenzhen Hualin Trading,38900.00,CNY,7.2,PO 12
+2,COMPLETED,NEUTRAL,2026-11-08 10:00:00,2026-11-08 10:01:00,0,USD,Atlas,100.00,USD,Atlas,780.00,HKD,7.8,
+3,CANCELLED,OUT,2026-11-09 10:00:00,,0,USD,Atlas,50.00,USD,Bob,50.00,USD,1,`);
+    assert.deepEqual(brief(r), [['2026-11-07', -5400, 'USD', 'other_expense'], ['2026-11-07', -4.5, 'USD', 'fees'], ['2026-11-08', -100, 'USD', 'transfer'], ['2026-11-08', 780, 'HKD', 'transfer']]);
+  },
+  async 'French bank: semicolons, decimal commas, debit and credit'() {
+    const r = await csv('Date;Libellé;Débit;Crédit;Solde\n03/11/2026;VIR DUPRE SARL;;2 400,00;3 400,00\n14/11/2026;FRAIS DE TENUE;-12,50;;3 387,50\n', {currency: 'EUR'});
+    assert.deepEqual(brief(r), [['2026-11-03', 2400, 'EUR', 'sales'], ['2026-11-14', -12.5, 'EUR', 'fees']]);
+    assert.equal(r.details.opening_balance, 1000);
+  },
+  async 'PayPal, month first, gross and fee'() {
+    const r = await csv(`"Date","Time","TimeZone","Name","Type","Status","Currency","Gross","Fee","Net","Balance","Balance Impact"
+"11/14/2026","10:00:00","PST","Jane Roe","Express Checkout Payment","Completed","USD","1,100.00","-39.20","1,060.80","1,060.80","Credit"
+"11/20/2026","10:00:00","PST","","General Withdrawal","Completed","USD","-1,000.00","0.00","-1,000.00","60.80","Debit"
+"11/21/2026","10:00:00","PST","X","General Authorization","Pending","USD","-10.00","0.00","-10.00","60.80","Memo"`);
+    assert.deepEqual(brief(r), [['2026-11-14', 1100, 'USD', 'sales'], ['2026-11-14', -39.2, 'USD', 'fees'], ['2026-11-20', -1000, 'USD', 'transfer']]);
+  },
+  async 'Stripe balance export: payouts are transfers'() {
+    const r = await csv(`id,Type,Source,Amount,Fee,Net,Currency,Created (UTC),Available On (UTC),Description
+txn_1,charge,ch_1,200.00,7.10,192.90,usd,2026-11-12 08:00,2026-11-14 00:00,Order 12
+txn_2,payout,po_1,-192.90,0.00,-192.90,usd,2026-11-15 08:00,2026-11-16 00:00,STRIPE PAYOUT`);
+    assert.deepEqual(brief(r), [['2026-11-12', 200, 'USD', 'sales'], ['2026-11-12', -7.1, 'USD', 'fees'], ['2026-11-15', -192.9, 'USD', 'transfer']]);
+  },
+  async 'Unknown currency and unknown layout are refused, not guessed'() {
+    await reason(csv('Date,Description,Amount\n03/11/2026,Client,100.00\n'), 'currency');
+    await reason(csv('a,b,c\n1,2,3\n'), 'format');
+    await reason(R.read({buffer: Buffer.from('x'), mime: 'image/jpeg', kind: 'statement', month: '2026-11-01'}), 'scan');
+  },
+  async 'Same day and month: flagged unless the month settles it'() {
+    const r = await csv('Date,Description,Amount,Currency\n03/04/2026,Meta Ads,-10.00,USD\n');
+    assert.equal(r.lines[0].flag, 'unsure');
+    assert.equal((await csv('Date,Description,Amount,Currency\n11/03/2026,Meta Ads,-10.00,USD\n')).lines[0].line_date, '2026-11-03');
+  },
+  async 'Bank PDF: dates printed once, labels on several rows'() {
+    const r = await doc(['HSBC Business Direct HKD Savings', table([45, 200, 70, 70, 70], [
+      ['Date', 'Transaction Details', right('Deposit'), right('Withdrawal'), right('Balance')],
+      ['1 Nov', 'B/F BALANCE', '', '', right('10,000.00')],
+      ['3 Nov', 'CR TO 123-456', '', '', ''],
+      ['', 'BERGMANN GMBH', right('6,200.00'), '', ''],
+      ['', 'SERVICE CHARGE', '', right('50.00'), right('16,150.00')],
+      ['20 Nov', 'SHENZHEN HUALIN SUPPLIER', '', right('3,900.00'), right('12,250.00')],
+      ['', 'CLOSING BALANCE', '', '', right('12,250.00')]])], 'statement');
+    assert.deepEqual(brief(r), [['2026-11-03', 6200, 'HKD', 'sales'], ['2026-11-03', -50, 'HKD', 'fees'], ['2026-11-20', -3900, 'HKD', 'goods']]);
+    assert.match(r.lines[0].description, /CR TO 123-456 BERGMANN/);
+    assert.equal(M.balanceCheck(r.details, r.lines).ok, true);
+  },
+  async 'Wise PDF: date under the movement'() {
+    const w = [260, 70, 70, 70];
+    const r = await doc(['USD statement', table(w, [
+      ['Description', right('Incoming'), right('Outgoing'), right('Amount')],
+      ['Card transaction issued by Shopify', '', right('-310.00'), right('5,890.00')],
+      ['10 November 2026 Card ending in 1234', '', '', ''],
+      ['Received money from Bergmann GmbH', right('6,200.00'), '', right('6,200.00')],
+      ['3 November 2026 Transaction: TRANSFER-1', '', '', '']])], 'statement');
+    assert.deepEqual(brief(r), [['2026-11-10', -310, 'USD', 'software'], ['2026-11-03', 6200, 'USD', 'sales']]);
+    assert.equal(M.balanceCheck(r.details, r.lines).ok, true);
+  },
+  async 'PDF with unsigned amounts: the balance gives the sign, a wrong balance is flagged'() {
+    const rows = last => [['Date', 'Description', right('Amount'), right('Balance')], ['', 'Opening balance', '', right('1,000.00')],
+      ['04/11/2026', 'Google Workspace', right('90.00'), right('910.00')], ['25/11/2026', 'Meta Ads', right('10.00'), right(last)]];
+    const good = await doc(['Account in EUR', table([60, 200, 70, 70], rows('900.00'))], 'statement');
+    assert.deepEqual(good.lines.map(l => [l.amount, l.flag]), [[-90, null], [-10, null]]);
+    const bad = await doc(['Account in EUR', table([60, 200, 70, 70], rows('850.00'))], 'statement');
+    assert.equal(bad.lines[1].flag, 'unsure');
+  },
+  async 'Invoice PDF'() {
+    const r = await doc(['INVOICE', 'Invoice number: INV-2026-042', 'Issue date: 14 November 2026', 'Due date: 14 December 2026', 'Bill to:', 'Dupré SARL',
+      table([200, 80], [['Subtotal', right('€2,000.00')], ['Tax', right('€400.00')], ['Total due', right('€2,400.00')]])], 'sales_invoice');
+    assert.deepEqual(r.details, {number: 'INV-2026-042', date: '2026-11-14', customer: 'Dupré SARL', total: 2400, currency: 'EUR'});
+    const f = await doc(['FACTURE N° F2026-17', 'Date : 05/11/2026', 'Facturé à : Dupré SARL', 'Total HT 1 000,00 €', 'Total TTC 1 200,00 €'], 'sales_invoice');
+    assert.deepEqual(f.details, {number: 'F2026-17', date: '2026-11-05', customer: 'Dupré SARL', total: 1200, currency: 'EUR'});
+  },
+  'Totals, tax, matching, duplicates'() {
+    const l = (id, line_date, amount, category, description = '', o = {}) => ({id, line_date, amount, category, description, currency: 'USD', ...o});
+    const t = M.totals([l(1, '2026-11-03', 780, 'sales', '', {currency: 'HKD'}), l(2, '2026-11-04', -30, 'ads'), l(3, '2026-11-05', -500, 'owner'), l(4, '2026-11-05', 9, 'sales', '', {currency: 'THB'})], {});
+    assert.deepEqual([t.income, t.expense, t.result, t.missingRates], [100, 30, 70, ['THB']]);
+    assert.equal(M.estimatedTax(10000, 'offshore_claim'), 825); assert.equal(M.estimatedTax(10000, 'offshore_confirmed'), 0); assert.equal(M.estimatedTax(-5, 'review'), 0);
+    assert.equal(M.estimatedTax(3000000 / 7.8, 'onshore'), M.round((165000 + 165000) / 7.8));
+    const m = M.matchInvoices([{id: 'a', details: {number: 'INV-041', date: '2026-11-01', total: 6200, currency: 'USD'}}, {id: 'b', details: {number: '042', date: '2026-11-10', total: 500, currency: 'USD'}}],
+      [l(1, '2026-11-03', 6195, 'sales', 'Bergmann INV041'), l(2, '2026-11-20', 80, 'sales')]);
+    assert.deepEqual([m.paid, m.unpaid, m.withoutInvoice], [{a: 1}, ['b'], [2]]);
+    const d = M.markDuplicates([l(0, '2026-11-03', 5, 'sales', 'X'), l(0, '2026-11-03', 5, 'sales', 'X')], [l(9, '2026-11-03', 5, 'sales', 'x ')]);
+    assert.deepEqual(d.map(x => !!x.excluded), [true, false]);
+    assert.equal(M.previousMonth('2026-01-15T00:00:00Z'), '2025-12-01');
+  }
+};
+(async () => {
+  let failed = 0;
+  for (const [name, run] of Object.entries(tests)) try { await run(); console.log('ok   ' + name); } catch (e) { failed++; console.log('FAIL ' + name + '\n     ' + (e.reason || e.message)); }
+  if (failed) process.exit(1);
+})();
