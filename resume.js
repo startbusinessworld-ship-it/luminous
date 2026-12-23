@@ -2,6 +2,7 @@
   const params = new URLSearchParams(location.hash.slice(1));
   const emailHint = params.get('email');
   const token = params.get('token');
+  const tab = params.get('tab') === 'renewal' ? 'renewal' : 'uploads';
   if (token) history.replaceState(null, '', location.pathname);
   if (emailHint) {
     window.luminosProgress?.clear(emailHint);
@@ -54,14 +55,14 @@
             if (result.error) throw result.error;
             field.value = '';
             sessionStorage.removeItem('luminos-payment-email');
-            location.replace('/dashboard?tab=uploads');
+            location.replace('/dashboard?tab=' + tab);
           } catch { message('Your password could not be saved. Please try again.'); }
           finally { button.disabled = false; }
         };
         return;
       }
       sessionStorage.removeItem('luminos-payment-email');
-      location.replace('/dashboard?tab=uploads');
+      location.replace('/dashboard?tab=' + tab);
     } catch {
       message('Your dashboard could not open. Please try again.');
     } finally { next.disabled = false; }

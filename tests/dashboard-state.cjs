@@ -27,22 +27,22 @@ assert.equal(context.progress('bank_opened').stepClass('completed'), 'wait');
 const classes = new Set(['panel', 'act']);
 const panel = {classList:{contains:k=>classes.has(k),add:k=>classes.add(k),remove:k=>classes.delete(k)}};
 let mobile;
-context.document = {getElementById:id=>id==='panel-uploads'?panel:null,querySelectorAll:q=>q==='.panel'?[panel]:[]};
+context.document = {getElementById:id=>id==='panel-uploads'?panel:id==='renew-note'?{classList:{toggle(){}}}:null,querySelectorAll:q=>q==='.panel'?[panel]:[]};
 context.window = {scrollTo(){}};
 context.setMobileNav = name=>{mobile=name;};
 vm.runInContext(html.slice(html.indexOf('function show(name)'), html.indexOf('//  STRIPE CONNECT PAYOUT')), context);
 context.show('invalid');assert.ok(classes.has('act'));
 context.show('process');assert.equal(mobile,'uploads');assert.ok(classes.has('act'));
-// A successful submission must refresh the in-memory dossier before rendering.
-const nodes = Object.fromEntries(['name1','name2','name3','activity','submit-msg','submit-error','button'].map(id=>[id,{value:id,style:{},textContent:''}]));
-let rendered;
+// A successful submission must save the file, refresh the companies and free the form.
+const nodes = Object.fromEntries(['name1','name2','name3','activity','submit-msg','submit-error','file-form','file-sent','button'].map(id=>[id,{value:id,style:{},textContent:''}]));
+let reloaded = 0, stored;
 const fakeTable = () => {
  let row = {id:'test-dossier',status:'payment_confirmed'};
- const q = {select:()=>q,eq:()=>q,order:()=>q,limit:()=>q,update:f=>{row={...row,...f};return q;},insert:async()=>({error:null}),
-  maybeSingle:async()=>({data:row,error:null}),single:async()=>({data:row,error:null})};
+ const q = {select:()=>q,eq:()=>q,order:async()=>({data:[row],error:null}),update:f=>{row=stored={...row,...f};return q;},insert:async()=>({error:null}),
+  single:async()=>({data:row,error:null})};
  return q;
 };
-Object.assign(context,{currentUser:{id:'test-user'},dossier:{id:'test-dossier',status:'payment_confirmed'},profile:{full_name:'Test'},T:{en:{}},getLang:()=> 'en',alert:()=>assert.fail('Unexpected alert'),renderProcess:()=>{rendered=context.dossier.status;},SB:{from:()=>fakeTable()}});
+Object.assign(context,{currentUser:{id:'test-user'},dossier:{id:'test-dossier',status:'payment_confirmed'},profile:{full_name:'Test'},T:{en:{}},getLang:()=> 'en',alert:()=>assert.fail('Unexpected alert'),companiesView:{load:()=>{reloaded++;}},SB:{from:()=>fakeTable()}});
 context.document={getElementById:id=>nodes[id],querySelector:()=>nodes.button};
-vm.runInContext(html.slice(html.indexOf('async function submitDossier()'),html.indexOf('// ── OFFICIAL DOCS')),context);
-(async()=>{await context.submitDossier();assert.equal(rendered,'docs_submitted');assert.equal(context.dossier.id,'test-dossier');assert.equal(context.dossier.company_name,'name1');console.log('PASS: dashboard script syntax, status progression, bank/completion states, invalid navigation and post-submission refresh.');})().catch(e=>{console.error(e);process.exitCode=1;});
+vm.runInContext(html.slice(html.indexOf('async function submitDossier()'),html.indexOf('// ── COPY LINK')),context);
+(async()=>{await context.submitDossier();assert.equal(reloaded,1);assert.equal(stored.status,'docs_submitted');assert.equal(stored.id,'test-dossier');assert.equal(stored.company_name,'name1');assert.equal(nodes['file-sent'].hidden,false);assert.equal(context.dossier,null);console.log('PASS: dashboard script syntax, status progression, bank/completion states, invalid navigation and post-submission refresh.');})().catch(e=>{console.error(e);process.exitCode=1;});

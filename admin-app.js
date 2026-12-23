@@ -134,7 +134,7 @@
     {id: 'dossiers', label: 'Dossiers', icon: 'board', count: () => S.clients.filter(c => M.ACTIVE.has(c.stage) && !c.archived).length, grey: true},
     {id: 'clients', label: 'Clients', icon: 'users'},
     {id: 'documents', label: 'Documents', icon: 'doc', count: () => S.clients.reduce((n, c) => n + c.docsToReview, 0)},
-    {id: 'renouvellements', label: 'Renouvellements', icon: 'renew', count: () => S.clients.filter(c => c.renewalAt && c.renewalAt - Date.now() < 60 * DAY && c.renewalAt - Date.now() > -90 * DAY && c.stage !== 'lead' && !c.archived).length, grey: true},
+    {id: 'renouvellements', label: 'Renouvellements', icon: 'renew', count: () => renewalCompanies().filter(x => x.renewalAt && x.renewalAt - Date.now() < 60 * DAY && x.renewalAt - Date.now() > -90 * DAY).length, grey: true},
     {id: 'comptabilite', label: 'Comptabilité', icon: 'calc'},
     {sep: 'Partenaires'},
     {id: 'affilies', label: 'Affiliés', icon: 'link', count: () => S.raw.payoutRequests.filter(r => r.status === 'pending').length + S.raw.referrals.filter(r => r.status === 'pending').length},
@@ -382,10 +382,10 @@
   }
 
   // ---------- To-do ----------
-  const TODO_ICONS = {followup: 'phone', review: 'doc', enquiry: 'phone', document: 'doc', activation: 'alert', dossier: 'board', stuck: 'alert', lead: 'phone', renewal: 'renew', payout: 'pay', referral: 'link', task: 'check'};
+  const TODO_ICONS = {followup: 'phone', review: 'doc', enquiry: 'phone', document: 'doc', activation: 'alert', dossier: 'board', stuck: 'alert', lead: 'phone', renewal: 'renew', unassigned: 'doc', payout: 'pay', referral: 'link', task: 'check'};
   function todoRow(t) {
     const c = t.client;
-    const who = c ? `<a href="#/client/${enc(c.key)}"><b>${esc(c.name || c.email)}</b></a>${c.company ? ' · ' + esc(c.company) : ''}` : '';
+    const who = c ? `<a href="#/client/${enc(c.key)}"><b>${esc(c.name || c.email)}</b></a>${t.company || c.company ? ' · ' + esc(t.company || c.company) : ''}` : '';
     let actions = '';
     if (t.type === 'review') actions = t.docs.map(x => `<button class="btn sm" data-view-doc="${x.id}" data-table="documents">👁 ${esc(M.DOC_LABELS[x.type] || x.name || 'Document')}</button>`).join('') + `<button class="btn sm" data-docs-all="${t.docs.map(x => x.id).join(',')}" data-email="${esc(c.email)}">Tout valider</button><a class="btn sm" href="#/client/${enc(c.key)}">Ouvrir</a>`;
     else if (t.type === 'document') actions = `<button class="btn sm" data-view-doc="${t.doc.id}" data-table="documents">Voir</button><button class="btn sm" data-doc="${t.doc.id}" data-status="verified" data-email="${esc(c.email)}">Valider</button><button class="btn sm" data-doc="${t.doc.id}" data-status="rejected" data-email="${esc(c.email)}">Refuser</button>`;
@@ -431,7 +431,7 @@
   // ---------- Pipeline ----------
   function viewPipeline() {
     const f = S.pipe;
-    const list = S.clients.filter(c => !c.archived && c.stage !== 'lost' && (c.stage !== 'lead' || c.crm || c.lead && Date.now() - M.time(c.lead.created_at) < 45 * DAY || c.enquiries.length && Date.now() - M.time(c.enquiries[0].created_at) < 60 * DAY) && (c.stage !== 'completed' || (c.stageChangedAt && Date.now() - c.stageChangedAt < 60 * DAY))
+    const list = M.pipelineItems(S.clients).filter(c => !c.archived && c.stage !== 'lost' && (c.stage !== 'lead' || c.crm || c.lead && Date.now() - M.time(c.lead.created_at) < 45 * DAY || c.enquiries.length && Date.now() - M.time(c.enquiries[0].created_at) < 60 * DAY) && (c.stage !== 'completed' || (c.stageChangedAt && Date.now() - c.stageChangedAt < 60 * DAY))
       && (!f.service || c.service === f.service) && (!f.who || c.assigned === f.who) && M.matches(c, f.q));
     after.push(() => {
       $('#pipe-q').addEventListener('input', e => { S.pipe.q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#pipe-q'); i.focus(); i.setSelectionRange(pos, pos); });
@@ -444,7 +444,7 @@
       $$('.col').forEach(col => {
         col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('over'); });
         col.addEventListener('dragleave', () => col.classList.remove('over'));
-        col.addEventListener('drop', e => { e.preventDefault(); col.classList.remove('over'); const c = S.byKey.get(e.dataTransfer.getData('text/plain')); if (c && c.stage !== col.dataset.stage) setStage(c, col.dataset.stage); });
+        col.addEventListener('drop', e => { e.preventDefault(); col.classList.remove('over'); const c = list.find(x => tileKey(x) === e.dataTransfer.getData('text/plain')); if (c && c.stage !== col.dataset.stage) setStage(c, col.dataset.stage); });
       });
     });
     const cols = M.STAGES.filter(s => s.key !== 'lost');
@@ -454,10 +454,11 @@
       <select class="input" id="pipe-who" style="width:auto"><option value="">Toute l'équipe</option>${S.team.map(n => `<option ${f.who === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div></div>
       <div class="board">${cols.map(s => { const items = list.filter(c => c.stage === s.key).sort((a, b) => (a.stageChangedAt || 0) - (b.stageChangedAt || 0)); return `<div class="col" data-stage="${s.key}"><h3><span class="dot" style="background:${s.color}"></span>${esc(s.label)}<span class="n">${items.length}</span></h3>${items.map(tile).join('') || '<div class="small faint" style="padding:8px">—</div>'}</div>`; }).join('')}</div>`;
   }
+  const tileKey = c => c.key + '|' + (c.dossier?.id || '');
   function tile(c) {
     const days = c.stageChangedAt ? Math.floor((Date.now() - c.stageChangedAt) / DAY) : null;
     const late = M.ACTIVE.has(c.stage) && days > 10;
-    return `<div class="tile ${late ? 'late' : ''}" draggable="true" data-key="${esc(c.key)}" data-go="#/client/${enc(c.key)}"><b>${flag(c.country)}${esc(c.name || c.email)}</b><div class="s">${esc(c.company || c.email)}</div><div class="meta">${c.service ? `<span class="badge">${esc(M.SERVICES[c.service] || c.service)}</span>` : ''}${c.docsToReview ? `<span class="badge red">${c.docsToReview} doc à vérifier</span>` : ''}${c.openTasks ? `<span class="badge blue">${c.openTasks} tâche</span>` : ''}${days !== null ? `<span class="badge ${late ? 'amber' : ''}">${dshort(days)}</span>` : ''}${c.assigned ? `<span class="badge">👤 ${esc(c.assigned)}</span>` : ''}</div></div>`;
+    return `<div class="tile ${late ? 'late' : ''}" draggable="true" data-key="${esc(tileKey(c))}" data-go="#/client/${enc(c.key)}"><b>${flag(c.country)}${esc(c.name || c.email)}</b><div class="s">${esc(c.company || c.email)}</div><div class="meta">${c.service ? `<span class="badge">${esc(M.SERVICES[c.service] || c.service)}</span>` : ''}${c.docsToReview ? `<span class="badge red">${c.docsToReview} doc à vérifier</span>` : ''}${c.openTasks ? `<span class="badge blue">${c.openTasks} tâche</span>` : ''}${days !== null ? `<span class="badge ${late ? 'amber' : ''}">${dshort(days)}</span>` : ''}${c.assigned ? `<span class="badge">👤 ${esc(c.assigned)}</span>` : ''}</div></div>`;
   }
   async function setStage(c, stage) {
     await act('set_stage', {email: c.email, dossier_id: c.dossier?.id || null, stage, label: M.stageLabel(stage)}, (c.name || c.email) + ' → ' + M.stageLabel(stage));
@@ -516,15 +517,20 @@
       });
       $('#edit-client').addEventListener('click', () => clientForm(c));
       $('#client-task').addEventListener('click', () => taskForm(c));
+      $$('[data-company-edit]').forEach(b => b.addEventListener('click', () => companyForm(c, c.companies[b.dataset.companyEdit])));
+      $('#add-company')?.addEventListener('click', () => companyForm(c, null));
+      $$('[data-company-stage]').forEach(b => b.addEventListener('change', () => setStage(Object.assign(Object.create(c), {dossier: c.companies[b.dataset.companyStage].dossier}), b.value).catch(() => {})));
+      $$('[data-assign]').forEach(b => b.addEventListener('change', () => act('doc_assign', {id: b.dataset.assign, table: b.dataset.table, dossier_id: b.value, user_id: c.profile.id, email: c.email}, 'Document rattaché').catch(() => {})));
       const inv = $('#invoices'); if (inv && typeof loadPaymentInvoices === 'function') loadPaymentInvoices(inv, '/api/admin-payments?invoices=1&email=' + enc(c.email), null, LANG);
     });
     const stages = M.STAGES;
     const curIdx = M.STAGE_INDEX[c.stage];
-    const docs = c.currentDocs, olderDocs = c.documents.filter(d => d.superseded);
+    const several = c.companies.length > 1 || c.unassigned.length > 0;
     return `<div class="client-hd"><a class="btn ghost sm" href="#/clients">← Clients</a></div>
       <div class="client-hd"><div class="avatar">${esc((c.name || c.email).slice(0, 1))}</div><div style="flex:1;min-width:200px"><h1>${esc(c.name || c.email)}</h1><div class="muted">${flag(c.country)}${[c.company, M.SERVICES[c.service], c.country && countryName(c.country)].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join(' · ') || esc(c.email)}</div></div>
-        <div class="row">${c.phone ? waLink(c.phone, 'WhatsApp') : ''}<a class="btn sm" href="mailto:${esc(c.email)}">Email</a><button class="btn sm" id="client-task" type="button">+ Tâche</button><button class="btn sm primary" id="edit-client" type="button">Modifier</button></div></div>
-      <section class="card" style="margin-bottom:16px"><div class="bd"><div class="stepper">${stages.map((s, i) => `<button type="button" class="step ${s.key === 'lost' ? 'lost' : ''} ${s.key === c.stage ? 'cur' : (c.stage !== 'lost' && i < curIdx ? 'done' : '')}" data-stage-set="${s.key}" title="Passer à : ${esc(s.label)}">${esc(s.short)}</button>`).join('')}</div>
+        <div class="row">${c.phone ? waLink(c.phone, 'WhatsApp') : ''}<a class="btn sm" href="mailto:${esc(c.email)}">Email</a><button class="btn sm" id="client-task" type="button">+ Tâche</button>${c.profile ? '<button class="btn sm" id="add-company" type="button">+ Société</button>' : ''}<button class="btn sm primary" id="edit-client" type="button">Modifier</button></div></div>
+      ${several ? companySection(c) : ''}
+      <section class="card" style="margin-bottom:16px" ${several && c.dossier ? 'hidden' : ''}><div class="bd"><div class="stepper">${stages.map((s, i) => `<button type="button" class="step ${s.key === 'lost' ? 'lost' : ''} ${s.key === c.stage ? 'cur' : (c.stage !== 'lost' && i < curIdx ? 'done' : '')}" data-stage-set="${s.key}" title="Passer à : ${esc(s.label)}">${esc(s.short)}</button>`).join('')}</div>
         <p class="small muted" style="margin:8px 0 0">Étape actuelle : <b>${esc(M.stageLabel(c.stage))}</b>${c.stageChangedAt ? ' <span>depuis ' + Math.floor((Date.now() - c.stageChangedAt) / DAY) + ' j. ' + (c.dossier ? 'Le client voit cette étape dans son espace.' : 'Pas d\'espace client sur le site : étape suivie dans le CRM.') + '</span>' : ''}</p></div></section>
       <div class="grid g-main">
         <div class="grid" style="align-content:start">
@@ -546,16 +552,56 @@
           ${followupStatus(c)}
           ${c.enquiries.length ? `<section class="card"><div class="hd"><h2>Demandes reçues</h2></div><div class="bd">${c.enquiries.map(q => `<div class="doc"><div class="tx"><b>${esc(M.SERVICES[q.service] || q.service)}</b>${q.topic ? ' · ' + esc(q.topic) : ''}<div class="s">${esc(fmtDT(M.time(q.created_at)))}${q.page ? ' · ' + esc(q.page) : ''}</div>${q.message ? `<p class="small" style="margin:6px 0 0;white-space:pre-wrap">${esc(q.message)}</p>` : ''}</div></div>`).join('')}</div></section>` : ''}
           <section class="card"><div class="hd"><h2>Tâches</h2></div><div class="bd">${c.tasks.length ? c.tasks.sort((a, b) => !!a.done_at - !!b.done_at || (M.time(a.due_date) || Infinity) - (M.time(b.due_date) || Infinity)).map(taskRow).join('') : '<div class="muted small">Aucune tâche.</div>'}</div></section>
-          <section class="card"><div class="hd"><h2>Documents du client</h2>${c.docsToReview > 1 ? `<button class="btn sm" data-docs-all="${c.toReview.map(x => x.id).join(',')}" data-email="${esc(c.email)}">Tout valider</button>` : ''}</div><div class="bd">${docs.length ? docs.map(d => docRow(d, c)).join('') + (olderDocs.length ? `<details class="older"><summary class="small muted">Anciennes versions remplacées (${olderDocs.length})</summary>${olderDocs.map(d => docRow(d, c, true)).join('')}</details>` : '') : `<div class="muted small">${c.profile ? 'Aucun document envoyé.' : 'Le client n\'a pas encore d\'espace sur le site.'}</div>`}</div></section>
-          ${c.profile ? `<section class="card"><div class="hd"><h2>Documents officiels envoyés</h2></div><div class="bd">${OFFICIAL.map(([k, label]) => { const d = c.official.find(o => o.doc_type === k); return `<div class="doc"><div class="tx"><b>${esc(label)}</b><div class="s">${d ? '✓ ' + esc(d.file_name || '') + ' · ' + esc(fmtDate(M.time(d.created_at))) : 'Pas encore envoyé'}</div></div>${d ? `<button class="btn sm" data-view-doc="${d.id}" data-table="official_documents">Voir</button><button class="btn sm ghost" data-del-official="${d.id}">Retirer</button>` : `<button class="btn sm" data-upload="${k}" data-label="${esc(label)}" data-user="${c.profile.id}" data-email="${esc(c.email)}">Envoyer</button>`}</div>`; }).join('')}</div></section>` : ''}
+          ${several ? '' : companyCards(c, c.companies[0])}
           <section class="card"><div class="hd"><h2>Paiements et factures</h2></div><div class="bd">${c.payments.length ? c.payments.slice().reverse().map(p => `<div class="doc"><div class="tx"><b>${money((p.amount_paid || 0) / 100)}</b> · ${esc(M.planLabel(p.plan) || 'Commande')}<div class="s">${esc(fmtDate(M.time(p.recorded_at)))}${p.country ? ' · ' + flag(p.country) : ''}</div></div></div>`).join('') : '<div class="muted small">Aucun paiement.</div>'}<div id="invoices" class="small" style="margin-top:8px"></div></div></section>
         </div>
       </div>`;
   }
-  function docRow(d, c, old) {
+  // Documents of one company: sent by the client, then the official ones sent by the team.
+  function companyCards(c, x) {
+    const docs = x ? x.documents.filter(d => !d.superseded) : [], older = x ? x.documents.filter(d => d.superseded) : [], review = docs.filter(d => (d.status || 'received') === 'received');
+    const official = x ? x.official : [];
+    return `<section class="card"><div class="hd"><h2>Documents du client</h2>${review.length > 1 ? `<button class="btn sm" data-docs-all="${review.map(d => d.id).join(',')}" data-email="${esc(c.email)}">Tout valider</button>` : ''}</div><div class="bd">${docs.length ? docs.map(d => docRow(d, c)).join('') : `<div class="muted small">${c.profile ? 'Aucun document envoyé.' : 'Le client n\'a pas encore d\'espace sur le site.'}</div>`}${older.length ? `<details class="older"><summary class="small muted">Anciennes versions remplacées (${older.length})</summary>${older.map(d => docRow(d, c, true)).join('')}</details>` : ''}</div></section>
+      ${c.profile ? `<section class="card"><div class="hd"><h2>Documents officiels envoyés</h2></div><div class="bd">${OFFICIAL.map(([k, label]) => { const d = official.find(o => o.doc_type === k); return `<div class="doc"><div class="tx"><b>${esc(label)}</b><div class="s">${d ? '✓ ' + esc(d.file_name || '') + ' · ' + esc(fmtDate(M.time(d.created_at))) : 'Pas encore envoyé'}</div></div>${d ? `<button class="btn sm" data-view-doc="${d.id}" data-table="official_documents">Voir</button><button class="btn sm ghost" data-del-official="${d.id}">Retirer</button>` : c.companies.length > 1 && !x.id ? '<span class="small faint">Crée d\'abord la fiche société</span>' : `<button class="btn sm" data-upload="${k}" data-label="${esc(label)}" data-user="${c.profile.id}" data-email="${esc(c.email)}" data-dossier="${esc(x?.id || '')}">Envoyer</button>`}</div>`; }).join('')}</div></section>` : ''}`;
+  }
+  const RENEWAL_BADGE = {later: ['', 'Plus tard'], open: ['amber', 'À renouveler'], late: ['red', 'En retard'], expired: ['red', 'En retard'], paid: ['green', 'Payé'], unknown: ['amber', 'Date inconnue']};
+  const renewalBadge = x => { const [color, label] = RENEWAL_BADGE[M.renewalStatus(x).phase]; return `<span class="badge ${color}">${label}</span>`; };
+  // One block per company when a client has several, plus the documents nobody could attach.
+  function companySection(c) {
+    const targets = c.companies.filter(x => x.id);
+    return `${c.unassigned.length ? `<section class="card" style="margin-bottom:16px;border-color:var(--amber,#c77d14)"><div class="hd"><h2>Documents à rattacher <span class="faint">${c.unassigned.length}</span></h2></div><div class="bd"><p class="small muted" style="margin-top:0">Ces documents peuvent appartenir à plusieurs sociétés. Ouvre-les, puis choisis la bonne. Le client les voit dans « Documents à classer » en attendant.</p>${c.unassigned.map(d => `<div class="doc"><div class="tx"><b>${esc(M.DOC_LABELS[d.type] || d.name || 'Document')}</b><div class="s">${esc(d.file_name || '')} · ${esc(fmtDate(M.time(d.uploaded_at || d.created_at)))}</div></div><button class="btn sm" data-view-doc="${d.id}" data-table="${d.table}">Voir</button>${targets.length ? `<select class="input" style="width:auto" data-assign="${d.id}" data-table="${d.table}" aria-label="Société de ce document"><option value="">Choisir la société…</option>${targets.map(x => `<option value="${x.id}">${esc(companyName(x))}</option>`).join('')}</select>` : ''}</div>`).join('')}</div></section>` : ''}
+      ${c.companies.map((x, i) => `<section class="card" style="margin-bottom:16px"><div class="hd"><h2>${esc(companyName(x, i))} <span class="small muted" style="font-weight:400">${esc(M.SERVICES[x.service] || '')}</span></h2><div class="row">${x.dossier ? `<select class="input" style="width:auto" data-company-stage="${i}" aria-label="Étape">${M.STAGES.filter(s => !['lead', 'lost'].includes(s.key)).map(s => `<option value="${s.key}" ${s.key === x.stage ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select>` : ''}<button class="btn sm" type="button" data-company-edit="${i}">${x.id ? 'Modifier' : 'Créer la fiche société'}</button></div></div>
+        <div class="bd"><dl class="kv"><dt>Immatriculation</dt><dd>${esc(x.dossier?.incorporation_date ? fmtDate(M.time(x.dossier.incorporation_date)) : '—')}</dd><dt>Renouvellement</dt><dd>${x.renewalAt ? esc(fmtDate(x.renewalAt)) + (x.renewalEstimated ? ' <span class="badge amber">estimé</span>' : '') : '—'} ${renewalBadge(x)}</dd></dl>
+        ${x.id ? '' : '<p class="small muted">Commande passée avant l\'espace client. Crée la fiche pour lui donner un nom et y ranger ses documents.</p>'}${x.unsure ? '<p class="small muted">Un renouvellement payé n\'est rattaché à aucune société : renseigne la date de renouvellement de chaque société.</p>' : ''}
+        <div class="grid g2" style="gap:12px;margin-top:12px">${companyCards(c, x)}</div></div></section>`).join('')}`;
+  }
+  function companyForm(c, x) {
+    const d = x?.dossier || {}, first = x && !x.id;
+    dialog({title: x?.id ? 'Modifier la société' : first ? 'Créer la fiche société' : 'Ajouter une société', ok: 'Enregistrer',
+      body: `<div class="grid g2" style="gap:10px"><label class="field">Nom de la société<input class="input" name="company_name" maxlength="200" value="${esc(x?.name || '')}"></label>
+        <label class="field">Service<select class="input" name="service">${Object.entries(M.SERVICES).filter(([k]) => ['hong_kong', 'china'].includes(k)).map(([k, l]) => `<option value="${k}" ${(x?.service || 'hong_kong') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+        <label class="field">Date d'immatriculation<input class="input" type="date" name="incorporation_date" value="${esc(d.incorporation_date || (first && c.crm?.incorporation_date) || '')}"></label>
+        <label class="field">Date de renouvellement<input class="input" type="date" name="renewal_date" value="${esc(d.renewal_date || (first && c.crm?.renewal_date) || '')}"></label></div>
+        ${first ? '<p class="small muted">Le paiement et les documents de cette commande suivent la fiche.</p>' : ''}`,
+      onOk: f => {
+        const fields = Object.fromEntries(['company_name', 'service', 'incorporation_date', 'renewal_date'].map(k => [k, f[k].value])), base = {user_id: c.profile.id, email: c.email, fields};
+        if (x?.id) return act('save_company', {...base, id: x.id}, 'Société enregistrée');
+        const p = first && x.formation?.stripe_session_id ? x.formation : null;
+        return act('add_company', {...base, stage: first ? x.stage : 'payment_confirmed', ...(first && {documents: x.documents.map(y => y.id), official_documents: x.official.map(y => y.id)}),
+          ...(p && {payment: {id: p.stripe_session_id, amount: p.amount_paid, at: p.recorded_at}})}, 'Société ajoutée');
+      }});
+  }
+  // Which company of the client a document belongs to (only worth saying when there are several).
+  const companyName = (x, i) => x.name || 'Société ' + ((i ?? x.client.companies.indexOf(x)) + 1);
+  function docCompany(d, c) {
+    if (c.companies.length < 2) return '';
+    const x = c.companies.find(y => y.documents.some(z => z.id === d.id));
+    return ` <span class="badge ${x ? '' : 'amber'}">${esc(x ? companyName(x) : 'À rattacher')}</span>`;
+  }
+  function docRow(d, c, old, showCompany) {
     const st = d.status || 'received';
     if (old) return `<div class="doc"><div class="tx"><b>${esc(M.DOC_LABELS[d.type] || d.name || 'Document')}</b> <span class="badge">Remplacé</span><div class="s">${esc(d.file_name || '')} · ${esc(fmtDate(M.time(d.uploaded_at)))}</div></div><button class="btn sm ghost" data-view-doc="${d.id}" data-table="documents">Voir</button></div>`;
-    return `<div class="doc"><div class="tx"><b>${esc(M.DOC_LABELS[d.type] || d.name || 'Document')}</b> ${st === 'verified' ? '<span class="badge green">Validé</span>' : st === 'rejected' ? '<span class="badge red">Refusé</span>' : '<span class="badge amber">À vérifier</span>'}<div class="s">${esc(d.file_name || '')} · ${d.file_size ? Math.round(d.file_size / 1024) + ' Ko · ' : ''}${esc(fmtDate(M.time(d.uploaded_at)))}</div></div>
+    return `<div class="doc"><div class="tx"><b>${esc(M.DOC_LABELS[d.type] || d.name || 'Document')}</b> ${st === 'verified' ? '<span class="badge green">Validé</span>' : st === 'rejected' ? '<span class="badge red">Refusé</span>' : '<span class="badge amber">À vérifier</span>'}${showCompany ? docCompany(d, c) : ''}<div class="s">${esc(d.file_name || '')} · ${d.file_size ? Math.round(d.file_size / 1024) + ' Ko · ' : ''}${esc(fmtDate(M.time(d.uploaded_at)))}</div></div>
       <button class="btn sm" data-view-doc="${d.id}" data-table="documents">Voir</button>${st !== 'verified' ? `<button class="btn sm" data-doc="${d.id}" data-status="verified" data-email="${esc(c.email)}">Valider</button>` : ''}${st !== 'rejected' ? `<button class="btn sm ghost" data-doc="${d.id}" data-status="rejected" data-email="${esc(c.email)}">Refuser</button>` : ''}</div>`;
   }
   function taskRow(t) {
@@ -572,7 +618,7 @@
     const count = st => S.clients.reduce((n, c) => n + c.currentDocs.filter(d => st === 'all' || (d.status || 'received') === st).length, 0);
     return `<div class="ph"><div><h1>Documents</h1><p>Passeports, selfies et justificatifs envoyés par les clients, regroupés par client. Quand un client renvoie le même document, seule la dernière version compte.</p></div></div>
       <div class="chips" style="margin-bottom:12px">${[['received', 'À vérifier'], ['verified', 'Validés'], ['rejected', 'Refusés'], ['all', 'Tous']].map(([k, l]) => `<button class="chip" type="button" data-dfilter="${k}" aria-pressed="${f === k}">${l}<span class="n">${count(k)}</span></button>`).join('')}</div>
-      ${rows.length ? rows.map(({c, docs}) => { const todo = docs.filter(d => (d.status || 'received') === 'received'); return `<section class="card" style="margin-bottom:12px"><div class="hd"><h2><a href="#/client/${enc(c.key)}">${flag(c.country)}${esc(c.name || c.email)}</a> <span class="small muted" style="font-weight:400">${esc(c.company || '')}</span></h2>${todo.length > 1 ? `<button class="btn sm" data-docs-all="${todo.map(x => x.id).join(',')}" data-email="${esc(c.email)}">Tout valider (${todo.length})</button>` : ''}</div><div class="bd">${docs.map(d => docRow(d, c)).join('')}</div></section>`; }).join('') : '<div class="card empty">Aucun document dans cette vue.</div>'}`;
+      ${rows.length ? rows.map(({c, docs}) => { const todo = docs.filter(d => (d.status || 'received') === 'received'); return `<section class="card" style="margin-bottom:12px"><div class="hd"><h2><a href="#/client/${enc(c.key)}">${flag(c.country)}${esc(c.name || c.email)}</a> <span class="small muted" style="font-weight:400">${esc(c.company || '')}</span></h2>${todo.length > 1 ? `<button class="btn sm" data-docs-all="${todo.map(x => x.id).join(',')}" data-email="${esc(c.email)}">Tout valider (${todo.length})</button>` : ''}</div><div class="bd">${docs.map(d => docRow(d, c, false, true)).join('')}</div></section>`; }).join('') : '<div class="card empty">Aucun document dans cette vue.</div>'}`;
   }
 
   // ---------- Team and access ----------
@@ -631,14 +677,32 @@
   }
 
   // ---------- Renewals ----------
+  const renewalCompanies = () => S.clients.filter(c => !c.archived).flatMap(c => c.companies).filter(x => !['lead', 'lost'].includes(x.stage) && ['hong_kong', 'renewal', 'china'].includes(x.service));
   function viewRenewals() {
-    const now = Date.now();
-    const list = S.clients.filter(c => c.renewalAt && c.stage !== 'lead' && !c.archived).sort((a, b) => a.renewalAt - b.renewalAt);
-    const buckets = [['En retard', c => c.renewalAt < now], ['Dans les 30 jours', c => c.renewalAt >= now && c.renewalAt < now + 30 * DAY], ['Dans 30 à 90 jours', c => c.renewalAt >= now + 30 * DAY && c.renewalAt < now + 90 * DAY], ['Plus tard', c => c.renewalAt >= now + 90 * DAY]];
+    const now = Date.now(), all = renewalCompanies();
+    const list = all.filter(x => x.renewalAt).sort((a, b) => a.renewalAt - b.renewalAt), unknown = all.filter(x => !x.renewalAt);
+    const buckets = [['En retard', x => x.renewalAt < now], ['Dans les 30 jours', x => x.renewalAt >= now && x.renewalAt < now + 30 * DAY], ['Dans 30 à 90 jours', x => x.renewalAt >= now + 30 * DAY && x.renewalAt < now + 90 * DAY], ['Plus tard', x => x.renewalAt >= now + 90 * DAY]];
     const paid = (S.payments || S.raw.payments || []).filter(p => p.plan === 'renewal').sort((a, b) => M.time(b.recorded_at) - M.time(a.recorded_at));
+    const row = x => { const c = x.client; return `<tr class="click" data-go="#/client/${enc(c.key)}"><td><b>${esc(x.name || c.name || c.email)}</b><div class="small muted">${esc(x.name ? c.name || c.email : c.email)}</div></td><td>${x.renewalAt ? esc(fmtDate(x.renewalAt)) + (x.renewalEstimated ? ' <span class="badge amber">estimé</span>' : '') : '<span class="badge amber">Date inconnue</span>'}</td><td class="small muted hide-sm">${x.renewalAt ? dshort(Math.round((x.renewalAt - now) / DAY)) : ''}</td><td class="num">${c.phone ? waLink(c.phone, 'Relancer') : ''}</td></tr>`; };
+    const block = (title, items) => items.length ? `<section class="card" style="margin-bottom:16px"><div class="hd"><h2>${title} <span class="faint">${items.length}</span></h2></div><div class="tablewrap"><table class="t" style="margin-top:8px"><tbody>${items.map(row).join('')}</tbody></table></div></section>` : '';
     return `<div class="ph"><div><h1>Renouvellements</h1><p>Date de renouvellement annuel de chaque société. « Estimé » = calculé depuis la date de paiement : renseigne la vraie date d'immatriculation dans la fiche pour l'affiner.</p></div></div>
-      ${paid.length ? `<section class="card" style="margin-bottom:16px"><div class="hd"><h2>Renouvellements payés <span class="faint">${paid.length}</span></h2><span class="small muted">${money(paid.reduce((n, p) => n + (Number(p.amount_paid) || 0) / 100, 0))}</span></div><div class="tablewrap"><table class="t" style="margin-top:8px"><tbody>${paid.map(p => { const c = S.byKey.get(M.norm(p.email)); return `<tr class="click" data-go="#/client/${enc(M.norm(p.email))}"><td>${flag(p.country)}<b>${esc(c?.name || p.email)}</b><div class="small muted">${esc(c?.company || p.company_name || p.email)}</div></td><td class="small muted">${esc(fmtDate(M.time(p.recorded_at)))}</td><td class="num"><b>${money((p.amount_paid || 0) / 100)}</b></td></tr>`; }).join('')}</tbody></table></div></section>` : ''}
-      ${buckets.map(([title, f]) => { const items = list.filter(f); return items.length ? `<section class="card" style="margin-bottom:16px"><div class="hd"><h2>${title} <span class="faint">${items.length}</span></h2></div><div class="tablewrap"><table class="t" style="margin-top:8px"><tbody>${items.map(c => `<tr class="click" data-go="#/client/${enc(c.key)}"><td><b>${esc(c.name || c.email)}</b><div class="small muted">${esc(c.company || c.email)}</div></td><td>${esc(fmtDate(c.renewalAt))} ${c.renewalEstimated ? '<span class="badge amber">estimé</span>' : ''}</td><td class="small muted hide-sm">${dshort(Math.round((c.renewalAt - now) / DAY))}</td><td class="num">${c.phone ? waLink(c.phone, 'Relancer') : ''}</td></tr>`).join('')}</tbody></table></div></section>` : ''; }).join('') || '<div class="card empty">Aucune date de renouvellement connue.</div>'}`;
+      ${renewalEmailCard()}
+      ${paid.length ? `<section class="card" style="margin-bottom:16px"><div class="hd"><h2>Renouvellements payés <span class="faint">${paid.length}</span></h2><span class="small muted">${money(paid.reduce((n, p) => n + (Number(p.amount_paid) || 0) / 100, 0))}</span></div><div class="tablewrap"><table class="t" style="margin-top:8px"><tbody>${paid.map(p => { const c = S.byKey.get(M.norm(p.email)); return `<tr class="click" data-go="#/client/${enc(M.norm(p.email))}"><td>${flag(p.country)}<b>${esc(c?.name || p.email)}</b><div class="small muted">${esc(p.company_name || c?.company || p.email)}</div></td><td class="small muted">${esc(fmtDate(M.time(p.recorded_at)))}</td><td class="num"><b>${money((p.amount_paid || 0) / 100)}</b></td></tr>`; }).join('')}</tbody></table></div></section>` : ''}
+      ${buckets.map(([title, f]) => block(title, list.filter(f))).join('') + block('Date à renseigner', unknown) || '<div class="card empty">Aucune date de renouvellement connue.</div>'}`;
+  }
+  // Emails to clients 3 months and 1 month before the date. Off by default; the list shows who would get one.
+  function renewalEmailCard() {
+    const rs = S.raw.renewalSettings;
+    if (!rs) return `<section class="card" style="margin-bottom:16px"><div class="hd"><h2>Emails de renouvellement</h2><span class="badge">Pas encore installés</span></div><div class="bd small muted">Lance le script SUPABASE-COMPANIES.sql dans Supabase (SQL Editor) pour les activer.</div></section>`;
+    const due = M.renewalEmails(S.clients, S.raw.renewals || []);
+    const names = due.map(({x}) => `<li>${esc(x.name || x.client.name || x.client.email)} · ${esc(x.client.email)} · ${esc(fmtDate(x.renewalAt))}</li>`).join('');
+    after.push(() => $('#renewal-emails')?.addEventListener('click', async () => {
+      if (rs.since) { if (await confirmBox('Arrêter les emails de renouvellement ?', 'L\'avis reste visible dans l\'espace client.', 'Arrêter')) act('renewal_settings', {enabled: false}, 'Emails arrêtés').catch(() => {}); return; }
+      if (await confirmBox('Activer les emails de renouvellement ?', due.length ? `<span>Au prochain envoi (chaque jour vers 8 h UTC), ces clients recevront un email :</span><ul>${names}</ul>` : 'Personne n\'est concerné aujourd\'hui.', 'Activer', true)) act('renewal_settings', {enabled: true}, 'Emails activés').catch(() => {});
+    }));
+    return `<section class="card" style="margin-bottom:16px"><div class="hd"><h2>Emails de renouvellement</h2>${rs.since ? '<span class="badge green">Actifs</span>' : '<span class="badge">Désactivés</span>'}</div><div class="bd"><p class="small muted" style="margin-top:0">Le client reçoit un email 3 mois avant la date, puis 1 mois avant s'il n'a pas payé, dans sa langue. L'avis dans son espace s'affiche toujours.</p>
+      ${due.length ? `<details><summary class="small">${rs.since ? 'Prochain envoi' : 'Recevraient un email aujourd\'hui'} (${due.length})</summary><ul class="small">${names}</ul></details>` : '<p class="small">Aucun email à envoyer aujourd\'hui.</p>'}
+      ${isAdmin() ? `<div class="row" style="justify-content:flex-end"><button class="btn ${rs.since ? '' : 'primary'}" id="renewal-emails" type="button">${rs.since ? 'Désactiver' : 'Activer les emails'}</button></div>` : '<p class="small faint" style="margin:0">Réservé à l\'admin</p>'}</div></section>`;
   }
 
   // ---------- Accounting ----------
@@ -823,13 +887,13 @@
       $('.db', d.el).innerHTML = (m[1].startsWith('image/') ? `<img src="${url}" alt="">` : m[1] === 'application/pdf' ? `<iframe src="${url}" title="Document"></iframe>` : '<p>Aperçu indisponible pour ce format.</p>') + `<a class="btn" href="${url}" download="${esc(file.file_name || 'document')}">Télécharger ${esc(file.file_name || '')}</a>`;
     } catch { $('.db', d.el).innerHTML = '<div class="empty">Impossible d\'ouvrir ce document.</div>'; }
   }
-  function upload({type, label, user, email}) {
+  function upload({type, label, user, email, dossier}) {
     const input = document.createElement('input'); input.type = 'file'; input.accept = 'application/pdf,image/png,image/jpeg,image/webp';
     input.onchange = () => {
       const file = input.files[0]; if (!file) return;
       if (file.size > 3 * 1024 * 1024) { toast('Fichier trop lourd (3 Mo maximum)', true); return; }
       const reader = new FileReader();
-      reader.onload = () => act('upload_official', {user_id: user, email, doc_type: type, name: label, file_name: file.name, file_size: file.size, file_data: reader.result}, label + ' envoyé au client');
+      reader.onload = () => act('upload_official', {user_id: user, dossier_id: dossier || null, email, doc_type: type, name: label, file_name: file.name, file_size: file.size, file_data: reader.result}, label + ' envoyé au client');
       reader.readAsDataURL(file);
     };
     input.click();
@@ -886,7 +950,7 @@
     if (d.taskDone) return act('toggle_task', {id: d.taskDone, done: true}, 'Tâche terminée').catch(() => {});
     if (d.delTask) { if (await confirmBox('Supprimer la tâche ?', 'Elle sera définitivement retirée.', 'Supprimer', true)) act('delete_task', {id: d.delTask}).catch(() => {}); return; }
     if (d.delNote) { if (await confirmBox('Supprimer la note ?', 'Elle sera définitivement retirée de l\'historique.', 'Supprimer', true)) act('delete_note', {id: d.delNote}).catch(() => {}); return; }
-    if (d.upload) return upload({type: d.upload, label: d.label, user: d.user, email: d.email});
+    if (d.upload) return upload({type: d.upload, label: d.label, user: d.user, email: d.email, dossier: d.dossier});
     if (d.delOfficial) { if (await confirmBox('Retirer ce document ?', 'Le client ne pourra plus le télécharger depuis son espace.', 'Retirer', true)) act('delete_official', {id: d.delOfficial}, 'Document retiré').catch(() => {}); return; }
     if (d.newTask !== undefined) return taskForm(null);
     if (d.fuSend) { window.open(d.wa, '_blank', 'noopener,noreferrer'); return act('followup_whatsapp', {email: d.email, step: d.fuSend}, 'Relance notée dans l\'historique').catch(() => {}); }

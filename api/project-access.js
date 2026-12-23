@@ -4,6 +4,7 @@ module.exports = async function projectAccess(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET' && req.query?.invoice) return require('../lib/luminos-invoice').download(req,res);
   if (req.method === 'GET' && req.query?.invoices === '1') return require('../lib/client-invoices')(req,res);
+  if (req.query?.companies === '1') return require('../lib/companies').clientApi(req,res);
   if (req.query?.accounting === '1') return require('../lib/accounting').clientApi(req,res);
   if (req.method !== 'POST') return res.status(405).end();
   const token = req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];

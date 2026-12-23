@@ -19,18 +19,112 @@
   const LEGACY = {pending: null, documents_received: 'docs_submitted', under_review: 'docs_verified'};
   const ACTIVE = new Set(['payment_confirmed', 'docs_submitted', 'docs_verified', 'filing', 'certificate_issued', 'bank_opened']);
   const SERVICES = {hong_kong: 'Société Hong Kong', china: 'Société Chine', china_visa: 'Visa Chine', renewal: 'Renouvellement HK', other: 'Autre'};
-  const DOC_LABELS = {passport: 'Passeport', selfie: 'Selfie avec passeport', address_proof: 'Justificatif de domicile'};
+  const DOC_LABELS = {passport: 'Passeport', selfie: 'Selfie avec passeport', address_proof: 'Justificatif de domicile',
+    renewal_passport: 'Passeport (renouvellement)', renewal_selfie: 'Selfie avec passeport (renouvellement)', renewal_address_proof: 'Justificatif de domicile (renouvellement)'};
 
   const norm = e => String(e || '').trim().toLowerCase();
   const time = v => { const t = Date.parse(v); return Number.isFinite(t) ? t : null; };
   const isoDay = t => new Date(t).toISOString().slice(0, 10);
   const addYears = (t, n) => { const d = new Date(t); d.setUTCFullYear(d.getUTCFullYear() + n); return d.getTime(); };
   const planYears = plan => plan === 'formation-2' ? 2 : 1;
+  // Same day n months later (or earlier), kept inside the month: 31 May - 3 months = 28 February.
+  const addMonths = (t, n) => { const d = new Date(t), day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n); d.setUTCDate(Math.min(day, new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate())); return d.getTime(); };
+
+  // The anniversary a renewal payment is for: the last one before the payment, or the next one when it was
+  // paid early (clients can pay 3 months ahead; one more month of margin for estimated dates).
+  function coveredAnniversary(due, paidAt) {
+    const limit = addMonths(paidAt, 4);
+    let years = new Date(limit).getUTCFullYear() - new Date(due).getUTCFullYear();
+    if (addYears(due, years) > limit) years--;
+    return addYears(due, years);
+  }
+
+  // Where a client stands: unknown | later | open (3 months before the date) | late | expired (over 90 days) | paid.
+  function renewalStatus(x, now = Date.now()) {
+    if (x.renewalPaid && now < Math.max(x.renewalPaid.covers, x.renewalPaid.at) + 60 * DAY) return {phase: 'paid', due: x.renewalPaid.covers, next: x.renewalAt};
+    const due = x.renewalAt;
+    if (!due) return {phase: 'unknown', due: null};
+    const opens = addMonths(due, -3);
+    return {phase: now < opens ? 'later' : now < due + DAY ? 'open' : now < due + 90 * DAY ? 'late' : 'expired', due, opens};
+  }
+
+  // Renewal email to send now: m3 (3 months before) then m1 (1 month before), or null. `row` = what was already sent.
+  function renewalEmail(x, row, now = Date.now()) {
+    if (x.client.archived || x.unsure || ['lead', 'lost'].includes(x.stage) || !['hong_kong', 'renewal', 'china'].includes(x.service)) return null;
+    const {phase, due} = renewalStatus(x, now), sent = row?.emails || {};
+    if (phase !== 'open' || sent.m1) return null;
+    if (now < addMonths(due, -1)) return sent.m3 ? null : 'm3';
+    return sent.m3 && now - time(sent.m3) < 7 * DAY ? null : 'm1';
+  }
+  // What was saved for this renewal. The date can be corrected by the team, so match within six months.
+  const renewalRow = (rows, x, due) => (rows || []).find(r => r.email === x.client.key && (r.dossier_id || null) === x.id && Math.abs(time(r.due_on) - due) < 183 * DAY);
 
   function normalizeStage(status) {
     if (!status) return null;
     if (status in LEGACY) return LEGACY[status];
     return STAGE_INDEX[status] === undefined ? null : status;
+  }
+
+  // A dossier opened by "New company" and not submitted or paid yet.
+  const isDraft = d => !normalizeStage(d.status) && !(Number(d.amount_paid) > 0) && !d.company_name;
+
+  // Renewal date of one company: explicit date, else incorporation + years paid at formation, else formation payment
+  // + those years (estimated). Each paid renewal covers one anniversary and moves the date to the next one.
+  function setRenewal(x, {explicit, incorporated, renewals}) {
+    const years = planYears(x.formation?.plan);
+    x.renewalEstimated = !explicit && !incorporated;
+    x.renewalAt = explicit || (incorporated ? addYears(incorporated, years) : x.formation ? addYears(time(x.formation.recorded_at), years) : null);
+    x.renewalPaid = null;
+    for (const at of renewals.filter(Boolean).sort((a, b) => a - b)) {
+      const covers = x.renewalAt ? coveredAnniversary(x.renewalAt, at) : at;
+      x.renewalPaid = {at, covers};
+      x.renewalAt = Math.max(x.renewalAt || 0, addYears(covers, 1));
+    }
+  }
+
+  // Companies of a client: one per dossier, plus one with no dossier (id null) for orders made before the client space.
+  // Nothing is guessed: what cannot be tied to one company goes to c.unassigned and the team decides.
+  function buildCompanies(c) {
+    const byDate = (a, b) => (time(a.order_date) || 0) - (time(b.order_date) || 0);
+    const real = c.dossiers.filter(d => !isDraft(d)).sort(byDate);
+    const linked = (p, d) => p.dossier_id === d.id || (d.stripe_session_id && p.stripe_session_id === d.stripe_session_id);
+    const free = c.payments.filter(p => !c.dossiers.some(d => linked(p, d)));
+    let formations = free.filter(p => /^formation/.test(p.plan || ''));
+    if (!formations.length && !real.length && c.service === 'hong_kong' && c.payments[0] && c.payments[0].plan !== 'renewal') formations = [c.payments[0]];
+    c.companies = real.map(d => {
+      let formation = c.payments.find(p => linked(p, d) && p.plan !== 'renewal');
+      if (!formation && d.product_type !== 'renewal' && Number(d.amount_paid) > 0) formation = {recorded_at: d.order_date, plan: Number(d.amount_paid) === 249000 ? 'formation-2' : 'formation-1'};
+      return {id: d.id, client: c, dossier: d, name: d.company_name || (real.length === 1 ? c.company : '') || '', service: (real.length === 1 && c.crm?.service) || d.service || 'hong_kong',
+        stage: c.stage === 'lost' ? 'lost' : normalizeStage(d.status) || 'payment_confirmed', formation, documents: [], official: []};
+    });
+    // Orders paid by an old link: each goes to the dossier without payment closest in time.
+    for (const x of c.companies) if (!x.formation && x.dossier.product_type !== 'renewal' && formations.length) {
+      const at = time(x.dossier.order_date) || 0;
+      x.formation = formations.sort((a, b) => Math.abs(time(a.recorded_at) - at) - Math.abs(time(b.recorded_at) - at)).shift();
+    }
+    const loose = c.documents.some(d => !d.dossier_id) || c.official.some(d => !d.dossier_id);
+    if (formations.length || (!real.length && (c.isPaid || loose || c.crm?.renewal_date || c.crm?.incorporation_date)))
+      c.companies.unshift({id: null, client: c, dossier: null, name: (!real.length && c.company) || '', service: c.service || 'hong_kong', stage: real.length ? 'completed' : c.stage,
+        formation: formations.sort((a, b) => time(a.recorded_at) - time(b.recorded_at))[0], unsure: formations.length > 1, documents: [], official: []});
+    const only = c.companies.length === 1 ? c.companies[0] : null;
+    const old = c.companies.find(x => !x.id), firstDossier = real.length ? time(real[0].order_date) : null;
+    c.unassigned = [];
+    for (const list of ['documents', 'official']) for (const d of c[list]) {
+      if (d.dossier_id && !c.companies.some(x => x.id === d.dossier_id)) continue; // draft in progress
+      const at = time(d.uploaded_at || d.created_at);
+      const x = d.dossier_id ? c.companies.find(y => y.id === d.dossier_id) : only || (old && at && firstDossier && at < firstDossier ? old : null);
+      if (x) x[list].push(d); else c.unassigned.push({...d, table: list === 'official' ? 'official_documents' : 'documents'});
+    }
+    const paid = c.payments.filter(p => p.plan === 'renewal');
+    const lost = !only && paid.some(p => !c.companies.some(x => x.id && linked(p, x.dossier)) && Date.now() - time(p.recorded_at) < 450 * DAY);
+    for (const x of c.companies) {
+      if (lost) x.unsure = true; // a recent renewal payment could be for any of them
+      const crm = only || !x.id ? c.crm : null;
+      const own = paid.filter(p => only || (x.id && linked(p, x.dossier))).map(p => time(p.recorded_at));
+      if (!own.length && x.dossier?.product_type === 'renewal') own.push(time(x.dossier.order_date));
+      setRenewal(x, {explicit: time(x.dossier?.renewal_date || crm?.renewal_date), incorporated: time(x.dossier?.incorporation_date || crm?.incorporation_date), renewals: own});
+    }
+    c.renewalsPaid = paid.length;
   }
 
   // Merge every source into one record per email address.
@@ -39,7 +133,7 @@
     const get = (email) => {
       const key = norm(email);
       if (!key) return null;
-      if (!clients.has(key)) clients.set(key, {key, email: key, name: '', phone: '', country: '', company: '', payments: [], documents: [], official: [], enquiries: [], notes: [], tasks: [], referrals: [], revenue: 0, createdAt: null, sources: new Set()});
+      if (!clients.has(key)) clients.set(key, {key, email: key, name: '', phone: '', country: '', company: '', payments: [], dossiers: [], documents: [], official: [], enquiries: [], notes: [], tasks: [], referrals: [], revenue: 0, createdAt: null, sources: new Set()});
       return clients.get(key);
     };
     const touch = (c, t) => { if (t && (!c.createdAt || t < c.createdAt)) c.createdAt = t; };
@@ -55,7 +149,10 @@
     }
     for (const d of data.dossiers || []) {
       const c = byUser.get(d.user_id); if (!c) continue;
-      if (!c.dossier || time(d.updated_at || d.order_date) > time(c.dossier.updated_at || c.dossier.order_date)) c.dossier = d;
+      c.dossiers.push(d);
+      // The client's main dossier is the last one that moved. A creation just started (draft) never hides a real one.
+      const newer = !c.dossier || time(d.updated_at || d.order_date) > time(c.dossier.updated_at || c.dossier.order_date);
+      if (!c.dossier || (isDraft(d) === isDraft(c.dossier) ? newer : isDraft(c.dossier))) c.dossier = d;
     }
     const payments = sitePayments || data.payments || [];
     const seen = new Set();
@@ -102,10 +199,10 @@
     for (const c of clients.values()) {
       c.payments.sort((a, b) => time(a.recorded_at) - time(b.recorded_at));
       c.enquiries.sort((a, b) => time(b.created_at) - time(a.created_at));
-      // A client can send the same kind of document several times: only the latest one of each kind counts.
+      // A client can send the same kind of document several times: only the latest one of each kind counts, per company.
       c.documents.sort((a, b) => time(b.uploaded_at) - time(a.uploaded_at));
       const kinds = new Set();
-      for (const d of c.documents) { const k = d.type || d.name || d.id; d.superseded = kinds.has(k); kinds.add(k); }
+      for (const d of c.documents) { const k = (d.dossier_id || '') + '|' + (d.type || d.name || d.id); d.superseded = kinds.has(k); kinds.add(k); }
       c.currentDocs = c.documents.filter(d => !d.superseded);
       c.company = c.company || c.dossier?.company_name || '';
       c.affiliate = c.profile ? affiliateByUser.get(c.profile.id) : null;
@@ -122,16 +219,11 @@
       c.service = c.crm?.service || c.dossier?.service || (c.payments.some(p => p.plan === 'renewal') && !c.payments.some(p => /^formation/.test(p.plan || '')) ? 'renewal' : (c.isPaid ? 'hong_kong' : c.enquiries[0]?.service || ''));
       c.assigned = c.crm?.assigned_to || c.dossier?.assigned_to || '';
       c.archived = !!c.crm?.archived;
-      // Renewal: explicit date, else incorporation + 1 year, else first formation payment + plan length (estimated).
-      const explicit = time(c.crm?.renewal_date || c.dossier?.renewal_date);
-      const incorporated = time(c.crm?.incorporation_date || c.dossier?.incorporation_date);
-      const formation = c.payments.find(p => /^formation/.test(p.plan || '')) || (c.service === 'hong_kong' ? c.payments[0] : null);
-      c.renewalEstimated = !explicit && !incorporated;
-      c.renewalAt = explicit || (incorporated ? addYears(incorporated, 1) : formation ? addYears(time(formation.recorded_at), planYears(formation.plan)) : null);
-      // A paid renewal (990 USD) moves the next renewal to one year after that payment.
-      const renewals = c.payments.filter(p => p.plan === 'renewal').map(p => time(p.recorded_at)).filter(Boolean);
-      c.renewalsPaid = renewals.length;
-      if (!explicit && renewals.length) { const next = addYears(Math.max(...renewals), 1); if (!c.renewalAt || next > c.renewalAt) c.renewalAt = next; }
+      buildCompanies(c);
+      // Next renewal of the client = the earliest of their companies.
+      const next = c.companies.filter(x => x.renewalAt).sort((x, y) => x.renewalAt - y.renewalAt)[0];
+      c.renewalAt = next?.renewalAt || null;
+      c.renewalEstimated = !!next?.renewalEstimated;
       const times = [c.createdAt, c.lastPaidAt, ...c.enquiries.map(q => time(q.created_at)), ...c.notes.map(n => time(n.created_at)), ...c.documents.map(d => time(d.uploaded_at)), time(c.dossier?.updated_at)].filter(Boolean);
       c.lastActivity = times.length ? Math.max(...times) : null;
       c.openTasks = c.tasks.filter(t => !t.done_at).length;
@@ -157,6 +249,24 @@
 
   const money = (n, currency = 'USD') => new Intl.NumberFormat(api.locale || 'fr-FR', {style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0}).format(n || 0);
   const planLabel = plan => ({'formation-1': 'Création HK 1 an', 'formation-2': 'Création HK 2 ans', renewal: 'Renouvellement'})[plan] || plan;
+
+  // Every renewal email due now, with its company and what was already sent.
+  function renewalEmails(clients, rows, now = Date.now()) {
+    return clients.flatMap(c => c.companies).map(x => { const row = x.renewalAt ? renewalRow(rows, x, x.renewalAt) : null; return {x, row, step: renewalEmail(x, row, now)}; }).filter(e => e.step);
+  }
+
+  // Language to write to a client: the one of their requests, else the one of their country, else English.
+  const COUNTRY_LANG = {FR: 'fr', BE: 'fr', LU: 'fr', MC: 'fr', MA: 'fr', DZ: 'fr', TN: 'fr', SN: 'fr', CI: 'fr', CM: 'fr', GA: 'fr', BJ: 'fr', TG: 'fr', ML: 'fr', BF: 'fr', CG: 'fr', CD: 'fr', GN: 'fr', MG: 'fr', RE: 'fr', GP: 'fr', MQ: 'fr', GF: 'fr',
+    ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', EC: 'es', UY: 'es', BO: 'es', PY: 'es', VE: 'es', CR: 'es', PA: 'es', DO: 'es', GT: 'es', CN: 'zh', TW: 'zh'};
+  const clientLang = c => c.enquiries[0]?.lang || c.followup?.lang || COUNTRY_LANG[String(c.country || '').toUpperCase()] || 'en';
+
+  // One pipeline card per company when a client has several dossiers.
+  function pipelineItems(clients) {
+    return clients.flatMap(c => {
+      const own = c.companies.filter(x => x.dossier);
+      return own.length < 2 ? [c] : own.map(x => Object.assign(Object.create(c), {dossier: x.dossier, stage: x.stage, company: x.name, service: x.service, stageChangedAt: time(x.dossier.updated_at) || c.stageChangedAt}));
+    });
+  }
 
   // Follow-up status of a client: which step is due on WhatsApp now (or null).
   function followupTodo(c, settings, now = Date.now()) {
@@ -202,8 +312,10 @@
         push({type: 'enquiry', priority: now - time(q.created_at) < 3 * DAY ? 1 : 2, client: c, at: time(q.created_at), title: 'Nouvelle demande « ' + (SERVICES[q.service] || q.service) + ' » : répondre'});
       else if (c.stage === 'lead' && c.lead && now - time(c.lead.created_at) < 21 * DAY && !c.notes.length)
         push({type: 'lead', priority: 2, client: c, at: time(c.lead.created_at), title: 'Nouveau contact à rappeler'});
-      if (c.renewalAt && c.renewalAt - now < 60 * DAY && c.renewalAt - now > -90 * DAY && c.stage !== 'lead')
-        push({type: 'renewal', priority: c.renewalAt < now ? 1 : 2, client: c, at: c.renewalAt, title: (c.renewalAt < now ? 'Renouvellement dépassé depuis le ' : 'Renouvellement le ') + new Date(c.renewalAt).toLocaleDateString(api.locale || 'fr-FR') + (c.renewalEstimated ? ' (estimé)' : '')});
+      for (const x of c.companies) if (x.renewalAt && x.renewalAt - now < 60 * DAY && x.renewalAt - now > -90 * DAY && x.stage !== 'lead')
+        push({type: 'renewal', priority: x.renewalAt < now ? 1 : 2, client: c, at: x.renewalAt, company: c.companies.length > 1 ? x.name : '', title: (x.renewalAt < now ? 'Renouvellement dépassé depuis le ' : 'Renouvellement le ') + new Date(x.renewalAt).toLocaleDateString(api.locale || 'fr-FR') + (x.renewalEstimated ? ' (estimé)' : '')});
+      if (c.unassigned.length)
+        push({type: 'unassigned', priority: 2, client: c, at: null, title: 'Documents à rattacher à une société (' + c.unassigned.length + ')'});
     }
     const affiliates = new Map((data.affiliates || []).map(a => [a.id, a]));
     const profiles = new Map((data.profiles || []).map(p => [p.id, p]));
@@ -322,7 +434,7 @@
     return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
   }
 
-  const api = {locale: 'fr-FR', serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, todos, followupTodo, periodStats, bucket, change, money, planLabel, stageLabel, matches, normalizeStage, startOfDay};
+  const api = {locale: 'fr-FR', serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, clientLang, renewalRow, pipelineItems, todos, followupTodo, periodStats, bucket, change, money, planLabel, stageLabel, matches, normalizeStage, startOfDay};
   root.LuminosAdminModel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
