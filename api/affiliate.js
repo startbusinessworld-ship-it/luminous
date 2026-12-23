@@ -1,6 +1,6 @@
 // Affiliate programme API for signed-in clients (Authorization: Bearer <Supabase access token>).
 // GET  → the user's affiliate status, Stripe connection and payout requests
-// POST {action:'join'}               → become an affiliate (creates the referral link)
+// POST {action:'join'}               → first time the Affiliate tab is opened: creates the referral link, always the same one after
 // POST {action:'connect'}            → Stripe Connect onboarding link
 // POST {action:'stripe_refresh'}     → re-check the Stripe account after onboarding
 // POST {action:'request_payout'}     → ask Luminos to pay the approved balance
@@ -42,9 +42,10 @@ const actions = {
         let r = await sb.from('affiliates').insert(row);
         if (r.error?.code === '42703') { delete row.joined_at; r = await sb.from('affiliates').insert(row); }
         if (!r.error) break;
+        // Two tabs opened together: the other one has just created the link.
+        if (r.error.code === '23505' && (await sb.from('affiliates').select('id').eq('user_id', user.id).maybeSingle()).data) break;
         if (r.error.code !== '23505' || attempt === 2) throw r.error;
       }
-      await sb.from('notifications').insert({type: 'new_affiliate', user_id: user.id, title: 'New affiliate', message: user.email + ' joined the affiliate programme', read: false});
     }
   },
 

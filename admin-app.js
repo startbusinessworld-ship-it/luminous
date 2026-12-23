@@ -801,8 +801,7 @@
   // ---------- Affiliates ----------
   function viewAffiliates() {
     const raw = S.raw, profiles = new Map(raw.profiles.map(p => [p.id, p]));
-    const joined = raw.affiliates.filter(a => !('joined_at' in a) || a.joined_at);
-    const inactive = raw.affiliates.length - joined.length;
+    const joined = M.activeAffiliates(raw);
     const info = new Map(raw.payoutInfo.map(p => [p.user_id, p]));
     const affById = new Map(raw.affiliates.map(a => [a.id, a]));
     const who = a => { const p = profiles.get(a?.user_id); return p?.full_name || p?.email || '—'; };
@@ -820,7 +819,7 @@
     } else {
       body = `<table class="t"><thead><tr><th>Affilié</th><th>Code</th><th class="num">Clics</th><th class="num">Parrainages</th><th class="num">Gagné</th><th class="num">À payer</th><th class="num">Payé</th><th>Stripe</th></tr></thead><tbody>${joined.sort((a, b) => (b.total_earned || 0) - (a.total_earned || 0) || (b.clicks || 0) - (a.clicks || 0)).map(a => { const i = info.get(a.user_id), p = profiles.get(a.user_id); return `<tr ${p ? `class="click" data-go="#/client/${enc(M.norm(p.email))}"` : ''}><td><b>${esc(who(a))}</b><div class="small muted">${esc(p?.email || '')} · depuis ${esc(fmtDate(M.time(a.joined_at || a.created_at)))}</div></td><td><code>${esc(a.referral_code)}</code></td><td class="num">${num(a.clicks || 0)}</td><td class="num">${raw.referrals.filter(r => r.affiliate_id === a.id).length}</td><td class="num">${money(a.total_earned)}</td><td class="num"><b>${money(a.pending_payout)}</b></td><td class="num">${money(a.paid_out)}</td><td>${i?.stripe_onboarded ? '<span class="badge green">OK</span>' : i?.stripe_account_id ? '<span class="badge amber">Incomplet</span>' : '<span class="badge">—</span>'}</td></tr>`; }).join('') || '<tr><td colspan="8" class="empty">Aucun affilié actif pour le moment.</td></tr>'}</tbody></table>`;
     }
-    return `<div class="ph"><div><h1>Affiliés</h1><p>Seules les personnes qui ont créé leur lien d'affiliation apparaissent ici${inactive ? ` (${inactive} anciens comptes créés automatiquement restent inactifs)` : ''}.</p></div></div>
+    return `<div class="ph"><div><h1>Affiliés</h1><p>Seules les personnes dont le lien a servi apparaissent ici : un clic, un parrainage ou un compte Stripe connecté.</p></div></div>
       <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="kpi"><span class="l">Affiliés actifs</span><div class="v">${joined.length}</div></div><div class="kpi"><span class="l">Commissions gagnées</span><div class="v">${money(tot('total_earned'))}</div></div><div class="kpi"><span class="l">À payer</span><div class="v">${money(tot('pending_payout'))}</div></div><div class="kpi"><span class="l">Déjà payé</span><div class="v">${money(tot('paid_out'))}</div></div></div>
       <div class="seg" role="group" style="margin-bottom:12px">${[['payouts', 'Demandes de paiement'], ['commissions', 'Commissions'], ['list', 'Affiliés']].map(([k, l]) => `<button type="button" data-afftab="${k}" aria-pressed="${tab === k}">${l}</button>`).join('')}</div>
       <section class="card tablewrap">${body}</section>

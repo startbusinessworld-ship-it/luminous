@@ -18,7 +18,7 @@ function query(name) {
     if (act === 'select') { out = hit(); if (sort) out.sort((a, b) => String(b[sort] || '').localeCompare(String(a[sort] || ''))); out = out.slice(0, max); }
     if (act === 'update') { out = hit(); out.forEach(r => Object.assign(r, value)); }
     if (act === 'insert') {
-      const clash = value.stripe_session_id && rows.some(r => r.stripe_session_id === value.stripe_session_id);
+      const clash = value.stripe_session_id && rows.some(r => r.stripe_session_id === value.stripe_session_id) || name === 'affiliates' && rows.some(r => r.user_id === value.user_id);
       if (clash) { if (!options.ignoreDuplicates) return {data: null, error: {code: '23505'}}; out = []; }
       else { out = [{id: uuid(), created_at: new Date().toISOString(), ...value}]; rows.push(...out); }
     }
@@ -152,6 +152,17 @@ function reset() {
   tables.referrals.push({id: uuid(), affiliate_id: tables.affiliates[0].id, status: 'registered', commission: 149});
   await actions.referral_status({id: tables.referrals.at(-1).id, status: 'approved'});
   assert.equal(tables.affiliates[0].pending_payout, 150);
+
+  // The Affiliate tab creates the link once, even from two tabs, and never changes an existing code.
+  const open = t => { const r = response(); return affiliateApi({method: 'POST', headers: {authorization: 'Bearer ' + t}, body: {action: 'join'}}, r).then(() => r); };
+  const both = await Promise.all([open('t1'), open('t1')]);
+  assert.deepEqual(both.map(r => r.code), [200, 200]);
+  assert.equal(both[0].body.affiliate.referral_code, both[1].body.affiliate.referral_code);
+  assert.equal(tables.affiliates.filter(a => a.user_id === 'c1').length, 1);
+  assert.equal((await open('ta')).body.affiliate.referral_code, 'ANA1');
+  users.tc = {id: 'uc', email: 'c@x.io'}; // an old account whose code was never used
+  assert.equal((await open('tc')).body.affiliate.referral_code, 'OFF1');
+  assert.ok(!tables.notifications.some(n => n.type === 'new_affiliate'));
 
   // Every public page keeps the code.
   const {execSync} = require('node:child_process');

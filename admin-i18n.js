@@ -393,7 +393,7 @@
     [/^depuis (\d+) (j|min|h)\. Le client voit cette étape dans son espace\.$/, m => tr(0, `for ${dur(m)}. The client sees this stage in their space.`, `已持续 ${dur(m)}。客户可在其空间看到此阶段。`)],
     [/^depuis (\d+) (j|min|h)\. Pas d'espace client sur le site : étape suivie dans le CRM\.$/, m => tr(0, `for ${dur(m)}. No client space on the site: stage tracked in the CRM.`, `已持续 ${dur(m)}。客户无网站账户：阶段在 CRM 中跟踪。`)],
     [/^\. (Le client voit cette étape dans son espace\.|Pas d'espace client sur le site : étape suivie dans le CRM\.)$/, m => '. ' + (D[m[1]]?.[I] || m[1])],
-    [/^Seules les personnes qui ont créé leur lien d'affiliation apparaissent ici(?: \((\d+) anciens comptes créés automatiquement restent inactifs\))?\.$/, m => tr(0, `Only people who created their affiliate link appear here${m[1] ? ` (${m[1]} old accounts created automatically stay inactive)` : ''}.`, `这里只显示已创建推广链接的人${m[1] ? `（${m[1]} 个自动创建的旧账户保持未激活）` : ''}。`)],
+    [/^Seules les personnes dont le lien a servi apparaissent ici : un clic, un parrainage ou un compte Stripe connecté\.$/, () => tr(0, 'Only people whose link has been used appear here: a click, a referral or a connected Stripe account.', '这里只显示链接已被使用的人：有点击、有推荐或已连接 Stripe 账户。')],
     [/^Commande (.+)$/, m => tr(0, `Order ${m[1]}`, `订单 ${m[1]}`)],
     [/^(\d+) doc à vérifier$/, m => tr(0, `${m[1]} doc to check`, `${m[1]} 份待审`)],
     [/^(\d+) non lus?$/, m => tr(0, `${m[1]} not read`, `${m[1]} 份未读取`)],
