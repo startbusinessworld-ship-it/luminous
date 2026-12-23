@@ -208,7 +208,8 @@
     for (const n of data.notes || []) { const c = clients.get(norm(n.email)); if (c) c.notes.push(n); }
     for (const t of data.tasks || []) { const c = clients.get(norm(t.email)); if (c) c.tasks.push(t); }
     for (const f of data.followups || []) { const c = clients.get(norm(f.email)); if (c) c.followup = f; }
-    const affiliateByUser = new Map((data.affiliates || []).map(a => [a.user_id, a]));
+    const active = activeAffiliates(data);
+    const affiliateByUser = new Map(active.map(a => [a.user_id, a]));
     const affiliateById = new Map((data.affiliates || []).map(a => [a.id, a]));
     for (const r of data.referrals || []) {
       const c = (r.referred_user_id && byUser.get(r.referred_user_id)) || clients.get(norm(r.referred_email));
@@ -285,6 +286,12 @@
       const own = c.companies.filter(x => x.dossier);
       return own.length < 2 ? [c] : own.map(x => Object.assign(Object.create(c), {dossier: x.dossier, stage: x.stage, company: x.name, service: x.service, stageChangedAt: time(x.dossier.updated_at) || c.stageChangedAt}));
     });
+  }
+
+  // Every client who opens the Affiliate tab has a link. Affiliates are the ones who use it: a click, a referral, a gain or a Stripe account.
+  function activeAffiliates(data) {
+    const used = new Set((data.referrals || []).map(r => r.affiliate_id)), stripe = new Set((data.payoutInfo || []).filter(p => p.stripe_account_id).map(p => p.user_id));
+    return (data.affiliates || []).filter(a => (!('joined_at' in a) || a.joined_at) && (a.clicks > 0 || a.total_earned > 0 || used.has(a.id) || stripe.has(a.user_id)));
   }
 
   // Follow-up status of a client: which step is due on WhatsApp now (or null).
@@ -453,7 +460,7 @@
     return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
   }
 
-  const api = {locale: 'fr-FR', serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, creationStatus, clientLang, renewalRow, pipelineItems, todos, followupTodo, periodStats, bucket, change, money, planLabel, stageLabel, matches, normalizeStage, startOfDay};
+  const api = {locale: 'fr-FR', activeAffiliates, serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, creationStatus, clientLang, renewalRow, pipelineItems, todos, followupTodo, periodStats, bucket, change, money, planLabel, stageLabel, matches, normalizeStage, startOfDay};
   root.LuminosAdminModel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

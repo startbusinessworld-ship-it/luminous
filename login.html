@@ -223,7 +223,7 @@ async function attachReferral(session){
       const r=await fetch('/api/affiliate',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({action:'attach_referral',code:refCode})});
       if(!r.ok)return;
     }
-    localStorage.removeItem('lum_ref');localStorage.removeItem('lum_ref_ts');
+    // The code stays for its 30 days: the order comes after the account and needs it too.
   }catch(e){}
 }
 const recoveryReturn=mode==='reset' || new URLSearchParams(location.hash.slice(1)).get('type')==='recovery';

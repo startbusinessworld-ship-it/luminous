@@ -132,7 +132,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 /* REVENUE */
 .rev-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px;}
 .rc{background:var(--d2);border:1px solid var(--gr);border-radius:4px;padding:20px;}
-.rc.hl{border-color:rgba(200,16,46,0.28);background:linear-gradient(135deg,var(--d2),#1a0a0d);}
+.rc.hl{border-color:rgba(200,16,46,0.28);background:var(--d2);}
 .rc-lbl{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--sv);margin-bottom:9px;}
 .rc-num{font-size:2rem;font-weight:600;color:var(--wh);line-height:1;}
 .rc-num span{color:var(--red);}
@@ -404,21 +404,14 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
         <div class="psub"><span data-t="dash.aff.sub">Share your unique link and earn $80 to $250 per confirmed referral</span></div>
       </div>
 
-      <!-- JOIN (affiliates are opt-in) -->
-      <div class="scard" id="aff-join" hidden style="margin-bottom:18px;">
-        <div class="scard-body" style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;">
-          <div style="flex:1;min-width:240px;">
-            <div style="font-size:1.05rem;font-weight:600;color:var(--wh);margin-bottom:6px;"><span data-t="dash.aff.join.title">Become a Luminos affiliate</span></div>
-            <div style="font-size:.85rem;color:var(--sv);line-height:1.6;"><span data-t="dash.aff.join.sub">Recommend Luminos and earn a commission on every company formation paid through your link. Create your personal link in one click.</span></div>
-          </div>
-          <button class="copy-btn" id="aff-join-btn" onclick="joinAffiliate()"><span data-t="dash.aff.join.btn">Create my referral link</span></button>
+      <!-- The link is created the first time this tab is opened -->
+      <div class="scard" id="aff-wait" style="margin-bottom:18px;">
+        <div class="scard-body" style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;" role="status">
+          <span id="aff-loading" data-t="dash.aff.loading">Preparing your link…</span>
+          <span id="aff-failed" data-t="dash.aff.failed" hidden>Your link could not be loaded.</span>
+          <button class="copy-btn" id="aff-retry" onclick="openAffiliate(true)" hidden><span data-t="dash.aff.retry">Try again</span></button>
         </div>
       </div>
-      <!-- TRAINING (French course for affiliates) -->
-      <a class="scard" href="/fr/formation-affilies" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;padding:20px 24px;text-decoration:none;color:inherit;">
-        <span style="flex:1;min-width:220px;"><span style="display:block;font-size:1.02rem;font-weight:600;color:var(--wh);margin-bottom:4px;">Formation des affiliés</span><span style="display:block;font-size:.85rem;color:var(--sv);line-height:1.6;">Ton site avec Claude, les réseaux sociaux, Meta Ads, Google et les messages pour convertir tes clients. 9 modules en français.</span></span>
-        <span class="copy-btn" style="display:inline-flex;">Ouvrir la formation ↗</span>
-      </a>
       <div id="aff-content" hidden>
       <!-- STATS -->
       <div class="aff-stats">
@@ -536,6 +529,11 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       </div>
 
       </div><!-- /aff-content -->
+      <!-- TRAINING (French course for affiliates) -->
+      <a class="scard" href="/fr/formation-affilies" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:18px 0;padding:20px 24px;text-decoration:none;color:inherit;">
+        <span style="flex:1;min-width:220px;"><span style="display:block;font-size:1.02rem;font-weight:600;color:var(--wh);margin-bottom:4px;"><span data-t="dash.aff.course.title">Affiliate training</span></span><span style="display:block;font-size:.85rem;color:var(--sv);line-height:1.6;"><span data-t="dash.aff.course.sub">Your website with Claude, social media, Meta Ads, Google and the messages that turn contacts into clients. 9 modules, in French.</span></span></span>
+        <span class="copy-btn" style="display:inline-flex;"><span data-t="dash.aff.course.btn">Open the training ↗</span></span>
+      </a>
     <!-- Affiliate earnings -->
     <div id="aff-earnings" hidden>
       <div class="ph">
@@ -563,9 +561,12 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 <script>
 const T = {
 en: {
-  "dash.aff.join.btn": "Create my referral link",
-  "dash.aff.join.sub": "Recommend Luminos and earn a commission on every company formation paid through your link. Create your personal link in one click.",
-  "dash.aff.join.title": "Become a Luminos affiliate",
+  "dash.aff.course.title": "Affiliate training",
+  "dash.aff.course.sub": "Your website with Claude, social media, Meta Ads, Google and the messages that turn contacts into clients. 9 modules, in French.",
+  "dash.aff.course.btn": "Open the training ↗",
+  "dash.aff.loading": "Preparing your link…",
+  "dash.aff.failed": "Your link could not be loaded.",
+  "dash.aff.retry": "Try again",
   "dash.tab.file":"New company","dash.tab.docs":"My companies","dash.tab.renewal":"Renewal","dash.tab.renewal.short":"Renew","dash.tab.accounting.short":"Accounting",
   "dash.see.companies":"See my companies","dash.create.another":"Create another company",
   // NAV
@@ -770,9 +771,12 @@ en: {
 },
 
 fr: {
-  "dash.aff.join.btn": "Créer mon lien d'affiliation",
-  "dash.aff.join.sub": "Recommandez Luminos et touchez une commission sur chaque création de société payée via votre lien. Créez votre lien personnel en un clic.",
-  "dash.aff.join.title": "Devenez affilié Luminos",
+  "dash.aff.course.title": "Formation des affiliés",
+  "dash.aff.course.sub": "Votre site avec Claude, les réseaux sociaux, Meta Ads, Google et les messages pour convertir vos clients. 9 modules en français.",
+  "dash.aff.course.btn": "Ouvrir la formation ↗",
+  "dash.aff.loading": "Préparation de votre lien…",
+  "dash.aff.failed": "Votre lien n'a pas pu s'afficher.",
+  "dash.aff.retry": "Réessayer",
   "dash.tab.file":"Nouvelle création","dash.tab.docs":"Mes sociétés","dash.tab.renewal":"Renouvellement","dash.tab.renewal.short":"Renouveler","dash.tab.accounting.short":"Compta",
   "dash.see.companies":"Voir mes sociétés","dash.create.another":"Créer une autre société",
   "nav.back": "Retour au site",
@@ -972,9 +976,12 @@ fr: {
 },
 
 es: {
-  "dash.aff.join.btn": "Crear mi enlace de afiliado",
-  "dash.aff.join.sub": "Recomienda Luminos y gana una comisión por cada constitución de empresa pagada con tu enlace. Crea tu enlace personal en un clic.",
-  "dash.aff.join.title": "Hazte afiliado de Luminos",
+  "dash.aff.course.title": "Formación para afiliados",
+  "dash.aff.course.sub": "Su sitio web con Claude, redes sociales, Meta Ads, Google y los mensajes para convertir a sus clientes. 9 módulos, en francés.",
+  "dash.aff.course.btn": "Abrir la formación ↗",
+  "dash.aff.loading": "Preparando su enlace…",
+  "dash.aff.failed": "No se pudo cargar su enlace.",
+  "dash.aff.retry": "Reintentar",
   "dash.tab.file":"Nueva empresa","dash.tab.docs":"Mis empresas","dash.tab.renewal":"Renovación","dash.tab.renewal.short":"Renovar","dash.tab.accounting.short":"Cuentas",
   "dash.see.companies":"Ver mis empresas","dash.create.another":"Crear otra empresa",
   "nav.back": "Volver al sitio",
@@ -1174,9 +1181,12 @@ es: {
 },
 
 zh: {
-  "dash.aff.join.btn": "创建我的推广链接",
-  "dash.aff.join.sub": "推荐 Luminos，每笔通过您的链接支付的公司注册都可获得佣金。一键创建您的专属链接。",
-  "dash.aff.join.title": "成为 Luminos 推广伙伴",
+  "dash.aff.course.title": "推广伙伴培训",
+  "dash.aff.course.sub": "用 Claude 建站、社交媒体、Meta Ads、Google，以及促成客户的沟通话术。共 9 个模块，法语授课。",
+  "dash.aff.course.btn": "打开培训 ↗",
+  "dash.aff.loading": "正在准备您的链接…",
+  "dash.aff.failed": "无法加载您的链接。",
+  "dash.aff.retry": "重试",
   "dash.tab.file":"新建公司","dash.tab.docs":"我的公司","dash.tab.renewal":"续期","dash.tab.renewal.short":"续期","dash.tab.accounting.short":"账目",
   "dash.see.companies":"查看我的公司","dash.create.another":"再建一家公司",
   "nav.back": "返回网站",
@@ -1521,7 +1531,7 @@ async function init() {
   else if (params.get('paid') && wanted === 'uploads') loaded.then(() => { if (creation && creation.state !== 'open') show('documents'); });
   if (!wanted) loaded.then(() => { if (creation?.state !== 'open' && companyCount && document.getElementById('panel-uploads').classList.contains('act')) show('documents'); });
 
-  // Load affiliate: only people who chose to join the programme are affiliates
+  // Affiliate link and earnings (the link is created when the tab is first opened)
   await loadAffiliate();
 
   } catch(err) {
@@ -1627,18 +1637,27 @@ async function loadAffiliate() {
       setTimeout(() => show('affiliate'), 100);
     } else affiliateState = await affApi();
   } catch (err) { console.error('Affiliate load error', err); affiliateState = null; }
+  affiliateLoaded = true;
+  showAffiliate();
+  if (!affiliate && document.getElementById('panel-affiliate').classList.contains('act')) await openAffiliate();
+}
+function showAffiliate() {
   affiliate = affiliateState?.affiliate || null;
-  document.getElementById('aff-join').hidden = !!affiliate;
+  document.getElementById('aff-wait').hidden = !!affiliate;
   document.getElementById('aff-content').hidden = !affiliate;
   document.getElementById('aff-earnings').hidden = !affiliate;
   if (affiliate) { renderAffiliate(); initPayout(); }
 }
-async function joinAffiliate() {
-  const btn = document.getElementById('aff-join-btn');
-  btn.disabled = true;
-  try { await affApi('join'); await loadAffiliate(); }
-  catch (err) { alert(err.message); }
-  btn.disabled = false;
+// Opening the tab shows the link at once: it is created the first time, then always the same.
+let affiliateOpening = false, affiliateLoaded = false;
+async function openAffiliate(retry) {
+  if (affiliate || affiliateOpening || (!affiliateLoaded && !retry)) return; // still loading: loadAffiliate comes back here
+  affiliateOpening = true;
+  const failed = on => { document.getElementById('aff-loading').hidden = on; document.getElementById('aff-failed').hidden = document.getElementById('aff-retry').hidden = !on; };
+  failed(false);
+  try { affiliateState = await affApi('join'); showAffiliate(); }
+  catch (err) { console.error('Affiliate link error', err); failed(true); }
+  affiliateOpening = false;
 }
 
 function renderAffiliate() {
@@ -1671,7 +1690,7 @@ async function loadReferrals() {
   if (pendingEl) pendingEl.textContent = pending;
 
   if (!data?.length) {
-    tb.innerHTML = '<tr><td colspan="4" class="empty-row">No referrals yet — share your link to start earning</td></tr>';
+    tb.innerHTML = '<tr><td colspan="4" class="empty-row" data-t="dash.no.referrals">' + (T[getLang()] || T.en)['dash.no.referrals'] + '</td></tr>';
     return;
   }
 
@@ -1802,6 +1821,7 @@ function show(name) {
   document.getElementById('renew-note').classList.toggle('off', name === 'renewal');
   if (name === 'documents' && typeof companiesView !== 'undefined') companiesView?.open(null); // the tab always opens the list
   if (name === 'accounting') openAccounting();
+  if (name === 'affiliate') openAffiliate();
   document.querySelectorAll('.ni').forEach(n => {
     if (n.getAttribute('onclick') === `show('${name}')`) n.classList.add('act');
   });
