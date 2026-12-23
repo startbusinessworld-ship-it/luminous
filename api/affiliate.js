@@ -1,6 +1,6 @@
 // Affiliate programme API for signed-in clients (Authorization: Bearer <Supabase access token>).
 // GET  → the user's affiliate status, Stripe connection and payout requests
-// POST {action:'join'}               → become an affiliate (creates the referral link)
+// POST {action:'join'}               → first time the Affiliate tab is opened: creates the referral link, always the same one after
 // POST {action:'connect'}            → Stripe Connect onboarding link
 // POST {action:'stripe_refresh'}     → re-check the Stripe account after onboarding
 // POST {action:'request_payout'}     → ask Luminos to pay the approved balance
@@ -42,9 +42,10 @@ const actions = {
         let r = await sb.from('affiliates').insert(row);
         if (r.error?.code === '42703') { delete row.joined_at; r = await sb.from('affiliates').insert(row); }
         if (!r.error) break;
+        // Two tabs opened together: the other one has just created the link.
+        if (r.error.code === '23505' && (await sb.from('affiliates').select('id').eq('user_id', user.id).maybeSingle()).data) break;
         if (r.error.code !== '23505' || attempt === 2) throw r.error;
       }
-      await sb.from('notifications').insert({type: 'new_affiliate', user_id: user.id, title: 'New affiliate', message: user.email + ' joined the affiliate programme', read: false});
     }
   },
 
@@ -92,15 +93,18 @@ const actions = {
   },
 
   async attach_referral(sb, user, req) {
-    const code = typeof req.body?.code === 'string' ? req.body.code.trim().toUpperCase().slice(0, 40) : '';
-    if (!code) return;
+    const {activeAffiliate, cookieCode} = require('../lib/referral');
+    const aff = await activeAffiliate(sb, req.body?.code || cookieCode(req));
+    if (!aff || aff.user_id === user.id) return;
     const {data: profile} = await sb.from('profiles').select('referred_by').eq('id', user.id).maybeSingle();
     if (profile?.referred_by) return;
-    const {data: aff} = await sb.from('affiliates').select('*').eq('referral_code', code).maybeSingle();
-    if (!aff || aff.user_id === user.id || ('joined_at' in aff && !aff.joined_at)) return;
     const {data: already} = await sb.from('referrals').select('id').eq('referred_user_id', user.id).maybeSingle();
     if (already) return;
-    await sb.from('referrals').insert({affiliate_id: aff.id, referred_user_id: user.id, referred_email: user.email, status: 'registered', commission: aff.commission_rate ?? 150});
+    // Paid first, account created after: the order is already there, link it to the account instead of adding a second line.
+    const {data: orders} = await sb.from('referrals').select('id').eq('affiliate_id', aff.id).eq('referred_email', user.email.toLowerCase()).is('referred_user_id', null);
+    if (orders?.length) await sb.from('referrals').update({referred_user_id: user.id}).in('id', orders.map(r => r.id));
+    // The commission is set when an order is paid, from what was bought.
+    else await sb.from('referrals').insert({affiliate_id: aff.id, referred_user_id: user.id, referred_email: user.email.toLowerCase(), status: 'registered', commission: null});
     await sb.from('profiles').update({referred_by: aff.id}).eq('id', user.id);
   }
 };

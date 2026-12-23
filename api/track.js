@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { activeAffiliate, refCookie } from '../lib/referral.js';
 
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|pingdom|monitor|curl|wget|python|axios|node-fetch/i;
 const clip = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '') || null;
@@ -26,9 +27,7 @@ export default async function handler(req, res) {
     return res.status(204).end();
   }
 
-  const { code } = body;
-
-  if (!code) return res.status(400).json({ error: 'No code' });
+  if (!body.code) return res.status(400).json({ error: 'No code' });
 
   try {
     const SB = createClient(
@@ -36,13 +35,11 @@ export default async function handler(req, res) {
       process.env.SUPABASE_SERVICE_ROLE_KEY
     );
 
-    const { data: aff } = await SB
-      .from('affiliates')
-      .select('id, clicks')
-      .eq('referral_code', code)
-      .single();
+    const aff = await activeAffiliate(SB, body.code);
 
-    if (aff) {
+    if (aff) res.setHeader('Set-Cookie', refCookie(aff.referral_code, req.headers.host));
+    // `again`: same visitor, same link (page reloaded, language changed). The click is already counted.
+    if (aff && !body.again) {
       await SB.from('affiliates')
         .update({ clicks: (aff.clicks || 0) + 1 })
         .eq('id', aff.id);

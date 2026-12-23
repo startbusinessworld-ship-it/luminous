@@ -67,7 +67,7 @@
   (async function init() {
     let session = null;
     try { session = (await SB.auth.getSession()).data.session; } catch (e) {}
-    if (!session) return showGate('Cette formation est réservée aux affiliés Luminos. Connecte-toi ou crée ton compte, puis active ton lien dans la rubrique Affiliate de ton tableau de bord.');
+    if (!session) return showGate('Cette formation est réservée aux affiliés Luminos. Connecte-toi ou crée ton compte, puis ouvre la rubrique Affiliate de ton tableau de bord.');
     $('ac-gate').hidden = true;
     $('ac-course').hidden = false;
     progress();

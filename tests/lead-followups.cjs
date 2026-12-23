@@ -32,9 +32,11 @@ const since = iso(now - 20 * DAY);
 const data = {
   profiles: [
     {id: 'u1', email: 'aff@example.com', created_at: iso(now - 2 * DAY)},
-    {id: 'u2', email: 'old@example.com', created_at: iso(now - 30 * DAY)}
+    {id: 'u2', email: 'old@example.com', created_at: iso(now - 30 * DAY)},
+    {id: 'u3', email: 'looked@example.com', created_at: iso(now - 2 * DAY)}
   ],
-  affiliates: [{id: 'a1', user_id: 'u1', joined_at: iso(now - 2 * DAY)}],
+  // u1 uses the link; u3 only opened the Affiliate tab and stays a prospect like any other.
+  affiliates: [{id: 'a1', user_id: 'u1', joined_at: iso(now - 2 * DAY), clicks: 3}, {id: 'a3', user_id: 'u3', joined_at: iso(now - 2 * DAY), clicks: 0}],
   enquiries: [
     {email: 'new@example.com', name: 'Ana', phone: '+34 600', service: 'china', lang: 'es', created_at: iso(now - 1.5 * DAY)},
     {email: 'paid@example.com', created_at: iso(now - 3.5 * DAY)},
@@ -49,7 +51,7 @@ const payments = [{stripe_session_id: 's', email: 'paid@example.com', amount_pai
 const clients = M.buildClients(data, payments);
 const followups = [{email: 'stop@example.com', stopped_at: iso(now)}];
 const out = Object.fromEntries(plan(clients, followups, {since, reviewUrl: 'https://g.page/r/x', now}).map(x => [x.email, x]));
-assert.deepEqual(Object.keys(out).sort(), ['done@example.com', 'intake@example.com', 'new@example.com']);
+assert.deepEqual(Object.keys(out).sort(), ['done@example.com', 'intake@example.com', 'looked@example.com', 'new@example.com']);
 assert.equal(out['new@example.com'].step, 'd1');
 assert.equal(out['new@example.com'].lang, 'es');
 assert.equal(out['new@example.com'].service, 'china');
@@ -69,4 +71,6 @@ assert.equal(fu[0].step, 'd1');
 assert.ok(!todos.some(t => t.type === 'enquiry' && t.client.key === 'new@example.com'), 'follow-up replaces the reply line');
 const done = M.buildClients({...data, followups: [{email: 'new@example.com', whatsapp_sent: {d1: iso(now)}}]}, payments);
 assert.equal(M.todos(done, {...data, followupSettings: settings}, now).filter(t => t.type === 'followup').length, 0, 'done once sent');
+assert.deepEqual(M.activeAffiliates({affiliates: [{id: 1, user_id: 'a', joined_at: 'x'}, {id: 2, user_id: 'b', joined_at: 'x'}, {id: 3, user_id: 'c', joined_at: 'x'}, {id: 4, user_id: 'd', clicks: 9, joined_at: null}],
+  referrals: [{affiliate_id: 2}], payoutInfo: [{user_id: 'c', stripe_account_id: 'acct'}]}).map(a => a.id), [2, 3]);
 console.log('PASS: lead follow-ups (steps, texts in 4 languages, who gets what, WhatsApp to-do)');
