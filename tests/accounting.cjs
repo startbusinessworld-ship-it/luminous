@@ -50,11 +50,11 @@ txn_2,payout,po_1,-192.90,0.00,-192.90,usd,2026-11-15 08:00,2026-11-16 00:00,STR
   async 'Unknown currency and unknown layout are refused, not guessed'() {
     await reason(csv('Date,Description,Amount\n03/11/2026,Client,100.00\n'), 'currency');
     await reason(csv('a,b,c\n1,2,3\n'), 'format');
-    await reason(R.read({buffer: Buffer.from('x'), mime: 'image/jpeg', kind: 'statement', month: '2026-11-01'}), 'scan');
+    await reason(R.read({buffer: Buffer.from('x'), mime: 'image/jpeg', kind: 'statement', month: '2026-11-01'}), 'photo');
   },
-  async 'Same day and month: flagged unless the month settles it'() {
-    const r = await csv('Date,Description,Amount,Currency\n03/04/2026,Meta Ads,-10.00,USD\n');
-    assert.equal(r.lines[0].flag, 'unsure');
+  async 'Same day and month: the other dates and the month settle it'() {
+    const two = await csv('Date,Description,Amount,Currency\n04/03/2026,Meta Ads,-10.00,USD\n04/09/2026,Meta Ads,-10.00,USD\n');
+    assert.deepEqual(two.lines.map(l => l.line_date), ['2026-04-03', '2026-04-09']);
     assert.equal((await csv('Date,Description,Amount,Currency\n11/03/2026,Meta Ads,-10.00,USD\n')).lines[0].line_date, '2026-11-03');
   },
   async 'Bank PDF: dates printed once, labels on several rows'() {
@@ -81,13 +81,12 @@ txn_2,payout,po_1,-192.90,0.00,-192.90,usd,2026-11-15 08:00,2026-11-16 00:00,STR
     assert.deepEqual(brief(r), [['2026-11-10', -310, 'USD', 'software'], ['2026-11-03', 6200, 'USD', 'sales']]);
     assert.equal(M.balanceCheck(r.details, r.lines).ok, true);
   },
-  async 'PDF with unsigned amounts: the balance gives the sign, a wrong balance is flagged'() {
+  async 'PDF with unsigned amounts: the balance gives the sign, a wrong balance refuses the file'() {
     const rows = last => [['Date', 'Description', right('Amount'), right('Balance')], ['', 'Opening balance', '', right('1,000.00')],
       ['04/11/2026', 'Google Workspace', right('90.00'), right('910.00')], ['25/11/2026', 'Meta Ads', right('10.00'), right(last)]];
     const good = await doc(['Account in EUR', table([60, 200, 70, 70], rows('900.00'))], 'statement');
     assert.deepEqual(good.lines.map(l => [l.amount, l.flag]), [[-90, null], [-10, null]]);
-    const bad = await doc(['Account in EUR', table([60, 200, 70, 70], rows('850.00'))], 'statement');
-    assert.equal(bad.lines[1].flag, 'unsure');
+    await reason(doc(['Account in EUR', table([60, 200, 70, 70], rows('850.00'))], 'statement'), 'balance');
   },
   async 'Invoice PDF'() {
     const r = await doc(['INVOICE', 'Invoice number: INV-2026-042', 'Issue date: 14 November 2026', 'Due date: 14 December 2026', 'Bill to:', 'Dupré SARL',
@@ -98,13 +97,16 @@ txn_2,payout,po_1,-192.90,0.00,-192.90,usd,2026-11-15 08:00,2026-11-16 00:00,STR
   },
   'Totals, tax, matching, duplicates'() {
     const l = (id, line_date, amount, category, description = '', o = {}) => ({id, line_date, amount, category, description, currency: 'USD', ...o});
-    const t = M.totals([l(1, '2026-11-03', 780, 'sales', '', {currency: 'HKD'}), l(2, '2026-11-04', -30, 'ads'), l(3, '2026-11-05', -500, 'owner'), l(4, '2026-11-05', 9, 'sales', '', {currency: 'THB'})], {});
-    assert.deepEqual([t.income, t.expense, t.result, t.missingRates], [100, 30, 70, ['THB']]);
+    const some = [l(1, '2026-11-03', 780, 'sales', '', {currency: 'HKD'}), l(2, '2026-11-04', -30, 'ads'), l(3, '2026-11-05', -500, 'owner'), l(4, '2026-11-05', 9, 'sales', '', {currency: 'THB'}),
+      l(5, '2026-11-06', 7777, 'sales', '', {excluded: true}), l(6, '2026-10-06', 10, 'sales', '', {currency: 'EUR'})];
+    const y = M.year(some, 2026, {'2026-10-01': {EUR: 1.1}}, 'offshore_claim');
+    assert.deepEqual([y.income, y.expense, y.result, y.missing, y.tax, y.left], [111, 30, 81, ['THB'], 6.68, 74.32]);
+    assert.deepEqual([y.months[9].income, y.months[10].income], [11, 100]);
     assert.equal(M.estimatedTax(10000, 'offshore_claim'), 825); assert.equal(M.estimatedTax(10000, 'offshore_confirmed'), 0); assert.equal(M.estimatedTax(-5, 'review'), 0);
     assert.equal(M.estimatedTax(3000000 / 7.8, 'onshore'), M.round((165000 + 165000) / 7.8));
     const m = M.matchInvoices([{id: 'a', details: {number: 'INV-041', date: '2026-11-01', total: 6200, currency: 'USD'}}, {id: 'b', details: {number: '042', date: '2026-11-10', total: 500, currency: 'USD'}}],
       [l(1, '2026-11-03', 6195, 'sales', 'Bergmann INV041'), l(2, '2026-11-20', 80, 'sales')]);
-    assert.deepEqual([m.paid, m.unpaid, m.withoutInvoice], [{a: 1}, ['b'], [2]]);
+    assert.deepEqual([m.paid, m.unpaid], [{a: 1}, ['b']]);
     const d = M.markDuplicates([l(0, '2026-11-03', 5, 'sales', 'X'), l(0, '2026-11-03', 5, 'sales', 'X')], [l(9, '2026-11-03', 5, 'sales', 'x ')]);
     assert.deepEqual(d.map(x => !!x.excluded), [true, false]);
     assert.equal(M.previousMonth('2026-01-15T00:00:00Z'), '2025-12-01');

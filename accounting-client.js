@@ -1,0 +1,175 @@
+// Accounting in the client space: drop a document, see the new figures at once.
+// LuminosAccountingView.mount(element, {api, lang}). api: load(), send(file, currency), retry(id, currency), remove(id),
+// each resolving to the snapshot of lib/accounting.js.
+(function () {
+  'use strict';
+  const M = window.LuminosAccounting;
+  const LOCALE = {en: 'en-GB', fr: 'fr-FR', es: 'es-ES', zh: 'zh-CN'};
+  const ACCEPT = {'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'text/csv': 'csv'};
+  const T = {
+    en: {title: 'Accounting', drop: 'Drop your bank statement or your invoices', dropSub: 'The PDF downloaded from your bank is best. CSV and photos also work.', choose: 'Choose a document',
+      reading: 'Reading…', sending: 'Sending…', read: 'Read', moves: n => n === 1 ? '1 transaction' : n + ' transactions', no: 'Not read', again: 'Send another document', remove: 'Remove',
+      in: 'Money in', out: 'Money out', tax: 'Estimated tax', left: 'What you keep', est: 'Automatic estimate in US dollars. The Luminos team checks everything before filing.',
+      offshore: 'Your offshore status', filing: y => 'Filing your ' + y + ' accounts', months: 'Month by month', where: 'Where your money goes', inv: 'Invoices you issued', paid: 'Paid', due: 'Waiting for payment', noDate: 'No figures yet',
+      list: 'Transactions read', date: 'Date', label: 'Label', cat: 'Category', amount: 'Amount', more: 'Show all', twice: 'Already counted', empty: 'Your figures appear here as soon as you drop your first statement.', which: 'Which currency is this account in?', use: 'Use this currency',
+      missing: c => 'Not included yet, no exchange rate: ' + c, dup: 'This document was already there. Nothing was counted twice.', failed: 'Something went wrong. Try again in a moment.', big: 'This file is too large (10 MB maximum).', type: 'This format is not accepted. Send a PDF, a CSV or a photo (JPG, PNG).', many: 'You have sent many documents this month. Contact us on WhatsApp.',
+      offer: 'Follow your accounting here', offerSub: 'Drop your bank statements and invoices. You see what comes in, what goes out and what you keep. We file your accounts.', offerPrice: 'USD 99 per month, up to 30 transactions, cancel anytime. Audit and tax filing on quote.', ask: 'Activate on WhatsApp', wa: 'Hello, I would like to activate accounting in my client space.',
+      E: {photo: 'This photo is not sharp enough to be read. Take it again flat, in good light, with the whole page visible, or send the PDF downloaded from your bank. No figure was added.', scan: 'This PDF only contains a picture that we cannot read. Send the PDF downloaded from your bank. No figure was added.', password: 'This PDF is protected by a password. Send a version without a password.', format: 'We do not recognise this document. Send the statement in PDF, downloaded from your bank. No figure was added.', balance: 'The amounts read do not match the balance printed on the statement. Send the PDF downloaded from your bank. No figure was added.', empty: 'We found no transaction in this document.', too_long: 'This document is too long. Send one month at a time.', invoice: 'We could not read the total or the date of this invoice. Send it in PDF.', locked: 'The accounts for this period are already with our team. Contact us on WhatsApp.', server: 'The reading was interrupted. Try again.'},
+      C: {sales: 'Sales', other_income: 'Other income', goods: 'Goods', ads: 'Advertising', software: 'Software', fees: 'Bank fees', services: 'Services', other_expense: 'Other expenses', transfer: 'Transfer, not counted', owner: 'Owner, not counted'},
+      X: {review: ['Being studied', 'Our team is studying your case. Until then, keep the estimated tax aside.', 'wt'], onshore: ['Taxable in Hong Kong', 'Your profits are taxed in Hong Kong, 8.25% on the first HKD 2 million.', 'go'], offshore_claim: ['Claim in progress', 'Until the tax office accepts your offshore claim, keep the estimated tax aside.', 'wt'], offshore_confirmed: ['Offshore confirmed', 'The tax office accepted your claim. No estimated tax on these profits.', 'ok']},
+      F: ['Accounts in preparation', 'Audit', 'Accounts filed']},
+    fr: {title: 'Comptabilité', drop: 'Déposez votre relevé bancaire ou vos factures', dropSub: 'Le PDF téléchargé depuis votre banque est l’idéal. Le CSV et la photo marchent aussi.', choose: 'Choisir un document',
+      reading: 'Lecture…', sending: 'Envoi…', read: 'Lu', moves: n => n === 1 ? '1 opération' : n + ' opérations', no: 'Non lu', again: 'Envoyer un autre document', remove: 'Retirer',
+      in: 'Ce qui rentre', out: 'Ce qui sort', tax: 'Impôt estimé', left: 'Ce qui vous reste', est: 'Estimation automatique en dollars US. L’équipe Luminos contrôle tout avant de déposer vos comptes.',
+      offshore: 'Votre statut offshore', filing: y => 'Dépôt de vos comptes ' + y, months: 'Mois par mois', where: 'Où part votre argent', inv: 'Vos factures émises', paid: 'Payée', due: 'En attente de paiement', noDate: 'Pas encore de chiffres',
+      list: 'Opérations lues', date: 'Date', label: 'Libellé', cat: 'Catégorie', amount: 'Montant', more: 'Tout afficher', twice: 'Déjà compté', empty: 'Vos chiffres s’affichent ici dès votre premier relevé.', which: 'Quelle est la devise de ce compte ?', use: 'Utiliser cette devise',
+      missing: c => 'Pas encore compté, taux de change indisponible : ' + c, dup: 'Ce document était déjà là. Rien n’est compté deux fois.', failed: 'Un problème est survenu. Réessayez dans un instant.', big: 'Ce fichier est trop lourd (10 Mo maximum).', type: 'Ce format n’est pas accepté. Envoyez un PDF, un CSV ou une photo (JPG, PNG).', many: 'Vous avez envoyé beaucoup de documents ce mois-ci. Écrivez-nous sur WhatsApp.',
+      offer: 'Suivez votre comptabilité ici', offerSub: 'Déposez vos relevés bancaires et vos factures. Vous voyez ce qui rentre, ce qui sort et ce qui vous reste. Nous déposons vos comptes.', offerPrice: '99 USD par mois, jusqu’à 30 opérations, sans engagement. Audit et déclaration fiscale sur devis.', ask: 'Activer sur WhatsApp', wa: 'Bonjour, je souhaite activer la comptabilité dans mon espace client.',
+      E: {photo: 'Cette photo n’est pas assez lisible. Reprenez-la bien à plat, avec de la lumière et la page entière, ou envoyez le PDF téléchargé depuis votre banque. Aucun chiffre n’a été ajouté.', scan: 'Ce PDF contient seulement une image que nous n’arrivons pas à lire. Envoyez le PDF téléchargé depuis votre banque. Aucun chiffre n’a été ajouté.', password: 'Ce PDF est protégé par un mot de passe. Envoyez une version sans mot de passe.', format: 'Nous ne reconnaissons pas ce document. Envoyez le relevé en PDF, téléchargé depuis votre banque. Aucun chiffre n’a été ajouté.', balance: 'Les montants lus ne correspondent pas au solde du relevé. Envoyez le PDF téléchargé depuis votre banque. Aucun chiffre n’a été ajouté.', empty: 'Nous n’avons trouvé aucune opération dans ce document.', too_long: 'Ce document est trop long. Envoyez un mois à la fois.', invoice: 'Nous n’avons pas pu lire le total ou la date de cette facture. Envoyez-la en PDF.', locked: 'Les comptes de cette période sont déjà chez notre équipe. Écrivez-nous sur WhatsApp.', server: 'La lecture a été interrompue. Réessayez.'},
+      C: {sales: 'Ventes', other_income: 'Autres revenus', goods: 'Marchandises', ads: 'Publicité', software: 'Logiciels', fees: 'Frais bancaires', services: 'Services', other_expense: 'Autres dépenses', transfer: 'Virement interne, non compté', owner: 'Dirigeant, non compté'},
+      X: {review: ['À l’étude', 'Notre équipe étudie votre situation. En attendant, gardez l’impôt estimé de côté.', 'wt'], onshore: ['Imposable à Hong Kong', 'Vos bénéfices sont imposés à Hong Kong, 8,25 % sur les 2 premiers millions de HKD.', 'go'], offshore_claim: ['Demande en cours', 'Tant que l’administration fiscale n’a pas accepté votre demande offshore, gardez l’impôt estimé de côté.', 'wt'], offshore_confirmed: ['Offshore confirmé', 'L’administration fiscale a accepté votre demande. Aucun impôt estimé sur ces bénéfices.', 'ok']},
+      F: ['Comptes en préparation', 'Audit', 'Comptes déposés']},
+    es: {title: 'Contabilidad', drop: 'Suelta tu extracto bancario o tus facturas', dropSub: 'Lo ideal es el PDF descargado de tu banco. También sirven el CSV y la foto.', choose: 'Elegir un documento',
+      reading: 'Leyendo…', sending: 'Enviando…', read: 'Leído', moves: n => n === 1 ? '1 movimiento' : n + ' movimientos', no: 'No leído', again: 'Enviar otro documento', remove: 'Quitar',
+      in: 'Lo que entra', out: 'Lo que sale', tax: 'Impuesto estimado', left: 'Lo que te queda', est: 'Estimación automática en dólares de EE. UU. El equipo de Luminos lo revisa todo antes de presentar tus cuentas.',
+      offshore: 'Tu estado offshore', filing: y => 'Presentación de tus cuentas ' + y, months: 'Mes a mes', where: 'Adónde va tu dinero', inv: 'Facturas que emitiste', paid: 'Pagada', due: 'Pendiente de pago', noDate: 'Aún sin cifras',
+      list: 'Movimientos leídos', date: 'Fecha', label: 'Concepto', cat: 'Categoría', amount: 'Importe', more: 'Ver todo', twice: 'Ya contado', empty: 'Tus cifras aparecen aquí con tu primer extracto.', which: '¿En qué divisa está esta cuenta?', use: 'Usar esta divisa',
+      missing: c => 'Aún sin contar, no hay tipo de cambio: ' + c, dup: 'Este documento ya estaba. Nada se cuenta dos veces.', failed: 'Ha ocurrido un problema. Inténtalo en un momento.', big: 'El archivo es demasiado grande (10 MB como máximo).', type: 'Formato no aceptado. Envía un PDF, un CSV o una foto (JPG, PNG).', many: 'Has enviado muchos documentos este mes. Escríbenos por WhatsApp.',
+      offer: 'Sigue tu contabilidad aquí', offerSub: 'Suelta tus extractos y facturas. Ves lo que entra, lo que sale y lo que te queda. Nosotros presentamos tus cuentas.', offerPrice: '99 USD al mes, hasta 30 movimientos, sin permanencia. Auditoría y declaración fiscal con presupuesto.', ask: 'Activar por WhatsApp', wa: 'Hola, quiero activar la contabilidad en mi espacio de cliente.',
+      E: {photo: 'Esta foto no se lee bien. Repítela en plano, con buena luz y la página entera, o envía el PDF descargado de tu banco. No se ha añadido ninguna cifra.', scan: 'Este PDF solo contiene una imagen que no podemos leer. Envía el PDF descargado de tu banco. No se ha añadido ninguna cifra.', password: 'Este PDF tiene contraseña. Envía una versión sin contraseña.', format: 'No reconocemos este documento. Envía el extracto en PDF, descargado de tu banco. No se ha añadido ninguna cifra.', balance: 'Los importes leídos no coinciden con el saldo del extracto. Envía el PDF descargado de tu banco. No se ha añadido ninguna cifra.', empty: 'No hemos encontrado movimientos en este documento.', too_long: 'El documento es demasiado largo. Envía un mes cada vez.', invoice: 'No hemos podido leer el total o la fecha de esta factura. Envíala en PDF.', locked: 'Las cuentas de este período ya las tiene nuestro equipo. Escríbenos por WhatsApp.', server: 'La lectura se interrumpió. Inténtalo de nuevo.'},
+      C: {sales: 'Ventas', other_income: 'Otros ingresos', goods: 'Mercancías', ads: 'Publicidad', software: 'Software', fees: 'Comisiones bancarias', services: 'Servicios', other_expense: 'Otros gastos', transfer: 'Traspaso, no cuenta', owner: 'Propietario, no cuenta'},
+      X: {review: ['En estudio', 'Nuestro equipo estudia tu caso. Mientras tanto, reserva el impuesto estimado.', 'wt'], onshore: ['Sujeto a impuestos en Hong Kong', 'Tus beneficios tributan en Hong Kong, 8,25 % sobre los primeros 2 millones de HKD.', 'go'], offshore_claim: ['Solicitud en curso', 'Hasta que Hacienda acepte tu solicitud offshore, reserva el impuesto estimado.', 'wt'], offshore_confirmed: ['Offshore confirmado', 'Hacienda aceptó tu solicitud. Sin impuesto estimado sobre estos beneficios.', 'ok']},
+      F: ['Cuentas en preparación', 'Auditoría', 'Cuentas presentadas']},
+    zh: {title: '账目', drop: '上传银行对账单或发票', dropSub: '建议上传从银行下载的 PDF。CSV 和照片也可以。', choose: '选择文件',
+      reading: '读取中…', sending: '上传中…', read: '已读取', moves: n => n + ' 笔交易', no: '未读取', again: '重新上传', remove: '移除',
+      in: '收入', out: '支出', tax: '预计税款', left: '结余', est: '自动估算，以美元显示。Luminos 团队会在报送前全部核对。',
+      offshore: '离岸状态', filing: y => y + ' 年账目报送', months: '每月情况', where: '支出去向', inv: '您开出的发票', paid: '已付款', due: '等待付款', noDate: '暂无数据',
+      list: '已读取的交易', date: '日期', label: '摘要', cat: '类别', amount: '金额', more: '显示全部', twice: '已计入', empty: '上传第一份对账单后，数据会显示在这里。', which: '该账户使用哪种货币？', use: '使用该货币',
+      missing: c => '暂无汇率，尚未计入：' + c, dup: '该文件已上传过，没有重复计算。', failed: '出现问题，请稍后重试。', big: '文件过大（最大 10 MB）。', type: '不支持该格式。请上传 PDF、CSV 或照片（JPG、PNG）。', many: '本月上传的文件较多，请通过 WhatsApp 联系我们。',
+      offer: '在这里查看您的账目', offerSub: '上传银行对账单和发票，即可看到收入、支出和结余。由我们报送账目。', offerPrice: '每月 99 美元，最多 30 笔交易，可随时取消。审计和报税另行报价。', ask: '通过 WhatsApp 开通', wa: '您好，我想在客户空间开通账目服务。',
+      E: {photo: '照片不够清晰，无法读取。请在光线充足处平放重拍整页，或上传从银行下载的 PDF。未添加任何数据。', scan: '该 PDF 只包含无法读取的图片。请上传从银行下载的 PDF。未添加任何数据。', password: '该 PDF 有密码保护，请上传无密码的版本。', format: '无法识别该文件。请上传从银行下载的 PDF 对账单。未添加任何数据。', balance: '读取的金额与对账单余额不符。请上传从银行下载的 PDF。未添加任何数据。', empty: '该文件中没有找到交易。', too_long: '文件过长，请每次上传一个月。', invoice: '无法读取该发票的总额或日期，请上传 PDF。', locked: '该期间的账目已交给我们的团队，请通过 WhatsApp 联系我们。', server: '读取中断，请重试。'},
+      C: {sales: '销售', other_income: '其他收入', goods: '货物', ads: '广告', software: '软件', fees: '银行费用', services: '服务', other_expense: '其他支出', transfer: '内部转账，不计入', owner: '股东往来，不计入'},
+      X: {review: ['评估中', '我们的团队正在评估您的情况。在此之前，请预留预计税款。', 'wt'], onshore: ['在香港纳税', '利润在香港纳税，首 200 万港元税率为 8.25%。', 'go'], offshore_claim: ['申请中', '税务局接受离岸申请之前，请预留预计税款。', 'wt'], offshore_confirmed: ['离岸已确认', '税务局已接受您的申请，这些利润没有预计税款。', 'ok']},
+      F: ['账目准备中', '审计', '账目已报送']}
+  };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
+  function mount(root, {api, lang = 'en'}) {
+    let t = T[lang] || T.en, loc = LOCALE[lang] || LOCALE.en, data = null, before = null, busy = [], notes = [], all = false, picked = null;
+    root.classList.add('acc');
+    const usd = n => new Intl.NumberFormat(loc, {style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0}).format(n || 0);
+    const sum = (n, c) => new Intl.NumberFormat(loc, {style: 'currency', currency: c}).format(n);
+    const date = d => new Date(d + 'T00:00:00Z').toLocaleDateString(loc, {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
+    const month = (m, style) => new Date(m + 'T00:00:00Z').toLocaleDateString(loc, {month: style, timeZone: 'UTC'});
+    const years = () => [...new Set(data.lines.map(l => +l.line_date.slice(0, 4)))].sort((a, b) => b - a);
+    const current = () => { const ys = years(); return ys.includes(picked) ? picked : ys[0] || new Date().getFullYear(); };
+    const figures = d => M.year(d.lines, current(), d.rates, d.tax_status);
+
+    function fileRow(f) {
+      const bad = f.status === 'failed', n = data.lines.filter(l => l.file_id === f.id).length;
+      const state = f.status === 'reading' ? ['go', t.reading] : bad ? ['no', t.no] : ['ok', f.kind === 'statement' ? t.read + ', ' + t.moves(n) : t.read];
+      const ask = f.error === 'currency';
+      const msg = !bad ? '' : `<div class="msg" role="alert">${ask ? esc(t.which) : esc(t.E[f.error] || t.E.server)}<div class="rw">${ask
+        ? `<select data-cur="${esc(f.id)}" aria-label="${esc(t.which)}">${['USD', 'HKD', 'EUR', 'GBP', 'CNY', 'SGD', 'AUD', 'CAD', 'CHF', 'JPY', 'AED'].map(c => `<option>${c}</option>`).join('')}</select><button class="r" type="button" data-use="${esc(f.id)}">${esc(t.use)}</button>`
+        : `<button class="r" type="button" data-again="${esc(f.id)}">${esc(t.again)}</button>`}</div></div>`;
+      return `<li class="${bad ? 'no' : ''}"><span class="nm">${esc(f.file_name)}</span><span class="pill ${state[0]}">${esc(state[1])}</span><button class="x" type="button" data-del="${esc(f.id)}" aria-label="${esc(t.remove + ' ' + f.file_name)}">${esc(t.remove)}</button>${msg}</li>`;
+    }
+
+    function draw() {
+      if (!data) { root.innerHTML = '<p class="mu" role="status">…</p>'; return; }
+      if (!data.access) {
+        root.innerHTML = `<h2>${esc(t.title)}</h2><section class="card offer"><h2>${esc(t.offer)}</h2><p>${esc(t.offerSub)}</p><p class="mu">${esc(t.offerPrice)}</p><a target="_blank" rel="noopener" href="https://wa.me/85266455426?text=${encodeURIComponent(t.wa)}">${esc(t.ask)}</a></section>`;
+        return;
+      }
+      const y = current(), now = figures(data), old = before && figures(before), ys = years(), has = data.lines.length > 0;
+      const kpi = (key, label, color, sign) => { const d = old ? now[key] - old[key] : 0;
+        return `<div><span class="mu">${color ? `<i class="key" style="background:var(--${color})"></i>` : ''}${esc(label)}</span><strong>${esc(usd(now[key]))}</strong>${Math.round(d) ? `<em>${d > 0 ? '+' : '−'} ${esc(usd(Math.abs(d)))}</em>` : ''}</div>`; };
+      const x = t.X[data.tax_status] || t.X.review, step = {none: 0, preparing: 0, audit: 1, filed: 3}[data.filing_status] || 0;
+      const spent = M.EXPENSE.map(k => [t.C[k], -(now.byCategory[k] || 0)]).filter(c => c[1] > 0).sort((a, b) => b[1] - a[1]), top = spent[0]?.[1];
+      const bills = data.files.filter(f => f.kind === 'sales_invoice' && f.status === 'read'), paid = M.matchInvoices(bills, data.lines).paid;
+      const mine = data.lines.filter(l => +l.line_date.slice(0, 4) === y).sort((a, b) => a.line_date < b.line_date ? 1 : -1), shown = all ? mine : mine.slice(0, 8);
+      root.innerHTML = `<div class="hd"><h2>${esc(t.title)}</h2>${ys.length > 1 ? `<select data-year aria-label="${esc(t.date)}">${ys.map(v => `<option ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select>` : has ? `<span class="mu">${y}</span>` : ''}</div>
+        <div class="drop" data-drop><b>${esc(t.drop)}</b><span class="mu">${esc(t.dropSub)}</span><button class="r" type="button" data-pick>${esc(t.choose)}</button><input type="file" multiple hidden accept=".pdf,.csv,.jpg,.jpeg,.png,.webp" aria-label="${esc(t.choose)}"></div>
+        <ul class="files" aria-live="polite">${notes.map(n => `<li class="${n.bad ? 'no' : ''}"><span class="nm">${esc(n.name ? n.name + ' : ' : '')}${esc(n.text)}</span></li>`).join('')}${busy.map(b => `<li><span class="nm">${esc(b.name)}</span><span class="pill go">${esc(t[b.step])}</span></li>`).join('')}${data.files.filter(f => f.status === 'failed').map(fileRow).join('')}</ul>
+        <section class="card kp">${kpi('income', t.in, 'in')}${kpi('expense', t.out, 'out')}${kpi('tax', t.tax)}${kpi('left', t.left)}</section>
+        <p class="mu">${esc(has ? t.est : t.empty)}${now.missing.length ? ' ' + esc(t.missing(now.missing.join(', '))) : ''}</p>
+        <div class="two"><section class="card"><h3>${esc(t.offshore)}</h3><p style="margin:12px 0 8px"><span class="pill ${x[2]}">${esc(x[0])}</span></p><p class="mu">${esc(x[1])}</p></section>
+        <section class="card"><h3>${esc(t.filing(data.filing_year || y))}</h3><ul class="st">${t.F.map((f, i) => `<li class="${i < step ? 'ok' : i === step ? 'now' : ''}"><i>${i < step ? '✓' : ''}</i>${esc(f)}</li>`).join('')}</ul></section></div>
+        ${has ? `<section class="card ch"><h3>${esc(t.months)}</h3><p class="mu"><i class="key" style="background:var(--in)"></i>${esc(t.in)} &nbsp; <i class="key" style="background:var(--out)"></i>${esc(t.out)}</p><svg class="g" role="img" aria-label="${esc(now.months.filter(m => m.count).map(m => month(m.month, 'long') + ': ' + usd(m.income) + ' / ' + usd(m.expense)).join('; '))}"></svg><div class="tip" hidden></div></section>` : ''}
+        ${spent.length || bills.length ? `<div class="two">${spent.length ? `<section class="card"><h3>${esc(t.where)}</h3>${spent.map(([n, v]) => `<div class="bar"><div><span>${esc(n)}</span><b>${esc(usd(v))}</b></div><i style="width:${v / top * 100}%"></i></div>`).join('')}</section>` : ''}${bills.length ? `<section class="card"><h3>${esc(t.inv)}</h3><table><tbody>${bills.map(b => `<tr><td>${esc([b.details.number, b.details.customer].filter(Boolean).join(', ') || b.file_name)}<br><span class="mu">${esc(sum(b.details.total, b.details.currency))}</span></td><td class="n"><span class="pill ${paid[b.id] ? 'ok' : 'wt'}">${esc(paid[b.id] ? t.paid : t.due)}</span></td></tr>`).join('')}</tbody></table></section>` : ''}</div>` : ''}
+        ${mine.length ? `<section class="card"><h3>${esc(t.list)}</h3><table><thead><tr><th>${esc(t.date)}</th><th>${esc(t.label)}</th><th class="c">${esc(t.cat)}</th><th class="n">${esc(t.amount)}</th></tr></thead><tbody>${shown.map(l => `<tr class="${l.excluded ? 'off' : ''}"><td>${esc(date(l.line_date))}</td><td>${esc(l.description)}</td><td class="c">${esc(l.excluded ? t.twice : t.C[l.category] || l.category)}</td><td class="n">${esc(sum(l.amount, l.currency))}</td></tr>`).join('')}</tbody></table>${mine.length > shown.length ? `<button type="button" data-all style="margin-top:12px">${esc(t.more)} (${mine.length})</button>` : ''}</section>` : ''}
+        ${data.files.some(f => f.status !== 'failed') ? `<ul class="files">${data.files.filter(f => f.status !== 'failed').map(fileRow).join('')}</ul>` : ''}`;
+      chart(now.months);
+    }
+
+    function chart(months) {
+      const s = root.querySelector('svg.g'); if (!s) return;
+      const W = s.clientWidth, H = 230, L = 52, B = 26, top = 14; if (!W) return;
+      const peak = Math.max(1, ...months.flatMap(m => [m.income, m.expense])), unit = 10 ** Math.floor(Math.log10(peak)), max = [1, 2, 4, 5, 10].map(k => k * unit).find(v => v >= peak);
+      const py = v => H - B - (H - B - top) * Math.max(0, v) / max, bw = (W - L) / 12, w = Math.min(18, bw / 2 - 2);
+      const col = (x, v, c) => { if (!(v > 0)) return ''; const h = Math.max(1, H - B - py(v)), r = Math.min(4, w / 2, h); return `<path fill="var(--${c})" d="M${x} ${H - B}v${r - h}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}v${h - r}z"/>`; };
+      const short = new Intl.NumberFormat(loc, {notation: 'compact', maximumFractionDigits: 1});
+      s.innerHTML = [0, max / 2, max].map(v => `<line x1="${L}" x2="${W}" y1="${py(v)}" y2="${py(v)}" stroke="#e1e5eb"/><text x="0" y="${py(v) + 4}">${esc(short.format(v))}</text>`).join('')
+        + months.map((m, i) => { const cx = L + bw * (i + .5); return col(cx - w - 1, m.income, 'in') + col(cx + 1, m.expense, 'out') + `<text x="${cx}" y="${H - 6}" text-anchor="middle">${esc(month(m.month, bw < 40 ? 'narrow' : 'short'))}</text><rect data-i="${i}" x="${cx - bw / 2}" y="0" width="${bw}" height="${H - B}" fill="transparent"/>`; }).join('');
+      s.onpointermove = s.onpointerdown = e => {
+        const r = e.target.closest('[data-i]'), tip = root.querySelector('.tip'), m = r && months[r.dataset.i];
+        tip.hidden = !m?.count; if (tip.hidden) return;
+        tip.innerHTML = `<b>${esc(month(m.month, 'long'))}</b><br>${esc(t.in)} ${esc(usd(m.income))}<br>${esc(t.out)} ${esc(usd(m.expense))}`;
+        const P = s.parentNode.getBoundingClientRect(), q = r.getBoundingClientRect(), h = tip.offsetWidth / 2;
+        tip.style.left = Math.min(Math.max(q.left + q.width / 2 - P.left, h + 4), P.width - h - 4) + 'px';
+        tip.style.top = Math.max(tip.offsetHeight + 4, q.top - P.top + py(Math.max(m.income, m.expense)) - 6) + 'px';
+      };
+      s.onpointerleave = () => { root.querySelector('.tip').hidden = true; };
+    }
+
+    const known = {too_many: 'many', size: 'big', type: 'type'};
+    const oops = (e, name) => { notes = [{name, bad: true, text: t[known[e?.message]] || t.failed}]; draw(); };
+    function settle(next) { before = data; data = next; if (next.notice === 'duplicate') notes = [{text: t.dup}]; draw(); }
+
+    // One document at a time, so that overlapping statements are compared with what is already there.
+    let queue = Promise.resolve();
+    function add(files) {
+      notes = [];
+      for (const file of files) {
+        const type = file.type || (/\.csv$/i.test(file.name) ? 'text/csv' : ''), mime = /\.csv$/i.test(file.name) ? 'text/csv' : type;
+        if (!ACCEPT[mime]) { notes.push({name: file.name, bad: true, text: t.type}); continue; }
+        if (file.size > 10 * 1024 * 1024) { notes.push({name: file.name, bad: true, text: t.big}); continue; }
+        const row = {name: file.name, step: 'sending'}; busy.push(row);
+        queue = queue.then(async () => {
+          try { const next = await api.send(file, mime, () => { row.step = 'reading'; draw(); }); busy = busy.filter(b => b !== row); settle(next); }
+          catch (e) { busy = busy.filter(b => b !== row); oops(e, file.name); }
+        });
+      }
+      draw();
+      return queue;
+    }
+    let replaced = null;
+    root.addEventListener('click', async e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const d = b.dataset, input = root.querySelector('input[type=file]');
+      try {
+        if ('pick' in d) { replaced = null; input.click(); }
+        else if (d.again) { replaced = d.again; input.click(); }
+        else if (d.del) { b.disabled = true; notes = []; settle(await api.remove(d.del)); }
+        else if (d.use) { b.disabled = true; notes = []; settle(await api.retry(d.use, root.querySelector(`[data-cur="${CSS.escape(d.use)}"]`).value)); }
+        else if ('all' in d) { all = true; draw(); }
+      } catch (err) { oops(err); }
+    });
+    root.addEventListener('change', async e => {
+      if (e.target.type === 'file') {
+        const files = [...e.target.files], old = replaced; replaced = null;
+        if (!files.length) return;
+        if (old) { try { data = await api.remove(old); } catch { /* the old document stays listed */ } }
+        add(files);
+      } else if ('year' in e.target.dataset) { picked = +e.target.value; before = null; draw(); }
+    });
+    const over = e => { const z = root.querySelector('[data-drop]'); if (!z || !e.dataTransfer?.types.includes('Files')) return; e.preventDefault(); z.classList.toggle('over', e.type === 'dragover'); if (e.type === 'drop') { z.classList.remove('over'); add([...e.dataTransfer.files]); } };
+    root.addEventListener('dragover', over); root.addEventListener('dragleave', over); root.addEventListener('drop', over);
+    let width = 0; new ResizeObserver(() => { if (data?.access && root.clientWidth !== width) { width = root.clientWidth; chart(figures(data).months); } }).observe(root);
+
+    draw();
+    const load = async () => { try { data = await api.load(); before = null; draw(); } catch { root.innerHTML = `<p role="alert">${esc(t.failed)}</p>`; } };
+    return {ready: load(), load, add, setLang(l) { t = T[l] || T.en; loc = LOCALE[l] || LOCALE.en; if (data) draw(); }};
+  }
+  window.LuminosAccountingView = {mount};
+})();
