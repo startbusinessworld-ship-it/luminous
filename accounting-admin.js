@@ -407,9 +407,9 @@
       if ($('#bk-reopen')) $('#bk-reopen').onclick = () => openDialog({
         title: reopen, ok: reopen, danger:true,
         body: `<b>${esc(name(dossier))} · ${fmtMonth(month)}</b><div>${t(
-          'Les chiffres de ce mois seront masqués au client jusqu’à la prochaine publication.',
-          'This month’s figures will disappear from the client dashboard until you republish.',
-          '本月数据将对客户隐藏，直至重新发布。')}</div>`,
+          'Jusqu’à la prochaine publication, le client verra de nouveau l’estimation provisoire à la place des chiffres validés.',
+          'The client will see the provisional estimate again in place of the approved figures until you republish.',
+          '在您重新发布前，客户将再次看到暂估数据，已确认的数据将暂时隐藏。')}</div>`,
         onOk: () => save(() => api.reopen(state), t('Mois rouvert','Month reopened','本月已重新打开'))
       });
       const bind = (key,fn) => root.querySelectorAll('[data-bk-' + key + ']').forEach(b => {
