@@ -18,6 +18,8 @@ create table if not exists public.accounting_months (
   updated_at timestamptz not null default now(),
   primary key (dossier_id, month)
 );
+alter table public.accounting_months add column if not exists estimate_totals jsonb not null default '[]'
+  check (jsonb_typeof(estimate_totals)='array');
 create index if not exists accounting_months_owner on public.accounting_months(owner_id, month);
 
 -- Every signed upload has one random, non-overwritable object key. The ticket is

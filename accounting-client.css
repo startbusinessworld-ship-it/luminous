@@ -152,3 +152,19 @@ body:has(#panel-accounting.act) .whatsapp-float {position: static; align-self: e
   body:has(#panel-accounting.act) .whatsapp-float {margin: 0 16px 82px 0}
   body:has(#panel-accounting.act) .main {padding-bottom: 24px}
 }
+
+/* Estimated rows are always distinct from a month reviewed by the team. */
+.ac-overview {scroll-margin-top: 110px}
+.ac-s-verify {--tint: var(--ac-amber)}
+.ac-legend + small {line-height: 1.4}
+.ac-bars .ac-estimated-bar i {background-image: repeating-linear-gradient(-45deg,transparent 0 3px,#ffffff80 3px 5px)}
+.ac-provisional, .ac-message {font-size: 13px}
+.ac-analysis {display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 12px; font-size: 12px; color: var(--ac-dim)}
+.ac-analysis span {display: inline-flex; align-items: center; gap: 7px}
+.ac-analysis strong {padding-inline: 6px; line-height: 1.7; border-radius: 5px; background: var(--ac-soft)}
+.ac-matched strong {color: var(--ac-green); background: #16765412}
+.ac-unresolved strong {color: var(--ac-amber); background: #f4a8301a}
+#panel-accounting .ac-check-file {color: var(--ac-amber)}
+.ac-file small {line-height: 1.4}
+.ac-message progress {display: block; width: 100%; height: 8px; margin: 6px 0 0; accent-color: var(--ac-indigo)}
+.ac-message:has(progress) + .ac-content[inert] {opacity: 1}

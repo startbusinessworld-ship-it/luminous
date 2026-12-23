@@ -65,6 +65,20 @@
     const [id, period] = path;
     let api, index, dossier, state, modal;
     const message = e => e.code === 'conflict' ? conflict : e.code === 'invalid' ? invalid : retry;
+    const verifyOriginals = t(
+      'Ces propositions peuvent être modifiées côté client. Vérifiez les montants et les dates sur les originaux avant de les enregistrer.',
+      'Clients can change these suggestions. Verify dates and amounts against the original documents before saving.',
+      '客户可以修改这些建议。请在保存前核对原始凭证上的日期和金额。');
+    const dateMissing = t('Date à renseigner','Date required','请填写日期');
+    const duplicateRisk = t('Doublon possible','Possible duplicate','可能重复');
+    const draftSaved = t('Brouillon enregistré','Draft saved','草稿已保存');
+    const direction = r => r.kind === 'income' ? 1 : -1;
+    const fingerprint = r => [r.date, r.currency, direction(r) * Math.round(Number(r.amount) * 100)].join('/');
+    const validDate = date => /^\d{4}-\d\d-\d\d$/.test(date) && date.startsWith(state.month + '-') &&
+      Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0,10) === date;
+    const totalsHTML = totals => totals.map(row => `<div class="bk-totals">${Object.entries(categories).map(([k,l]) =>
+      `<div><div class="small muted">${l}</div><b>${number(row[k])} ${esc(row.currency)}</b></div>`).join('')}</div>`).join('');
+
     function error(e) {
       if (!root.isConnected) return;
       if (e.code === 'unauthorized') {
@@ -176,6 +190,111 @@
       }
     }
 
+    function suggestions(editing) {
+      const {estimate,files,entries} = state;
+      if (!estimate || state.status === 'published' || !files.length) return {html:'',warning:''};
+      // Source line IDs survive an accountant changing the date, amount, description or category.
+      const taken = new Set(entries.map(r => r.suggestionId).filter(Boolean));
+      const proposed = new Set(estimate.entries.map(r => r.suggestionId));
+      // A later invoice may now match a statement row already booked before a request for more files.
+      const priorSources = new Set(entries.filter(r => !proposed.has(r.suggestionId)).map(r => r.fileId));
+      const positions = new Map(files.map((f,i) => [f.id,i]));
+      const pending = estimate.entries.filter(r => !taken.has(r.suggestionId));
+      const occurrences = new Map();
+      for (const r of [...entries,...pending]) {
+        const key = fingerprint(r);
+        occurrences.set(key,(occurrences.get(key) || 0)+1);
+      }
+      const rows = pending.map(r => {
+        const warnings = [];
+        if (!validDate(r.date)) warnings.push(dateMissing);
+        if (!r.category?.trim() || !r.description?.trim()) warnings.push(t('À compléter','Incomplete','信息不全'));
+        if (occurrences.get(fingerprint(r)) > 1 || priorSources.has(r.fileId) || priorSources.has(r.matchedFileId)) warnings.push(duplicateRisk);
+        return {r,warnings};
+      });
+      const notes = [
+        [rows.length,t('À examiner','For review','待检查')],
+        [estimate.matched,t('Rapprochements','Matches','已匹配')],
+        [estimate.unresolved,t('À clarifier','Unresolved','待核实')],
+        [estimate.excluded,t('Éléments exclus','Excluded','已排除')]
+      ].map(([n,label]) => `<span>${label} <b>${Number(n) || 0}</b></span>`).join('');
+      const shown = rows.length || estimate.unresolved || estimate.excluded;
+      const check = t('Vérifier','Review','检查');
+      const doc = fileId => {
+        const n = positions.get(fileId);
+        return n === undefined ? '' : `<button class="bk-link" data-bk-view="${n}">${esc(files[n].name)}</button>`;
+      };
+      const selectors = editing && rows.some(x => !x.warnings.length);
+      const html = `<section class="card bk-estimate">
+        <div class="hd"><h2>${t('Propositions du scan','Scan suggestions','扫描建议')}</h2><div class="bk-counts">${notes}</div></div>
+        <div class="bd">
+          <div class="small">${verifyOriginals}</div>
+          ${totalsHTML(estimate.totals)}
+          ${estimate.unresolved || estimate.excluded ? `<p class="bk-alert">${t('Vérifiez les éléments manquants sur les pièces et saisissez les opérations absentes à la main.',
+            'Check the documents for missing items and add any omitted entries manually.', '请核对原始凭证并手动补充遗漏的记录。')}</p>` : ''}
+          ${rows.length ? `<details class="bk-list" open>
+            <summary>${t('Propositions non reprises','Suggestions not yet used','未采纳的建议')} · ${rows.length}</summary>
+            ${selectors ? `<div class="row bk-select"><label><input type="checkbox" id="bk-all"> ${t('Sélectionner les lignes sans alerte','Select entries without alerts','选择无警告的记录')}</label>
+              <button class="btn sm" id="bk-take" disabled>${t('Ajouter au brouillon','Add to draft','加入草稿')} <span>0</span></button></div>` : ''}
+            <div class="bk-scroll">${rows.map(({r,warnings},i) => `<div class="bk-proposal">
+              <div>${editing && !warnings.length ? `<input type="checkbox" data-bk-select="${i}" aria-label="${esc(r.description)}">` : ''}</div>
+              <div>
+                <b>${validDate(r.date) ? fmtDate(r.date) + ' · ' : ''}${esc(r.description)}</b>
+                <div class="small muted">${categories[r.kind]} · ${esc(r.category)}</div>
+                <div class="small">${doc(r.fileId)}${r.matchedFileId ? ' + ' + doc(r.matchedFileId) : ''}</div>
+                ${warnings.length ? `<div class="bk-alert">${warnings.join(' · ')}</div>` : ''}
+              </div>
+              <b class="bk-money">${direction(r) > 0 ? '+' : '−'}${number(r.amount)} ${esc(r.currency)}</b>
+              ${editing ? `<button class="btn sm" data-bk-review="${i}">${check}</button>` : ''}
+            </div>`).join('')}</div>
+          </details>` : ''}
+        </div></section>`;
+      const warning = shown ? `<div class="banner">
+        <div class="bk-counts">${notes}</div>
+        <label><input name="verifyScan" type="checkbox" required> ${t(
+          'J’ai vérifié les originaux et les éléments non repris. Je confirme que seules les écritures du brouillon doivent être publiées.',
+          'I checked the originals and the omitted items. Only draft entries should be published.',
+          '我已核对原件和未采纳的项目，确认只发布草稿中的记录。')}</label></div>` : '';
+      function bind() {
+        if (!editing || !rows.length) return;
+        const panel = $('.bk-list');
+        panel.onclick = e => {
+          const b = e.target.closest('[data-bk-review]');
+          if (b) edit(-1,null,rows[Number(b.dataset.bkReview)]);
+        };
+        if (!selectors) return;
+        const boxes = [...panel.querySelectorAll('[data-bk-select]')];
+        const all = $('#bk-all'), add = $('#bk-take');
+        const picked = () => boxes.filter(b => b.checked).map(b => rows[Number(b.dataset.bkSelect)].r);
+        panel.onchange = e => {
+          if (e.target === all) boxes.forEach(b => { b.checked = all.checked; });
+          const count = picked().length;
+          all.checked = count === boxes.length;
+          all.indeterminate = count > 0 && count < boxes.length;
+          add.disabled = !count;
+          add.querySelector('span').textContent = count;
+        };
+        add.onclick = () => {
+          const chosen = picked();
+          if (!chosen.length) return;
+          if (entries.length+chosen.length > 5000) return toast(t('Maximum de 5 000 écritures par mois.', 'Maximum 5,000 entries per month.', '每月最多 5,000 条记录。'),true);
+          const next = chosen.map(({date,kind,category,description,currency,amount,fileId,suggestionId}) =>
+            ({date,kind,category,description,currency,amount:String(amount),fileId,suggestionId}));
+          openDialog({
+            title:t('Ajouter au brouillon','Add to draft','加入草稿')+' · '+next.length,
+            ok:t('Enregistrer','Save','保存'),
+            body:`<b>${esc(name(dossier))} · ${fmtMonth(state.month)}</b>
+              <div>${verifyOriginals}</div><label><input type="checkbox" required> ${t(
+                'J’ai vérifié les lignes sélectionnées et écarté les doublons.',
+                'I reviewed the selected entries and ruled out duplicates.',
+                '我已核对所选记录并排除重复项。')}</label>`,
+            onOk: () => save(() => api.save(state,[...entries,...next]),draftSaved)
+          });
+        };
+      }
+      return {html,warning,bind};
+    }
+
     function detail() {
       const {month,status,files,entries,note,noInvoices} = state;
       const published = status === 'published';
@@ -192,10 +311,17 @@
       const collecting = t('Le client prépare encore ses pièces.', 'The client is still uploading documents.', '客户仍在准备文件。');
       const canExport = published || monthsOfDossier().some(m => m.month !== month && m.status === 'published');
       const attached = new Map(files.map(file => [file.id,file]));
+      const proposals = suggestions(editing);
       const seen = new Set(entries.map(row => row.fileId));
+      const taken = new Set(entries.map(r => r.suggestionId).filter(Boolean));
+      for (const r of state.estimate?.entries || []) {
+        if (r.matchedFileId && taken.has(r.suggestionId)) seen.add(r.matchedFileId);
+      }
       const docs = files.map((f,i) => `<div class="bk-document">
           <div><div class="small muted">${documents[f.kind]}</div>
             <button class="bk-link" data-bk-view="${i}">${esc(f.name)}</button>
+            ${f.analysis?.unresolved ? `<div class="bk-alert">${t('À clarifier','Unresolved','待核实')} · ${Number(f.analysis.unresolved)}</div>` : ''}
+            ${f.analysis?.excluded ? `<div class="small muted">${t('Éléments exclus','Excluded','已排除')} · ${Number(f.analysis.excluded)}</div>` : ''}
             ${seen.has(f.id) ? `<div class="bk-linked">✓ ${t('Utilisé','Linked','已关联')}</div>` : ''}
           </div>
           <div class="row"><button class="btn sm" data-bk-save="${i}">${t('Télécharger','Download','下载')}</button>
@@ -213,8 +339,9 @@
             ${editing ? `<div class="row"><button class="btn sm" data-bk-edit="${i}">${t('Modifier','Edit','编辑')}</button><button class="btn sm" data-bk-remove="${i}" aria-label="${t('Retirer','Remove','移除')} ${esc(r.description)}">×</button></div>` : ''}
           </div>`;
       }).join('');
-      const summary = [...sums].map(([currency, values]) => `<div class="bk-totals">${Object.entries(categories).map(([k,l]) =>
-        `<div><div class="small muted">${l}</div><b>${number(values[k]/100)} ${esc(currency)}</b></div>`).join('')}</div>`).join('');
+      const summary = totalsHTML([...sums].map(([currency,v]) => ({
+        currency,income:v.income/100,purchase:v.purchase/100,expense:v.expense/100
+      })));
       root.innerHTML = `<div class="ph">
           <div><a class="bk-back" href="#/comptabilite">← ${title}</a>
             <h1>${esc(name(dossier))}</h1><p>${esc(email(dossier))}</p></div>
@@ -230,6 +357,7 @@
           </div>
         </div>
         ${note ? `<div class="banner bk-message"><strong>${t('Demande de pièces', 'Document request', '补件要求')}</strong><div>${esc(note)}</div></div>` : ''}
+        ${proposals.html}
         <div class="bk-layout">
           <section class="card">
             <div class="hd"><h2>${t('Justificatifs','Documents','凭证')} <span class="muted">${files.length}</span></h2></div>
@@ -253,6 +381,7 @@
       };
       $('#bk-refresh').onclick = load;
       $('#bk-export').onclick = exportPeriod;
+      proposals.bind?.();
       if ($('#bk-add')) $('#bk-add').onclick = () => edit();
       if ($('#bk-request')) $('#bk-request').onclick = () => openDialog({
         title: request, ok: t('Envoyer au client','Send to client','发送给客户'),
@@ -261,9 +390,10 @@
         onOk: f => save(() => api.request(state,f.reason.value.trim()), t('Demande envoyée','Request sent','已发送要求'))
       });
       if ($('#bk-publish')) $('#bk-publish').onclick = () => openDialog({
-        title: publish, ok: publish,
+        title: publish, ok: entries.length ? publish : t('Publier un mois vide','Publish empty month','发布空白月份'),
         body: `<b>${esc(name(dossier))} · ${fmtMonth(month)}</b>${summary}
           <div>${t('Le client verra ces données dès la validation.','The client will see these figures immediately.','客户将立即看到这些数据。')}</div>
+          ${proposals.warning}
           ${files.some(f => !seen.has(f.id)) ? `<div class="banner">${t('Certaines pièces ne sont liées à aucune écriture.', 'Some documents are not linked to any entries.', '部分文件尚未关联记录。')}</div>` : ''}
           <label><input type="checkbox" required> ${entries.length ? t(
             'J’ai vérifié les pièces, les devises et les écritures.',
@@ -344,21 +474,22 @@
       }
     }
 
-    function edit(i = -1, file) {
+    function edit(i = -1, file, suggested) {
       const {month,files,entries} = state;
-      const entry = entries[i] || {};
+      const entry = entries[i] || suggested?.r || {};
       const type = entry.kind || ({purchase:'purchase',sale:'income'})[file?.kind];
       const suggest = new Set(entries.map(r => r.category));
       const currencies = new Set([...entries.map(r => r.currency),'HKD','USD','EUR','CNY','GBP','SGD','AUD','CAD']);
       const datalist = values => [...values].map(s => `<option value="${esc(s)}"></option>`).join('');
       const source = files.map(f => [esc(f.id),esc(f.name)]);
-      const duplicate = t('Une écriture de même nature a le même montant, la même date et la même devise. Vérifiez qu’il ne s’agit pas du même paiement avant de confirmer.', 'An entry of this type already has this amount, date and currency. Check that these are separate payments before confirming.', '已存在相同类型、金额、日期和币种的记录。请核对是否为不同交易。');
+      const duplicate = t('Une écriture de même sens a le même montant, la même date et la même devise. Vérifiez qu’il ne s’agit pas du même paiement avant de confirmer.', 'An entry in the same direction already has this amount, date and currency. Check that these are separate payments before confirming.', '已存在相同类型、金额、日期和币种的记录。请核对是否为不同交易。');
       const d = openDialog({
         title: i === -1 ? t('Nouvelle écriture', 'New entry','新增记录') : t('Modifier l’écriture','Edit entry','编辑记录'),
         ok: t('Enregistrer en brouillon','Save draft','保存草稿'),
-        body: `<fieldset class="bk-form" ${file ? 'disabled' : ''}>
+        body: `${suggested ? `<div class="small">${verifyOriginals}</div>${suggested.warnings.length ? `<div class="bk-alert">${suggested.warnings.join(' · ')}</div>` : ''}` : ''}
+        <fieldset class="bk-form" ${file ? 'disabled' : ''}>
           <div class="bk-group">
-            <label class="field">${fields.date}<input class="input" name="date" required type="date" min="${month}-01" max="${monthEnd(month)}" value="${esc(entry.date)}"></label>
+            <label class="field">${fields.date}<input class="input" name="date" required type="date" min="${month}-01" max="${monthEnd(month)}" value="${validDate(entry.date) ? esc(entry.date) : ''}"></label>
             <label class="field">${fields.kind}<select class="input" name="kind" required>${opt('—')}${options(Object.entries(categories),type)}</select></label>
           </div>
           <label class="field">${fields.description}<input class="input" required name="description" maxlength="200" value="${esc(entry.description)}"></label>
@@ -370,6 +501,7 @@
           </div>
           <datalist id="bk-currencies">${datalist(currencies)}</datalist>
           <label class="field">${fields.file}<select class="input" required name="fileId">${opt('—')}${options(source,entry.fileId || file?.id)}</select></label>
+          ${suggested ? `<label><input type="checkbox" required> ${t('J’ai vérifié cette opération sur la pièce d’origine.','I checked this entry against the original document.','我已根据原始凭证核对此记录。')}</label>` : ''}
           <label class="banner" hidden><input type="checkbox" name="checkedDuplicate"> ${duplicate}</label>
         </fieldset>
         ${file ? `<div class="bk-scan small muted" role="status">${loading}</div>` : ''}`,
@@ -381,14 +513,15 @@
             toast(invalid,true); throw new Error('invalid');
           }
           if (!f.checkedDuplicate.checked && entries.some((e,j) =>
-            i !== j && e.kind === row.kind && Number(e.amount) === Number(row.amount) && e.currency === row.currency && e.date === row.date)) {
+            i !== j && fingerprint(e) === fingerprint(row))) {
             f.checkedDuplicate.closest('label').hidden = false;
             f.checkedDuplicate.focus();
             throw new Error('duplicate');
           }
+          if (entry.suggestionId && entry.fileId === row.fileId) row.suggestionId = entry.suggestionId;
           const next = entries.slice();
           next[i === -1 ? entries.length : i] = row;
-          return save(() => api.save(state,next),t('Brouillon enregistré','Draft saved','草稿已保存'));
+          return save(() => api.save(state,next),draftSaved);
         }
       });
       const form = d.el.querySelector('form');

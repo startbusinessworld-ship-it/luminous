@@ -210,7 +210,8 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-design.css?v=1"><script src="/site-design.js?v=1" defer></script>
-<link rel="stylesheet" href="/accounting-client.css">
+<link rel="stylesheet" href="/accounting-client.css?v=2">
+<style>[data-accounting-nav][hidden]{display:none!important}</style>
 <script src="/invoice-list.js" defer></script></head>
 <body data-page="dashboard">
 
@@ -249,7 +250,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       <button class="ni" onclick="show('documents')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span data-t="dash.tab.docs">Docs</span>
       </button>
-      <button class="ni" onclick="show('accounting')">
+      <button class="ni" data-accounting-nav hidden onclick="show('accounting')">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16v-3m4 3V8m4 8v-5"/></svg><span data-t="dash.accounting">Accounting</span>
       </button>
       <button class="ni" onclick="show('bank')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-6 9 6H3zm2 11h14M6 11v6m6-6v6m6-6v6"/></svg><span data-t="dash.tab.bank">Bank</span></button>
@@ -1477,6 +1478,10 @@ async function init() {
   const {data:{session}} = await SB.auth.getSession();
   if (!session) { window.location.href = 'login.html'; return; }
   currentUser = session.user;
+  const accountingReady = window.LuminosBooks?.client(SB).ready().then(ready=>{
+    if(ready) document.querySelectorAll('[data-accounting-nav]').forEach(node=>{node.hidden=false;});
+    return ready;
+  });
 
   // Load profile
   const {data:p} = await SB.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
@@ -1513,6 +1518,7 @@ async function init() {
   const tabParam = urlParams.get('tab');
   const goto = tabParam || sessionStorage.getItem('lum_goto');
   if (goto) {
+    if (goto==='accounting' && !await accountingReady) return;
     sessionStorage.removeItem('lum_goto');
     // Small delay to let everything render first
     setTimeout(() => show(goto), 300);
@@ -1938,7 +1944,7 @@ applyTheme(getPreferredTheme());
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
       <span data-t="dash.tab.docs">Docs</span>
     </button>
-    <button class="mn-btn" id="mn-accounting" onclick="show('accounting')">
+    <button class="mn-btn" id="mn-accounting" data-accounting-nav hidden onclick="show('accounting')">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16v-3m4 3V8m4 8v-5"/></svg>
       <span data-t="dash.tab.accounting">Accounts</span>
     </button>
@@ -1956,8 +1962,9 @@ applyTheme(getPreferredTheme());
   <span>WhatsApp</span>
 </a>
 
-<script src="/accounting-api.js"></script>
-<script src="/accounting-client.js"></script>
+<script src="/accounting-scan.js?v=2"></script>
+<script src="/accounting-api.js?v=2"></script>
+<script src="/accounting-client.js?v=2"></script>
 <script>
 initLang();
 init();

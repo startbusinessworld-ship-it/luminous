@@ -13,12 +13,14 @@
         headers.Authorization='Bearer '+session.access_token;
       }
       const response=await fetch('/api/accounting',{method:'POST',headers,cache:'no-store',
-        credentials:sb?'omit':'same-origin',body:JSON.stringify({...args,scope:sb?'client':'admin',action})});
+        credentials:sb?'omit':'same-origin',signal:action==='ready'?window.AbortSignal?.timeout?.(8000):undefined,
+        body:JSON.stringify({...args,scope:sb?'client':'admin',action})});
       const result=await response.json().catch(()=>fail('unavailable'));
       if(!response.ok) fail(result.error||'unavailable');
       return result;
     }
     const common={
+      ready:()=>send('ready').then(r=>r.ready===true).catch(()=>false),
       index:()=>send('index'),
       get:(dossierId,month)=>send('get',{dossierId,month}),
       async file(state,fileId) {
@@ -29,12 +31,18 @@
       }
     };
     if(sb) return {...common,
-      async upload(state,kind,file) {
+      async upload(state,kind,file,progress=()=>{}) {
         const info=await send('reserve',{...period(state),kind,name:file.name,size:file.size});
         const {error}=await sb.storage.from(info.bucket).uploadToSignedUrl(
           info.path,info.token,file.slice(0,file.size,info.type),{cacheControl:'0',contentType:info.type,upsert:false});
         if(error) fail('unavailable');
-        return send('attach',{...period(state),fileId:info.id});
+        // Read in the browser before attachment. A failed scan never loses the file.
+        let scan;
+        try {
+          scan=await window.LuminosScan.readEntries(file,file.name,kind,state.month,progress);
+          if(new TextEncoder().encode(JSON.stringify(scan)).length>1350000) scan={rows:[],unresolved:1,incomplete:true};
+        } catch {scan={rows:[],unresolved:1,incomplete:true};}
+        return send('attach',{...period(state),fileId:info.id,scan});
       },
       remove:(s,fileId)=>send('remove',{...period(s),fileId}),
       submit:(s,noInvoices=false)=>send('submit',{...period(s),noInvoices})

@@ -31,7 +31,7 @@ async function index(db,user) {
       return q.order('order_date',{ascending:false}).order('id');
     }),
     all(()=>{
-      let q=db.from(MONTHS).select('dossier_id,owner_id,month,status,counts,totals,updated_at');
+      let q=db.from(MONTHS).select('dossier_id,owner_id,month,status,counts,totals,estimate_totals,updated_at');
       if(user) q=q.eq('owner_id',user);
       return q.order('month',{ascending:false}).order('dossier_id');
     })
@@ -86,6 +86,11 @@ async function verify(db,row,body) {
 }
 async function execute(db, user, body) {
   const admin=user===null;
+  if(body.action==='ready') {
+    const checks=await Promise.all([[MONTHS,'estimate_totals'],[UPLOADS,'state'],['accounting_history','version']].map(
+      ([name,field])=>db.from(name).select(field,{head:true}).limit(1)));
+    return {ready:checks.every(r=>!r.error)};
+  }
   if(body.action==='index') return index(db,user);
   const id=B.id(body.dossierId), month=B.period(body.month);
   let query=db.from('dossiers').select('id,user_id').eq('id',id);

@@ -16,7 +16,7 @@
     docs: ['Monthly documents', 'Justificatifs du mois', 'Documentos del mes', '月度凭证'],
     team: ['Message from Luminos', 'Message de Luminos', 'Mensaje de Luminos', 'Luminos 留言'],
     instructions: ['Add statements for all your accounts and the invoices for this month.', 'Ajoutez les relevés de tous vos comptes et les factures de ce mois.', 'Sube los extractos de todas tus cuentas y las facturas del mes.', '请上传本月所有账户的对账单和发票。'],
-    submittedHint: ['Luminos is reviewing your documents. Your figures will appear here after approval.', 'Luminos vérifie vos pièces. Les chiffres apparaîtront ici après validation.', 'Luminos está revisando tus documentos. Aquí verás las cifras una vez validadas.', 'Luminos 正在审核文件。审核通过后，您将在此查看数据。'],
+    submittedHint: ['Luminos is reviewing your documents.', 'Luminos vérifie vos justificatifs.', 'Luminos está revisando tus documentos.', 'Luminos 正在审核文件。'],
     bank: ['Bank statements', 'Relevés bancaires', 'Extractos bancarios', '银行对账单'],
     purchase: ['Purchase invoices', 'Factures d’achat', 'Facturas de compra', '采购发票'],
     sale: ['Sales invoices', 'Factures de vente', 'Facturas de venta', '销售发票'],
@@ -39,10 +39,26 @@
     total: ['Total spending', 'Dépenses totales', 'Gasto total', '总支出'],
     trend: ['Last six months', 'Six derniers mois', 'Últimos seis meses', '过去六个月'],
     breakdown: ['Spending by category', 'Dépenses par catégorie', 'Gastos por categoría', '分类支出'],
+    byDescription: ['Spending by description', 'Dépenses par libellé', 'Gastos por concepto', '按说明分组的支出'],
     unsorted: ['Other', 'Autres', 'Otros', '其他'],
     noCosts: ['No spending in this currency.', 'Aucune dépense dans cette devise.', 'Sin gastos en esta moneda.', '此币种暂无支出。'],
     unpublished: ['Only reviewed months are shown.', 'Seuls les mois validés sont affichés.', 'Solo se muestran meses validados.', '仅显示已审核月份。'],
-    soon: ['Once Luminos reviews your documents, see income, purchases and other expenses here.', 'Après validation par Luminos, retrouvez ici vos revenus, achats et autres dépenses.', 'Aquí verás ingresos, compras y otros gastos tras la validación de Luminos.', 'Luminos 审核后，您将在此查看收入、采购和其他支出。'],
+    soon: ['Add a statement or an invoice to see an estimate of your income and spending.', 'Ajoutez un relevé ou une facture pour obtenir une estimation de vos revenus et dépenses.', 'Añade un extracto o una factura para ver una estimación de tus ingresos y gastos.', '添加对账单或发票，即可查看预计收支。'],
+    legacy: ['Luminos will publish the figures after review.', 'Luminos publiera les chiffres après vérification.', 'Luminos publicará las cifras tras la revisión.', 'Luminos 将在审核后发布数据。'],
+    estimate: ['Automatic estimate', 'Estimation automatique', 'Estimación automática', '自动估算'],
+    verify: ['Needs review', 'À vérifier', 'Por revisar', '待核对'],
+    provisional: ['These figures are provisional. Luminos will check them against your documents.', 'Ces chiffres sont provisoires. Luminos les vérifiera à partir de vos justificatifs.', 'Estas cifras son provisionales. Luminos las comprobará con tus documentos.', '以下为初步数据，Luminos 将根据凭证进行核对。'],
+    estimatedRows: ['Estimated transactions', 'Opérations estimées', 'Operaciones estimadas', '预估交易明细'],
+    scanning: ['Reading documents', 'Lecture des pièces', 'Lectura de documentos', '正在读取文件'],
+    estimatedBars: ['Striped bars show estimates.', 'Les barres rayées indiquent les estimations.', 'Las barras rayadas muestran estimaciones.', '条纹柱表示估算值。'],
+    recognised: ['Lines detected', 'Lignes détectées', 'Líneas detectadas', '已识别记录'],
+    matched: ['Matches counted once', 'Rapprochements sans double comptage', 'Coincidencias contadas una sola vez', '已匹配，仅计一次'],
+    matchedRow: ['Invoice matched to statement', 'Facture rapprochée du relevé', 'Factura conciliada con el extracto', '发票已与对账单匹配'],
+    unresolved: ['Items to check', 'Éléments à vérifier', 'Elementos por revisar', '待核对项目'],
+    excluded: ['Excluded lines', 'Lignes exclues', 'Líneas excluidas', '已排除记录'],
+    unreadable: ['Check the amount, currency and legibility of this document.', 'Vérifiez le montant, la devise et la lisibilité de ce document.', 'Comprueba el importe, la moneda y la legibilidad del documento.', '请核对金额、币种和文件清晰度。'],
+    noEstimate: ['No amounts could be included in this estimate yet. Check the documents below.', 'Aucun montant exploitable pour le moment. Vérifiez les pièces ci-dessous.', 'Aún no hay importes que incluir en la estimación. Revisa los documentos a continuación.', '暂无可计入的金额，请检查下方文件。'],
+    noDate: ['Date to check', 'Date à vérifier', 'Revisar fecha', '日期待核对'],
     noEntries: ['No transactions recorded this month.', 'Aucune opération enregistrée ce mois-ci.', 'Sin operaciones registradas este mes.', '本月无交易记录。'],
     transactions: ['Transactions', 'Opérations', 'Operaciones', '交易明细'],
     search: ['Search transactions', 'Rechercher une opération', 'Buscar una operación', '搜索交易'],
@@ -56,7 +72,6 @@
     more: ['Show more', 'Voir plus', 'Ver más', '显示更多'],
     refresh: ['Refresh', 'Actualiser', 'Actualizar', '刷新'],
     loading: ['Loading…', 'Chargement…', 'Cargando…', '正在加载…'],
-    uploading: ['Uploading', 'Envoi en cours', 'Subiendo', '正在上传'],
     invalid_file: ['Check the file format and size.', 'Vérifiez le format et la taille du fichier.', 'Verifica el formato y el tamaño del archivo.', '请检查文件格式和大小。'],
     in_use: ['Luminos has already linked this file to a transaction. It cannot be removed.', 'Luminos a déjà associé ce fichier à une opération. Il ne peut plus être retiré.', 'Luminos ya ha vinculado este documento a una operación. No se puede eliminar.', 'Luminos 已将此文件关联到交易，无法移除。'],
     limit: ['Upload limit reached. Check your files and try again later.', 'Limite de dépôt atteinte. Vérifiez vos pièces et réessayez plus tard.', 'Límite de archivos alcanzado. Revisa tus documentos e inténtalo más tarde.', '已达上传上限，请检查文件后稍后再试。'],
@@ -153,6 +168,31 @@
     ${book.note ? `<div class="ac-note"><strong>${t('team')}</strong><p>${esc(book.note)}</p></div>` : ''}`;
   }
 
+  const provisional = () => book.status !== 'published' && book.files.length > 0 && !!book.estimate;
+  const shownEntries = () => book.status === 'published' ? book.entries : provisional() ? book.estimate.entries : [];
+  const shownTotals = m => (m?.status === 'published' ? m.totals : m?.estimateTotals) || [];
+
+  function fileAnalysis(file) {
+    if (!provisional()) return '';
+    const a = file.analysis;
+    const labels = [];
+    if (a?.count) {
+      if (a.amount && a.currency) labels.push(money(cents(a.amount)) + ' ' + a.currency);
+      else labels.push(t('recognised') + ' · ' + a.count);
+    } else if (!a?.excluded) {
+      labels.push(t('unreadable'));
+    }
+    if (a?.unresolved && (a.count || a.excluded)) labels.push(t('unresolved') + ' · ' + a.unresolved);
+    if (a?.excluded) labels.push(t('excluded') + ' · ' + a.excluded);
+    return `<small class="${a?.unresolved || (!a?.count && !a?.excluded) ? 'ac-check-file' : ''}">${esc(labels.join('  /  '))}</small>`;
+  }
+
+  function estimateNotes() {
+    const notes = ['matched', 'unresolved', 'excluded'].filter(key => book.estimate[key] > 0);
+    return `<p class="ac-provisional">${t('provisional')}</p>
+      ${notes.length ? `<div class="ac-analysis">${notes.map(key => `<span class="ac-${key}">${t(key)} <strong>${esc(book.estimate[key])}</strong></span>`).join('')}</div>` : ''}`;
+  }
+
   function documents() {
     const editable = ['collecting','requested'].includes(book.status);
     const bank = book.files.some(f => f.kind === 'bank');
@@ -165,7 +205,7 @@
         <h3>${t(kind)} <span>${files.length}</span></h3>
         ${editable ? `<input hidden type="file" data-kind="${kind}" accept=".pdf,.jpg,.jpeg,.png,.csv" multiple>
           <button class="ac-add" data-add="${kind}" aria-label="${t('add')} · ${t(kind)}" ${book.files.length >= 100 ? 'disabled' : ''}>${icon('add')}${t('add')}</button>` : ''}</div>
-        ${files.map(f => `<div class="ac-flex ac-file"><span>${esc(f.name)}</span>${fileButton('download', f, 'down')}${editable ? fileButton('remove', f, 'close') : ''}</div>`).join('')}
+        ${files.map(f => `<div class="ac-flex ac-file"><span>${esc(f.name)}${fileAnalysis(f)}</span>${fileButton('download', f, 'down')}${editable ? fileButton('remove', f, 'close') : ''}</div>`).join('')}
       </div>`;
     }).join('');
     return `<section class="ac-card ac-docs">
@@ -182,9 +222,10 @@
 
   function trend(months, period) {
     const bars = period.map(month => {
-      const total = months.find(m => m.month === month && m.status === 'published')?.totals.find(row => row.currency === currency);
+      const m = months.find(m => m.month === month);
+      const total = shownTotals(m).find(row => row.currency === currency);
       if (!total) return {month};
-      return {month, income:cents(total.income), cost:cents(total.purchase) + cents(total.expense)};
+      return {month, estimated:m.status !== 'published', income:cents(total.income), cost:cents(total.purchase) + cents(total.expense)};
     });
     if (!bars.some(b => b.income !== undefined)) return '';
     const max = Math.max(1, ...bars.flatMap(b => [b.income || 0,b.cost || 0]));
@@ -192,24 +233,27 @@
       <div class="ac-bars">${bars.map(b => {
         const label = [monthLabel(b.month)];
         if (b.income !== undefined) label.push(t('income') + ' ' + money(b.income), t('total') + ' ' + money(b.cost));
-        return `<button data-month="${b.month}" title="${esc(label.join(' · '))}" aria-label="${esc(label.join(' · '))}" ${b.income === undefined ? 'disabled' : ''}>
+        if (b.estimated) label.push(t('estimate'));
+        return `<button class="${b.estimated ? 'ac-estimated-bar' : ''}" data-month="${b.month}" title="${esc(label.join(' · '))}" aria-label="${esc(label.join(' · '))}" ${b.income === undefined ? 'disabled' : ''}>
           <span>${b.income === undefined ? '–' : `<i style="height:${100*b.income/max}%"></i><i style="height:${100*b.cost/max}%"></i>`}</span>
           ${shortMonth(b.month)}</button>`;
       }).join('')}</div>
-      <div class="ac-legend"><span>${t('income')}</span><span>${t('total')}</span></div><small>${t('unpublished')}</small>
+      <div class="ac-legend"><span>${t('income')}</span><span>${t('total')}</span></div><small>${t(bars.some(b => b.estimated) ? 'estimatedBars' : 'unpublished')}</small>
     </div>`;
   }
 
   function breakdown(rows) {
     const totals = new Map();
-    for (const row of rows) {
-      if (row.kind === 'income') continue;
-      const key = row.category || t('unsorted');
+    const spending = rows.filter(row => row.kind !== 'income');
+    // Before review some statements only have descriptions. Do not invent categories.
+    const byLabel = provisional() && spending.length && !spending.some(row => row.category);
+    for (const row of spending) {
+      const key = (byLabel ? row.description : row.category) || t('unsorted');
       totals.set(key, (totals.get(key) || 0) + cents(row.amount));
     }
     const total = [...totals.values()].reduce((n,x) => n+x, 0);
     const sorted = [...totals.entries()].sort((a,b) => b[1]-a[1]);
-    return `<div class="ac-categories"><h3>${t('breakdown')}</h3>${!total ? `<p>${t('noCosts')}</p>` :
+    return `<div class="ac-categories"><h3>${t(byLabel ? 'byDescription' : 'breakdown')}</h3>${!total ? `<p>${t('noCosts')}</p>` :
       sorted.map(([key, amount]) => `<div class="ac-share"><div class="ac-flex"><span>${esc(key)}</span><strong>${money(amount)}</strong></div>
        <div><i style="width:${amount*100/total}%"></i></div></div>`).join('')}</div>`;
   }
@@ -217,9 +261,9 @@
   function overview(months) {
     const published = book.status === 'published';
     const period = Array.from({length:6},(_,i) => shift(activeMonth,i-5));
-    const entries = published ? book.entries : [];
+    const entries = shownEntries();
     const currencies = [...new Set(entries.length ? entries.map(e => e.currency)
-      : months.filter(m => m.status === 'published' && period.includes(m.month)).flatMap(m => m.totals.map(r => r.currency)))];
+      : months.filter(m => period.includes(m.month)).flatMap(m => shownTotals(m).map(r => r.currency)))];
     if (!currencies.includes(currency)) currency = currencies[0];
     const rows = entries.filter(e => e.currency === currency);
     const totals = {income:0,purchase:0,expense:0};
@@ -227,32 +271,39 @@
     const net = totals.income - totals.purchase - totals.expense;
     const values = {income:totals.income, purchases:totals.purchase, expense:totals.expense, net};
     const bars = trend(months, period);
+    const hint = published ? 'noEntries' : provisional() ? 'noEstimate' : book.files.length ? 'legacy' : 'soon';
     return `<section class="ac-card ac-overview">
-      <div class="ac-flex"><h2>${t('overview')}</h2>
+      <div class="ac-flex"><div class="ac-flex"><h2>${t(provisional() ? 'estimate' : 'overview')}</h2>${provisional() ? status('verify') : ''}</div>
         ${currencies.length > 1 ? `<select data-currency aria-label="${t('currency')}">${currencies.map(c => option(c,c,currency)).join('')}</select>` : `<strong>${esc(currency)}</strong>`}
       </div>
+      ${provisional() ? estimateNotes() : ''}
       ${rows.length ? `<dl>${Object.entries(values).map(([key, amount]) => `<div><dt>${t(key)}</dt><dd class="${amount < 0 ? 'ac-negative' : ''}">${money(amount)}</dd></div>`).join('')}</dl>` :
-      `<div class="ac-pending">${icon('chart')}<p>${t(published ? 'noEntries' : 'soon')}</p></div>`}
+      `<div class="ac-pending">${icon('chart')}<p>${t(hint)}</p></div>`}
       ${bars || rows.length ? `<div class="ac-viz">${bars}${rows.length ? breakdown(rows) : ''}</div>` : ''}
-    </section>
-    ${rows.length ? `<section class="ac-card ac-ledger"><div class="ac-flex"><h2>${t('transactions')} · ${esc(currency)}</h2>
+    </section>`;
+  }
+
+  function transactionPanel() {
+    if (!shownEntries().length) return '';
+    return `<section class="ac-card ac-ledger"><div class="ac-flex"><h2>${t(provisional() ? 'estimatedRows' : 'transactions')} · ${esc(currency)}</h2>
       <div class="ac-flex"><input type="search" autocomplete="off" data-query aria-label="${t('search')}" placeholder="${t('search')}" value="${esc(query)}">
       <select data-type aria-label="${t('all')}">${option('', t('all'), filter)}${Object.entries(types).map(([key,label]) => option(key, t(label), filter)).join('')}</select></div>
-      </div><div data-rows></div></section>` : ''}`;
+      </div><div data-rows></div></section>`;
   }
 
   function ledger() {
     const container = root.querySelector('[data-rows]');
     if (!container) return;
-    const rows = book.entries.filter(row => row.currency === currency && (!filter || row.kind === filter)
+    const rows = shownEntries().filter(row => row.currency === currency && (!filter || row.kind === filter)
       && [row.description,row.category,row.date,row.amount].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
       .sort((a,b) => b.date.localeCompare(a.date));
     const files = new Map(book.files.map(f => [f.id, f]));
     container.innerHTML = !rows.length ? `<p>${t('notFound')}</p>` : `
       <table><thead><tr><th>${t('date')}</th><th>${t('description')}</th><th>${t('category')}</th><th>${t('amount')}</th></tr></thead>
       <tbody>${rows.slice(0,limit).map(row => `<tr>
-        <td>${dateLabel(row.date, {day:'numeric',month:'short'})}</td>
-        <td>${esc(row.description)} ${files.has(row.fileId) ? fileButton('download',files.get(row.fileId),'down') : ''}<small>${t(types[row.kind])}</small></td>
+        <td>${row.date ? dateLabel(row.date, {day:'numeric',month:'short'}) : t('noDate')}</td>
+        <td>${esc(row.description)} ${files.has(row.fileId) ? fileButton('download',files.get(row.fileId),'down') : ''}
+          <small>${t(types[row.kind])}${files.has(row.matchedFileId) ? ` · ${t('matchedRow')} ${fileButton('download',files.get(row.matchedFileId),'down')}` : ''}</small></td>
         <td>${esc(row.category || t('unsorted'))}</td>
         <td class="${row.kind === 'income' ? 'ac-income' : ''}">${row.kind === 'income' ? '+' : '−'}${money(cents(row.amount))}</td></tr>`).join('')}</tbody></table>
       ${rows.length > limit ? `<button class="ac-add" data-more>${t('more')} · ${limit}/${rows.length}</button>` : ''}`;
@@ -264,7 +315,8 @@
     const reports = overview(months);
     root.innerHTML = `<div class="ac-message" data-alert role="status"></div><div class="ac-content">
       ${header(months)}
-      ${book.status === 'published' ? reports + documents() : documents() + reports}
+      ${book.status === 'published' ? reports + transactionPanel() + documents()
+        : provisional() ? reports + documents() + transactionPanel() : documents() + reports}
     </div>`;
     ledger();
   }
@@ -278,7 +330,7 @@
     book = result;
     // Keep this month's status and graph in sync with the last server response.
     index.months = index.months.filter(m => m.dossierId !== activeId || m.month !== activeMonth);
-    if (book.version) index.months.push({dossierId:activeId, month:activeMonth, status:book.status, totals:book.totals || []});
+    if (book.version) index.months.push({dossierId:activeId, month:activeMonth, status:book.status, totals:book.totals || [], estimateTotals:book.estimate?.totals || []});
   }
 
   async function load(id, month) {
@@ -335,13 +387,31 @@
   async function upload(kind, files) {
     for (const [i, file] of files.entries()) {
       if (!book || !api) return;
-      notify().textContent = t('uploading') + ' ' + (i+1) + '/' + files.length + ' · ' + file.name;
+      const message = notify();
+      const label = t('scanning') + ' ' + (i+1) + '/' + files.length + ' · ' + file.name;
+      message.innerHTML = `<span>${esc(label)}</span><progress aria-label="${esc(label)}" max="${files.length}" value="${i}"></progress>`;
+      const bar = message.querySelector('progress');
+      const progress = value => { bar.value = i + Math.max(0, Math.min(1, value)); };
       if (book.files.length >= 100) throw Object.assign(new Error(), {code:'limit'});
       if (!file.size || file.size > 15*1024*1024 || !/\.(pdf|jpe?g|png|csv)$/i.test(file.name)) {
         throw Object.assign(new Error(), {code:'invalid_file'});
       }
-      updateBook(await api.upload(book,kind,file));
+      const previous = new Set(book.files.map(f => f.id));
+      const result = await api.upload(book,kind,file,progress);
+      if (!api || !book) return;
+      updateBook(result);
       if (kind !== 'bank') noInvoices = false;
+      const newest = result.files.find(f => !previous.has(f.id));
+      const added = shownEntries().find(e => e.fileId === newest?.id || (e.matchedFileId && e.matchedFileId === newest?.id));
+      if (added) currency = added.currency;
+      // Make the new totals visible immediately, even during a multi-file upload.
+      query = filter = '';
+      limit = 20;
+      render();
+      root.querySelector('.ac-content').inert = true;
+      if (i === 0 && provisional() && root.classList.contains('act')) {
+        root.querySelector('.ac-overview').scrollIntoView({block:'start'});
+      }
     }
   }
 

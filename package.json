@@ -17,7 +17,7 @@
   },
   "scripts": {
     "postinstall": "node lib/accounting-scan-vendor.cjs",
-    "test:accounting": "node tests/accounting.cjs && node tests/accounting-api.cjs && node tests/accounting-scan.cjs && node tests/admin-model.cjs && node tests/dashboard-state.cjs && node tests/dashboard-submit.cjs"
+    "test:accounting": "node tests/accounting.cjs && node tests/accounting-estimates.cjs && node tests/accounting-api.cjs && node tests/accounting-scan.cjs && node tests/admin-model.cjs && node tests/dashboard-state.cjs && node tests/dashboard-submit.cjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4"

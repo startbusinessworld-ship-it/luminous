@@ -83,6 +83,7 @@
     if (raw.status !== 'fulfilled') throw raw.reason;
     S.raw = raw.value;
     S.role = S.raw.role || 'admin';
+    S.booksReady = S.role==='admin' && !!(await window.LuminosBooks?.admin().ready());
     S.payments = pay.status === 'fulfilled' ? pay.value.payments : null;
     S.leadsRecent = pay.status === 'fulfilled' ? pay.value.leads : null;
     S.visits = visits.status === 'fulfilled' && visits.value.available ? visits.value : null;
@@ -143,7 +144,7 @@
     {id: 'equipe', label: 'Équipe et accès', icon: 'users', admin: true}
   ];
   function renderNav(current) {
-    $('#nav').innerHTML = ROUTES.filter(r => !r.admin || isAdmin()).map(r => r.sep ? `<div class="sep"></div><div class="label">${esc(r.sep)}</div>` : (() => {
+    $('#nav').innerHTML = ROUTES.filter(r => (!r.admin || isAdmin()) && (r.id !== 'comptabilite' || S.booksReady)).map(r => r.sep ? `<div class="sep"></div><div class="label">${esc(r.sep)}</div>` : (() => {
       const n = r.count ? r.count() : 0;
       return `<a class="nav ${current === r.id ? 'on' : ''}" href="#/${r.id}">${icon(r.icon)}${esc(r.label)}${n ? `<span class="count ${r.grey ? 'grey' : ''}">${n}</span>` : ''}</a>`;
     })()).join('');
@@ -157,7 +158,7 @@
     renderNav(route === 'client' ? 'clients' : route);
     const page = $('#page');
     const banner = S.raw.missing.length ? `<div class="banner"><b>Une étape reste à faire :</b> lancer le script <code>SUPABASE-ADMIN-CRM.sql</code> dans Supabase (SQL Editor). Sans lui, les notes, tâches, fiches CRM et le programme d'affiliation volontaire ne sont pas enregistrés.</div>` : '';
-    const views = {accueil: viewDashboard, 'a-faire': viewTodo, dossiers: viewPipeline, clients: viewClients, client: () => viewClient(decodeURIComponent(rest.join('/'))), documents: viewDocuments, comptabilite: () => isAdmin() ? viewAccounting(rest) : viewDashboard(), renouvellements: viewRenewals, affilies: viewAffiliates, activite: viewActivity, equipe: () => isAdmin() ? viewTeam() : viewDashboard()};
+    const views = {accueil: viewDashboard, 'a-faire': viewTodo, dossiers: viewPipeline, clients: viewClients, client: () => viewClient(decodeURIComponent(rest.join('/'))), documents: viewDocuments, comptabilite: () => isAdmin() && S.booksReady ? viewAccounting(rest) : viewDashboard(), renouvellements: viewRenewals, affilies: viewAffiliates, activite: viewActivity, equipe: () => isAdmin() ? viewTeam() : viewDashboard()};
     page.innerHTML = banner + (views[route] || viewDashboard)();
     after.splice(0).forEach(f => f());
   }
@@ -532,7 +533,7 @@
     const docs = c.currentDocs, olderDocs = c.documents.filter(d => d.superseded);
     return `<div class="client-hd"><a class="btn ghost sm" href="#/clients">← Clients</a></div>
       <div class="client-hd"><div class="avatar">${esc((c.name || c.email).slice(0, 1))}</div><div style="flex:1;min-width:200px"><h1>${esc(c.name || c.email)}</h1><div class="muted">${flag(c.country)}${[c.company, M.SERVICES[c.service], c.country && countryName(c.country)].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join(' · ') || esc(c.email)}</div></div>
-        <div class="row">${isAdmin() && c.dossier?.id ? `<a class="btn sm" href="#/comptabilite/${enc(c.dossier.id)}">${booksLabel}</a>` : ''}${c.phone ? waLink(c.phone, 'WhatsApp') : ''}<a class="btn sm" href="mailto:${esc(c.email)}">Email</a><button class="btn sm" id="client-task" type="button">+ Tâche</button><button class="btn sm primary" id="edit-client" type="button">Modifier</button></div></div>
+        <div class="row">${isAdmin() && S.booksReady && c.dossier?.id ? `<a class="btn sm" href="#/comptabilite/${enc(c.dossier.id)}">${booksLabel}</a>` : ''}${c.phone ? waLink(c.phone, 'WhatsApp') : ''}<a class="btn sm" href="mailto:${esc(c.email)}">Email</a><button class="btn sm" id="client-task" type="button">+ Tâche</button><button class="btn sm primary" id="edit-client" type="button">Modifier</button></div></div>
       <section class="card" style="margin-bottom:16px"><div class="bd"><div class="stepper">${stages.map((s, i) => `<button type="button" class="step ${s.key === 'lost' ? 'lost' : ''} ${s.key === c.stage ? 'cur' : (c.stage !== 'lost' && i < curIdx ? 'done' : '')}" data-stage-set="${s.key}" title="Passer à : ${esc(s.label)}">${esc(s.short)}</button>`).join('')}</div>
         <p class="small muted" style="margin:8px 0 0">Étape actuelle : <b>${esc(M.stageLabel(c.stage))}</b>${c.stageChangedAt ? ' <span>depuis ' + Math.floor((Date.now() - c.stageChangedAt) / DAY) + ' j. ' + (c.dossier ? 'Le client voit cette étape dans son espace.' : 'Pas d\'espace client sur le site : étape suivie dans le CRM.') + '</span>' : ''}</p></div></section>
       <div class="grid g-main">

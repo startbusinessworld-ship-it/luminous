@@ -66,6 +66,8 @@ async function request(who,body,status=200){
 }
 async function test(){
   await request(null,{action:'index'},401);
+  db.accounting_history=[];
+  assert.equal((await request('client',{action:'ready'})).ready,true);
   await request('unverified',{action:'index'},401);
   await request('staff',{action:'index'},403);
   await request('client',{action:'index',scope:'admin'},403);
@@ -79,10 +81,14 @@ async function test(){
   assert.equal(settings.public,false);
   assert.ok(target.path.startsWith(owner+'/'+dossierId+'/2024-12/'));
   docs.set(target.id,content);
-  const attach={action:'attach',version:0,fileId:target.id};
+  const attach={action:'attach',version:0,fileId:target.id,scan:{rows:[{date:'2024-12-04',amount:'12.50',currency:'HKD',kind:'expense',description:'Transfer fee'}]}};
   await request('other',attach,404);
   await request('client',{...attach,month:'2024-11'},409);
-  assert.equal((await request('client',attach)).counts.bank,1);
+  const attached=await request('client',attach);
+  assert.equal(attached.counts.bank,1);
+  assert.equal(attached.estimate.totals[0].expense,12.5);
+  assert.equal((await request('client',{action:'index'})).months[0].estimateTotals[0].expense,12.5);
+  assert.equal(attached.files[0].analysis.amount,'12.50');
   await request('client',attach,409);
   await request('other',{action:'file',fileId:target.id},404);
   await request('other',{action:'file',dossierId:otherId,fileId:target.id},404);

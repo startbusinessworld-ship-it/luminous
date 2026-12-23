@@ -63,3 +63,25 @@
   .bk-dialog .field{min-width:0}
   .bk-head .btn,#accounting .hd .btn{white-space:normal}
 }
+
+/* Provisional scan output stays separate from the accountant's draft. */
+.bk-estimate{margin-bottom:16px;border-left:3px solid var(--blue)}
+.bk-estimate .bk-totals{background:#f1f6ff}
+.bk-alert{font-size:13px;color:#935400;font-weight:600;margin:4px 0 0}
+.bk-estimate p.bk-alert{margin-top:10px}
+.bk-list{margin-top:12px}
+.bk-list summary{font-size:13px;cursor:pointer;font-weight:650}
+.bk-select{justify-content:space-between;margin-top:12px;margin-bottom:4px}
+.bk-list input[type=checkbox]{accent-color:var(--ink);height:16px;width:16px;margin:0 5px 0 0;vertical-align:middle}
+.bk-scroll{max-height:340px;overflow:auto;margin-top:6px}
+.bk-proposal{display:grid;grid-template-columns:16px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 4px 10px 0;border-top:1px solid var(--line2)}
+.bk-proposal .bk-link{max-width:100%;font-weight:500}
+.bk-overlay .banner .bk-counts{margin-bottom:8px;color:inherit}
+@media(max-width:600px){
+  .bk-scroll{max-height:50vh}
+  .bk-proposal{grid-template-columns:16px minmax(0,1fr) auto;gap:6px 10px}
+  .bk-proposal>div:nth-child(2){grid-column:2/-1}
+  .bk-proposal .bk-money{grid-column:2}
+  .bk-overlay .df{flex-wrap:wrap}
+  .bk-overlay .df .btn{white-space:normal}
+}
