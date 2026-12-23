@@ -518,6 +518,7 @@
       $('#edit-client').addEventListener('click', () => clientForm(c));
       $('#client-task').addEventListener('click', () => taskForm(c));
       $$('[data-company-edit]').forEach(b => b.addEventListener('click', () => companyForm(c, c.companies[b.dataset.companyEdit])));
+      $$('[data-open-creation]').forEach(b => b.addEventListener('click', () => creationForm(c, b.dataset.openCreation || null)));
       $('#add-company')?.addEventListener('click', () => companyForm(c, null));
       $$('[data-company-stage]').forEach(b => b.addEventListener('change', () => setStage(Object.assign(Object.create(c), {dossier: c.companies[b.dataset.companyStage].dossier}), b.value).catch(() => {})));
       $$('[data-assign]').forEach(b => b.addEventListener('change', () => act('doc_assign', {id: b.dataset.assign, table: b.dataset.table, dossier_id: b.value, user_id: c.profile.id, email: c.email}, 'Document rattaché').catch(() => {})));
@@ -553,9 +554,24 @@
           ${c.enquiries.length ? `<section class="card"><div class="hd"><h2>Demandes reçues</h2></div><div class="bd">${c.enquiries.map(q => `<div class="doc"><div class="tx"><b>${esc(M.SERVICES[q.service] || q.service)}</b>${q.topic ? ' · ' + esc(q.topic) : ''}<div class="s">${esc(fmtDT(M.time(q.created_at)))}${q.page ? ' · ' + esc(q.page) : ''}</div>${q.message ? `<p class="small" style="margin:6px 0 0;white-space:pre-wrap">${esc(q.message)}</p>` : ''}</div></div>`).join('')}</div></section>` : ''}
           <section class="card"><div class="hd"><h2>Tâches</h2></div><div class="bd">${c.tasks.length ? c.tasks.sort((a, b) => !!a.done_at - !!b.done_at || (M.time(a.due_date) || Infinity) - (M.time(b.due_date) || Infinity)).map(taskRow).join('') : '<div class="muted small">Aucune tâche.</div>'}</div></section>
           ${several ? '' : companyCards(c, c.companies[0])}
+          ${c.profile ? creationCard(c) : ''}
           <section class="card"><div class="hd"><h2>Paiements et factures</h2></div><div class="bd">${c.payments.length ? c.payments.slice().reverse().map(p => `<div class="doc"><div class="tx"><b>${money((p.amount_paid || 0) / 100)}</b> · ${esc(M.planLabel(p.plan) || 'Commande')}<div class="s">${esc(fmtDate(M.time(p.recorded_at)))}${p.country ? ' · ' + flag(p.country) : ''}</div></div></div>`).join('') : '<div class="muted small">Aucun paiement.</div>'}<div id="invoices" class="small" style="margin-top:8px"></div></div></section>
         </div>
       </div>`;
+  }
+  // "New company" in the client space: open once a formation is paid. The team opens it for payments the site cannot see.
+  function creationCard(c) {
+    const s = M.creationStatus(c), w = s.waiting;
+    return `<section class="card"><div class="hd"><h2>Accès à la création</h2>${s.state === 'open' ? '<span class="badge green">Ouvert</span>' : '<span class="badge">À payer d\'abord</span>'}</div><div class="bd">
+      ${w ? `<div class="doc"><div class="tx"><b>${esc(w.name || 'Société sans nom')}</b><div class="s">Dossier envoyé, aucun paiement trouvé</div></div><button class="btn sm" type="button" data-open-creation="${esc(w.id)}">Marquer payé</button></div>` : ''}
+      <p class="small muted" style="margin-top:0">${s.state === 'open' ? 'Une création est payée : le client peut envoyer son dossier.' : 'Le client doit payer sur le site avant de déposer un dossier. S\'il a payé par virement ou avec une autre adresse, ouvre-lui l\'accès.'}</p>
+      ${s.state === 'open' ? '' : '<button class="btn sm" type="button" data-open-creation="">Ouvrir une création</button>'}</div></section>`;
+  }
+  function creationForm(c, id) {
+    dialog({title: id ? 'Marquer ce dossier payé' : 'Ouvrir une création', ok: id ? 'Marquer payé' : 'Ouvrir l\'accès',
+      body: `<div class="grid g2" style="gap:10px"><label class="field">Montant reçu (USD)<input class="input" type="number" name="amount" min="1" step="0.01" value="1490" required></label>
+        <label class="field">Payé comment ?<select class="input" name="reason">${['Virement', 'Stripe, autre adresse e-mail', 'Autre'].map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></label></div><p class="small muted">Vérifie d'abord que l'argent est bien reçu.</p>`,
+      onOk: f => act('open_creation', {user_id: c.profile.id, email: c.email, amount: f.amount.value, reason: f.reason.value, ...(id && {dossier_id: id})}, id ? 'Dossier marqué payé' : 'Création ouverte')});
   }
   // Documents of one company: sent by the client, then the official ones sent by the team.
   function companyCards(c, x) {

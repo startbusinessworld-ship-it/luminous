@@ -46,6 +46,7 @@ let mailFails = false;
 Module._load = function (name, ...rest) {
   if (name === '@supabase/supabase-js') return {createClient};
   if (name === 'stripe') return stripe;
+  if (/\/creation$/.test(name)) return {paid: async () => {}}; // tested in tests/companies.cjs
   if (/\/access-email$/.test(name)) return async () => { if (mailFails) throw Error('mail'); };
   return real.call(this, name, ...rest);
 };
@@ -98,6 +99,10 @@ function reset() {
   // Renewal paid from the client space with another address: found from the account.
   await pay(order('cs_2', 'other@x.io', 'renewal', {user_id: 'c1'}));
   assert.deepEqual(refs()[1], ['other@x.io', 'pending', 80, 'cs_2']);
+
+  // Second company paid from the client space, no code left in the browser.
+  await pay(order('cs_7', 'client@x.io', 'formation-1', {user_id: 'c1', activity: 'Client space'}));
+  assert.deepEqual(refs()[2], ['client@x.io', 'pending', 150, 'cs_7']);
 
   // Order first, account after: no second line.
   reset();
