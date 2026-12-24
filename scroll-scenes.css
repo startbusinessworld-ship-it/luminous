@@ -161,3 +161,16 @@
 .scenes .hub-hero:not(.hk-hero) .hero-copy{padding-bottom:4vh}
 @media(min-width:681px) and (min-aspect-ratio:1/1){.scenes .hub-hero:not(.hk-hero,.is-open) .film-bar{flex-direction:column;align-items:center;gap:8px;bottom:2.4vh}.scenes .hk-hero .film-bar{align-items:center}}
 @media(max-width:680px),(max-aspect-ratio:1/1){.scenes .hub-hero .film-enter{order:3}.scenes .hub-hero:not(.hk-hero) .hero-copy{padding-bottom:calc(var(--vh) - 100svh + 9vh)}}
+
+/* Hong Kong page on an upright phone: film under the header, its buttons, then the title and "Create my company", without scrolling.
+   The scroll then brings the other texts (scroll-scenes.js, "upright") */
+@media(max-aspect-ratio:7/10){
+  .scenes .hk-hero .film video:not(:fullscreen){object-position:50% var(--bar,72px)}
+  .scenes .hk-hero:not(.is-open) .film-bar{inset:calc(var(--bar,72px) + 56.25vw + 12px) 0 auto;height:calc(100svh - var(--bar,72px) - 56.25vw - 20px);flex-direction:row;align-items:flex-start;gap:10px}
+  .scenes .hk-hero:not(.is-open) .film-enter{position:absolute;left:50%;bottom:0;margin-left:-28px}
+  .scenes .hk-hero .actions{width:100%;flex-wrap:nowrap}
+  .scenes .hk-hero .actions .button{flex:1 1 auto;justify-content:center}
+  .scenes .hk-hero .actions .text-link{max-width:60%;overflow:hidden;white-space:nowrap;transition:max-width .35s,padding .35s,margin .35s,opacity .35s,visibility .35s}
+  .scenes .hk-hero:not(.is-open) .actions .text-link{max-width:0;margin-left:-12px;padding-inline:0;opacity:0;visibility:hidden}
+}
+@media(max-aspect-ratio:7/10) and (max-width:360px){.scenes .hk-hero:not(.is-open) .film-bar{gap:6px}.scenes .hk-hero:not(.is-open) .film-bar :is(.trailer-sound,.film-wide){padding:0 11px;gap:6px;font-size:12px;white-space:nowrap}}

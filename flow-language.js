@@ -12,6 +12,7 @@
     picker.add(option);
   });
   const dictionary = new Map(`Continue your application|Continuer votre dossier|Continúe su expediente|继续您的申请
+A question? WhatsApp|Une question ? WhatsApp|¿Una pregunta? WhatsApp|有疑问？WhatsApp
 Payment received|Paiement reçu|Pago recibido|已收到付款
 Payment email|Adresse e-mail du paiement|Correo utilizado para el pago|付款时使用的邮箱
 Code from your email|Code reçu par e-mail|Código recibido por correo|邮件中的验证码
