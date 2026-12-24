@@ -88,7 +88,7 @@ Module._load = function (name, ...rest) {
   return real.call(this, name, ...rest);
 };
 process.env.STRIPE_SECRET_KEY = 'sk_test_x';
-const {clientApi} = require('../lib/companies.js');
+const {clientApi, RENEWAL} = require('../lib/companies.js');
 async function call(token, body) {
   const res = {code: 200, setHeader() {}, status(n) { this.code = n; return this; }, end() { return this; }, json(v) { this.body = v; return this; }};
   await clientApi({method: body ? 'POST' : 'GET', headers: token ? {authorization: 'Bearer ' + token} : {}, body}, res);
@@ -108,6 +108,14 @@ async function call(token, body) {
   let r = await call('t1');
   assert.deepEqual(r.body.companies.map(y => y.name), ['Alpha Ltd', 'Shenzhen Beta']);
   assert.ok(!JSON.stringify(r.body).includes('Other') && !JSON.stringify(r.body).includes('secret'));
+  // No renewal price decided: none is shown and nothing can be paid.
+  assert.equal(RENEWAL.price, null);
+  assert.equal(r.body.companies[0].renewal.price, null);
+  assert.equal((await call('t1', {do: 'pay', company: A})).code, 409);
+  assert.equal(sessions.length, 0);
+  // Once there is a price, it is shown and paid.
+  RENEWAL.price = 99000;
+  r = await call('t1');
   assert.equal(r.body.companies[0].renewal.price, 990);
   assert.equal(r.body.companies[1].renewal.price, null);
   // Payment: own company, Hong Kong, open only.
