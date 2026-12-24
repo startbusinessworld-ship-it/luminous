@@ -19,10 +19,12 @@ import { R8b } from "./v8/visa";
 import { R10, R10_S } from "./v10/reel";
 import { R11 } from "./v11/office";
 import { REELS24 } from "./v24/reels";
+import { R25, R25_S } from "./v25/reel";
 const BUILT6 = REELS6.map((s) => ({ id: s.id, ...buildReel(s) }));
 
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="R25-marwan" component={R25} durationInFrames={Math.round(R25_S * FPS)} fps={FPS} width={1080} height={1920} />
     {REELS24.map((d) => <Composition key={d.id} id={"R24-" + d.id} component={() => <TalkReel d={d} />} durationInFrames={Math.round(talkDuration(d) * FPS)} fps={FPS} width={1080} height={1920} />)}
     <Composition id="R11-gz-office" component={() => <TalkReel d={R11} />} durationInFrames={Math.round(talkDuration(R11) * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="R10-mehdi" component={R10} durationInFrames={Math.round(R10_S * FPS)} fps={FPS} width={1080} height={1920} />
