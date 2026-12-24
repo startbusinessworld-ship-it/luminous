@@ -20,6 +20,9 @@ PAGES = ['/', '/why-hong-kong', '/solutions', '/how-it-works', '/pricing', '/our
          '/hong-kong','/china','/china-visa','/hong-kong-business-accounts','/blog','/articles/create-company-hong-kong','/articles/hong-kong-company-renewal']
 RENEW = '/articles/hong-kong-company-renewal'
 RENEW_FR = '/articles/renouvellement-societe-hong-kong'
+# Dec 24 2026: the French twin was merged into the FR pillar guide (301 in vercel.json).
+CREATE = '/articles/create-company-hong-kong'
+CREATE_FR = '/articles/creer-societe-hong-kong'
 LANG_MENU = re.compile(r'<details class="public-locales"[\s\S]*?</details>')
 OLD_MENU = re.compile(r'<span class="locale-picker">\s*<select[^>]*>\s*</select>\s*</span>')
 ALTERNATE = re.compile(r'<link\b(?=[^>]*\bhreflang=)[^>]*>\s*', re.I)
@@ -32,6 +35,7 @@ def disk(url):
 def localized(path, lang):
     if lang == 'en': return path
     if path == RENEW and lang == 'fr': return RENEW_FR
+    if path == CREATE and lang == 'fr': return CREATE_FR
     if path=='/hong-kong-business-accounts' and lang=='fr': return '/comptes-bancaires-hong-kong'
     return '/' + lang + (path if path != '/' else '')
 
@@ -342,7 +346,7 @@ def main():
         base=build_base(path)
         disk(path).write_text(base)
         for lang in LANGS[1:]:
-            if path in [RENEW,'/hong-kong-business-accounts'] and lang=='fr':
+            if path in [RENEW,CREATE,'/hong-kong-business-accounts'] and lang=='fr':
                 disk(localized(path,lang)).write_text(existing_french(path))
             else:
                 write_page(path,lang,base)

@@ -51,6 +51,11 @@
       "permanent": true
     },
     {
+      "source": "/fr/articles/create-company-hong-kong",
+      "destination": "/articles/creer-societe-hong-kong",
+      "permanent": true
+    },
+    {
       "source": "/creer-societe-hong-kong",
       "destination": "/articles/creer-societe-hong-kong",
       "permanent": true
