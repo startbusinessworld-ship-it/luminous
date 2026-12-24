@@ -84,5 +84,5 @@ print('Built 49 article pages, library, structured data and video sitemap')
 
 # Google Images: alt text from each card's title, then the image sitemap.
 import runpy as _runpy
-for _s in ('fill_image_alts.py', 'build_image_sitemap.py'):
+for _s in ('apply_pillar_links.py', 'fill_image_alts.py', 'build_image_sitemap.py'):
     _runpy.run_path(str(Path(__file__).resolve().parent / _s), run_name='__main__')
