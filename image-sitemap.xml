@@ -3302,6 +3302,14 @@
     <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/plan-business-fournisseurs.webp</image:loc></image:image>
   </url>
   <url>
+    <loc>https://www.luminoscorp.com/articles/company-formation-china</loc>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/article-covers/next-chapter-company-in-mainland-china.svg</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/china/tax-service-center.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/china/business-licence-v2.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/china/company-seals.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/china/tax-bureau-yuexiu.webp</image:loc></image:image>
+  </url>
+  <url>
     <loc>https://www.luminoscorp.com/articles/next-chapter-company-in-mainland-china</loc>
     <image:image><image:loc>https://www.luminoscorp.com/photos/article-covers/next-chapter-company-in-mainland-china.svg</image:loc></image:image>
     <image:image><image:loc>https://www.luminoscorp.com/media/reels/blog/site-mainland-china.webp</image:loc></image:image>
@@ -3529,6 +3537,14 @@
     <image:image><image:loc>https://www.luminoscorp.com/photos/coffret-retouche.jpeg</image:loc></image:image>
     <image:image><image:loc>https://www.luminoscorp.com/photos/china/tax-bureau-yuexiu.webp</image:loc></image:image>
     <image:image><image:loc>https://www.luminoscorp.com/photos/editorial/atelier-production-chine.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.luminoscorp.com/articles/creer-societe-chine</loc>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/article-covers/societe-hong-kong-ou-chine.svg</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/china/tax-service-center.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/china/business-licence-v2.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/china/company-seals.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.luminoscorp.com/photos/china/tax-bureau-yuexiu.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.luminoscorp.com/articles/societe-hong-kong-ou-chine</loc>

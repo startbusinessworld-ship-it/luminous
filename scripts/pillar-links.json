@@ -110,11 +110,17 @@
  "can-a-foreigner-set-up-a-company-in-hong-kong": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a> (requirements, steps, documents, fees, bank account and tax).</p>"
  ],
+ "card-payments-without-an-online-store": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
+ ],
  "change-hong-kong-company-secretary-handover": [
   "<p class=\"pillar-link\">The complete guide to the address: <a href=\"/articles/hong-kong-company-registered-office-address\">Hong Kong registered office address</a> (rules, P.O. box ban, changes within 15 days, virtual office).</p>"
  ],
  "changer-company-secretary-hong-kong-passation": [
   "<p class=\"pillar-link\">Le guide complet du siège : <a href=\"/articles/domiciliation-entreprise-hong-kong\">domiciliation d’entreprise à Hong Kong</a> (règles, boîte postale interdite, changement sous 15 jours, bureau virtuel).</p>"
+ ],
+ "china-company-registration-documents-licence-application": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/company-formation-china\">how to set up a company in China</a> (structures, Negative List, capital, licence, seals, taxes, annual report).</p>"
  ],
  "compte-airwallex-hong-kong-depuis-etranger": [
   "<p class=\"pillar-link\">Le guide complet : <a href=\"/articles/creer-societe-hong-kong\">créer une société à Hong Kong</a> (étapes, documents, coûts, banque et impôts).</p>",
@@ -149,6 +155,12 @@
  ],
  "domiciliation-entreprise-hong-kong": [
   "<p class=\"pillar-link\">Le guide complet : <a href=\"/articles/creer-societe-hong-kong\">créer une société à Hong Kong</a> (étapes, documents, coûts, banque et impôts).</p>"
+ ],
+ "ecommerce-import-export-company-structure": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
+ ],
+ "ecommerce-sales-peak-payment-planning-hong-kong": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
  ],
  "english-chinese-hong-kong-company-name": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a> (requirements, steps, documents, fees, bank account and tax).</p>"
@@ -187,6 +199,9 @@
  "hong-kong-company-name-too-similar-backup": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a> (requirements, steps, documents, fees, bank account and tax).</p>"
  ],
+ "hong-kong-company-online-store-operations": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
+ ],
  "hong-kong-company-registered-office-address": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a> (requirements, steps, documents, fees, bank account and tax).</p>"
  ],
@@ -216,6 +231,9 @@
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-corporate-tax-rates\">Hong Kong corporate tax</a> (8.25% and 16.5% rates, offshore claim, no VAT, calendar, audit, FSIE).</p>",
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
  ],
+ "hong-kong-or-china-company": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/company-formation-china\">how to set up a company in China</a> (structures, Negative List, capital, licence, seals, taxes, annual report).</p>"
+ ],
  "hong-kong-sans-impot": [
   "<p class=\"pillar-link\">Le guide complet de l’impôt : <a href=\"/articles/impot-societe-hong-kong-taux\">impôt des sociétés à Hong Kong</a> (taux de 8,25 % et 16,5 %, demande offshore, pas de TVA, calendrier, audit).</p>"
  ],
@@ -231,11 +249,32 @@
  "limited-by-shares-member-liability-hong-kong": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a> (requirements, steps, documents, fees, bank account and tax).</p>"
  ],
+ "mainland-china-business-licence-fields-guide": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/company-formation-china\">how to set up a company in China</a> (structures, Negative List, capital, licence, seals, taxes, annual report).</p>"
+ ],
+ "next-chapter-company-in-mainland-china": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/company-formation-china\">how to set up a company in China</a> (structures, Negative List, capital, licence, seals, taxes, annual report).</p>"
+ ],
  "notify-company-address-director-detail-changes": [
   "<p class=\"pillar-link\">The complete guide to the address: <a href=\"/articles/hong-kong-company-registered-office-address\">Hong Kong registered office address</a> (rules, P.O. box ban, changes within 15 days, virtual office).</p>"
  ],
+ "online-seller-overseas-supplier-payment-setup": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
+ ],
+ "online-seller-product-payment-briefing": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
+ ],
+ "online-sellers-company-storefront-payment-story": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
+ ],
+ "online-store-supply-fulfilment-model-explained": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
+ ],
  "open-airwallex-hong-kong-account-from-abroad": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/airwallex-business-account-hong-kong-guide\">Airwallex Business Account in Hong Kong</a> (eligibility, documents, approval time, plans and fees).</p>"
+ ],
+ "open-stripe-account-hong-kong": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
  ],
  "ouvrir-compte-airwallex-hong-kong": [
   "<p class=\"pillar-link\">Le guide complet : <a href=\"/articles/creer-societe-hong-kong\">créer une société à Hong Kong</a> (étapes, documents, coûts, banque et impôts).</p>",
@@ -246,8 +285,14 @@
   "<p class=\"pillar-link\">Le guide complet du compte : <a href=\"/articles/compte-bancaire-hong-kong\">compte professionnel à Hong Kong</a> (banque, Airwallex, Wise, documents, délais et frais).</p>",
   "<p class=\"pillar-link\">Le guide complet : <a href=\"/articles/creer-societe-hong-kong-boutique-shopify\">vendre en ligne avec une société à Hong Kong</a> (Shopify, Stripe, PayPal, Amazon, versements, TVA).</p>"
  ],
+ "paypal-business-hong-kong-receive-payments": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
+ ],
  "reading-hong-kong-certificate-incorporation": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a> (requirements, steps, documents, fees, bank account and tax).</p>"
+ ],
+ "remboursement-partiel-stripe-retour-commande": [
+  "<p class=\"pillar-link\">Le guide complet : <a href=\"/articles/creer-societe-hong-kong-boutique-shopify\">vendre en ligne avec une société à Hong Kong</a> (Shopify, Stripe, PayPal, Amazon, versements, TVA).</p>"
  ],
  "remote-hong-kong-incorporation-no-travel": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a> (requirements, steps, documents, fees, bank account and tax).</p>"
@@ -257,6 +302,12 @@
  ],
  "same-person-shareholder-director-hong-kong": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a> (requirements, steps, documents, fees, bank account and tax).</p>"
+ ],
+ "sell-online-in-your-company-name": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
+ ],
+ "sell-online-with-a-hong-kong-company": [
+  "<p class=\"pillar-link\">Not incorporated yet? The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a>.</p>"
  ],
  "set-up-hong-kong-company-from-abroad": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a> (requirements, steps, documents, fees, bank account and tax).</p>"
@@ -269,12 +320,30 @@
   "<p class=\"pillar-link\">Le guide complet de l’impôt : <a href=\"/articles/impot-societe-hong-kong-taux\">impôt des sociétés à Hong Kong</a> (taux de 8,25 % et 16,5 %, demande offshore, pas de TVA, calendrier, audit).</p>",
   "<p class=\"pillar-link\">Le guide complet : <a href=\"/articles/creer-societe-hong-kong-boutique-shopify\">vendre en ligne avec une société à Hong Kong</a> (Shopify, Stripe, PayPal, Amazon, versements, TVA).</p>"
  ],
+ "societe-hong-kong-ou-chine": [
+  "<p class=\"pillar-link\">Le guide complet : <a href=\"/articles/creer-societe-chine\">créer une société en Chine</a> (structures, liste négative, capital, licence, cachets, impôts, rapport annuel).</p>"
+ ],
  "sole-director-company-secretary-hong-kong": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a> (requirements, steps, documents, fees, bank account and tax).</p>",
   "<p class=\"pillar-link\">The complete guide to the address: <a href=\"/articles/hong-kong-company-registered-office-address\">Hong Kong registered office address</a> (rules, P.O. box ban, changes within 15 days, virtual office).</p>"
  ],
+ "stripe-dispute-goods-not-received-two-parcels": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
+ ],
+ "stripe-litige-colis-non-recu-preuve-livraison": [
+  "<p class=\"pillar-link\">Le guide complet : <a href=\"/articles/creer-societe-hong-kong-boutique-shopify\">vendre en ligne avec une société à Hong Kong</a> (Shopify, Stripe, PayPal, Amazon, versements, TVA).</p>"
+ ],
+ "stripe-partial-refund-one-item-returned": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
+ ],
+ "stripe-payout-less-than-sales-hong-kong": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
+ ],
  "understanding-hong-kong-business-registration-certificate": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-annual-compliance\">Hong Kong company annual compliance</a> (annual return, 42-day deadline, BR renewal, audit, tax).</p>"
+ ],
+ "versement-stripe-inferieur-ventes-societe-hong-kong": [
+  "<p class=\"pillar-link\">Le guide complet : <a href=\"/articles/creer-societe-hong-kong-boutique-shopify\">vendre en ligne avec une société à Hong Kong</a> (Shopify, Stripe, PayPal, Amazon, versements, TVA).</p>"
  ],
  "what-happens-after-hong-kong-company-formation": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a> (requirements, steps, documents, fees, bank account and tax).</p>"
@@ -292,59 +361,5 @@
  ],
  "zero-percent-tax-hong-kong-explained": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-corporate-tax-rates\">Hong Kong corporate tax</a> (8.25% and 16.5% rates, offshore claim, no VAT, calendar, audit, FSIE).</p>"
- ],
- "card-payments-without-an-online-store": [
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
- ],
- "ecommerce-import-export-company-structure": [
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
- ],
- "ecommerce-sales-peak-payment-planning-hong-kong": [
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
- ],
- "hong-kong-company-online-store-operations": [
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
- ],
- "online-seller-overseas-supplier-payment-setup": [
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
- ],
- "online-seller-product-payment-briefing": [
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
- ],
- "online-sellers-company-storefront-payment-story": [
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
- ],
- "online-store-supply-fulfilment-model-explained": [
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
- ],
- "open-stripe-account-hong-kong": [
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
- ],
- "paypal-business-hong-kong-receive-payments": [
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
- ],
- "sell-online-in-your-company-name": [
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
- ],
- "stripe-dispute-goods-not-received-two-parcels": [
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
- ],
- "stripe-partial-refund-one-item-returned": [
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
- ],
- "stripe-payout-less-than-sales-hong-kong": [
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
- ],
- "remboursement-partiel-stripe-retour-commande": [
-  "<p class=\"pillar-link\">Le guide complet : <a href=\"/articles/creer-societe-hong-kong-boutique-shopify\">vendre en ligne avec une société à Hong Kong</a> (Shopify, Stripe, PayPal, Amazon, versements, TVA).</p>"
- ],
- "stripe-litige-colis-non-recu-preuve-livraison": [
-  "<p class=\"pillar-link\">Le guide complet : <a href=\"/articles/creer-societe-hong-kong-boutique-shopify\">vendre en ligne avec une société à Hong Kong</a> (Shopify, Stripe, PayPal, Amazon, versements, TVA).</p>"
- ],
- "versement-stripe-inferieur-ventes-societe-hong-kong": [
-  "<p class=\"pillar-link\">Le guide complet : <a href=\"/articles/creer-societe-hong-kong-boutique-shopify\">vendre en ligne avec une société à Hong Kong</a> (Shopify, Stripe, PayPal, Amazon, versements, TVA).</p>"
- ],
- "sell-online-with-a-hong-kong-company": [
-  "<p class=\"pillar-link\">Not incorporated yet? The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a>.</p>"
  ]
 }
