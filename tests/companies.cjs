@@ -43,7 +43,7 @@ for (const bad of [{unsure: true}, {stage: 'lost'}, {service: 'china_visa'}, {cl
   assert.equal(M.renewalEmail({...x, ...bad}, null, now), null, JSON.stringify(bad));
 for (const lang of ['en', 'fr', 'es', 'zh']) for (const china of [false, true]) {
   const mail = F.renewalEmail({lang, name: 'Ana', company: '<b>Alpha</b> Ltd', due, estimated: true, china, address: 'a@x.io'});
-  assert.ok(mail.subject.includes('Alpha') && mail.html.includes('&lt;b&gt;Alpha') && !/undefined|\$|USD|990/.test(mail.text), lang);
+  assert.ok(mail.subject.includes('Alpha') && mail.html.includes('&lt;b&gt;Alpha') && !/undefined|\$|USD|990|1.?290/.test(mail.text), lang);
   assert.equal(mail.html.includes('/dashboard?tab=renewal'), !china);
 }
 
@@ -108,13 +108,13 @@ async function call(token, body) {
   let r = await call('t1');
   assert.deepEqual(r.body.companies.map(y => y.name), ['Alpha Ltd', 'Shenzhen Beta']);
   assert.ok(!JSON.stringify(r.body).includes('Other') && !JSON.stringify(r.body).includes('secret'));
-  assert.equal(r.body.companies[0].renewal.price, 990);
+  assert.equal(r.body.companies[0].renewal.price, 1290);
   assert.equal(r.body.companies[1].renewal.price, null);
   // Payment: own company, Hong Kong, open only.
   r = await call('t1', {do: 'pay', company: A, lang: 'fr'});
   assert.equal(r.body.url, 'https://checkout.stripe.com/x');
   const {params, options} = sessions[0];
-  assert.equal(params.line_items[0].price_data.unit_amount, 99000);
+  assert.equal(params.line_items[0].price_data.unit_amount, 129000);
   assert.deepEqual([params.metadata.dossier_id, params.metadata.renewal_due, params.metadata.user_id, params.metadata.referral_code], [A, day(due), U1, 'ana1']);
   await call('t1', {do: 'pay', company: A, lang: 'fr'});
   assert.equal(sessions[1].options.idempotencyKey, options.idempotencyKey); // a second click is the same payment
@@ -136,7 +136,7 @@ async function call(token, body) {
   assert.equal((await call('t2', {do: 'confirm', session_id: 'cs_test_1'})).code, 404);
   assert.deepEqual(recorded, ['cs_test_1']);
   // Paid: nothing left to pay.
-  tables.payments.push({email: 'a@x.io', plan: 'renewal', stripe_session_id: 'cs_r', dossier_id: A, recorded_at: iso(now), amount_paid: 99000});
+  tables.payments.push({email: 'a@x.io', plan: 'renewal', stripe_session_id: 'cs_r', dossier_id: A, recorded_at: iso(now), amount_paid: 129000});
   r = await call('t1');
   assert.equal(r.body.companies[0].renewal.phase, 'paid');
   assert.equal((await call('t1', {do: 'pay', company: A})).code, 409);
