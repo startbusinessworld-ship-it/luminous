@@ -75,9 +75,10 @@ test('the homepage introduces formation without a price in the hero or page desc
   }
 });
 
-test('the two-year plan compares the total with one year plus the yearly renewal',()=>{
-  const oneYear = 1490, twoYears = 2490, secondYear = require('../lib/companies').PRICE / 100;
-  const reference = oneYear + secondYear, savings = reference - twoYears;
+test('the two-year plan compares the total with twice the one-year price',()=>{
+  const oneYear = 1490, twoYears = 2490;
+  assert.equal(require('../lib/companies').PRICE, oneYear * 100); // "2 ×" is true only while a renewal costs the same
+  const reference = oneYear * 2, savings = reference - twoYears;
   const amounts = html => html.replace(/<[^>]*>/g,' ').replace(/(\d)[,.\s](?=\d{3})/g,'$1').match(/\d{3,}/g).map(Number);
   for (const path of ['hong-kong.html','fr/hong-kong.html','es/hong-kong.html','zh/hong-kong.html','pricing.html','fr/pricing.html','es/pricing.html','zh/pricing.html','formation.html']) {
     const html = read(path);
@@ -87,12 +88,13 @@ test('the two-year plan compares the total with one year plus the yearly renewal
     assert(comparison,path);
     assert.deepEqual(amounts(comparison[1]),[reference],path);
     assert.deepEqual(amounts(comparison[2]),[savings],path);
-    const note = plans.match(/<span class="comparison-note">([^<]+)<\/span>/)[1];
-    assert.deepEqual(amounts(note),[oneYear,secondYear],path);
-    const base=plans.replace(comparison[0],'').replace(note,'');
+    const base=plans.replace(comparison[0],'');
     assert.deepEqual([...new Set(amounts(base))],[oneYear,twoYears],path);
     assert.doesNotMatch(base,/<(?:s|del)\b|separate-price/i,path);
     assert.doesNotMatch(plans,/renewal|renouvellement|renovación|年审|续期/i,path);
+    const note = plans.match(/<span class="comparison-note">([^<]+)<\/span>/)[1];
+    assert.match(note,/2 ×/);
+    assert.deepEqual(amounts(note),[oneYear],path);
     const next=plans.slice(comparison.index+comparison[0].length);
     assert.equal(amounts(next)[0],twoYears,path);
     const lang=html.match(/<html lang="([^"]+)"/)[1];
