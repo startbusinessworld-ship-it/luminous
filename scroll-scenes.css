@@ -174,3 +174,5 @@
   .scenes .hk-hero:not(.is-open) .actions .text-link{max-width:0;margin-left:-12px;padding-inline:0;opacity:0;visibility:hidden}
 }
 @media(max-aspect-ratio:7/10) and (max-width:360px){.scenes .hk-hero:not(.is-open) .film-bar{gap:6px}.scenes .hk-hero:not(.is-open) .film-bar :is(.trailer-sound,.film-wide){padding:0 11px;gap:6px;font-size:12px;white-space:nowrap}}
+/* Short phones: no room for the arrow under "Create my company" */
+@media(max-aspect-ratio:7/10) and (max-height:610px){.scenes .hk-hero:not(.is-open) .film-enter{display:none}}
