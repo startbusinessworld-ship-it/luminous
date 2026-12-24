@@ -188,3 +188,5 @@ if __name__ == "__main__":
     only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
     built = [build(a) for a in ARTS if a["id"] in YT and (not only or a["id"] in only)]
     print("built:", built or "nothing (no YouTube id yet)")
+    import runpy
+    runpy.run_path(str(ROOT / "scripts/apply_pillar_links.py"), run_name="__main__")
