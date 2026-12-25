@@ -62,9 +62,8 @@ T = {
 'en': dict(
  r=('CLIENT FEEDBACK', 'Their business.<br>Their experience with Luminos.', 'out of 5', '{n} Trustpilot reviews, as of {d}', 'Client reviews', '5 stars out of 5', 'Read more', 'Close',
     'Reviews describe individual experiences; incorporation and banking timelines vary.'),
- translated={'fr': 'Translated from French'}, clem='Clem’s review on Trustpilot',
+ translated={'fr': 'Translated from French'},
  apostille='<a class="benefit-guide" href="/articles/apostille-hong-kong-company-document-overseas" data-guide-en="/articles/apostille-hong-kong-company-document-overseas" data-guide-fr="/articles/apostille-document-societe-hong-kong-etranger">Using company documents overseas</a>',
- zoom='Open the Luminos office photo and Clem review in full size', zoom_alt='Three people at the Luminos office with Clem’s Trustpilot review: Good service, very happy to work with them, fast and honest team. Thank you.',
  eyebrow='WHO WE ARE',
  home=('One firm for<br>Hong Kong and China.', 'Luminos helps entrepreneurs set up their company in Hong Kong or in mainland China, wherever they live.',
        ['One team follows your project from the first message to the finished company', 'We prepare the paperwork, the business account application and the China visa', 'Your company kit, then the filings every year']),
@@ -72,15 +71,14 @@ T = {
      ['The same person follows your file', 'You write to us directly on WhatsApp', 'We also prepare the business account application']),
  meet='Meet the team', talk='Talk to our team',
  more='<a class="benefit-guide" href="/articles/can-a-foreigner-set-up-a-company-in-hong-kong" data-guide-en="/articles/can-a-foreigner-set-up-a-company-in-hong-kong" data-guide-fr="/articles/etranger-creer-societe-hong-kong">Starting a company as a non-resident</a><a class="benefit-guide" href="/articles/where-hong-kong-registered-office-must-be" data-guide-en="/articles/where-hong-kong-registered-office-must-be" data-guide-fr="/articles/domiciliation-entreprise-hong-kong">How a Hong Kong registered address works</a>',
- alts=['A Luminos adviser in front of the wall of client photos, at the office', 'A Luminos adviser at his desk', 'A Luminos adviser opens a company kit', 'The Luminos team at the office', 'A Luminos adviser shows the company kit and stamps'],
+ alts=['A Luminos adviser in front of the wall of client photos, at the office', 'A Luminos adviser opens a company kit', 'The Luminos team at the office', 'A Luminos adviser shows the company kit and stamps'],
  faces=['Ailoun from the Luminos team, wearing a white shirt', 'Lina from the Luminos team, wearing a green dress', 'A member of the Luminos team, wearing a white Luminos polo'],
  photo='A base in Asia.<br>Your business everywhere.'),
 'fr': dict(
  r=('AVIS CLIENTS', 'Leur entreprise.<br>Leur expérience avec Luminos.', 'sur 5', '{n} avis Trustpilot, au {d}', 'Avis clients', '5 étoiles sur 5', 'Lire la suite', 'Fermer',
     'Ces avis décrivent des expériences individuelles. Les délais de création et d’ouverture de compte varient.'),
- translated={}, clem='Avis de Clem sur Trustpilot',
+ translated={},
  apostille='<a class="benefit-guide" href="/articles/apostille-document-societe-hong-kong-etranger" data-guide-en="/articles/apostille-hong-kong-company-document-overseas" data-guide-fr="/articles/apostille-document-societe-hong-kong-etranger" hreflang="fr">Utiliser ses documents de société à l’étranger</a>',
- zoom='Agrandir la photo du bureau et l’avis de Clem', zoom_alt='Trois personnes au bureau Luminos et l’avis de Clem sur Trustpilot concernant la rapidité et la qualité du service',
  eyebrow='QUI SOMMES-NOUS',
  home=('Un seul cabinet pour<br>Hong Kong et la Chine.', 'Luminos aide les entrepreneurs à créer leur société à Hong Kong ou en Chine continentale, où qu’ils vivent.',
        ['Une même équipe suit votre projet, du premier message à la société créée', 'Nous préparons les documents, la demande de compte professionnel et le visa Chine', 'Votre coffret société, puis les déclarations chaque année']),
@@ -88,15 +86,14 @@ T = {
      ['Une même personne suit votre dossier', 'Vous nous écrivez directement sur WhatsApp', 'Nous préparons aussi la demande de compte professionnel']),
  meet='Rencontrer l’équipe', talk='Parler à notre équipe',
  more='<a class="benefit-guide" href="/fr/guides/creer-societe-a-distance" data-guide-en="/articles/can-a-foreigner-set-up-a-company-in-hong-kong" data-guide-fr="/fr/guides/creer-societe-a-distance" hreflang="fr">Créer sa société quand on vit à l’étranger</a><a class="benefit-guide" href="/articles/domiciliation-entreprise-hong-kong" data-guide-en="/articles/where-hong-kong-registered-office-must-be" data-guide-fr="/articles/domiciliation-entreprise-hong-kong" hreflang="fr">Comprendre le rôle du siège social à Hong Kong</a>',
- alts=['Une conseillère Luminos devant le mur de photos des clients, au bureau', 'Un conseiller Luminos à son bureau', 'Une conseillère Luminos ouvre le coffret d’une société', 'L’équipe Luminos au bureau', 'Un conseiller Luminos présente le coffret et les tampons'],
+ alts=['Une conseillère Luminos devant le mur de photos des clients, au bureau', 'Une conseillère Luminos ouvre le coffret d’une société', 'L’équipe Luminos au bureau', 'Un conseiller Luminos présente le coffret et les tampons'],
  faces=['Ailoun, de l’équipe Luminos, en chemise blanche', 'Lina, de l’équipe Luminos, en robe verte', 'Un membre de l’équipe en polo blanc Luminos'],
  photo='Une base en Asie.<br>Votre entreprise partout.'),
 'es': dict(
  r=('OPINIONES DE CLIENTES', 'Su empresa.<br>Su experiencia con Luminos.', 'de 5', '{n} opiniones en Trustpilot, al {d}', 'Opiniones de clientes', '5 estrellas de 5', 'Leer más', 'Cerrar',
     'Las opiniones reflejan experiencias individuales. Los plazos de constitución y apertura de cuenta varían.'),
- translated={'fr': 'Traducido del francés', 'en': 'Traducido del inglés'}, clem='Opinión de Clem en Trustpilot',
+ translated={'fr': 'Traducido del francés', 'en': 'Traducido del inglés'},
  apostille='<a class="benefit-guide" href="/es/how-it-works#dossier" data-guide-en="/articles/apostille-hong-kong-company-document-overseas" data-guide-fr="/articles/apostille-document-societe-hong-kong-etranger" hreflang="es">Ver los documentos de registro</a>',
- zoom='Ampliar la foto de la oficina y la reseña de Clem', zoom_alt='Tres personas en la oficina de Luminos junto a la reseña de Clem en Trustpilot sobre la rapidez y la calidad del servicio',
  eyebrow='QUIÉNES SOMOS',
  home=('Una sola firma para<br>Hong Kong y China.', 'Luminos ayuda a los emprendedores a crear su empresa en Hong Kong o en China continental, vivan donde vivan.',
        ['Un mismo equipo sigue su proyecto, desde el primer mensaje hasta la empresa creada', 'Preparamos los documentos, la solicitud de cuenta empresarial y el visado para China', 'Su kit de empresa y, después, las declaraciones de cada año']),
@@ -104,15 +101,14 @@ T = {
      ['La misma persona sigue su expediente', 'Nos escribe directamente por WhatsApp', 'También preparamos la solicitud de cuenta de empresa']),
  meet='Conocer al equipo', talk='Hablar con nuestro equipo',
  more='<a class="benefit-guide" href="/es/guides/crear-empresa-sin-viajar" data-guide-en="/articles/can-a-foreigner-set-up-a-company-in-hong-kong" data-guide-fr="/articles/etranger-creer-societe-hong-kong" hreflang="es">Cómo constituir la empresa a distancia</a><a class="benefit-guide" href="/es/pricing" data-guide-en="/articles/where-hong-kong-registered-office-must-be" data-guide-fr="/articles/domiciliation-entreprise-hong-kong" hreflang="es">Ver el domicilio social y lo que incluye el plan</a>',
- alts=['Una asesora de Luminos ante la pared con fotos de clientes, en la oficina', 'Un asesor de Luminos en su mesa', 'Una asesora de Luminos abre la carpeta de una empresa', 'El equipo de Luminos en la oficina', 'Un asesor de Luminos muestra la carpeta y los sellos'],
+ alts=['Una asesora de Luminos ante la pared con fotos de clientes, en la oficina', 'Una asesora de Luminos abre la carpeta de una empresa', 'El equipo de Luminos en la oficina', 'Un asesor de Luminos muestra la carpeta y los sellos'],
  faces=['Ailoun, del equipo de Luminos, con camisa blanca', 'Lina, del equipo de Luminos, con vestido verde', 'Un miembro del equipo con un polo blanco de Luminos'],
  photo='Una base en Asia.<br>Su empresa en todas partes.'),
 'zh': dict(
  r=('客户评价', '他们的企业。<br>他们与 Luminos 的经历。', '/ 5', '{n} 条 Trustpilot 评价，截至{d}', '客户评价', '5 星，满分 5 星', '阅读全文', '关闭',
     '评价仅反映个人经历，注册和开户所需时间各异。'),
- translated={'fr': '译自法语', 'en': '译自英语'}, clem='Clem 在 Trustpilot 的评价',
+ translated={'fr': '译自法语', 'en': '译自英语'},
  apostille='<a class="benefit-guide" href="/zh/how-it-works#dossier" data-guide-en="/articles/apostille-hong-kong-company-document-overseas" data-guide-fr="/articles/apostille-document-societe-hong-kong-etranger" hreflang="zh">查看公司注册文件</a>',
- zoom='放大办公室照片及 Clem 的评价', zoom_alt='三人在 Luminos 办公室，以及 Clem 在 Trustpilot 对服务速度与质量的评价',
  eyebrow='关于我们',
  home=('一家事务所，<br>兼顾香港与内地。', '无论您身在何处，Luminos 都能协助您在香港或中国内地注册公司。',
        ['从第一次沟通到公司成立，由同一团队跟进', '我们准备文件、商业账户申请资料和中国签证', '交付公司套装，并办理每年的申报']),
@@ -120,7 +116,7 @@ T = {
      ['由同一位专人跟进您的申请', '您可以直接通过 WhatsApp 联系我们', '我们也协助准备商业账户申请']),
  meet='认识我们的团队', talk='联系我们的团队',
  more='<a class="benefit-guide" href="/zh/guides/set-up-a-company-remotely" data-guide-en="/articles/can-a-foreigner-set-up-a-company-in-hong-kong" data-guide-fr="/articles/etranger-creer-societe-hong-kong" hreflang="zh">了解如何远程注册香港公司</a><a class="benefit-guide" href="/zh/pricing" data-guide-en="/articles/where-hong-kong-registered-office-must-be" data-guide-fr="/articles/domiciliation-entreprise-hong-kong" hreflang="zh">查看注册地址及方案内容</a>',
- alts=['Luminos 顾问在办公室的客户照片墙前', 'Luminos 顾问在办公桌前', 'Luminos 顾问打开公司套装', 'Luminos 团队在办公室', 'Luminos 顾问展示公司套装和印章'],
+ alts=['Luminos 顾问在办公室的客户照片墙前', 'Luminos 顾问打开公司套装', 'Luminos 团队在办公室', 'Luminos 顾问展示公司套装和印章'],
  faces=['身穿白衬衫的 Luminos 团队成员 Ailoun', '身穿绿裙的 Luminos 团队成员 Lina', '身穿 Luminos 白色 Polo 衫的团队成员'],
  photo='立足亚洲，<br>业务遍及全球。'),
 }
@@ -193,25 +189,23 @@ def reviews(lg):
                   f'<span class="avis-stars" role="img" aria-label="{stars}"></span><blockquote lang="{"zh-Hans" if shown == "zh" else shown}">{f"<h3>{e(title)}</h3>" if title else ""}{body}</blockquote>'
                   + (f'<button type="button" class="avis-more" aria-haspopup="dialog">{more}</button>' if long else '') + '</li>')
     score = f'<p class="avis-score"><b>{SCORE[lg]}</b> {out} <span>{count.format(n=len(REVIEWS), d=READ[lg])}</span></p>'
-    photo = (f'<figure class="office-feedback-photo"><a href="/photos/luminos-office-clem-review.webp" target="_blank" rel="noopener" aria-label="{t["zoom"]}"><img src="/photos/luminos-office-clem-review.webp" alt="{t["zoom_alt"]}" width="1122" height="1402" loading="lazy" decoding="async"></a>'
-             f'<figcaption>{t["clem"]}</figcaption></figure>')
-    return (f'<section class="section reviews lite-avis" id="testimonials"><div class="wrap"><div class="avis-layout"><div class="avis-main"><p class="eyebrow">{eyebrow}</p><h2>{h2}</h2>{score}'
-            f'<div class="avis" data-avis role="group" aria-label="{group}"><ul class="avis-row">{cards}</ul><dialog class="avis-full"><form method="dialog"><button aria-label="{close}">×</button></form><div></div></dialog></div></div>{photo}</div>'
+    return (f'<section class="section reviews lite-avis" id="testimonials"><div class="wrap"><p class="eyebrow">{eyebrow}</p><h2>{h2}</h2>{score}'
+            f'<div class="avis" data-avis role="group" aria-label="{group}"><ul class="avis-row">{cards}</ul><dialog class="avis-full"><form method="dialog"><button aria-label="{close}">×</button></form><div></div></dialog></div>'
             f'<p class="pricing-note">{note} {t["apostille"]}</p></div></section>')
 
-OFFICE = [('luminos-bureaux-retouche.jpeg', 946, 1663), ('ailoun-office-portrait-polished.webp', 943, 1667), ('accompagnement.jpeg', 869, 1536), ('equipe-au-bureau.webp', 1122, 752), ('coffret-retouche.jpeg', 946, 1663)]
+OFFICE = [('luminos-bureaux-retouche.jpeg', 946, 1663), ('accompagnement.jpeg', 869, 1536), ('equipe-au-bureau.webp', 1122, 752), ('coffret-retouche.jpeg', 946, 1663)]
 def who(lg, hk=False):
     t = T[lg]; h2, lead, points = t['hk' if hk else 'home']
     # the last photo is already on the Hong Kong page, above the contact form
-    shots = ''.join(f'<img class="mo{i}" src="/photos/{f}" alt="{a}" width="{w}" height="{h}" loading="lazy" decoding="async">' for i, ((f, w, h), a) in enumerate(zip(OFFICE, t['alts'])) if not (hk and i == 4))
+    shots = ''.join(f'<img class="mo{i}" src="/photos/{f}" alt="{a}" width="{w}" height="{h}" loading="lazy" decoding="async">' for i, ((f, w, h), a) in enumerate(zip(OFFICE, t['alts'])) if not (hk and i == 3))
     faces = ''.join(f'<img src="/photos/team-{f}.webp" alt="{a}" width="334" height="750" loading="lazy" decoding="async">' for f, a in zip(('ailoun', 'lina', 'support'), t['faces']))
     return (f'<section class="section team our-team lite-who" id="people" aria-labelledby="our-team-heading"><span id="about-us"></span><div class="wrap who-grid"><div class="who-head"><p class="eyebrow">{t["eyebrow"]}</p><h2 id="our-team-heading">{h2}</h2><p class="body-large">{lead}</p></div>'
-            f'<div class="who-mosaic{" who-four" if hk else ""}">{shots}</div><div class="who-foot"><div class="who-act"><div class="who-faces">{faces}</div><a class="button" href="{P(lg, "/our-team")}">{t["meet"]}</a><a href="https://wa.me/85266455426" class="text-link">{t["talk"]}</a></div>'
+            f'<div class="who-mosaic{" who-three" if hk else ""}">{shots}</div><div class="who-foot"><div class="who-act"><div class="who-faces">{faces}</div><a class="button" href="{P(lg, "/our-team")}">{t["meet"]}</a><a href="https://wa.me/85266455426" class="text-link">{t["talk"]}</a></div>'
             f'<div class="team-points">{"".join(f"<span>{x}</span>" for x in points)}</div><div class="lite-more">{t["more"]}</div></div></div></section>')
 
 def photo(lg):
     t = T[lg]
-    return (f'<section class="section lite-photo"><div class="wrap"><figure><img src="/photos/coffret-retouche.jpeg" alt="{t["alts"][4]}" width="946" height="1663" loading="lazy" decoding="async"><figcaption>{t["photo"]}</figcaption></figure></div></section>')
+    return (f'<section class="section lite-photo"><div class="wrap"><figure><img src="/photos/coffret-retouche.jpeg" alt="{t["alts"][3]}" width="946" height="1663" loading="lazy" decoding="async"><figcaption>{t["photo"]}</figcaption></figure></div></section>')
 
 def questions(lg): return ''.join(f'<details><summary>{tied(lg, q)}</summary><p>{tied(lg, a)}</p></details>' for k, q, a in FAQ[lg] if k in HK_ONLY)
 

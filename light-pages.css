@@ -7,8 +7,6 @@
 .lite-links{display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px;margin-top:28px}
 .lite-links .text-link{margin:0}
 /* reviews: small cards that never stop moving (light-pages.js) */
-.avis-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.6fr);gap:clamp(32px,5vw,72px);align-items:center}
-.avis-main{min-width:0}
 .lite-avis h2{margin-bottom:0}
 .avis-score{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:18px 0 22px;color:var(--ink);font-size:16px;font-weight:600}
 .avis-score b{font-size:28px;line-height:1;letter-spacing:-.03em;color:#00794f}
@@ -46,7 +44,7 @@
 .avis-full form button:focus-visible{outline:3px solid #cd1238;outline-offset:2px}
 .lite-avis .pricing-note{margin-top:22px}.lite-avis .pricing-note .benefit-guide{display:inline-block;margin:0 0 0 6px}
 .section.lite-avis{padding-top:56px;padding-bottom:48px}
-@media(max-width:850px){.avis-layout{grid-template-columns:minmax(0,1fr)}.section.lite-avis{padding-top:36px;padding-bottom:32px}.avis-layout .office-feedback-photo{display:none}.lite-avis .pricing-note .benefit-guide{display:block;margin:0}.avis{margin-inline:-20px}.avis:not(.moving) .avis-row{padding-inline:20px}.avis-card{width:252px}}
+@media(max-width:850px){.section.lite-avis{padding-top:36px;padding-bottom:32px}.lite-avis .pricing-note .benefit-guide{display:block;margin:0}.avis{margin-inline:-20px}.avis:not(.moving) .avis-row{padding-inline:20px}.avis-card{width:252px}}
 
 /* who we are */
 .lite-who .team-points span{line-height:1.45}
@@ -185,11 +183,10 @@
 .who-head h2{color:#fff;font-size:clamp(34px,3.2vw,48px);line-height:1.08;margin-bottom:14px}
 .who-head{align-self:end}
 .who-head .body-large{color:#f0f3f8;margin:0;font-size:18px;line-height:1.5}
-.who-mosaic{grid-column:2;grid-row:1/3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:10px;height:min(590px,calc(100vh - 150px));min-height:460px}
+.who-mosaic{grid-column:2;grid-row:1/3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;height:min(590px,calc(100vh - 150px));min-height:460px}
 .who-mosaic img{width:100%;height:100%;min-height:0;object-fit:cover;border-radius:14px;display:block}
-.who-mosaic .mo0{grid-area:1/1/3/3;object-position:50% 30%}
-.who-mosaic .mo1{object-position:35% 50%}.who-mosaic .mo2{object-position:50% 35%}
-.who-mosaic .mo3{grid-column:1/3;object-position:60% 40%}.who-mosaic .mo4{object-position:100% 36%}
+.who-mosaic .mo0{object-position:50% 26%}.who-mosaic .mo1{object-position:50% 35%}.who-mosaic .mo2{object-position:60% 40%}.who-mosaic .mo3{object-position:100% 36%}
+.who-three .mo0{grid-row:1/3}
 .who-act{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
 .who-act .text-link{color:#fff;margin:0}.who-act .button{margin:0}
 .who-faces{display:flex;flex-basis:100%}
@@ -207,7 +204,6 @@
 }
 
 /* four photos: the team takes the whole last row */
-.who-four .mo3{grid-column:1/4;object-position:50% 38%}
 
 /* Hong Kong page, just above the contact form: a base in Asia */
 .section.lite-photo{padding-top:64px;padding-bottom:0}
@@ -223,6 +219,8 @@
  .lite-photo figure:after{background:linear-gradient(0deg,#0c1425 8%,#0c1425cc 30%,transparent 58%)}
  .lite-photo figcaption{left:6cqw;right:6cqw;top:auto;bottom:6cqw;max-width:none;transform:none;font-size:7.7cqw}
 }
+
+#resources .resource-image[src*=company-documents]{object-position:50% 36%}
 
 /* questions: a longer list, closer lines */
 .faq-list summary{padding-top:17px;padding-bottom:17px}
@@ -253,151 +251,124 @@ main>.section:not(.hub-flow,.hub-compare,.lite-photo),main .section.lite-photo,m
 .lite-all:focus-visible{outline:3px solid #cd1238;outline-offset:2px}
 .is-short>.over{display:none!important}
 
-/* PHONES: ONE SECTION, ONE SCREEN. --screen is what an iPhone shows under the header while Safari's bars are there.
-   A section is never shorter; the pictures take the room that is left. It grows only when the visitor opens something, or on very small phones */
+/* PHONES: A SECTION IS ABOUT ONE SCREEN. --screen is what an iPhone shows under the header while Safari's bars are there.
+   The section has that height, never its cards or pictures: they keep their natural size, centred, with air around.
+   A section that holds more takes a second screen rather than being squeezed */
 @media(max-width:650px){
  :root{--screen:calc(100svh - 72px)}
- main>.section.section,main>.gb-wrap.gb-wrap{box-sizing:border-box;min-height:var(--screen);padding-block:20px 18px;display:flex;flex-direction:column;scroll-margin-top:72px}
- main>.section>.wrap{flex:1 0 auto;display:flex;flex-direction:column}
- main>.section .eyebrow{margin:0 0 8px;font-size:11px}
- main>.section h2{font-size:29px;line-height:1.12;margin:0 0 8px}
+ main>.section.section,main>.gb-wrap.gb-wrap{box-sizing:border-box;min-height:var(--screen);padding-block:30px;display:flex;flex-direction:column;justify-content:center;scroll-margin-top:0}
+ html{scroll-padding-top:72px}
+ main>.section>.wrap{flex:none}
+ main>.section .eyebrow{margin:0 0 10px;font-size:11px}
+ main>.section h2{font-size:30px;line-height:1.12;margin:0 0 10px}
 
  /* how it works */
- .hub-flow .section-heading>p{font-size:15px}
- .hub-flow .flow{flex:1 0 auto;display:flex;flex-direction:column;align-items:stretch;margin-top:12px}
- .hub-flow .flow-track{flex:1 0 auto}
+ .hub-flow .section-heading>p{display:none}
+ .hub-flow .flow{margin-top:18px}
  .flow-step{width:calc(100cqw - 18px)}
- .flow-text{flex:0 0 auto}
- .flow-text h3{font-size:20px}.flow-text p{font-size:15.5px}
- .flow-scene{flex:1 0 170px;aspect-ratio:auto}
- .flow-paper>b{font-size:17px}.flow-file li{font-size:15px;padding:clamp(3px,.8svh,9px) 0}
+ .flow-text h3{font-size:21px}.flow-text p{font-size:16px}
+ .flow-step .flow-scene{flex:1 0 auto;aspect-ratio:7/5;height:auto}
+ .flow-paper>b{font-size:17px}.flow-file li{font-size:15px;padding:6px 0}
  .flow-thread p{font-size:14.5px}
- .flow-nav{margin-top:10px}
+ .flow-nav{margin-top:12px}
 
  /* benefits: two screens, the video, then the four tiles */
  .av-a.section.av-a{padding-block:0}
- .av-a .av-top,.av-a .av-low{box-sizing:border-box;min-height:var(--screen);margin:0;padding-block:20px 18px;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,3svh,28px)}
+ .av-a .av-top,.av-a .av-low{box-sizing:border-box;min-height:var(--screen);margin:0;padding-block:36px;display:flex;flex-direction:column;justify-content:center;gap:28px}
+ .av-a .av-low{padding-top:20px}
  .av-a .av-top h2{font-size:clamp(29px,8.4vw,36px);line-height:1.1;margin-bottom:12px}
  .av-a .av-lead{font-size:17px}
- .av-a .av-low{justify-content:space-between;padding-top:8px}
- .av-a .av-tabs{flex:1;display:flex;flex-direction:column}
- .av-a .av-list{flex:1;grid-auto-rows:1fr;gap:12px}
- .av-a .av-list button{justify-content:space-between;padding:16px;font-size:18px}
- .av-a .av-list svg{width:46px;height:46px}
+ .av-a .av-list{gap:12px}
+ .av-a .av-list button{padding:16px;gap:14px;font-size:17px}
  .av-a .av-low .av-more{margin:0}
 
  /* payments */
- .lite-pay .pay-minis{flex:1 0 auto;grid-auto-rows:1fr}
- main>.section.lite-pay .wrap.lite-links{flex:0 0 auto;margin-top:0;display:block}
+ .lite-pay .pay-minis{gap:12px}
+ main>.section.lite-pay .wrap.lite-links{margin-top:0;display:block}
  .lite-pay .lite-links .button{display:flex;justify-content:center;min-height:36px;padding:0;border:0!important;background:none;box-shadow:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
- .bank-strip.lite-banks{margin:2px 0 4px;height:58px;overflow:hidden;display:grid;align-items:center}
- .lite-banks .bank-logos .bank-logo-tile.bank-logo-tile{flex-basis:128px;height:58px;min-height:0;padding:0 10px;display:grid;place-items:center;background:var(--page)}
- .lite-banks .bank-logos .bank-logo-tile img{width:78px;height:58px;max-width:none;max-height:none;object-fit:cover}
- main>.section.lite-pay h2{margin-bottom:5px}.lite-pay .lite-sub{margin-bottom:11px}
+ .bank-strip.lite-banks{margin:14px 0 10px;height:66px;overflow:hidden;display:grid;align-items:center}
+ .lite-banks .bank-logos .bank-logo-tile.bank-logo-tile{flex-basis:136px;height:66px;min-height:0;padding:0 10px;display:grid;place-items:center}
+ .lite-banks .bank-logos .bank-logo-tile img{width:88px;height:66px;max-width:none;max-height:none;object-fit:cover}
 
- /* reviews: small cards, and the photo takes the rest */
- .avis-layout{flex:1 0 auto;display:flex;flex-direction:column;gap:14px;align-items:stretch}
- main>.lite-avis h2{font-size:25px}
- .avis-score{margin:6px 0 10px}.avis-score b{font-size:24px}
- .avis-layout .office-feedback-photo{display:block;flex:1 0 100px;position:relative;margin:0;border-radius:16px;overflow:hidden;box-shadow:none}
- .avis-layout .office-feedback-photo a,.avis-layout .office-feedback-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 14%;border-radius:0}
- .avis-layout .office-feedback-photo figcaption{display:none}
- main>.lite-avis .pricing-note{margin:10px 0 0;font-size:12px;line-height:1.4}
- .lite-avis .pricing-note .benefit-guide{display:inline;margin:0;padding:0;font-size:12px}
+ /* reviews */
+ main>.lite-avis h2{font-size:26px}
+ .avis-score{margin:14px 0 20px}
+ .avis-card.long blockquote{max-height:128px;-webkit-mask-image:linear-gradient(#000 92px,transparent);mask-image:linear-gradient(#000 92px,transparent)}
+ main>.lite-avis .pricing-note{margin:20px 0 0;font-size:12.5px;line-height:1.5}
 
  /* guarantee */
- main>.gb-wrap.gb-wrap{padding:10px}
- .gb-wrap .gb{flex:1 0 auto;display:flex;flex-direction:column}
- .gb-wrap .gb-txt{align-self:auto;padding:22px 20px 0}
+ main>.gb-wrap.gb-wrap{padding:16px 10px}
+ .gb-wrap .gb-txt{padding:28px 22px 0}
  .gb-wrap .gb h2{font-size:32px}
- .gb-wrap .gb-txt p{margin-top:12px;font-size:16px;line-height:1.4}
- .gb-wrap .gb-act{flex-flow:row wrap;margin-top:14px;gap:6px 8px}
+ .gb-wrap .gb-txt p{margin-top:14px;font-size:16px;line-height:1.45}
+ .gb-wrap .gb-act{flex-flow:row wrap;margin-top:18px;gap:8px}
  .gb-wrap .gb-go{flex:1 1 0;min-height:48px;padding:0 6px;font-size:14.5px;letter-spacing:-.01em}
  .gb-wrap .gb .gar-open{flex:1 0 100%;justify-content:center;font-size:15px}
  .gb-wrap .gb-hk .gar-open{flex:1 1 0}
- .gb-wrap .gb-pic{flex:1 0 100px;height:auto;margin-top:4px}
- .gb-wrap .gb-pic img{top:8px;width:min(56%,260px)}
- .gb-wrap .gb-seal{width:clamp(96px,15svh,150px);bottom:12px}
+ .gb-wrap .gb-pic{height:172px;margin-top:10px}
+ .gb-wrap .gb-pic img{top:10px;width:min(58%,260px)}
+ .gb-wrap .gb-seal{width:116px;bottom:16px}
 
  /* price */
- .pricing .section-intro{margin:0;font-size:14.5px;line-height:1.4}
- .pricing .pricing-grid{width:100%;margin:12px 0 8px}
- .pricing fieldset.plan-bundle{padding:12px 12px 10px}
- .pricing .plan-bundle label.bundle-option{padding-block:10px}
- .pricing .plan-bundle label[for="plan-2"]{margin-top:16px;padding-top:15px}
- .pricing .plan-bundle .comparison-note{margin-top:7px;font-size:12px}
- .pricing .bundle-cta{margin-top:9px;min-height:48px}
- .pricing .bundle-panel p.gar-sum{margin-top:8px}
- .pricing .bundle-panel ul{margin-top:9px;padding-top:9px;gap:4px}.pricing .bundle-panel li{line-height:1.4}
- .pricing .lite-all{min-height:40px;margin-top:6px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:14px}
- .pricing .pricing-note{margin:0;font-size:12px;line-height:1.4}
- main>.section.pricing>.section-page-link{flex:0 0 auto;margin-top:0;padding:0}
+ .pricing .section-intro{display:none}
+ .pricing .pricing-grid{width:100%;margin:14px 0 12px}
+ .pricing .lite-all{border:0;background:none;text-decoration:underline;text-underline-offset:3px}
+ .pricing .pricing-note{margin:0;font-size:12.5px;line-height:1.5}
+ main>.section.pricing>.section-page-link{margin-top:12px;padding:0}
 
  /* who we are */
- main>.lite-who .who-grid{gap:12px}
- .lite-who .who-head .body-large{font-size:15px}
- .lite-who .who-mosaic{flex:1 0 170px;height:auto}
- .lite-who .team-points{margin:10px 0 0;gap:5px;font-size:13.5px}
- .lite-who .team-points span{line-height:1.35}
- .lite-who .lite-more{margin-top:8px;gap:2px 16px}.lite-who .lite-more a{display:inline-flex;align-items:center;min-height:30px;padding:0;font-size:13px}
+ main>.lite-who .who-grid{gap:20px}
+ .lite-who .who-head .body-large{font-size:16px}
+ .lite-who .who-mosaic{height:300px}
+ .lite-who .team-points{display:none}
+ .lite-who .lite-more{margin-top:14px;gap:4px 16px}.lite-who .lite-more a{display:inline-flex;align-items:center;min-height:32px;padding:0;font-size:14px}
 
  /* questions, folded texts */
- main>.faq .faq-grid{gap:8px;justify-content:space-between}
- .faq .faq-grid>div:first-child>p:not(.eyebrow){margin:0;font-size:14.5px;line-height:1.4}
- .faq .faq-grid>div:first-child>.text-link{margin:4px 0 0}
- .faq .faq-list{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
- .lite-details .lite-folds{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
- .lite-details .lite-fold>summary{padding:10px 2px}
- .lite-details .lite-fold>summary b{font-size:16.5px;line-height:1.25}.lite-details .lite-fold>summary small{font-size:13px;line-height:1.3}
+ main>.faq .faq-grid{gap:18px}
+ .faq .faq-grid>div:first-child>p:not(.eyebrow){margin:0;font-size:15.5px;line-height:1.45}
+ .faq .faq-grid>div:first-child>.text-link{margin:6px 0 0}
+
+ .lite-details .lite-fold>summary{padding:12px 2px}
+ .lite-details .lite-fold>summary b{font-size:16.5px;line-height:1.25}.lite-details .lite-fold>summary small{font-size:13px;line-height:1.35}
 
  /* Hong Kong or China? */
- main>.hub-compare .cmp{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:14px}
- .cmp-title>p:last-child{margin-top:8px;font-size:15.5px;line-height:1.4}
+ main>.hub-compare .cmp{display:flex;flex-direction:column;align-items:stretch;gap:20px}
+ .cmp-title>p:last-child{margin-top:8px;font-size:16px;line-height:1.45}
  .cmp-stage{flex:none}
- .cmp-go a{min-height:50px}
- .cmp-both{margin-top:16px}.cmp-both h3{font-size:19px;margin-bottom:5px}.cmp-both p{font-size:14px;line-height:1.42}.cmp-both a{width:100%;box-sizing:border-box;margin-top:10px}
+ .cmp-both{margin-top:14px}.cmp-both h3{font-size:19px}.cmp-both p{display:none}
+ .cmp-both a{margin-top:12px;width:100%;box-sizing:border-box}
 
  /* a base in Asia */
- .lite-photo figure{flex:1;aspect-ratio:auto}
+ .lite-photo figure{aspect-ratio:35/51}
  .lite-photo figcaption{font-size:8.4cqw}
 
  /* form */
- main>.contact .contact-grid{gap:10px;justify-content:space-between}
- .contact-grid>div>p:not(.eyebrow){margin:0 0 4px;font-size:14.5px;line-height:1.4}
- .contact .contact-direct{display:inline-flex;align-items:center;min-height:34px;font-size:14.5px;font-weight:600}
+ main>.contact .contact-grid{gap:20px}
+ .contact-grid>div>p:not(.eyebrow){display:none}
+ .contact .contact-direct{display:inline-flex;align-items:center;min-height:40px;font-weight:600}
  .contact .contact-location,.contact form h3,.section.contact .benefit-guide.benefit-guide{display:none!important}
- .contact form{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto auto minmax(64px,1fr) auto auto;gap:0 10px;padding:14px}
+ .contact form{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;padding:18px}
  .contact form>*{grid-column:1/-1;margin:0}
- .contact form label{margin:0 0 4px;font-size:13px}
- .contact form :is(input,select){min-height:44px;margin:0 0 9px;padding-block:8px}
- .contact form textarea{margin:0 0 10px;height:100%;min-height:0;box-sizing:border-box}
+ .contact form label{margin:0 0 6px;font-size:14px}
+ .contact form :is(input,select){min-height:48px;margin:0 0 14px}
+ .contact form textarea{margin:0 0 14px;height:88px;min-height:0;box-sizing:border-box}
  .contact form :is([for=project-name],#project-name){grid-column:1}.contact form :is([for=project-email],#project-email){grid-column:2}
  .contact form :is([for=project-name],[for=project-email]){grid-row:1}.contact form :is(#project-name,#project-email){grid-row:2;min-width:0;width:100%;box-sizing:border-box}
- .contact form .button{min-height:48px}
- .contact .form-note{margin-top:7px;font-size:12px;line-height:1.4;text-align:center}
+ .contact .form-note{margin-top:12px;font-size:12.5px;line-height:1.45;text-align:center}
 
- /* guides */
- main>.lite-guides>.wrap{gap:0}
- .lite-row-head h2{margin:0}.lite-row-head{margin-bottom:14px}
- .lite-guides .lite-row{flex:1;grid-auto-columns:80%}
+ /* guides: the four at once, whole 16:9 photos */
+ .lite-row-head h2{margin:0}.lite-row-head{margin-bottom:20px}
+ .lite-guides .lite-row{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-columns:auto;gap:12px!important;margin-inline:0;padding-inline:0;overflow:visible}
  .lite-guides .lite-row>a{display:flex;flex-direction:column}
- .lite-guides .lite-row .resource-image{flex:1 1 160px;min-height:0;height:0;width:100%;object-fit:cover}
- .lite-guides .lite-row .resource-body{flex:none}
+ #resources .resource-body.resource-body{flex:1;display:flex;flex-direction:column;padding:14px 13px 15px}
+ #resources .resource-body.resource-body h3{font-size:16px;line-height:1.28;margin:6px 0 12px}
+ #resources .resource-body.resource-body b{margin-top:auto}
 }
-/* up to an iPhone 16 with Safari's bars: what repeats elsewhere leaves its room to the pictures */
-@media(max-width:650px) and (max-height:710px){
- .process.hub-flow .section-heading>p,.lite-who .team-points,.cmp-both p,.pricing .section-intro,.contact-grid>div>p:not(.eyebrow){display:none}
- main>.section.section{padding-block:16px 12px}
- .hub-flow .section-heading>p{font-size:14px}.hub-flow .flow{margin-top:8px}.flow-nav{margin-top:6px}
- .flow-step p{font-size:14.5px}
- .flow-file{padding:5px 8px}.flow-paper{padding:6px 14px 5px}.flow-paper>b{font-size:15px}.flow-bar{margin:3px 0 1px}.flow-file li{font-size:14px;padding:1px 0}
- .pay-mini .pay-visual{aspect-ratio:1.68}main>.section.lite-pay h2{font-size:26px}
- .avis-layout .office-feedback-photo{flex-basis:74px}
- .av-a.av-a .av-list button{padding:10px 13px;font-size:16.5px;gap:6px}.av-a .av-low .av-panels p{font-size:15.5px;line-height:1.45}.av-a .av-list svg{width:36px;height:36px}
- main>.hub-compare .cmp{gap:10px}
-}
-/* the smallest iPhones (SE): what can go, goes */
-@media(max-width:650px) and (max-height:600px){
- .avis-layout .office-feedback-photo,.gb-wrap .gb-pic{display:none}
- .av-a .av-top h2{font-size:29px}main>.section h2,.gb-wrap .gb h2{font-size:26px}
+/* Phones: each swipe stops on a section, both ways, with the browser's own snapping (no script). A section taller than the screen scrolls
+   freely inside. Off while a field is being filled in (the keyboard moves the page), and for visitors who asked for less motion */
+@media(max-width:650px) and (prefers-reduced-motion:no-preference){
+ html{scroll-snap-type:y mandatory}
+ html:has(:is(input,textarea,select):focus){scroll-snap-type:none}
+ main>.section:not(.av-a),main>.gb-wrap,main>.sc-track,.av-a>:is(.av-top,.av-low),.av-a .wrap>:is(.av-top,.av-low),.snap{scroll-snap-align:start;scroll-snap-stop:always}
+ body>footer{scroll-snap-align:end}
 }

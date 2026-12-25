@@ -27,8 +27,7 @@ for (const box of document.querySelectorAll('[data-avis]')) {
 // On a phone, long lists start short, so that their section holds on one screen
 if (matchMedia('(max-width:650px)').matches) {
   for (const list of document.querySelectorAll('[data-short]')) {
-    const { short, tall = short } = list.dataset; // items shown, and on a tall phone
-    [...list.children].slice(innerHeight > 710 ? tall : short).forEach(item => item.classList.add('over'));
+    [...list.children].slice(+list.dataset.short).forEach(item => item.classList.add('over'));
     const more = document.createElement('button');
     more.type = 'button';
     more.className = 'lite-all';
