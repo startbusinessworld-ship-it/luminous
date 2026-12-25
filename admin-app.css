@@ -97,6 +97,7 @@ textarea.input{min-height:74px;resize:vertical}
 .bars .track{height:10px;background:var(--line2);border-radius:6px;overflow:hidden}.bars .fill{height:100%;background:var(--red);border-radius:6px}
 .funnel{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .funnel .st{background:var(--soft);border-radius:9px;padding:10px}.funnel .st b{display:block;font-size:20px}
+.steps .worst td{background:var(--soft);font-weight:600}.steps .worst td:last-child{color:var(--red)}
 .funnel .st .pc{font-size:12px;color:var(--muted)}
 
 /* Globe */

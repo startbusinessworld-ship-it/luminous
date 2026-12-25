@@ -58,4 +58,13 @@ assert.equal(M.change(150, 100), 0.5);
 const countries = M.countryStats({'2026-12-19': {FR: 80, MA: 20}, '2025-01-01': {US: 999}}, payments, st.from, st.end);
 assert.deepEqual(countries.map(r => [r.code, r.visits, r.orders]), [['FR', 80, 1], ['MA', 20, 0]]);
 assert.ok(M.matches(by['a@example.com'], 'alice ltd'));
+
+const funnel = M.funnelStats([
+  {day: '2026-12-19', step: 'page', seen: 100, stopped: 60}, {day: '2026-12-19', step: 'activity', seen: 40, stopped: 10},
+  {day: '2026-12-18', step: 'activity', seen: 10, stopped: 5}, {day: '2026-12-19', step: 'email', seen: 35, stopped: 21},
+  {day: '2026-12-19', step: 'other', seen: 4, stopped: 4}, {day: '2026-12-19', step: 'paid', seen: 2, stopped: 2}, {day: '2025-01-01', step: 'activity', seen: 999, stopped: 999}
+], st.from, st.end);
+const step = key => funnel.steps.find(s => s.key === key);
+assert.deepEqual([step('activity').seen, step('activity').stopped, step('activity').rate], [50, 15, .3]);
+assert.deepEqual([funnel.other, funnel.worst, step('paid').stopped, step('plan').rate], [4, 'email', 0, null]);
 console.log('PASS: admin model (clients merge, stages, renewals, to-do, period stats, countries) and admin app syntax.');
