@@ -102,8 +102,11 @@ const video = document.getElementById('trailer');
 /* A visitor from a Google ad gets the title and the buttons at once */
 let filmOff = false;
 const direct = /[?&](gclid|gbraid|wbraid|gad_source)=/.test(location.search);
+/* On an upright phone: the title and the button are there at once, under the film (same query in scroll-scenes.css) */
+const upright = matchMedia('(max-width:680px) and (max-aspect-ratio:7/10)');
 scene('hero', direct ? [0, 0] : [90, 80], (S, one) => {
   S.held = direct;
+  S.head = () => $('.site-header').offsetHeight;
   const shade = document.createElement('i'), bar = one('.film-bar'), texts = (hk ? ['.eyebrow', 'h1', '.lead', '.actions', '.hero-assurance'] : ['h1', '.actions']).map(one);
   shade.className = 'sc-shade'; shade.setAttribute('aria-hidden', 'true');
   one('[data-film]').append(shade);
@@ -129,9 +132,14 @@ scene('hero', direct ? [0, 0] : [90, 80], (S, one) => {
     bar.style.opacity = open ? seg(p, .12, .3) : 1 - seg(p, .04, .12);
     shade.style.opacity = ease(seg(p, .1, .6));
     /* On a phone the film is a band: it moves up to make room for the text */
-    video.style.transform = tall ? `translate3d(0,${-H * (hk ? .27 : .09) * ease(seg(p, .1, .7))}px,0)` : '';
-    line(texts, p, .15, .85, 90);
-    texts.forEach(t => { t.style.visibility = p > .15 ? '' : 'hidden'; });
+    const k = ease(seg(p, .1, .7)), first = upright.matches ? texts.filter(t => t.matches('h1,.actions')) : [];
+    video.style.transform = tall ? `translate3d(0,${first.length ? k * (H * .16 - W * 9 / 32 - S.head()) : -H * (hk ? .27 : .09) * k}px,0)` : '';
+    /* From under the film and its buttons to their own place */
+    let top = first.length && S.head() + W * 9 / 16 + 80;
+    for (const t of first) { el3(t, k < 1 ? `translate3d(0,${(top - S.box(t).y) * (1 - k)}px,0)` : ''); top += t.offsetHeight + 24; }
+    const rest = texts.filter(t => !first.includes(t));
+    line(rest, p, first.length ? .6 : .15, first.length ? .95 : .85, 90);
+    texts.forEach(t => { t.style.visibility = p > .15 || first.includes(t) ? '' : 'hidden'; });
   };
 });
 /* The film and its sound go on behind the title, and stop when the next section takes over the window */
@@ -139,6 +147,8 @@ function runFilm() {
   const S = scenes[0], away = (y - S.top - S.run) / H, stop = away > .55;
   if (stop !== filmOff) { filmOff = stop; stop ? video.pause() : video.play().catch(() => {}); }
   video.volume = 1 - seg(away, .05, .55);
+  /* Home on an upright phone: the floating "Start now" waits until the one under the title has left */
+  root.classList.toggle('home-first', !hk && upright.matches && away < .6);
 }
 
 /* 4 and 6. A photo fills the window, then takes its place, and the text lights up line by line */
@@ -374,6 +384,8 @@ addEventListener('resize', measure);
 addEventListener('load', () => { measure(); const top = goal(location.hash);
   if (top != null) scrollTo({ top, behavior: 'instant' });
   else if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' }); });
+/* The font can arrive after the first drawing and move the title without changing the size of the section */
+document.fonts?.addEventListener('loadingdone', measure);
 measure();
 tick();
 })();

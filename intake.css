@@ -28,3 +28,10 @@
 .intake #choice-step .option small{display:block;font-weight:400}
 .intake #choice-step .choice-pane>.sub{font-weight:600;color:var(--ink)}
 .intake #choice-step .country-option .option-text{font-weight:650}
+/* A question before paying: WhatsApp, on the line of the step number */
+.intake .card-top{position:relative}
+.intake .ask-whatsapp{position:absolute;top:14px;right:14px;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 13px 0 9px;border:1px solid #25d366;border-radius:999px;background:#e9fbf0;color:#0b5d33;font-size:13px;font-weight:650;line-height:1;white-space:nowrap;text-decoration:none}
+.intake .ask-whatsapp svg{width:19px;height:19px}
+.intake .ask-whatsapp:hover{background:#d8f7e4}
+.intake .ask-whatsapp:focus-visible{outline:3px solid #0b5d33;outline-offset:2px}
+@media(max-width:360px){.intake .ask-whatsapp{right:10px;gap:5px;padding:0 9px 0 7px;font-size:11px}.intake .ask-whatsapp svg{width:16px;height:16px}}
