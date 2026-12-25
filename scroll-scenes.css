@@ -136,11 +136,10 @@
 .scenes .services-title h2{max-width:none;margin:0;font-size:clamp(46px,7.4vw,124px);line-height:1.04;letter-spacing:-.045em;text-wrap:balance}
 .scenes .services-title .section-heading>p{max-width:34em;font-size:clamp(17px,1.4vw,21px);line-height:1.55}
 
-/* Phones: once the title is over the film, the sound button stands in the middle, right above it (--sound: scroll-scenes.js) */
+/* Phones: once the title is over the film, "Mute" stands in the middle, right above it (--sound: scroll-scenes.js). With the sound off there is no button there */
 @media(max-width:680px){
   .scenes .hub-hero.has-news.has-news.is-open .hero-copy{padding-top:calc(var(--bar,72px) + 60px)}
   .scenes .hub-hero.has-news.is-open .film-bar.film-bar{inset:var(--sound,84px) 0 auto;height:44px;flex-direction:row;align-items:center;justify-content:center}
-  .scenes .hub-hero.has-news.is-open .film-bar .trailer-sound.trailer-sound{display:inline-flex!important}
 }
 
 /* First screen: the sound and "Skip" side by side, the arrow right under them */
