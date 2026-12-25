@@ -24,11 +24,35 @@ for (const box of document.querySelectorAll('[data-avis]')) {
   full.addEventListener('click', event => { if (event.target === full) full.close(); });
 }
 
-// A link to a folded text opens it
+// On a phone, long lists start short, so that their section holds on one screen
+if (matchMedia('(max-width:650px)').matches) {
+  for (const list of document.querySelectorAll('[data-short]')) {
+    const { short, tall = short } = list.dataset; // items shown, and on a tall phone
+    [...list.children].slice(innerHeight > 710 ? tall : short).forEach(item => item.classList.add('over'));
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'lite-all';
+    more.textContent = list.dataset.more;
+    more.addEventListener('click', () => {
+      const next = list.querySelector('.over');
+      list.classList.remove('is-short');
+      (next?.querySelector('summary') || next)?.focus?.({ preventScroll: true });
+      more.remove();
+    });
+    list.classList.add('is-short');
+    list.after(more);
+  }
+}
+
+// A link to a folded text or question opens it
 {
   const open = id => {
     const fold = id ? document.getElementById(id) : null;
-    if (fold?.matches('details')) { fold.open = true; fold.scrollIntoView(); }
+    if (!fold?.matches('details')) return;
+    const list = fold.closest('.is-short');
+    if (list) list.nextElementSibling.click();
+    fold.open = true;
+    fold.scrollIntoView();
   };
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href^="#"]');
@@ -37,11 +61,11 @@ for (const box of document.querySelectorAll('[data-avis]')) {
   open(location.hash.slice(1));
 }
 
-// The floating buttons step aside while the payment cards, the bank logos or the team buttons are on screen
+// The floating buttons step aside while a section that has its own buttons is under them, at the bottom of the screen
 {
   const seen = new Set(), watch = new IntersectionObserver(entries => {
     for (const entry of entries) seen[entry.isIntersecting ? 'add' : 'delete'](entry.target);
     document.documentElement.classList.toggle('on-pay', seen.size > 0);
-  });
-  document.querySelectorAll('#paiements,.lite-banks,.who-act').forEach(block => watch.observe(block));
+  }, { rootMargin: '-86% 0px 0px 0px' });
+  document.querySelectorAll('#banking,#people,#guarantee,#pricing,#faq,#details,#resources,.lite-avis,.lite-photo,.av-low').forEach(block => watch.observe(block));
 }

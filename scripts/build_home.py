@@ -290,7 +290,7 @@ def build(lg):
     path = R / SRC[lg]
     page = path.read_text(encoding='utf-8')
     page = page.replace('<section class="section process" id="process">', '<section class="section process hub-flow" id="process">')
-    page, found = re.subn(r'(id="process">[\s\S]*?)(?:<ol class="steps">[\s\S]*?</ol>|<div class="flow" data-flow-root>[\s\S]*?)(?=<div class="process-note">)', lambda m: m.group(1) + flow, page, count=1)
+    page, found = re.subn(r'(id="process">[\s\S]*?)(?:<ol class="steps">[\s\S]*?</ol>|<div class="flow" data-flow-root>[\s\S]*?)(?=</div>\s*</section>)', lambda m: m.group(1) + flow, page, count=1)
     assert found
     page = re.sub(r'(<link rel="stylesheet" href="/)home-hub\.css\?v=\d+">(?:<link rel="stylesheet" href="/home-steps\.css\?v=\d+">)?', r'\1home-hub.css?v=33"><link rel="stylesheet" href="/home-steps.css?v=1">', page)
     page = re.sub(r'<script defer src="/home-hub\.js\?v=\d+"></script>(?:<script defer src="/home-steps\.js\?v=\d+"></script>)?', '<script defer src="/home-hub.js?v=20"></script><script defer src="/home-steps.js?v=1"></script>', page)
@@ -298,7 +298,7 @@ def build(lg):
     path.write_text(page, encoding='utf-8')
     faqs = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in c['faq'])
     faq = (f'<section class="section faq" id="faq"><div class="wrap faq-grid"><div><p class="eyebrow">{c["f_eyebrow"]}</p><h2>{c["f_h2"]}</h2></div>'
-           f'<div class="faq-list">{faqs}</div></div></section>')
+           f'<div class="faq-list" data-short="7" data-more="{light_pages.ALL[lg]}">{faqs}</div></div></section>')
     resources = section(s, 'section resources lite-guides')
     contact = section(s, 'contact section')
     vals = ['hong-kong', 'china', 'china-visa', 'bank', 'question']

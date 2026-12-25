@@ -126,6 +126,7 @@ T = {
 }
 
 # Questions of the home, between "What does Luminos do?" and "How do I contact Luminos?" (build_home.py). The Hong Kong page takes HK_ONLY.
+ALL = {'en': 'See all the questions', 'fr': 'Voir toutes les questions', 'es': 'Ver todas las preguntas', 'zh': '查看全部问题'}  # on a phone, the list starts short (light-pages.js)
 GUARANTEE, FOLLOW, YEARLY = 'guarantee', 'follow', 'yearly'
 HK_ONLY = (GUARANTEE, FOLLOW, YEARLY)
 FAQ = {

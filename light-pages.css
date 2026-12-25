@@ -55,15 +55,15 @@
 /* guides, at the very end of the page */
 .section.lite-guides{padding-top:clamp(40px,5vw,72px)}
 .lite-row-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin-bottom:20px}
-.lite-row-head h2,.lite-folds>h3{font-size:clamp(24px,2.4vw,32px);line-height:1.15;letter-spacing:-.03em;margin:0}
+.lite-row-head h2{font-size:clamp(24px,2.4vw,32px);line-height:1.15;letter-spacing:-.03em;margin:0}
 .lite-guides .lite-row{grid-auto-columns:calc((100% - 48px)/4)}
 #resources .resource-body.resource-body{padding:18px 20px 20px}
 #resources .resource-body.resource-body h3{font-size:18px;line-height:1.25;margin:8px 0 0}
 #resources .resource-body.resource-body p{display:none}
 .lite-guides .resource-grid>a{min-height:0}
 /* folded texts */
-.lite-folds{margin-top:64px}
-.lite-folds>h3{margin-bottom:18px}
+.lite-details h2{margin-bottom:22px;font-size:clamp(28px,3vw,42px)}
+.lite-details .lite-folds{max-width:900px}
 .lite-fold{border-top:1px solid #dfe4ec}
 .lite-fold:last-child{border-bottom:1px solid #dfe4ec}
 .lite-fold>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 4px;min-height:44px}
@@ -119,7 +119,6 @@
 @media(max-width:1000px){.lite-guides .lite-row{grid-auto-columns:min(300px,74%)}.pay-minis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 @media(max-width:650px){
  .lite-row{margin-right:-20px;padding-right:20px}
- .lite-folds{margin-top:44px}
  .section.lite-pay{padding-top:30px}.lite-pay .eyebrow{margin-bottom:6px;font-size:11px}.lite-pay h2{font-size:27px;margin-bottom:6px}.lite-pay .lite-sub{font-size:15px;line-height:1.4;margin-bottom:14px}
  .pay-minis>.pay-mini.pay-mini{padding:9px 11px 8px;border-radius:14px}.lite-pay .pay-mini h3{font-size:14px;margin:3px 0 7px;letter-spacing:-.02em;white-space:nowrap}
  .pay-mini .pay-brand{height:24px}.pay-mini .pay-brand img{max-height:24px}.pay-mini .pay-brand--stripe img{max-width:56px}.pay-mini .pay-brand--wise img{max-width:58px}.pay-mini .pay-brand--pp img:first-child{height:20px}.pay-mini .pay-brand--pp img:last-child{height:16px}.pay-mini-go{width:17px;height:17px}
@@ -135,14 +134,13 @@
 .section.hub-flow{padding-top:44px;padding-bottom:44px}
 .hub-flow .section-heading{margin-bottom:0;align-items:end}
 .hub-flow .section-heading h2{font-size:clamp(34px,3vw,46px);line-height:1.08}
-.hub-flow .process-note{margin-top:32px}
-.hub-flow .section-page-link{margin-top:18px}
 .flow-paper>b{font-size:17px}
 @media(min-width:900px){
  .flow{margin-top:26px}
  .flow-step{height:auto;padding:12px;align-items:stretch}
- .flow-text{width:auto;flex:1 1 0;padding:0 36px 0 28px}
- .flow-scene{flex:0 0 min(57%,calc((100vh - 400px)*1.78));min-width:520px;aspect-ratio:16/9;height:auto}
+ .flow-text{width:auto;flex:1 1 0;padding:0 34px 0 24px}
+ .flow-text h3{font-size:clamp(28px,2.6vw,36px)}.flow-text p{font-size:18px}
+ .flow-scene{flex:0 0 min(63%,calc((100vh - 372px)*1.78));min-width:520px;aspect-ratio:16/9;height:auto}
  .flow-num{margin-bottom:16px}
  .flow-chat .flow-chips{padding-top:2px}
  .flow-nav{margin-top:16px}
@@ -175,7 +173,6 @@
  .flow-chips::-webkit-scrollbar{display:none}
  .flow-chips>*{flex:none;max-width:none;font-size:13px;padding:0 12px;min-height:44px;white-space:nowrap}
  .flow-nav{margin-top:8px}
- .hub-flow .process-note{margin-top:22px}
 }
 .flow-desk img{object-position:50% 46%}
 
@@ -231,3 +228,176 @@
 .faq-list summary{padding-top:17px;padding-bottom:17px}
 .faq-list summary::after{top:15px}
 @media(max-width:650px){.faq-list summary{padding-top:13px;padding-bottom:13px;font-size:17px;line-height:1.35}.faq-list summary::after{top:9px}}
+
+/* ONE LIGHT BACKGROUND. The dark blue is kept for "How it works", and "Hong Kong or China?" on the home; never two in a row */
+:root{--page:#f7f8fb}
+main>.section:not(.hub-flow,.hub-compare,.lite-photo),main .section.lite-photo,main .section.lite-pay,main .hub-services,main .gb-wrap{background:var(--page)}
+.lite-banks .bank-logos .bank-logo-tile{background:var(--page)}
+.lite-banks img{mix-blend-mode:multiply}
+.team.our-team.lite-who{color:var(--ink)}
+.lite-who:before{display:none}
+.lite-who .eyebrow{color:var(--red)}
+.lite-who .who-head h2{color:var(--ink)}
+.lite-who .who-head .body-large{color:#4d5768}
+.lite-who .who-act .text-link,.lite-who .lite-more a{color:var(--ink)}
+.lite-who .who-faces img{border-color:var(--page)}
+.lite-who .team-points span{color:#3c485b;border:0}
+.lite-who .team-points span:before{color:var(--red)}
+.section.contact{color:var(--ink)}
+.contact .eyebrow{color:var(--red)}
+.contact-grid>div>p:not(.eyebrow),.contact-location{color:#4d5768}
+.contact form{border:1px solid #dfe5ee;box-shadow:0 24px 60px -34px #0c142540}
+.pricing fieldset.plan-bundle{box-shadow:0 24px 60px -34px #0c142540}
+
+.lite-all{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:12px;padding:0 16px;border:1px solid #c9d1dd;border-radius:999px;background:#fff;color:var(--ink);font:600 15px 'DM Sans',Arial,sans-serif;cursor:pointer}
+.lite-all:focus-visible{outline:3px solid #cd1238;outline-offset:2px}
+.is-short>.over{display:none!important}
+
+/* PHONES: ONE SECTION, ONE SCREEN. --screen is what an iPhone shows under the header while Safari's bars are there.
+   A section is never shorter; the pictures take the room that is left. It grows only when the visitor opens something, or on very small phones */
+@media(max-width:650px){
+ :root{--screen:calc(100svh - 72px)}
+ main>.section.section,main>.gb-wrap.gb-wrap{box-sizing:border-box;min-height:var(--screen);padding-block:20px 18px;display:flex;flex-direction:column;scroll-margin-top:72px}
+ main>.section>.wrap{flex:1 0 auto;display:flex;flex-direction:column}
+ main>.section .eyebrow{margin:0 0 8px;font-size:11px}
+ main>.section h2{font-size:29px;line-height:1.12;margin:0 0 8px}
+
+ /* how it works */
+ .hub-flow .section-heading>p{font-size:15px}
+ .hub-flow .flow{flex:1 0 auto;display:flex;flex-direction:column;align-items:stretch;margin-top:12px}
+ .hub-flow .flow-track{flex:1 0 auto}
+ .flow-step{width:calc(100cqw - 18px)}
+ .flow-text{flex:0 0 auto}
+ .flow-text h3{font-size:20px}.flow-text p{font-size:15.5px}
+ .flow-scene{flex:1 0 170px;aspect-ratio:auto}
+ .flow-paper>b{font-size:17px}.flow-file li{font-size:15px;padding:clamp(3px,.8svh,9px) 0}
+ .flow-thread p{font-size:14.5px}
+ .flow-nav{margin-top:10px}
+
+ /* benefits: two screens, the video, then the four tiles */
+ .av-a.section.av-a{padding-block:0}
+ .av-a .av-top,.av-a .av-low{box-sizing:border-box;min-height:var(--screen);margin:0;padding-block:20px 18px;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,3svh,28px)}
+ .av-a .av-top h2{font-size:clamp(29px,8.4vw,36px);line-height:1.1;margin-bottom:12px}
+ .av-a .av-lead{font-size:17px}
+ .av-a .av-low{justify-content:space-between;padding-top:8px}
+ .av-a .av-tabs{flex:1;display:flex;flex-direction:column}
+ .av-a .av-list{flex:1;grid-auto-rows:1fr;gap:12px}
+ .av-a .av-list button{justify-content:space-between;padding:16px;font-size:18px}
+ .av-a .av-list svg{width:46px;height:46px}
+ .av-a .av-low .av-more{margin:0}
+
+ /* payments */
+ .lite-pay .pay-minis{flex:1 0 auto;grid-auto-rows:1fr}
+ main>.section.lite-pay .wrap.lite-links{flex:0 0 auto;margin-top:0;display:block}
+ .lite-pay .lite-links .button{display:flex;justify-content:center;min-height:36px;padding:0;border:0!important;background:none;box-shadow:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+ .bank-strip.lite-banks{margin:2px 0 4px;height:58px;overflow:hidden;display:grid;align-items:center}
+ .lite-banks .bank-logos .bank-logo-tile.bank-logo-tile{flex-basis:128px;height:58px;min-height:0;padding:0 10px;display:grid;place-items:center;background:var(--page)}
+ .lite-banks .bank-logos .bank-logo-tile img{width:78px;height:58px;max-width:none;max-height:none;object-fit:cover}
+ main>.section.lite-pay h2{margin-bottom:5px}.lite-pay .lite-sub{margin-bottom:11px}
+
+ /* reviews: small cards, and the photo takes the rest */
+ .avis-layout{flex:1 0 auto;display:flex;flex-direction:column;gap:14px;align-items:stretch}
+ main>.lite-avis h2{font-size:25px}
+ .avis-score{margin:6px 0 10px}.avis-score b{font-size:24px}
+ .avis-layout .office-feedback-photo{display:block;flex:1 0 100px;position:relative;margin:0;border-radius:16px;overflow:hidden;box-shadow:none}
+ .avis-layout .office-feedback-photo a,.avis-layout .office-feedback-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 14%;border-radius:0}
+ .avis-layout .office-feedback-photo figcaption{display:none}
+ main>.lite-avis .pricing-note{margin:10px 0 0;font-size:12px;line-height:1.4}
+ .lite-avis .pricing-note .benefit-guide{display:inline;margin:0;padding:0;font-size:12px}
+
+ /* guarantee */
+ main>.gb-wrap.gb-wrap{padding:10px}
+ .gb-wrap .gb{flex:1 0 auto;display:flex;flex-direction:column}
+ .gb-wrap .gb-txt{align-self:auto;padding:22px 20px 0}
+ .gb-wrap .gb h2{font-size:32px}
+ .gb-wrap .gb-txt p{margin-top:12px;font-size:16px;line-height:1.4}
+ .gb-wrap .gb-act{flex-flow:row wrap;margin-top:14px;gap:6px 8px}
+ .gb-wrap .gb-go{flex:1 1 0;min-height:48px;padding:0 6px;font-size:14.5px;letter-spacing:-.01em}
+ .gb-wrap .gb .gar-open{flex:1 0 100%;justify-content:center;font-size:15px}
+ .gb-wrap .gb-hk .gar-open{flex:1 1 0}
+ .gb-wrap .gb-pic{flex:1 0 100px;height:auto;margin-top:4px}
+ .gb-wrap .gb-pic img{top:8px;width:min(56%,260px)}
+ .gb-wrap .gb-seal{width:clamp(96px,15svh,150px);bottom:12px}
+
+ /* price */
+ .pricing .section-intro{margin:0;font-size:14.5px;line-height:1.4}
+ .pricing .pricing-grid{width:100%;margin:12px 0 8px}
+ .pricing fieldset.plan-bundle{padding:12px 12px 10px}
+ .pricing .plan-bundle label.bundle-option{padding-block:10px}
+ .pricing .plan-bundle label[for="plan-2"]{margin-top:16px;padding-top:15px}
+ .pricing .plan-bundle .comparison-note{margin-top:7px;font-size:12px}
+ .pricing .bundle-cta{margin-top:9px;min-height:48px}
+ .pricing .bundle-panel p.gar-sum{margin-top:8px}
+ .pricing .bundle-panel ul{margin-top:9px;padding-top:9px;gap:4px}.pricing .bundle-panel li{line-height:1.4}
+ .pricing .lite-all{min-height:40px;margin-top:6px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+ .pricing .pricing-note{margin:0;font-size:12px;line-height:1.4}
+ main>.section.pricing>.section-page-link{flex:0 0 auto;margin-top:0;padding:0}
+
+ /* who we are */
+ main>.lite-who .who-grid{gap:12px}
+ .lite-who .who-head .body-large{font-size:15px}
+ .lite-who .who-mosaic{flex:1 0 170px;height:auto}
+ .lite-who .team-points{margin:10px 0 0;gap:5px;font-size:13.5px}
+ .lite-who .team-points span{line-height:1.35}
+ .lite-who .lite-more{margin-top:8px;gap:2px 16px}.lite-who .lite-more a{display:inline-flex;align-items:center;min-height:30px;padding:0;font-size:13px}
+
+ /* questions, folded texts */
+ main>.faq .faq-grid{gap:8px;justify-content:space-between}
+ .faq .faq-grid>div:first-child>p:not(.eyebrow){margin:0;font-size:14.5px;line-height:1.4}
+ .faq .faq-grid>div:first-child>.text-link{margin:4px 0 0}
+ .faq .faq-list{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+ .lite-details .lite-folds{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+ .lite-details .lite-fold>summary{padding:10px 2px}
+ .lite-details .lite-fold>summary b{font-size:16.5px;line-height:1.25}.lite-details .lite-fold>summary small{font-size:13px;line-height:1.3}
+
+ /* Hong Kong or China? */
+ main>.hub-compare .cmp{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:14px}
+ .cmp-title>p:last-child{margin-top:8px;font-size:15.5px;line-height:1.4}
+ .cmp-stage{flex:none}
+ .cmp-go a{min-height:50px}
+ .cmp-both{margin-top:16px}.cmp-both h3{font-size:19px;margin-bottom:5px}.cmp-both p{font-size:14px;line-height:1.42}.cmp-both a{width:100%;box-sizing:border-box;margin-top:10px}
+
+ /* a base in Asia */
+ .lite-photo figure{flex:1;aspect-ratio:auto}
+ .lite-photo figcaption{font-size:8.4cqw}
+
+ /* form */
+ main>.contact .contact-grid{gap:10px;justify-content:space-between}
+ .contact-grid>div>p:not(.eyebrow){margin:0 0 4px;font-size:14.5px;line-height:1.4}
+ .contact .contact-direct{display:inline-flex;align-items:center;min-height:34px;font-size:14.5px;font-weight:600}
+ .contact .contact-location,.contact form h3,.section.contact .benefit-guide.benefit-guide{display:none!important}
+ .contact form{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto auto minmax(64px,1fr) auto auto;gap:0 10px;padding:14px}
+ .contact form>*{grid-column:1/-1;margin:0}
+ .contact form label{margin:0 0 4px;font-size:13px}
+ .contact form :is(input,select){min-height:44px;margin:0 0 9px;padding-block:8px}
+ .contact form textarea{margin:0 0 10px;height:100%;min-height:0;box-sizing:border-box}
+ .contact form :is([for=project-name],#project-name){grid-column:1}.contact form :is([for=project-email],#project-email){grid-column:2}
+ .contact form :is([for=project-name],[for=project-email]){grid-row:1}.contact form :is(#project-name,#project-email){grid-row:2;min-width:0;width:100%;box-sizing:border-box}
+ .contact form .button{min-height:48px}
+ .contact .form-note{margin-top:7px;font-size:12px;line-height:1.4;text-align:center}
+
+ /* guides */
+ main>.lite-guides>.wrap{gap:0}
+ .lite-row-head h2{margin:0}.lite-row-head{margin-bottom:14px}
+ .lite-guides .lite-row{flex:1;grid-auto-columns:80%}
+ .lite-guides .lite-row>a{display:flex;flex-direction:column}
+ .lite-guides .lite-row .resource-image{flex:1 1 160px;min-height:0;height:0;width:100%;object-fit:cover}
+ .lite-guides .lite-row .resource-body{flex:none}
+}
+/* up to an iPhone 16 with Safari's bars: what repeats elsewhere leaves its room to the pictures */
+@media(max-width:650px) and (max-height:710px){
+ .process.hub-flow .section-heading>p,.lite-who .team-points,.cmp-both p,.pricing .section-intro,.contact-grid>div>p:not(.eyebrow){display:none}
+ main>.section.section{padding-block:16px 12px}
+ .hub-flow .section-heading>p{font-size:14px}.hub-flow .flow{margin-top:8px}.flow-nav{margin-top:6px}
+ .flow-step p{font-size:14.5px}
+ .flow-file{padding:5px 8px}.flow-paper{padding:6px 14px 5px}.flow-paper>b{font-size:15px}.flow-bar{margin:3px 0 1px}.flow-file li{font-size:14px;padding:1px 0}
+ .pay-mini .pay-visual{aspect-ratio:1.68}main>.section.lite-pay h2{font-size:26px}
+ .avis-layout .office-feedback-photo{flex-basis:74px}
+ .av-a.av-a .av-list button{padding:10px 13px;font-size:16.5px;gap:6px}.av-a .av-low .av-panels p{font-size:15.5px;line-height:1.45}.av-a .av-list svg{width:36px;height:36px}
+ main>.hub-compare .cmp{gap:10px}
+}
+/* the smallest iPhones (SE): what can go, goes */
+@media(max-width:650px) and (max-height:600px){
+ .avis-layout .office-feedback-photo,.gb-wrap .gb-pic{display:none}
+ .av-a .av-top h2{font-size:29px}main>.section h2,.gb-wrap .gb h2{font-size:26px}
+}
