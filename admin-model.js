@@ -415,6 +415,27 @@
     return {from, end, days, cur, prev, totals, previous, visitsFrom: input.visitsFrom ? Date.parse(input.visitsFrom + 'T00:00:00Z') : null};
   }
 
+  // Hong Kong purchase, step by step: visits that saw each step and visits that went no further.
+  // rows = [{day, step, seen, stopped}] from lib/admin-funnel.js.
+  const FUNNEL = [['page', 'Page Hong Kong ou tarifs'], ['activity', 'Question sur l\'activité'], ['email', 'Adresse e-mail'], ['country', 'Choix du pays'],
+    ['address', 'Adresse du siège'], ['plan', 'Choix de la formule'], ['payment', 'Page de paiement Stripe'], ['paid', 'Paiement réussi']];
+  function funnelStats(rows, from, end) {
+    const sum = {};
+    for (const r of rows || []) {
+      const t = Date.parse(r.day + 'T00:00:00Z');
+      if (t < from || t >= end) continue;
+      const s = sum[r.step] || (sum[r.step] = {seen: 0, stopped: 0});
+      s.seen += r.seen; s.stopped += r.stopped;
+    }
+    const steps = FUNNEL.map(([key, label]) => {
+      const {seen, stopped} = sum[key] || {seen: 0, stopped: 0};
+      return {key, label, seen, stopped: key === 'paid' ? 0 : stopped, rate: key !== 'paid' && seen ? stopped / seen : null};
+    });
+    // The screen that loses the most visitors once the form is started; too few visits say nothing.
+    const worst = steps.filter(s => s.key !== 'page' && s.seen >= 20 && s.stopped).sort((a, b) => b.rate - a.rate)[0];
+    return {steps, other: sum.other?.seen || 0, worst: worst ? worst.key : null};
+  }
+
   function change(cur, prev) {
     if (cur === null || prev === null || prev === undefined) return null;
     if (!prev) return cur ? null : 0;
@@ -460,7 +481,7 @@
     return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
   }
 
-  const api = {locale: 'fr-FR', activeAffiliates, serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, creationStatus, clientLang, renewalRow, pipelineItems, todos, followupTodo, periodStats, bucket, change, money, planLabel, stageLabel, matches, normalizeStage, startOfDay};
+  const api = {locale: 'fr-FR', activeAffiliates, funnelStats, serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, creationStatus, clientLang, renewalRow, pipelineItems, todos, followupTodo, periodStats, bucket, change, money, planLabel, stageLabel, matches, normalizeStage, startOfDay};
   root.LuminosAdminModel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

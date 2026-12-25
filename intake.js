@@ -145,6 +145,7 @@
       if (!response.ok) throw Error();
       const {url}=await response.json();
       if (new URL(url).origin !== 'https://checkout.stripe.com') throw Error();
+      window.luminosStep?.('payment');
       location.assign(url);
     } catch { status.textContent='Checkout could not open. Please try again.'; buttons.forEach(b=>b.disabled=false); }
   });
