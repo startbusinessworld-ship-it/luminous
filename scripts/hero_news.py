@@ -9,7 +9,7 @@ WORDS = {  # sentence, field, button, under the field, privacy, sent, wrong addr
 'es': ('Noticias de Hong Kong, por correo.', 'Correo electrónico', 'Suscribirse', 'Al hacer clic, acepta recibir nuestros correos: noticias y ofertas de Luminos. Baja en cualquier momento.', 'Privacidad', 'Listo. Las próximas noticias llegarán a este correo.', 'Este correo no parece correcto. Conviene revisarlo.', 'No se pudo enviar. Conviene intentarlo de nuevo.', 'Las inscripciones abren muy pronto. Este correo no se ha guardado.'),
 'zh': ('香港资讯，邮件送达。', '您的邮箱地址', '订阅', '点击即表示您同意接收 Luminos 的资讯和优惠邮件。可随时退订。', '隐私政策', '订阅成功。您将收到我们的最新资讯。', '邮箱地址似乎有误，请检查。', '发送失败，请重试。', '订阅即将开放，您的邮箱地址尚未保存。'),
 }
-ASSETS = '<link rel="stylesheet" href="/newsletter.css?v=4"><script src="/newsletter.js?v=3" defer></script>'
+ASSETS = '<link rel="stylesheet" href="/newsletter.css?v=5"><script src="/newsletter.js?v=3" defer></script>'
 def form(lg):
     title, field, send, leave, privacy, done, wrong, failed, soon = map(e, WORDS[lg])
     return (f'<form class="hero-news" data-newsletter novalidate data-done="{done}" data-wrong="{wrong}" data-failed="{failed}" data-soon="{soon}">'

@@ -102,21 +102,17 @@ const video = document.getElementById('trailer');
 /* A visitor from a Google ad gets the title and the buttons at once */
 let filmOff = false;
 const direct = /[?&](gclid|gbraid|wbraid|gad_source)=/.test(location.search);
-/* On an upright phone: the title and the two buttons are there at once, under the film (same query in scroll-scenes.css) */
+/* An upright phone (same query in scroll-scenes.css) */
 const upright = matchMedia('(max-width:680px) and (max-aspect-ratio:7/10)');
-scene('hero', direct ? [0, 0] : [90, 80], (S, one) => {
+scene('hero', direct ? [0, 0] : [60, 60], (S, one) => {
   S.held = direct;
-  /* Under the title: the e-mail field and the arrow, nothing else (newsletter.css). Visitors from an ad get the buttons instead */
+  /* First screen: the film, the sound and the arrow. One scroll: the title, the e-mail field and the arrow rise together over
+     the film, which goes dark behind them (newsletter.css). Visitors from an ad get the title and the buttons at once instead */
   const form = one('.hero-news'), more = one('[data-film-enter]').cloneNode(true);
   form.after(more);
   S.el.classList.add(direct ? 'no-news' : 'has-news');
-  /* First screen, over the film: start, and sign in (the floating button and the link of the menu, side by side) */
-  const entry = document.createElement('div');
-  entry.className = 'hero-entry';
-  for (const [link, look] of [[$('.floating-start'), 'button'], [$('#navigation a[href^="/login"]'), 'hero-login']]) if (link) { const a = link.cloneNode(true); a.className = look; entry.append(a); }
-  one('.trailer-sound').after(entry);
   S.head = () => $('.site-header').offsetHeight;
-  const shade = document.createElement('i'), bar = one('.film-bar'), texts = [...(hk ? ['.eyebrow', 'h1', '.lead'] : ['h1']), ...(direct ? ['.actions', '.hero-assurance'] : ['.hero-news'])].map(one).concat(direct ? [] : more);
+  const shade = document.createElement('i'), bar = one('.film-bar');
   shade.className = 'sc-shade'; shade.setAttribute('aria-hidden', 'true');
   one('[data-film]').append(shade);
   video.loop = true;
@@ -134,23 +130,15 @@ scene('hero', direct ? [0, 0] : [90, 80], (S, one) => {
   one('.film-bar [data-film-enter]').addEventListener('click', () => scrollTo({ top: S.top + S.run, behavior: 'smooth' }));
   more.addEventListener('click', () => scrollTo({ top: S.top + S.run + S.h, behavior: 'smooth' }));
   return p => {
-    const open = p > .12;
+    /* The first scroll is enough: the movement then plays by itself, and backwards when the visitor returns to the top */
+    const open = p > .04;
     S.el.classList.toggle('is-open', open);
     const player = hk && !video.muted && (!open && !tall || document.fullscreenElement === video);
     if (video.controls !== player) video.controls = player;
-    root.classList.toggle('on-film', p < .5);
-    bar.style.opacity = open ? seg(p, .12, .3) : 1 - seg(p, .04, .12);
-    shade.style.opacity = ease(seg(p, .1, .6));
-    /* On a phone the film is a band: it moves up to make room for the text */
-    const k = ease(seg(p, .1, .7)), first = upright.matches ? [one('h1')] : [];
-    video.style.transform = tall ? `translate3d(0,${first.length ? k * (H * .16 - W * 9 / 32 - S.head()) : -H * (hk ? .27 : .09) * k}px,0)` : '';
-    /* From under the film and its buttons to their own place */
-    let top = first.length && S.head() + W * 9 / 16 + 80;
-    for (const t of first) { el3(t, k < 1 ? `translate3d(0,${(top - S.box(t).y) * (1 - k)}px,0)` : ''); top += t.offsetHeight + 24; }
-    entry.style.top = first.length ? top - S.head() - W * 9 / 16 - 12 + 'px' : '';
-    const rest = texts.filter(t => !first.includes(t));
-    line(rest, p, first.length ? .6 : .15, first.length ? .95 : .85, 90);
-    texts.forEach(t => { t.style.visibility = p > .15 || first.includes(t) ? '' : 'hidden'; });
+    root.classList.toggle('on-film', !open);
+    /* On a phone the film is a band. From an ad it stands above the text; otherwise it grows to fill the window behind it */
+    if (direct) { shade.style.opacity = 1; video.style.transform = tall ? `translate3d(0,${upright.matches ? H * .16 - W * 9 / 32 - S.head() : -H * (hk ? .27 : .09)}px,0)` : ''; }
+    else video.style.transform = open && tall ? `translate3d(0,${H * .07}px,0) scale(${Math.max(1, H / (W * 9 / 16)) * 1.03})` : '';
   };
 });
 /* The film and its sound go on behind the title, and stop when the next section takes over the window */

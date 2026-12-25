@@ -39,24 +39,33 @@
 /* Under the title, the field and its arrow stand alone (scroll-scenes.js) */
 .scenes .has-news :is(.actions,.hero-assurance),.no-news :is(.hero-news,.hero-news+.film-enter){display:none!important}
 .scenes .hub-hero.has-news .hero-news+.film-enter{position:relative!important;display:inline-flex!important;left:auto;bottom:auto;margin:10px 0 0!important}
-/* First screen: start and sign in, under the sound button (computer) or under the title (upright phone) */
-.hero-entry{display:flex;justify-content:center;gap:12px;pointer-events:none}
-.scenes .is-open .hero-entry{display:none}
-.hero-entry a{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 28px;border-radius:7px;font-size:16px;font-weight:600;line-height:1.2;white-space:nowrap;text-decoration:none;pointer-events:auto}
-.hero-entry.hero-entry a>span{font-size:inherit;font-weight:inherit}
-.hero-entry .hero-login{background:#0c1425a6;box-shadow:inset 0 0 0 1px #ffffff73;color:#fff;backdrop-filter:blur(8px)}
-.hero-entry .hero-login:hover{background:#0c1425}
-.hero-entry a:focus-visible{outline:3px solid #ff5c7c;outline-offset:3px}
-@media(max-width:680px) and (max-aspect-ratio:7/10){.hero-entry{position:absolute;inset-inline:22px}.hero-entry a{flex:1;padding:0 10px}}
-/* Computer: one row, the sound button in the middle, the arrow under it */
-@media(min-width:681px) and (min-aspect-ratio:1/1){
-  .scenes .hub-hero.hub-hero.hub-hero:not(.is-open) .film-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;gap:8px 14px}
-  .hub-hero:not(.is-open) .hero-entry{display:contents}
-  .hub-hero .hero-entry .button{grid-area:1/1;justify-self:end}
-  .hub-hero .hero-entry .hero-login{grid-area:1/3;justify-self:start}
-  .hub-hero:not(.is-open) .trailer-sound{grid-area:1/2}
-  .hub-hero:not(.is-open) .film-bar>.film-enter{grid-area:2/2}
-}
 .scenes.on-news .floating-start{opacity:0;pointer-events:none}
-/* The film has words in the middle of the picture: a darker ground behind the title, which now stands higher */
-@media(min-width:681px) and (min-aspect-ratio:1/1){.scenes .hub-hero:not(.hk-hero) .sc-shade{background:linear-gradient(#05070d00 18%,#05070dc9 50%,#05070de6)}}
+/* The first scroll (is-open): the title, the field and the arrow rise over the film, on a see-through black ground */
+.scenes .has-news .sc-shade{background:#05070d;transition:opacity .7s}
+.scenes .has-news.is-open .sc-shade{opacity:.6}
+.scenes .has-news .film video{transition:transform .9s cubic-bezier(.2,.7,.2,1),filter .6s}
+/* The film has its own words in the middle of the picture: out of focus, they do not mix with the title */
+.scenes .has-news.is-open:not(.hk-hero) .film video{filter:blur(6px)}
+.scenes .hk-hero.has-news.is-open .film video{filter:blur(9px)}
+/* The film is enlarged there, and so is the blur */
+@media(max-width:680px),(max-aspect-ratio:1/1){.scenes .hub-hero.has-news.is-open.is-open .film video{filter:blur(2.5px)}.scenes .hk-hero.has-news.is-open.is-open .film video{filter:blur(5px)}}
+.scenes .hk-hero.has-news.is-open .sc-shade{opacity:.7}
+.scenes .hub-hero.has-news.has-news .hero-copy{justify-content:center;padding-block:var(--bar,85px) calc(var(--vh) - 100svh + 40px)}
+.scenes .has-news .hero-copy>:is(.eyebrow,h1,.lead,.hero-news,.film-enter){opacity:0;visibility:hidden;transform:translate3d(0,46vh,0);transition:transform .45s ease-in,opacity .3s,visibility 0s .45s}
+.scenes .has-news.is-open .hero-copy>:is(.eyebrow,h1,.lead,.hero-news,.film-enter){opacity:1;visibility:visible;transform:none;transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .6s,visibility 0s}
+.scenes .has-news.is-open .hero-copy>.lead{transition-delay:.08s}
+.scenes .has-news.is-open .hero-copy>.hero-news{transition-delay:.14s}
+.scenes .has-news.is-open .hero-copy>.film-enter{transition-delay:.24s}
+/* The buttons of the film change place: they fade in there */
+.scenes .has-news .film-bar{animation:film-bar .5s}
+.scenes .has-news.is-open .film-bar{animation-name:film-bar-open}
+@keyframes film-bar{from{opacity:0}}
+@keyframes film-bar-open{from{opacity:0}}
+/* Upright phone: the film in the middle of the screen, the sound under it, the arrow at the bottom */
+@media(max-width:680px) and (max-aspect-ratio:7/10){
+  .scenes .hub-hero:not(.no-news) .film video:not(:fullscreen){object-position:50% 50%}
+  .scenes .hub-hero:not(.no-news,.is-open) .film-bar{inset:calc(var(--vh)*.43 + 28.125vw + 20px) 0 auto;height:calc(100svh - var(--vh)*.43 - 28.125vw - 28px);justify-content:center}
+  .scenes .hub-hero:not(.no-news,.is-open) .film-enter{display:inline-flex;bottom:20px}
+}
+/* A phone held sideways: no room for the paragraph of the Hong Kong page */
+@media(max-height:480px){.scenes .hk-hero.has-news .hero-copy>.lead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.scenes .hk-hero.has-news .eyebrow{display:none}}
