@@ -204,7 +204,7 @@ const LuminosCompanies = (() => {
         box.innerHTML = text ? `<span>${esc(text)}</span><button type="button">${esc(t.see)}</button>` : '';
         if (text) box.querySelector('button').onclick = () => { picked = due.length === 1 ? keyOf(due[0]) : null; drawRenewal(); openTab('renewal'); };
       }
-      onState({data, due: due.length});
+      onState({data, due: due.length, failed: error});
     }
     function draw() { drawList(); drawCreation(); drawRenewal(); drawBanner(); }
 
@@ -288,7 +288,7 @@ const LuminosCompanies = (() => {
     // Back from the browser's "previous" button on the Stripe page: the pay button works again.
     addEventListener('pageshow', e => { if (e.persisted) { busy = ''; draw(); } });
     draw();
-    return {load, refused, confirm: (id, where = 'renewal') => where === 'creation' ? paid(id) : act({do: 'confirm', session_id: id}, 'confirm', where), setLang(l) { setTexts(l); draw(); }, open(id) { opened = id; drawList(); }};
+    return {load, refused, set(next) { data = next; draw(); }, confirm: (id, where = 'renewal') => where === 'creation' ? paid(id) : act({do: 'confirm', session_id: id}, 'confirm', where), setLang(l) { setTexts(l); draw(); }, open(id) { opened = id; drawList(); }};
   }
   return {mount, T};
 })();
