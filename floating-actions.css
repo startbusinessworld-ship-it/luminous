@@ -12,3 +12,6 @@ footer{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 @media(max-width:650px){:root{--floating-action-size:60px;--floating-action-edge:22px;--floating-action-bottom:28px}.floating-contact svg{width:32px;height:32px}.floating-start{padding:0 21px;gap:15px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.floating-start,.floating-contact{transition:none}}
 @media print{.floating-start,.floating-contact{display:none}}
+
+/* Phones: never cover the send button of the project form (class set by fintech.js). */
+@media(max-width:650px){.form-in-view .floating-start,.form-in-view .floating-contact{opacity:0;visibility:hidden;pointer-events:none}}

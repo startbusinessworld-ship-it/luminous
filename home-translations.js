@@ -341,7 +341,7 @@ window.luminosHomeTranslations = [
   ["Understand international activity and the territorial principle.", "Comprenez l’activité internationale et le principe territorial.", "Conozca la actividad internacional y el principio territorial.", "了解国际业务与地域来源原则。"],
   ["04 / PRICING", "04 / TARIFS", "04 / PRECIOS", "04 / 费用"],
   ["What does a Hong Kong company cost with Luminos?", "Combien coûte une société à Hong Kong avec Luminos ?", "¿Cuánto cuesta una empresa en Hong Kong con Luminos?", "通过 Luminos 在香港成立公司需要多少费用？"],
-  ["USD 1,490 for formation. Understand the scope and additional costs to discuss.", "Création à 1 490 USD. Découvrez les prestations et les frais complémentaires à prévoir.", "Constitución por 1.490 USD. Conozca el alcance y los posibles costes adicionales.", "成立费用为 1,490 美元。了解服务范围和可能的额外费用。"],
+  ["USD 1,490 for formation, official fees included. See what the plan covers and the optional services.", "Création à 1 490 USD, frais officiels inclus. Découvrez le contenu de la formule et les services en option.", "Constitución por 1.490 USD, tasas oficiales incluidas. Descubra qué incluye el plan y los servicios opcionales.", "成立费用为 1,490 美元，已含政府费用。了解方案内容和可选服务。"],
   ["Compare the costs ↗", "Comparer les coûts ↗", "Comparar costes ↗", "比较费用 ↗"],
   ["05 / ANNUAL SUPPORT", "05 / SUIVI ANNUEL", "05 / ASISTENCIA ANUAL", "05 / 年度服务"],
   ["What should you plan for each year?", "Que prévoir pour l’année ?", "¿Qué debe planificar cada año?", "每年需要规划什么？"],
