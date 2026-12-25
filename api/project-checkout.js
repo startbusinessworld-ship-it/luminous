@@ -27,14 +27,17 @@ module.exports = async function handler(req,res) {
   }
   const base = preview ? 'https://' + process.env.VERCEL_URL : 'https://www.luminoscorp.com';
   const cancelPath='/formation#plans';
+  // Stripe page in the language of the site, not of the browser.
+  const lang=['en','fr','es','zh'].includes(req.body.lang)?req.body.lang:null;
+  const nameLabel={fr:'Nom souhaité pour la société',es:'Nombre deseado para la empresa',zh:'拟用公司名称'}[lang]||'Preferred company name';
   try {
     const stripe=require('stripe')(secret);
     const session=await stripe.checkout.sessions.create({
       mode:monthly?'subscription':'payment', customer_email:email, billing_address_collection:'required',
-      line_items:items,
+      line_items:items, locale:lang||'auto',
       adaptive_pricing:{enabled:false},
       ...(monthly ? {subscription_data:{metadata:{bookkeeping,formation_plan:plan}}} : {}),
-      custom_fields:[{key:'company_name',label:{type:'custom',custom:'Preferred company name'},type:'text'}],
+      custom_fields:[{key:'company_name',label:{type:'custom',custom:nameLabel},type:'text'}],
       metadata:{luminos_invoice:"v1",...(referral?{referral_code:referral}:{}),acquisition_source:require("../lib/marketing-channels").channel(req.body.source),product_type:type,plan,years:String(years),activity:activity.trim(),bookkeeping,...(type==='creation'?{registered_office:office}:{})},
       success_url:base+'/api/project-confirm?session_id={CHECKOUT_SESSION_ID}',cancel_url:base+cancelPath
     });

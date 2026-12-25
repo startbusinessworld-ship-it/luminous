@@ -56,7 +56,7 @@
   };
   const icon = (name, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${I[name] || ''}</svg>`;
 
-  const S = {raw: null, payments: null, visits: null, acquisition: null, world: null, clients: [], todos: [], period: 30, metric: 'revenue',
+  const S = {raw: null, payments: null, visits: null, funnel: null, acquisition: null, world: null, clients: [], todos: [], period: 30, metric: 'revenue',
     me: localStorage.getItem('lum_admin_name') || '', pipe: {service: '', who: '', q: ''}, list: {filter: 'active', q: '', sort: 'activity', country: ''}, docsFilter: 'received', affTab: 'payouts'};
 
   // ---------- Server ----------
@@ -79,13 +79,14 @@
   }
 
   async function loadAll() {
-    const [raw, pay, visits] = await Promise.allSettled([getJSON('/api/admin?r=data'), getJSON('/api/admin-payments'), getJSON('/api/admin-payments?visits=1')]);
+    const [raw, pay, visits, steps] = await Promise.allSettled([getJSON('/api/admin?r=data'), getJSON('/api/admin-payments'), getJSON('/api/admin-payments?visits=1'), getJSON('/api/admin-payments?funnel=1')]);
     if (raw.status !== 'fulfilled') throw raw.reason;
     S.raw = raw.value;
     S.role = S.raw.role || 'admin';
     S.payments = pay.status === 'fulfilled' ? pay.value.payments : null;
     S.leadsRecent = pay.status === 'fulfilled' ? pay.value.leads : null;
     S.visits = visits.status === 'fulfilled' && visits.value.available ? visits.value : null;
+    S.funnel = steps.status === 'fulfilled' && steps.value.available ? steps.value : null;
     rebuild();
   }
   async function reload() { try { S.raw = await getJSON('/api/admin?r=data'); S.role = S.raw.role || 'admin'; rebuild(); render(); } catch (e) { if (e.message !== 'session') toast('Actualisation impossible', true); } }
@@ -246,12 +247,21 @@
         <section class="card"><div class="hd"><h2>Visites du site</h2><span class="small muted">${S.visits ? 'Comptées depuis le ' + esc(fmtDate(Date.parse(S.visits.from))) : ''}</span></div><div class="bd">${S.visits ? `<div class="bigv">${num(st.totals.visits)}</div><div class="chart" id="visits-chart"></div>` : '<div class="empty">Statistiques Cloudflare indisponibles.</div>'}
           <h3 style="font-size:14px;margin:18px 0 8px">Entonnoir</h3><div class="funnel">${funnel.map(([l, v, off], i) => `<div class="st"><span class="small muted">${l}</span><b>${off ? '—' : num(v)}</b><span class="pc">${i && funnel[0][1] && !funnel[0][2] ? pct(v / funnel[0][1]) + ' des visites' : '&nbsp;'}</span></div>`).join('')}</div></div></section>
       </div>
+      ${stepsCard(st)}
       <div class="grid g3" style="margin-top:16px">
         <section class="card"><div class="hd"><h2>Dossiers en cours</h2><a class="btn sm" href="#/dossiers">Pipeline</a></div><div class="bd bars">${stagesCount.map(x => `<div class="b"><span>${esc(x.s.short)}</span><div class="track"><div class="fill" style="width:${x.n / maxStage * 100}%;background:${x.s.color}"></div></div><span class="num">${x.n}</span></div>`).join('')}<p class="small muted" style="margin:10px 0 0">${active.length} dossiers actifs au total.</p></div></section>
         <section class="card"><div class="hd"><h2>Sources des clients</h2><span class="small muted">28 derniers jours</span></div><div class="bd" id="acq"><div class="muted small">Chargement…</div></div></section>
         <section class="card"><div class="hd"><h2>Derniers paiements</h2></div><div>${recentPay.length ? `<table class="t"><tbody>${recentPay.map(p => { const c = S.byKey.get(M.norm(p.email)); return `<tr class="click" data-go="#/client/${enc(M.norm(p.email))}"><td>${flag(p.country)}<b>${esc(c?.name || p.email)}</b><div class="small muted">${esc(fmtDate(M.time(p.recorded_at)))}${p.plan ? ' · ' + esc(M.planLabel(p.plan)) : ''}</div></td><td class="num"><b>${p.amount_paid ? money(p.amount_paid / 100) : '—'}</b></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Aucun paiement.</div>'}
           ${services.length ? `<div class="bd small muted">Nouveaux clients payants sur la période : ${services.map(s => esc(s.label) + ' ' + s.n).join(' · ')}</div>` : ''}</div></section>
       </div>`;
+  }
+  // Hong Kong purchase: at which screen visitors stop.
+  function stepsCard(st) {
+    const f = S.funnel && M.funnelStats(S.funnel.rows, st.from, st.end);
+    const body = !f ? '<div class="empty">Comptage indisponible.</div>' : !f.steps.some(s => s.seen) ? '<div class="empty">Aucune visite comptée sur la période.</div>'
+      : `<div style="overflow-x:auto"><table class="t steps"><thead><tr><th>Écran</th><th class="num">Visites</th><th class="num">Arrêtées ici</th><th class="num">Abandon</th></tr></thead><tbody>${f.steps.map(s => `<tr${s.key === f.worst ? ' class="worst"' : ''}><td>${esc(s.label)}</td><td class="num">${num(s.seen)}</td><td class="num">${s.key === 'paid' ? '' : num(s.stopped)}</td><td class="num"><b>${s.rate === null ? '' : pct(s.rate)}</b></td></tr>`).join('')}</tbody></table></div>
+        <p class="small muted" style="margin:10px 0 0">Le choix du pays n'apparaît qu'aux visiteurs qui n'ont pas encore choisi Hong Kong. Les visites des 30 dernières minutes ne comptent pas encore comme des abandons.</p>${f.other ? `<p class="small muted" style="margin:6px 0 0">${num(f.other)} visites parties vers la Chine, un visa ou un renouvellement.</p>` : ''}`;
+    return `<section class="card" style="margin-top:16px"><div class="hd"><h2>Achat Hong Kong : où les visiteurs s'arrêtent</h2><span class="small muted">${S.funnel?.from ? 'Comptées depuis le ' + esc(fmtDate(Date.parse(S.funnel.from))) : ''}</span></div><div class="bd">${body}</div></section>`;
   }
   const periodLabel = () => ({7: '7 derniers jours', 30: '30 derniers jours', 90: '90 derniers jours', 365: '12 derniers mois'})[S.period];
 

@@ -149,7 +149,7 @@ def build(a):
            + meta + '\n<link rel="stylesheet" href="/site-design.css?v=1"><link rel="stylesheet" href="/reel-guides.css?v=1"><script src="/site-design.js?v=1" defer></script>'
            + '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>'
            + '<link rel="stylesheet" href="/article-photos.css?v=20261211b">'
-           + f'<meta property="og:image" content="{SITE}/photos/article-covers/{slug}.svg">\n<meta name="twitter:image" content="{SITE}/photos/article-covers/{slug}.svg">\n'
+           + f'<meta property="og:image" content="{SITE}/photos/share/articles-{slug}.jpg">\n<meta name="twitter:image" content="{SITE}/photos/share/articles-{slug}.jpg">\n'
            + '<link rel="stylesheet" href="/article-actions.css?v=formation-2"><link rel="stylesheet" href="/article-reading.css?v=1"></head>\n'
            + '<body data-page="reel-guide"><a class="skip-link" href="#guide">Skip to the guide</a>' + HEADER + '\n'
            + '<main id="guide"><section class="reel-hero"><div class="reel-intro"><nav class="reel-breadcrumb" aria-label="Breadcrumb"><a href="/blog">Guides</a><span aria-hidden="true">/</span>'
