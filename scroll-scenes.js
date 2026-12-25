@@ -1,5 +1,5 @@
-/* Home page and Hong Kong pages: only the opening film is played by the scroll; below it the page scrolls as usual, with
-   light entrances (lightEntrances). The home had a scene for every section until December 25, 2026: see the history.
+/* Home page: only the opening film is played by the scroll; below it the page scrolls as usual, with light entrances
+   (lightEntrances). The Hong Kong pages, which start with the box (kit-box.js), only get these entrances. The home had a scene for every section until December 25, 2026: see the history.
    The film stays on screen for a while and is drawn from p, from 0 (it fills the window) to 1 (it leaves), so scrolling
    up plays it backwards. x, from 0 to 1, is the moment after: it goes away through the top.
    The class "scenes" is set in the page head, never with reduced motion nor in the very tall
@@ -10,7 +10,13 @@ if (!root.classList.contains('scenes')) return;
 const $ = (q, el = document) => el.querySelector(q), all = (q, el = document) => [...el.querySelectorAll(q)];
 const clamp = x => Math.min(1, Math.max(0, x));
 const seg = (p, a, b) => clamp((p - a) / (b - a));
-const hk = !!$('.hk-hero');
+if (!$('.film-track')) {
+  lightEntrances();
+  /* While the e-mail field is on screen, no floating "Start now" beside its own button */
+  const intro = $('.hk-intro');
+  if (intro) new IntersectionObserver(([e]) => root.classList.toggle('on-news', e.isIntersecting), { rootMargin: '-35% 0px' }).observe(intro);
+  return;
+}
 const touch = matchMedia('(pointer:coarse)').matches;
 /* Time to read. PACE: how much scroll a scene takes (1 = the lengths written below). PLAY: the scene is over
    at this share of its scroll, and the section then stays still, complete, before it leaves */
@@ -72,8 +78,6 @@ scene('hero', direct ? [0, 0] : [60, 60], (S, one) => {
     try { await video.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); } catch (e) {}
   });
   video.addEventListener('webkitendfullscreen', () => setTimeout(() => { if (!filmOff) video.play().catch(() => {}); }, 300));
-  /* The Hong Kong film is an 8-minute guide: with the sound on, the visitor gets the player to move around in it */
-  if (hk) for (const type of ['volumechange', 'fullscreenchange']) video.addEventListener(type, () => { S.last = ''; dirty = true; });
   /* The arrow, and "Skip" beside the sound: down to the title and the e-mail field */
   for (const q of ['[data-film-enter]', '[data-film-skip]']) one('.film-bar ' + q).addEventListener('click', () => scrollTo({ top: S.top + S.run, behavior: 'smooth' }));
   more.addEventListener('click', () => scrollTo({ top: S.top + S.run + S.h, behavior: 'smooth' }));
@@ -81,11 +85,10 @@ scene('hero', direct ? [0, 0] : [60, 60], (S, one) => {
     /* The first scroll is enough: the movement then plays by itself, and backwards when the visitor returns to the top */
     const open = p > .04;
     S.el.classList.toggle('is-open', open);
-    const player = hk && !video.muted && (!open && !tall || document.fullscreenElement === video);
-    if (video.controls !== player) video.controls = player;
+    if (video.controls) video.controls = false;
     root.classList.toggle('on-film', !open);
     /* On a phone the film is a band. From an ad it stands above the text; otherwise it grows to fill the window behind it */
-    if (direct) { shade.style.opacity = 1; video.style.transform = tall ? `translate3d(0,${upright.matches ? H * .16 - W * 9 / 32 - S.head() : -H * (hk ? .27 : .09)}px,0)` : ''; }
+    if (direct) { shade.style.opacity = 1; video.style.transform = tall ? `translate3d(0,${upright.matches ? H * .16 - W * 9 / 32 - S.head() : -H * .09}px,0)` : ''; }
     else video.style.transform = open && tall ? `translate3d(0,${H * .07}px,0) scale(${Math.max(1, H / (W * 9 / 16)) * 1.03})` : '';
   };
 });
@@ -95,7 +98,7 @@ function runFilm() {
   if (stop !== filmOff) { filmOff = stop; stop ? video.pause() : video.play().catch(() => {}); }
   video.volume = 1 - seg(away, .05, .55);
   /* Home on an upright phone: the floating "Start now" waits until the one under the title has left */
-  root.classList.toggle('home-first', !hk && upright.matches && away < .6);
+  root.classList.toggle('home-first', upright.matches && away < .6);
   /* The same with the field, on every screen: no other button beside it */
   root.classList.toggle('on-news', !S.held && away < .6);
 }
@@ -105,7 +108,7 @@ function runFilm() {
 function lightEntrances() {
   const parts = all(`.section-heading,.section>.wrap>:is(.eyebrow,h2,.section-intro,.profile-tabs,#profile-panel,.plan-bundle,.hero-art),
     .banking-grid>div>:is(.eyebrow,h2,.body-large),.pay-panel,.bank-strip-intro,.offshore-grid>*,.hk-picture,.kit-copy,
-    .office-feedback-photo,.office-feedback-copy,.team-gallery,.reviews-copy,.review-visual,.faq-grid>*,.contact-grid>*,.hub-who-grid>*,.hub-grid,.flow,.cmp-table,.cmp-both`)
+    .office-feedback-photo,.office-feedback-copy,.team-gallery,.reviews-copy,.review-visual,.faq-grid>*,.contact-grid>*,.hub-who-grid>*,.hub-grid,.flow,.cmp-left,.cmp-panel`)
     .filter(q => !q.closest('.sc,.luminos-reveal,.hub-services') && !$('.luminos-reveal', q));
   parts.forEach(q => q.classList.add('luminos-reveal'));
   const seen = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting, intersectionRatio, boundingClientRect: r }) => {
@@ -182,8 +185,6 @@ function measure() {
   for (const S of scenes) {
     S.boxes.clear();
     const h = S.el.offsetHeight;
-    /* On a computer the Hong Kong film stands under the header, not behind it (same query in scroll-scenes.css) */
-    S.pin = hk && W > 980 ? $('.site-header').offsetHeight : 0;
     S.run = Math.max(1, Math.round(H * S.len[W > 980 ? 0 : 1] / 100 * PACE));
     S.track.style.height = h + S.run + 'px';
     S.el.style.top = S.pin + 'px';

@@ -12,9 +12,10 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(ROOT / 'scripts')]
 from copy_en_fr import EN, FR
 from copy_es_zh import ES, ZH
+from locked_pages import write_page
 
 SITE, DATE = 'https://www.luminoscorp.com', '2026-12-22'
 LINES = json.loads((HERE / 'transcripts.json').read_text())
@@ -173,7 +174,7 @@ def build(k):
 '''
     out = ROOT / (route[1:] + '.html')
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page)
+    write_page(out, page)
 
     # Blog list of the same language
     bp = ROOT / (BLOG[lg][1:] + '.html')

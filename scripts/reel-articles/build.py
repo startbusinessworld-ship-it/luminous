@@ -13,6 +13,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "scripts"))
+from locked_pages import write_page
+
 SITE = "https://www.luminoscorp.com"
 ARTS = json.loads((HERE / "articles.json").read_text())
 CAPS = json.loads((HERE / "captions.json").read_text())
@@ -160,7 +163,7 @@ def build(a):
            + '<details class="reading-contents guide-contents"><summary>In this guide</summary><ol>' + "".join(f'<li><a href="#{i}">{e(t)}</a></li>' for i, t in toc) + '</ol></details>'
            + f'<p class="reel-byline">By Luminos · <time datetime="{date}">{d} {MONTHS[11]} 2026</time> · {round(secs)}-second video</p><a class="reel-text-link" href="#practical-guide">Read the practical guide ↓</a></div>\n'
            + player + '</section>\n<article class="reel-article" id="practical-guide">' + "".join(body) + '</article></main>' + FOOTER + '\n</body></html>\n')
-    (ROOT / "articles" / f"{slug}.html").write_text(out)
+    write_page(ROOT / "articles" / f"{slug}.html", out)
     (ROOT / "photos/article-covers" / f"{slug}.svg").write_text(cover_svg(a))
 
     # blog archive (newest first)
