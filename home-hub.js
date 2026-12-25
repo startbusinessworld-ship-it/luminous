@@ -357,11 +357,14 @@ function openFullScreen(video, onChange, soundOn) {
 
 // How it works: the steps play one after the other while the section is on screen. Pointing at it
 // pauses, choosing a step stops the automatic play. Nothing moves by itself with reduced motion.
+// In the WhatsApp step the visitor picks a question and gets the answer; the first one is asked by itself.
 (() => {
   const root = document.querySelector('[data-flow-root]');
   if (!root || !('IntersectionObserver' in window)) return;
   const items = [...root.querySelectorAll('.flow-list li')];
   const scenes = [...root.querySelectorAll('.flow-scene')];
+  const tabs = [...root.querySelectorAll('.flow-tabs button')];
+  const chat = root.querySelector('[data-flow-chat]');
   const duration = 7000;
   let auto = !matchMedia('(prefers-reduced-motion:reduce)').matches;
   let index = 0, visible = false, held = false, left = duration, started = 0, timer;
@@ -389,6 +392,9 @@ function openFullScreen(video, onChange, soundOn) {
       item.querySelector('button').setAttribute('aria-current', i === index ? 'step' : 'false');
     });
     scenes.forEach((scene, i) => scene.classList.toggle('is-on', i === index));
+    tabs.forEach((tab, i) => { tab.classList.toggle('is-on', i === index); tab.setAttribute('aria-current', i === index ? 'step' : 'false'); });
+    clearTimeout(greeting);
+    if (scenes[index] === chat && !asked) greeting = setTimeout(() => ask(questions[0]), 1300);
     run();
   };
   const hold = value => { held = value; run(); };
@@ -396,7 +402,48 @@ function openFullScreen(video, onChange, soundOn) {
   root.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') hold(false); });
   root.addEventListener('focusin', event => { if (event.target.matches(':focus-visible')) hold(true); });
   root.addEventListener('focusout', () => hold(false));
-  items.forEach((item, i) => item.querySelector('button').addEventListener('click', () => { auto = false; show(i); }));
+  const pick = i => {
+    auto = false;
+    show(i);
+    // On a phone the screen is above the list: bring it back under the eyes
+    const stage = root.querySelector('.flow-stage'), box = stage.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > innerHeight) stage.scrollIntoView({ block: 'center' });
+  };
+  items.forEach((item, i) => item.querySelector('button').addEventListener('click', () => pick(i)));
+  tabs.forEach((tab, i) => tab.addEventListener('click', () => pick(i)));
+
+  const thread = chat.querySelector('.flow-thread');
+  const questions = [...chat.querySelectorAll('.flow-chips button')];
+  let asked = 0, busy = false, greeting;
+  const say = (kind, text) => {
+    const bubble = document.createElement('p');
+    bubble.className = kind;
+    if (text) bubble.textContent = text; else bubble.innerHTML = '<i></i><i></i><i></i>';
+    thread.append(bubble);
+    thread.scrollTo({ top: thread.scrollHeight, behavior: 'smooth' });
+    return bubble;
+  };
+  function ask(question) {
+    if (busy || question.hidden) return;
+    clearTimeout(greeting);
+    busy = true;
+    asked++;
+    question.hidden = true;
+    chat.classList.add('is-busy');
+    say('flow-out', question.textContent);
+    setTimeout(() => {
+      const dots = say('flow-in flow-typing', '');
+      dots.setAttribute('aria-hidden', 'true');
+      setTimeout(() => {
+        dots.remove();
+        say('flow-in', question.dataset.answer);
+        busy = false;
+        chat.classList.remove('is-busy');
+        if (asked === questions.length) chat.querySelector('.flow-chips a').hidden = false;
+      }, 1100);
+    }, 450);
+  }
+  questions.forEach(question => question.addEventListener('click', () => { auto = false; run(); ask(question); }));
   new IntersectionObserver(entries => {
     visible = entries[entries.length - 1].isIntersecting;
     if (visible && !root.classList.contains('is-live')) { root.classList.add('is-live'); show(0); } else run();

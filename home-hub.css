@@ -252,20 +252,30 @@
 .flow-stage{position:relative;aspect-ratio:16/12;overflow:hidden;border-radius:26px;background:#f3f5f9;color:var(--ink);box-shadow:0 40px 90px -40px #000}
 .flow-scene{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateY(26px) scale(.985);transition:opacity .5s,transform .7s cubic-bezier(.2,.7,.2,1),visibility 0s .5s}
 .flow-scene.is-on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
-.flow-chat{display:flex;flex-direction:column;gap:12px;padding:clamp(18px,2.6vw,34px)}
-.flow-top{display:flex;align-items:center;gap:13px;margin-bottom:6px}
+.flow-chat{display:flex;flex-direction:column;background:#efeae2}
+.flow-top{display:flex;align-items:center;gap:13px;padding:14px clamp(16px,2.2vw,28px);background:#fff;border-bottom:1px solid var(--line)}
 .flow-top img{width:44px;height:44px;border-radius:50%}
 .flow-top b{display:block;font-size:18px;font-weight:600;line-height:1.2}
 .flow-top small{display:flex;align-items:center;gap:7px;font-size:14px;color:#47705a}
 .flow-top small:before{content:"";width:8px;height:8px;border-radius:50%;background:#1fae5f}
-.flow-chat p{max-width:78%;margin:0;padding:13px 18px;border-radius:20px;font-size:clamp(15px,1.25vw,17.5px);line-height:1.45}
-.flow-in{align-self:flex-start;background:#fff;border-bottom-left-radius:6px!important;box-shadow:0 8px 22px -14px #0c142566}
-.flow-out{align-self:flex-end;background:#0c1425;color:#fff;border-bottom-right-radius:6px!important}
-.flow-typing{position:absolute;left:clamp(18px,2.6vw,34px);bottom:clamp(84px,8.5vw,120px);display:flex;gap:5px;padding:14px 16px;border-radius:18px;background:#fff;opacity:0}
-.flow-typing i{width:8px;height:8px;border-radius:50%;background:#9aa5b8}
-.flow-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
-.flow-chips span{padding:11px 17px;border-radius:999px;background:#fff;font-size:15.5px;font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}
-.flow-chips span:first-child{background:var(--red);color:#fff;box-shadow:none}
+.flow-thread{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:16px clamp(16px,2.2vw,28px);overflow-y:auto;scrollbar-width:none}
+.flow-thread::-webkit-scrollbar{display:none}
+.flow-thread p{flex:none;max-width:80%;margin:0;padding:11px 16px;border-radius:18px;font-size:clamp(15px,1.25vw,17px);line-height:1.45;animation:flow-pop .4s cubic-bezier(.2,1.1,.4,1)}
+.flow-thread p:first-child{margin-top:auto}
+.flow-in{align-self:flex-start;background:#fff;border-bottom-left-radius:5px!important}
+.flow-out{align-self:flex-end;background:#d9fdd3;border-bottom-right-radius:5px!important}
+.flow-typing{display:flex;gap:5px;padding-block:16px!important}
+.flow-typing i{width:8px;height:8px;border-radius:50%;background:#9aa5b8;animation:flow-dot .6s infinite alternate}
+.flow-typing i:nth-child(2){animation-delay:.15s}.flow-typing i:nth-child(3){animation-delay:.3s}
+.flow-chips{display:flex;flex-wrap:wrap;gap:9px;min-height:62px;padding:4px clamp(16px,2.2vw,28px) 18px}
+.flow-chips>*{min-height:44px;padding:0 17px;border:1.5px solid #128c4b;border-radius:999px;background:#fff;color:#0c6b38;font-family:inherit;font-size:15.5px;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer;transition:background .2s,opacity .2s}
+.flow-chips>:hover{background:#e7f8ec}
+.flow-chips>:focus-visible,.flow-tabs button:focus-visible{outline:3px solid #a99ee8;outline-offset:2px}
+.flow-chips>[hidden]{display:none}
+.flow-chips a{display:inline-flex;align-items:center;gap:8px;background:#128c4b;color:#fff;text-decoration:none}
+.flow-chips a:hover{background:#0c6b38}
+.is-busy .flow-chips button{opacity:.45}
+.flow-tabs{display:none}
 .flow-file{display:grid;place-items:center;padding:clamp(18px,3vw,40px);background:linear-gradient(150deg,#e8edf5,#f7e4e8)}
 .flow-paper{width:min(100%,430px);padding:clamp(20px,2.3vw,32px);border-radius:20px;background:#fff;box-shadow:0 34px 60px -34px #0c142580}
 .flow-paper>b{font-size:21px;font-weight:600}
@@ -283,10 +293,6 @@
 .flow-done ul{position:absolute;z-index:1;left:clamp(18px,2.6vw,34px);right:18px;bottom:clamp(18px,2.6vw,32px);display:grid;gap:10px;justify-items:start}
 .flow-done li{display:flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:999px;background:#fff;font-size:clamp(15px,1.2vw,17px);font-weight:600;box-shadow:0 14px 30px -16px #000}
 @media(prefers-reduced-motion:no-preference){
-.flow.is-live .is-on .flow-in,.flow.is-live .is-on .flow-out{animation:flow-pop .5s cubic-bezier(.2,1.2,.4,1) calc(.35s + var(--i)*.55s) both}
-.flow.is-live .is-on .flow-typing{animation:flow-typing 1.5s 1.75s both}
-.flow.is-live .is-on .flow-typing i{animation:flow-dot .7s infinite alternate}.flow-typing i:nth-child(2){animation-delay:.15s!important}.flow-typing i:nth-child(3){animation-delay:.3s!important}
-.flow.is-live .is-on .flow-chips span:first-child{animation:flow-pick .5s 3.9s both}
 .flow.is-live .is-on .flow-bar i{animation:flow-bar 3.4s .5s cubic-bezier(.4,.1,.3,1) both}
 .flow.is-live .is-on.flow-file li span{animation:flow-tick .4s calc(.8s + var(--i)*.8s) both}
 .flow.is-live .is-on.flow-file li svg path{animation:flow-draw .4s calc(.95s + var(--i)*.8s) both}
@@ -297,16 +303,16 @@
 .flow.is-live .flow-list .is-on .flow-num{animation:flow-ring 1.8s ease-out}
 }
 @keyframes flow-pop{from{opacity:0;transform:translateY(16px) scale(.94)}}
-@keyframes flow-typing{0%,100%{opacity:0}15%,85%{opacity:1}}
 @keyframes flow-dot{to{transform:translateY(-4px);background:#0c1425}}
-@keyframes flow-pick{from{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}50%{transform:scale(1.08)}}
 @keyframes flow-bar{from{width:4%}to{width:100%}}
 @keyframes flow-tick{from{background:#e1e6ee;transform:scale(.8)}60%{transform:scale(1.15)}}
 @keyframes flow-draw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
 @keyframes flow-zoom{from{transform:scale(1.1)}to{transform:scale(1)}}
 @keyframes flow-ring{from{box-shadow:0 0 0 0 #cd1238b3}to{box-shadow:0 0 0 20px #cd123800}}
-@media(max-width:860px){.flow{grid-template-columns:1fr;gap:34px}.flow-stage{order:-1;border-radius:20px;aspect-ratio:auto;height:390px}.flow-list li{padding:0 0 28px 66px}.flow-num{width:46px;height:46px;font-size:18px}.flow-list li:not(:last-child):before,.flow-list li:not(:last-child):after{left:22px;top:56px;bottom:6px}.flow-list h3{padding-top:7px}.flow-chat p{max-width:86%}.flow-typing{bottom:82px}.flow-chips{flex-wrap:nowrap;gap:7px}.flow-chips span{padding:10px 12px;font-size:14px;white-space:nowrap}}
-@media(prefers-reduced-motion:reduce){.flow-scene,.flow-num{transition:none}.is-open .cmp-rest tr{animation:none}}
+@media(max-width:860px){.flow{grid-template-columns:1fr;gap:34px}.flow-stage{order:-1;border-radius:20px;aspect-ratio:auto;height:390px}.flow-list li{padding:0 0 28px 66px}.flow-num{width:46px;height:46px;font-size:18px}.flow-list li:not(:last-child):before,.flow-list li:not(:last-child):after{left:22px;top:56px;bottom:6px}.flow-list h3{padding-top:7px}.flow-thread p{max-width:86%}.flow-chips{flex-wrap:nowrap;gap:7px}.flow-chips span{padding:10px 12px;font-size:14px;white-space:nowrap}}
+/* Phones: the five steps under the screen, and the questions in one row pushed with the finger */
+@media(max-width:860px){.flow{gap:20px}.flow-stage{height:420px}.flow-tabs{order:-1;display:flex;justify-content:space-between;margin-bottom:14px}.flow-tabs button{width:46px;height:46px;border:0;border-radius:50%;background:#1b2538;color:#d5dbe7;font-family:inherit;font-size:18px;font-weight:600;cursor:pointer;transition:background .3s,transform .3s}.flow-tabs .is-on{background:var(--red);color:#fff;transform:scale(1.1)}.flow-chips{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.flow-chips>*{flex:none}.flow-chips::-webkit-scrollbar{display:none}}
+@media(prefers-reduced-motion:reduce){.flow-scene,.flow-num{transition:none}.flow-thread p,.flow-typing i{animation:none}.is-open .cmp-rest tr{animation:none}}
 /* Header: away on the way down, back on the way up (home-hub.js). */
 .site-header{transition:transform .35s cubic-bezier(.3,.7,.2,1),visibility .35s}
 .site-header.is-away{transform:translateY(-101%);visibility:hidden}

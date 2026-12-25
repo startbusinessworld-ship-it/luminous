@@ -227,7 +227,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '').replace(hero_news.ASSETS, '') + '<link rel="stylesheet" href="/home-hub.css?v=28"><link rel="stylesheet" href="/scroll-scenes.css?v=7"><script src="/home-hub.js?v=16" defer></script><script src="/scroll-scenes.js?v=11" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + hero_news.ASSETS + SCENES + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
+    head = head.replace('</head>', '').replace(hero_news.ASSETS, '') + '<link rel="stylesheet" href="/home-hub.css?v=29"><link rel="stylesheet" href="/scroll-scenes.css?v=7"><script src="/home-hub.js?v=17" defer></script><script src="/scroll-scenes.js?v=11" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + hero_news.ASSETS + SCENES + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -288,20 +288,22 @@ def build(lg):
     steps = ''.join(f'<li{" class=is-on" if i == 0 else ""}><span class="flow-num" aria-hidden="true">{i+1}</span><h3><button type="button" data-flow="{i}">{t}</button></h3><p>{d}</p></li>' for i, (t, d) in enumerate(c['steps']))
     tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>'
     def paper(kind, title, rows, ready):
-        return (f'<div class="flow-scene flow-file{kind}"><div class="flow-paper"><b>{title}</b><div class="flow-bar"><i></i></div><ul>'
+        return (f'<div class="flow-scene flow-file{kind}" aria-hidden="true"><div class="flow-paper"><b>{title}</b><div class="flow-bar"><i></i></div><ul>'
                 + ''.join(f'<li style="--i:{i}"><span>{tick}</span>{x}</li>' for i, x in enumerate(rows)) + f'</ul><em>{tick}{ready}</em></div></div>')
     def picture(kind, src, size, rows):
-        return (f'<div class="flow-scene flow-done{kind}"><img src="{src}" alt="" {size} loading="lazy" decoding="async"><ul>'
+        return (f'<div class="flow-scene flow-done{kind}" aria-hidden="true"><img src="{src}" alt="" {size} loading="lazy" decoding="async"><ul>'
                 + ''.join(f'<li style="--i:{i}"><span>{tick}</span>{x}</li>' for i, x in enumerate(rows)) + '</ul></div>')
-    chat = (f'<div class="flow-scene flow-chat"><div class="flow-top"><img src="/favicon.svg" alt="" width="40" height="40"><div><b>{w["person"]}</b><small>{w["online"]}</small></div></div>'
-            f'<p class="flow-in" style="--i:0">{w["hello"]}</p><p class="flow-out" style="--i:2">{w["ask"]}</p><p class="flow-in" style="--i:5">{w["answer"]}</p><span class="flow-typing"><i></i><i></i><i></i></span>'
-            f'<div class="flow-chips">{"".join(f"<span>{x}</span>" for x in w["chips"])}</div></div>')
+    chat = (f'<div class="flow-scene flow-chat" data-flow-chat><div class="flow-top"><img src="/favicon.svg" alt="" width="40" height="40"><div><b>{w["person"]}</b><small>{w["online"]}</small></div></div>'
+            f'<div class="flow-thread" aria-live="polite"><p class="flow-in">{w["hello"]}</p></div>'
+            f'<div class="flow-chips" role="group" aria-label="{w["ask"]}">{"".join(f'<button type="button" data-answer="{e(a)}">{q}</button>' for q, a in w["chat"])}'
+            f'<a href="https://wa.me/85266455426" target="_blank" rel="noopener" hidden>{w["wa"]} <span aria-hidden="true">↗</span></a></div></div>')
     # one scene per step, in the same order
     scenes = [paper(' is-on', w['order'], w['pay'], w['paid']), paper('', w['file'], w['docs'], w['ready']),
               picture(' flow-desk', '/photos/ailoun-office-portrait-polished.webp', 'width="943" height="1667"', w['desk']), chat,
               picture('', '/media/process/company-kit.webp', 'width="1600" height="900"', w['done'])]
     process = (f'<section class="section hub-flow" id="process"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{c["p_eyebrow"]}</p><h2>{c["p_h2"]}</h2></div><p>{c["p_p"]}</p></div>'
-               f'<div class="flow" data-flow-root><ol class="flow-list">{steps}</ol><div class="flow-stage" aria-hidden="true">{"".join(scenes)}</div></div></div></section>')
+               f'<div class="flow" data-flow-root><ol class="flow-list">{steps}</ol><div class="flow-stage">{"".join(scenes)}</div>'
+               f'<div class="flow-tabs">{"".join(f'<button type="button" data-flow="{i}" aria-label="{e(t)}">{i+1}</button>' for i, (t, _) in enumerate(c["steps"]))}</div></div></div></section>')
     faqs = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in c['faq'])
     faq = (f'<section class="section faq" id="faq"><div class="wrap faq-grid"><div><p class="eyebrow">{c["f_eyebrow"]}</p><h2>{c["f_h2"]}</h2></div>'
            f'<div class="faq-list">{faqs}</div></div></section>')
