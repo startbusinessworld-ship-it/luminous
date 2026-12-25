@@ -67,15 +67,6 @@ const Product: React.FC<{ k: "head" | "lamp" | "bottle" | "box"; s?: number }> =
     {k === "box" && <><path d="M6 16 L24 8 L42 16 V36 L24 44 L6 36 Z" fill="#E2B07A" /><path d="M6 16 L24 24 L42 16 M24 24 V44" stroke="#B8844E" strokeWidth={2} fill="none" /></>}
   </svg>
 );
-const Plane: React.FC<{ s?: number }> = ({ s = 260 }) => (
-  <svg width={s} height={s * 0.5} viewBox="0 0 120 60" style={{ overflow: "visible", filter: "drop-shadow(0 14px 30px rgba(0,0,0,0.5))" }}>
-    <path d="M8 12 L20 12 L34 28 H20 Z" fill={B.red} />
-    <path d="M12 30 C 16 24, 30 24, 40 24 H92 C 106 24, 114 30, 114 33 C 114 37, 106 40, 94 40 H36 C 24 40, 14 37, 12 30 Z" fill="#fff" />
-    <path d="M52 34 L40 56 H50 L74 35 Z" fill="#D8DFEB" /><path d="M58 24 L50 10 H57 L74 24 Z" fill="#AEB9CD" />
-    <path d="M98 28 h7 l4 4 h-11 z" fill={B.ink} />
-    {[46, 54, 62, 70, 78, 86].map((x) => <circle key={x} cx={x} cy={30} r={1.8} fill={B.ink} />)}
-  </svg>
-);
 const Bubble: React.FC<{ children: React.ReactNode; me?: boolean }> = ({ children, me }) => (
   <div style={{ background: me ? "#FFFC00" : "#fff", borderRadius: me ? "28px 28px 6px 28px" : "28px 28px 28px 6px", padding: "20px 30px", fontFamily: F, fontSize: 36, fontWeight: 620, color: B.ink, boxShadow: "0 20px 50px rgba(0,0,0,0.4)", whiteSpace: "nowrap" }}>{children}</div>
 );
@@ -105,16 +96,44 @@ const BizCard: React.FC<{ w?: number }> = ({ w: width = 600 }) => (
 );
 
 /* ---------------- scenes ---------------- */
+const Bill: React.FC<{ w?: number }> = ({ w: width = 190 }) => (
+  <svg width={width} height={width * 0.5} viewBox="0 0 120 60" style={{ display: "block", filter: "drop-shadow(0 14px 22px rgba(0,0,0,0.4))" }}>
+    <rect x={1} y={1} width={118} height={58} rx={6} fill="#CFE8D2" /><rect x={6} y={6} width={108} height={48} rx={4} fill="none" stroke="#2F8F57" strokeWidth={2.5} />
+    <circle cx={60} cy={30} r={16} fill="#2F8F57" /><text x={60} y={38} textAnchor="middle" fontFamily={F} fontSize={23} fontWeight={750} fill="#fff">$</text>
+    <circle cx={20} cy={30} r={5} fill="#2F8F57" /><circle cx={100} cy={30} r={5} fill="#2F8F57" />
+  </svg>
+);
+/**
+ * Hook. Everything is on screen from frame 0 (no entrance): Marwan riding the plane over Guangzhou,
+ * with the parcels, the money and the tax-office letters around him. Only drifts, never empty.
+ */
 const SIntro: React.FC = () => {
   const { t } = useT();
-  const p = interpolate(t, [-0.5, 2.8], [0, 1], clamp);
+  const drift = interpolate(t, [0, 2.8], [-26, 34], clamp);
+  const bob = Math.sin(t * 2.6) * 12;
+  const float = (x: number, y: number, rot: number, ph: number, child: React.ReactNode, k = 1) => (
+    <div key={`${x}-${y}`} style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,-50%) translate(${-drift * k}px, ${Math.sin(t * 2.1 + ph) * 13}px) rotate(${rot + Math.sin(t * 1.7 + ph) * 4}deg)` }}>{child}</div>
+  );
   return (
     <AbsoluteFill>
       <Top><KHead at={-1} size={124} words={["Marwan", "flies", "to", { w: "China", hl: true, node: <Flag h={82} /> }]} /></Top>
-      <div style={{ position: "absolute", left: interpolate(p, [0, 1], [-60, 860]), top: interpolate(p, [0, 1], [880, 730]), transform: "rotate(-8deg)" }}><Plane s={330} /></div>
-      <Arrive at={w(0, "Guangzhou.") - 0.1} x={540} y={1060} from="scale">
-        <Pill size={46} icon={<svg width={50} height={50} viewBox="0 0 24 24"><path d="M12 2 a7 7 0 0 1 7 7 c0 5 -7 13 -7 13 S5 14 5 9 a7 7 0 0 1 7 -7z" fill={B.red} /><circle cx={12} cy={9} r={2.6} fill="#fff" /></svg>}>Guangzhou</Pill>
-      </Arrive>
+      {float(848, 800, 9, 0.4, (
+        <div style={{ position: "relative", width: 350, height: 254, borderRadius: 20, border: "7px solid #fff", overflow: "hidden", boxShadow: "0 26px 60px rgba(0,0,0,0.5)" }}>
+          <Img src={staticFile("r25/letters.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, background: B.red, color: "#fff", fontFamily: F, fontSize: 32, fontWeight: 720, textAlign: "center", padding: "5px 0 7px" }}>TAX LETTERS</div>
+        </div>
+      ), 0.5)}
+      {float(150, 790, -16, 1.2, <Bill w={220} />, 0.7)}
+      {float(96, 930, 12, 2.6, <Bill w={170} />, 0.5)}
+      {float(262, 905, 24, 4, <Bill w={130} />, 0.3)}
+      <div style={{ position: "absolute", left: 540, top: 690, width: 1010, transform: `translateX(-50%) translate(${drift}px, ${bob}px) rotate(${-3 + Math.sin(t * 1.9) * 1.4}deg)`, transformOrigin: "50% 60%" }}>
+        <Img src={staticFile("r25/m_plane.png")} style={{ width: "100%", display: "block", filter: "drop-shadow(0 34px 44px rgba(0,0,0,0.42))" }} />
+      </div>
+      {float(130, 1445, -12, 0.9, <Product k="box" s={180} />, 1.4)}
+      {float(318, 1500, 10, 3.3, <Product k="box" s={120} />, 1.1)}
+      <div style={{ position: "absolute", left: 750, top: 1478, transform: `translate(-50%,-50%) scale(${1 + 0.09 * Math.exp(-Math.max(0, t - w(0, "Guangzhou.")) * 6) * (t >= w(0, "Guangzhou.") ? 1 : 0)})` }}>
+        <Pill size={50} icon={<svg width={54} height={54} viewBox="0 0 24 24"><path d="M12 2 a7 7 0 0 1 7 7 c0 5 -7 13 -7 13 S5 14 5 9 a7 7 0 0 1 7 -7z" fill={B.red} /><circle cx={12} cy={9} r={2.6} fill="#fff" /></svg>}>Guangzhou</Pill>
+      </div>
     </AbsoluteFill>
   );
 };
