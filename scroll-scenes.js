@@ -102,12 +102,26 @@ const video = document.getElementById('trailer');
 /* A visitor from a Google ad gets the title and the buttons at once */
 let filmOff = false;
 const direct = /[?&](gclid|gbraid|wbraid|gad_source)=/.test(location.search);
-/* On an upright phone: the title and the button are there at once, under the film (same query in scroll-scenes.css) */
+/* On an upright phone: the title and the two buttons are there at once, under the film (same query in scroll-scenes.css) */
 const upright = matchMedia('(max-width:680px) and (max-aspect-ratio:7/10)');
-scene('hero', direct ? [0, 0] : [90, 80], (S, one) => {
+/* The scroll of the hero: the title with the e-mail field (NEWS = fully there, HOLD = until then), then the buttons take the place of the field */
+const NEWS = .64, HOLD = .82;
+scene('hero', direct ? [0, 0] : [138, 128], (S, one) => {
   S.held = direct;
+  /* The field and its arrow, and the buttons, share one place (.hero-swap in newsletter.css) */
+  const form = one('.hero-news'), actions = one('.actions'), swap = document.createElement('div'), next = document.createElement('div'), more = one('[data-film-enter]').cloneNode(true);
+  swap.className = 'hero-swap'; next.className = 'hero-next';
+  actions.before(swap);
+  const news = document.createElement('div');
+  news.append(form, more); next.append(actions, ...(hk ? [one('.hero-assurance')] : []));
+  swap.append(news, next);
+  /* First screen, over the film: start, and sign in (the floating button and the link of the menu, side by side) */
+  const entry = document.createElement('div');
+  entry.className = 'hero-entry';
+  for (const [link, look] of [[$('.floating-start'), 'button'], [$('#navigation a[href^="/login"]'), 'hero-login']]) if (link) { const a = link.cloneNode(true); a.className = look; entry.append(a); }
+  one('.trailer-sound').after(entry);
   S.head = () => $('.site-header').offsetHeight;
-  const shade = document.createElement('i'), bar = one('.film-bar'), texts = (hk ? ['.eyebrow', 'h1', '.lead', '.actions', '.hero-news', '.hero-assurance'] : ['h1', '.hero-news', '.actions']).map(one).filter(Boolean);
+  const shade = document.createElement('i'), bar = one('.film-bar'), texts = [...(hk ? ['.eyebrow', 'h1', '.lead'] : ['h1']).map(one), news];
   shade.className = 'sc-shade'; shade.setAttribute('aria-hidden', 'true');
   one('[data-film]').append(shade);
   video.loop = true;
@@ -122,8 +136,12 @@ scene('hero', direct ? [0, 0] : [90, 80], (S, one) => {
   video.addEventListener('webkitendfullscreen', () => setTimeout(() => { if (!filmOff) video.play().catch(() => {}); }, 300));
   /* The Hong Kong film is an 8-minute guide: with the sound on, the visitor gets the player to move around in it */
   if (hk) for (const type of ['volumechange', 'fullscreenchange']) video.addEventListener(type, () => { S.last = ''; dirty = true; });
-  one('[data-film-enter]').addEventListener('click', () => scrollTo({ top: S.top + S.run, behavior: 'smooth' }));
-  return p => {
+  /* Where the page stands when the field is there */
+  S.news = () => S.top + S.run * PLAY * (NEWS + HOLD) / 2;
+  one('.film-bar [data-film-enter]').addEventListener('click', () => scrollTo({ top: S.news(), behavior: 'smooth' }));
+  more.addEventListener('click', () => scrollTo({ top: S.top + S.run, behavior: 'smooth' }));
+  return whole => {
+    const p = seg(whole, 0, NEWS);
     const open = p > .12;
     S.el.classList.toggle('is-open', open);
     const player = hk && !video.muted && (!open && !tall || document.fullscreenElement === video);
@@ -132,14 +150,21 @@ scene('hero', direct ? [0, 0] : [90, 80], (S, one) => {
     bar.style.opacity = open ? seg(p, .12, .3) : 1 - seg(p, .04, .12);
     shade.style.opacity = ease(seg(p, .1, .6));
     /* On a phone the film is a band: it moves up to make room for the text */
-    const k = ease(seg(p, .1, .7)), first = upright.matches ? texts.filter(t => t.matches('h1,.actions')) : [];
+    const k = ease(seg(p, .1, .7)), first = upright.matches ? [one('h1')] : [];
     video.style.transform = tall ? `translate3d(0,${first.length ? k * (H * .16 - W * 9 / 32 - S.head()) : -H * (hk ? .27 : .09) * k}px,0)` : '';
     /* From under the film and its buttons to their own place */
     let top = first.length && S.head() + W * 9 / 16 + 80;
     for (const t of first) { el3(t, k < 1 ? `translate3d(0,${(top - S.box(t).y) * (1 - k)}px,0)` : ''); top += t.offsetHeight + 24; }
+    entry.style.top = first.length ? top - S.head() - W * 9 / 16 - 12 + 'px' : '';
     const rest = texts.filter(t => !first.includes(t));
     line(rest, p, first.length ? .6 : .15, first.length ? .95 : .85, 90);
     texts.forEach(t => { t.style.visibility = p > .15 || first.includes(t) ? '' : 'hidden'; });
+    /* The field leaves, the buttons come. */
+    const gone = seg(whole, HOLD, .91), came = seg(whole, .9, 1);
+    if (gone) { el3(news, `translate3d(0,${-30 * gone}px,0)`, 1 - gone); if (gone === 1) news.style.visibility = 'hidden'; }
+    come(next, came);
+    next.style.visibility = came ? '' : 'hidden';
+    root.classList.toggle('on-news', !came);
   };
 });
 /* The film and its sound go on behind the title, and stop when the next section takes over the window */
@@ -374,6 +399,7 @@ document.addEventListener('focusin', event => {
   if (!S || !event.target.matches(':focus-visible')) return;
   if (S.el.id === 'contact') { S.held = true; dirty = true; return; }
   if (S === scenes[0] && event.target.closest('.film-bar')) return;
+  if (S === scenes[0] && event.target.closest('.hero-news') && !S.held) { if (y < S.top + S.run * PLAY * NEWS || y > S.top + S.run * PLAY * HOLD) scrollTo({ top: S.news(), behavior: 'instant' }); return; }
   if (S.focus) scrollTo({ top: S.top + S.run * PLAY * S.focus(event.target), behavior: 'instant' });
   else if (y < S.top + S.run) scrollTo({ top: S.top + S.run, behavior: 'instant' });
 });
