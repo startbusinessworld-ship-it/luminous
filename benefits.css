@@ -1,5 +1,7 @@
 /* Benefits of a Hong Kong company (scripts/build_benefits.py): av-a = tiles on /hong-kong, av-b = animated diagram on /why-hong-kong */
 .av{--red:#d91e43}
+/* scroll-scenes.css takes the top space off .why, for the full-screen title that used to open this section */
+.scenes .av-a{padding-top:clamp(56px,7vw,104px)}
 .av h2{margin:12px 0 16px;font-size:clamp(32px,4vw,58px);line-height:1.07;letter-spacing:-.035em;text-wrap:balance}
 .av h2 span{white-space:nowrap}
 :lang(zh) .av h2{letter-spacing:0}
