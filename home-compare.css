@@ -1,36 +1,36 @@
-/* Home, "Hong Kong or China?": the video in large, the two choices, then the link to the full comparison. */
+/* Home, "Hong Kong or China?": the video in large, with the two choices and the link to the full comparison beside it (under it on a phone). */
 .hub-compare{padding:80px 0;background:#0c1425;color:#fff}
-.cmp{display:flex;flex-direction:column;align-items:center;text-align:center}
+.cmp{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:32px 48px;align-items:center}
+.cmp-title{grid-column:1/-1}
 .cmp a{text-decoration:none}
 .cmp p{margin:0}
 .cmp :is(a,button):focus-visible{outline:3px solid #a99ee8;outline-offset:3px}
 .cmp-title .cmp-eyebrow{margin-bottom:14px;font-size:14px;font-weight:600;color:#ff8fa3}
 .cmp h2{color:#fff}
-.cmp-title>p:last-child{margin-top:18px;font-size:17px;line-height:1.5;color:#b9c2d3;text-wrap:balance}
+.cmp-title>p:last-child{margin-top:18px;font-size:17px;line-height:1.5;color:#b9c2d3;max-width:38em}
 
-/* as large as the screen allows, with the buttons still in sight under it */
-.cmp-stage{container-type:inline-size;position:relative;overflow:hidden;width:min(100%,960px,max(560px,calc((100vh - 200px)*16/9)));aspect-ratio:16/9;margin-top:34px;border-radius:20px;background:#0c1425;box-shadow:0 34px 70px -30px #000a}
+.cmp-stage{container-type:inline-size;position:relative;overflow:hidden;width:100%;aspect-ratio:16/9;border-radius:20px;background:#0c1425;box-shadow:0 34px 70px -30px #000a}
 .cmp-stage video{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
 .is-playing .cmp-stage video{visibility:visible}
-.cmp .cmp-poster{position:absolute;inset:0;width:100%;padding:0;border:0;color:var(--ink);font-family:inherit;cursor:pointer;background:#f6f8fc;transition:opacity .35s,visibility .35s}
+.cmp .cmp-poster{position:absolute;inset:0;width:100%;padding:0;border:0;color:#fff;font-family:inherit;cursor:pointer;background:radial-gradient(circle at 50% 0,#33466e,#1a2745 70%);transition:opacity .35s,visibility .35s}
 .is-playing .cmp-poster{opacity:0;visibility:hidden}
-/* two cards with the flags: sizes follow the width of the video (cqw), so phones and computers show the same picture */
-.cmp-poster>span{position:absolute;top:5cqw;left:5cqw;display:flex;flex-direction:column;align-items:center;width:43.5cqw;height:46.25cqw;padding-top:3.6cqw;border-radius:3cqw;background:#fff;box-shadow:0 1.6cqw 4cqw #1a2b4a1f}
-.cmp-poster>span+span{left:auto;right:5cqw}
-.cmp-poster img{display:block;width:25cqw;height:auto;border-radius:1.2cqw;box-shadow:0 .6cqw 2.4cqw #1a2b4a38}
-.cmp-poster strong{margin-top:2.6cqw;font-size:5.6cqw;font-weight:600;letter-spacing:-.04em;line-height:1.05}
-.cmp-poster b{position:absolute;left:50%;bottom:3cqw;display:flex;align-items:center;gap:15px;height:76px;padding:0 32px 0 10px;border-radius:999px;background:var(--red);color:#fff;font-size:20px;font-weight:600;white-space:nowrap;transform:translateX(-50%);box-shadow:0 16px 40px -12px #0c1425a6;transition:transform .25s}
-.cmp-poster b i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#fff}
+/* the two flags: sizes follow the width of the video (cqw), so phones and computers show the same picture */
+.cmp-poster>span{position:absolute;top:4.5cqw;left:9cqw;width:36cqw}
+.cmp-poster>span+span{left:auto;right:9cqw}
+.cmp-poster img{display:block;width:100%;height:auto;border-radius:2cqw;box-shadow:0 1.6cqw 4cqw #0007}
+.cmp-poster strong{display:block;margin-top:1.8cqw;font-size:5cqw;font-weight:600;letter-spacing:-.04em;line-height:1.05;text-align:center}
+.cmp-poster b{position:absolute;left:50%;bottom:3cqw;display:flex;align-items:center;gap:12px;height:60px;padding:0 24px 0 8px;border-radius:999px;background:var(--red);color:#fff;font-size:18px;font-weight:600;white-space:nowrap;transform:translateX(-50%);box-shadow:0 16px 40px -12px #0c1425a6;transition:transform .25s}
+.cmp-poster b i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff}
 .cmp-poster b svg{width:22px;height:22px;margin-left:3px;fill:var(--red)}
-.cmp-poster b small{font-size:17px;font-weight:400;color:#ffd9e1}
+.cmp-poster b small{font-size:15px;font-weight:400;color:#ffd9e1}
 @media(hover:hover){.cmp-poster:hover b{transform:translateX(-50%) scale(1.04)}}
 
-.cmp-go{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,560px);margin-top:24px}
+.cmp-go{display:grid;gap:12px}
 .cmp-go a{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 12px;border-radius:999px;background:#fff;color:var(--ink);font-size:17px;font-weight:600;line-height:1.2;transition:background .2s}
 .cmp-go a:hover{background:#ffe3e9}
 .cmp-go i{font-size:22px;font-style:normal}
 
-.cmp-both{max-width:640px;margin-top:44px}
+.cmp-both{margin-top:32px}
 .cmp-both h3{margin:0 0 8px;font-size:22px;font-weight:550;letter-spacing:-.02em;color:#fff}
 .cmp-both p{font-size:16px;line-height:1.55;color:#b9c2d3;text-wrap:pretty}
 .cmp-both a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin-top:18px;padding:0 24px;border:1px solid #ffffff59;border-radius:999px;font-size:16px;font-weight:600;transition:background .2s,color .2s}
@@ -40,16 +40,16 @@
 .hub-compare{padding:56px 0 60px}
 .cmp-title .cmp-eyebrow{margin-bottom:10px}
 .cmp-title>p:last-child{margin-top:12px;font-size:16px}
-/* edge to edge */
-.cmp-stage{width:100vw;margin:26px calc(50% - 50vw) 0;border-radius:0;box-shadow:none}
-.cmp-poster b{gap:10px;height:54px;padding:0 20px 0 7px;font-size:15px}
-.cmp-poster b i{width:40px;height:40px}
-.cmp-poster b svg{width:18px;height:18px}
+.cmp{grid-template-columns:minmax(0,1fr);gap:22px}
+.cmp-stage{border-radius:18px}
+.cmp-poster b{gap:9px;height:46px;padding:0 17px 0 6px;font-size:15px;bottom:2.6cqw}
+.cmp-poster b i{width:34px;height:34px}
+.cmp-poster b svg{width:15px;height:15px}
 .cmp-poster b small{font-size:14px}
-.cmp-go{display:flex;flex-wrap:wrap;gap:8px;width:100%;margin-top:20px}
+.cmp-go{display:flex;flex-wrap:wrap;gap:8px}
 .cmp-go a{flex:1 1 auto;gap:7px;padding:0 8px;font-size:15px;white-space:nowrap}
 .cmp-go i{font-size:19px}
-.cmp-both{margin-top:38px}
+.cmp-both{margin-top:30px}
 }
 @media(prefers-reduced-motion:reduce){.cmp *{transition:none!important}}
 

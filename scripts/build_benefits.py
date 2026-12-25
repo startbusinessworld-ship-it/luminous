@@ -1,14 +1,14 @@
 """The benefits of a Hong Kong company, 4 languages (texts here, styles in benefits.css, behaviour in benefits.js).
-- section "The benefits" of the hong-kong.html pages: video, four tiles, photo with the sentence on it
+- section "The benefits" of the hong-kong.html pages: video, four tiles (the photo is now above the contact form: light_pages.py)
 - animated diagram on the why-hong-kong.html pages
 Run from anywhere: python3 scripts/build_benefits.py. It can be run again; the video and the guide links are read from the Hong Kong pages."""
 import math, pathlib, re
 SITE = pathlib.Path(__file__).resolve().parent.parent
-V = 3
+V = 4
 L = {
 'fr': dict(diagram='Comment votre société travaille pour vous', eyebrow='LES AVANTAGES', h2='Que <span>pouvez-vous</span> faire avec une société à Hong Kong ?',
   lead='Signer des contrats, facturer vos clients et demander un compte à son nom. Le tout, dirigé depuis l’étranger.',
-  photo=('Une base en Asie.', 'Votre entreprise partout.'), more='Découvrir pourquoi Hong Kong', group='Les quatre avantages',
+  more='Découvrir pourquoi Hong Kong', group='Les quatre avantages',
   tabs=['À distance', 'Acheter, vendre', 'Devises', '0 % offshore'],
   items=[('Dirigez-la depuis l’étranger', 'Pas besoin d’habiter à Hong Kong. Luminos prépare l’immatriculation et fournit le siège social et le secrétaire de société la première année.'),
    ('Achetez en Asie, vendez partout', 'Votre société commande à une usine en Chine et facture un client en Europe. La marchandise peut partir directement de l’usine.'),
@@ -17,7 +17,7 @@ L = {
   nodes=[('Vous, à l’étranger', 'Votre société', 'Luminos, sur place'), ('Usine en Chine', 'Votre société', 'Client en Europe'), ('Votre fournisseur', 'Votre société', 'Vos clients'), ('Vos clients, à l’étranger', 'Votre société', 'Impôts de Hong Kong')]),
 'en': dict(diagram='How your company works for you', eyebrow='THE BENEFITS', h2='What can you do with a Hong Kong company?',
   lead='Sign contracts, invoice customers and apply for an account in its name. All run from abroad.',
-  photo=('A base in Asia.', 'Your business everywhere.'), more='Discover why Hong Kong', group='The four benefits',
+  more='Discover why Hong Kong', group='The four benefits',
   tabs=['From abroad', 'Buy and sell', 'Currencies', '0% offshore'],
   items=[('Run it from abroad', 'You don’t need to live in Hong Kong. Luminos prepares the incorporation and provides the registered address and company secretary for the first year.'),
    ('Buy in Asia, sell everywhere', 'Your company orders from a factory in China and invoices a customer in Europe. The goods can ship straight from the factory.'),
@@ -26,7 +26,7 @@ L = {
   nodes=[('You, abroad', 'Your company', 'Luminos, on site'), ('Factory in China', 'Your company', 'Customer in Europe'), ('Your supplier', 'Your company', 'Your customers'), ('Your customers, abroad', 'Your company', 'Hong Kong tax office')]),
 'es': dict(diagram='Cómo trabaja su empresa para usted', eyebrow='VENTAJAS', h2='¿Qué puede hacer con una empresa en Hong Kong?',
   lead='Firmar contratos, facturar a sus clientes y solicitar una cuenta a su nombre. Todo, dirigido desde el extranjero.',
-  photo=('Una base en Asia.', 'Su empresa en todas partes.'), more='Descubrir por qué Hong Kong', group='Las cuatro ventajas',
+  more='Descubrir por qué Hong Kong', group='Las cuatro ventajas',
   tabs=['A distancia', 'Comprar, vender', 'Divisas', '0 % offshore'],
   items=[('Diríjala desde el extranjero', 'No necesita vivir en Hong Kong. Luminos prepara la constitución y proporciona el domicilio social y el secretario societario durante el primer año.'),
    ('Compre en Asia, venda en todas partes', 'Su empresa compra a una fábrica en China y factura a un cliente en Europa. La mercancía puede salir directamente de la fábrica.'),
@@ -35,7 +35,7 @@ L = {
   nodes=[('Usted, en el extranjero', 'Su empresa', 'Luminos, en Hong Kong'), ('Fábrica en China', 'Su empresa', 'Cliente en Europa'), ('Su proveedor', 'Su empresa', 'Sus clientes'), ('Sus clientes, en el extranjero', 'Su empresa', 'Hacienda de Hong Kong')]),
 'zh': dict(diagram='您的公司如何为您运作', eyebrow='香港公司的优势', h2='香港公司能为您做什么？',
   lead='以公司名义签合同、向客户开票、申请账户，全部可在境外管理。',
-  photo=('立足亚洲，', '业务遍及全球。'), more='了解为什么选择香港', group='四大优势',
+  more='了解为什么选择香港', group='四大优势',
   tabs=['远程管理', '采购与销售', '多币种', '离岸 0%'],
   items=[('在境外管理公司', '您无须居住在香港。Luminos 准备注册文件，并提供首年的注册地址和公司秘书服务。'),
    ('亚洲采购，全球销售', '公司向中国内地工厂下单，再向欧洲客户开票。货物可以从工厂直接发出。'),
@@ -95,11 +95,9 @@ def tabs(lang, v, links):
     return f'<div class="av-tabs" data-av{" data-auto" if v == "b" else ""}><div class="av-list" role="tablist" aria-label="{t["group"]}">{buttons}</div><div class="av-panels">{"".join(panel(i) for i in range(4))}</div></div>'
 
 def tiles(lang, sec, links, film, more):
-    t = L[lang]; alt = re.search(r'<img [^>]*alt="([^"]*)"', sec)[1]
-    photo = (f'<figure class="av-photo"><img src="/photos/coffret-retouche.jpeg" alt="{alt}" width="946" height="1663" loading="lazy" decoding="async">'
-             f'<figcaption>{t["photo"][0]}<br>{t["photo"][1]}</figcaption></figure>')
+    t = L[lang]
     return (f'<section class="section why av av-a" id="hong-kong"><div class="wrap"><div class="av-top"><div><p class="eyebrow">{t["eyebrow"]}</p><h2>{t["h2"]}</h2><p class="av-lead">{t["lead"]}</p></div>{film}</div>'
-            f'<div class="av-low"><div>{tabs(lang, "a", links)}<p class="av-more">{more}{t["more"]}</a></p></div>{photo}</div></div></section>')
+            f'<div class="av-low">{tabs(lang, "a", links)}<p class="av-more">{more}{t["more"]}</a></p></div></div></section>')
 
 def diagram(lang, links):
     return f'<section class="section av av-b" id="diagram"><div class="wrap"><div class="av-head"><h2>{L[lang]["diagram"]}</h2></div>{tabs(lang, "b", links)}</div></section>'
