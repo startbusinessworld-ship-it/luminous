@@ -327,7 +327,7 @@ def build(lg):
     chooser = (f'<dialog class="service-chooser" id="choose" aria-labelledby="chooser-title"><form method="dialog"><button class="chooser-close" aria-label="{c["close"]}">×</button></form>'
                f'<p class="eyebrow"><span class="status-dot"></span> LUMINOS</p><h2 id="chooser-title">{c["ch_title"]}</h2><div class="chooser-list">{opts_html}</div><p class="chooser-note">* {c["ch_note"]}</p></dialog>')
     tail = tail.replace('</body>', chooser + '</body>', 1)
-    page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, services, process, reviews, who, people, office, compare, faq, contact, resources]) + '\n</main>' + tail
+    page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, services, process, reviews, compare, who, people, office, faq, contact, resources]) + '\n</main>' + tail
     (R / OUT[lg]).write_text(link_arrows.clean(page))
     print(OUT[lg], len(page))
 
