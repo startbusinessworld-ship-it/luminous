@@ -4,7 +4,7 @@
 Run from anywhere: python3 scripts/build_benefits.py. It can be run again; the video and the guide links are read from the Hong Kong pages."""
 import math, pathlib, re
 SITE = pathlib.Path(__file__).resolve().parent.parent
-V = 1
+V = 2
 L = {
 'fr': dict(diagram='Comment votre société travaille pour vous', eyebrow='LES AVANTAGES', h2='Que <span>pouvez-vous</span> faire avec une société à Hong Kong ?',
   lead='Signer des contrats, facturer vos clients et demander un compte à son nom. Le tout, dirigé depuis l’étranger.',
