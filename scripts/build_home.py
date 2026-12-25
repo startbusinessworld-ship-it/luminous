@@ -30,14 +30,14 @@ C = {
  lead='Luminos sets up and manages your company in Hong Kong or mainland China, and prepares your China visa. One dedicated contact, from your first question to your documents.',
  see='Enter the site', assure='✓ A dedicated contact at every step',
  card_small='YOUR BASE IN ASIA', card='Hong Kong. Mainland China.<br>China visas.', alt='Ailoun presenting the Luminos company kit and stamps at the office',
- s_eyebrow='OUR SERVICES', s_h2='Three ways to do business<br>in Asia.', s_p='Choose the service that fits your project. Each one has its own page with the steps, the documents and how we support you.',
+ s_h2='Three ways to do<br>business in Asia.',
  services=[
-  ('hk', '🇭🇰 HONG KONG', 'Set up a company in Hong Kong', 'Set up your company remotely. Luminos registers it, provides a registered address and company secretary, and helps you apply for a business account.',
-   'Discover Hong Kong'),
-  ('cn', '🇨🇳 MAINLAND CHINA', 'Set up a company in mainland China', 'Sell locally, build a team or manage local payments with a company registered in mainland China.',
-   'Discover China'),
-  ('visa', '🇨🇳 CHINA VISAS', 'Prepare your China visa', 'Visiting suppliers, a trade fair, family, travelling or moving to China? We help you identify the formalities and the documents to prepare.',
-   'Discover China visas'),
+  ('hk', 'Company in Hong Kong', 'Your customers are outside China.', 'Discover Hong Kong',
+   'Set up a company in Hong Kong', 'Set up your company remotely. Luminos registers it, provides a registered address and company secretary, and helps you apply for a business account.'),
+  ('cn', 'Company in China', 'Your customers are in China.', 'Discover China',
+   'Set up a company in mainland China', 'Sell locally, build a team or manage local payments with a company registered in mainland China.'),
+  ('visa', 'China visa', 'You want to visit or move there.', 'Discover visas',
+   'Prepare your China visa', 'Visiting suppliers, a trade fair, family, travelling or moving to China? We help you identify the formalities and the documents to prepare.'),
  ],
  p_eyebrow='HOW IT WORKS', p_h2='You pay online. We do the rest.', p_p='For Hong Kong, everything happens online, in 3 to 5 days. For China and visas, we start with a quote.',
  steps=[('Let us guide you', 'Answer a few questions about your project, choose your plan and pay online by card. No appointment needed.'),
@@ -63,14 +63,14 @@ C = {
  lead='Luminos crée et gère votre société à Hong Kong ou en Chine continentale, et prépare votre visa pour la Chine. Un interlocuteur dédié, de votre première question à vos documents.',
  see='Accéder au site', assure='✓ Un interlocuteur dédié à chaque étape',
  card_small='VOTRE BASE EN ASIE', card='Hong Kong. Chine continentale.<br>Visas Chine.', alt='Ailoun présente le coffret société et les tampons Luminos au bureau',
- s_eyebrow='NOS SERVICES', s_h2='Trois façons de faire des affaires<br>en Asie.', s_p='Choisissez le service qui correspond à votre projet. Chacun a sa page avec les étapes, les documents et notre accompagnement.',
+ s_h2='Trois façons de faire<br>des affaires en Asie.',
  services=[
-  ('hk', '🇭🇰 HONG KONG', 'Créer une société à Hong Kong', 'Créez votre société à distance. Luminos l’immatricule, fournit l’adresse du siège et le secrétaire de société, et vous aide à demander un compte professionnel.',
-   'Découvrir Hong Kong'),
-  ('cn', '🇨🇳 CHINE CONTINENTALE', 'Créer une société en Chine continentale', 'Vendre sur place, recruter une équipe ou gérer des paiements locaux avec une société immatriculée en Chine continentale.',
-   'Découvrir la Chine'),
-  ('visa', '🇨🇳 VISAS CHINE', 'Préparer votre visa pour la Chine', 'Visite de fournisseurs, salon, famille, voyage ou installation en Chine ? Nous vous aidons à identifier les formalités et les documents à préparer.',
-   'Découvrir les visas Chine'),
+  ('hk', 'Société à Hong Kong', 'Vos clients sont hors de Chine.', 'Découvrir Hong Kong',
+   'Créer une société à Hong Kong', 'Créez votre société à distance. Luminos l’immatricule, fournit l’adresse du siège et le secrétaire de société, et vous aide à demander un compte professionnel.'),
+  ('cn', 'Société en Chine', 'Vos clients sont en Chine.', 'Découvrir la Chine',
+   'Créer une société en Chine continentale', 'Vendre sur place, recruter une équipe ou gérer des paiements locaux avec une société immatriculée en Chine continentale.'),
+  ('visa', 'Visa pour la Chine', 'Vous voulez y aller ou vous y installer.', 'Découvrir les visas',
+   'Préparer votre visa pour la Chine', 'Visite de fournisseurs, salon, famille, voyage ou installation en Chine ? Nous vous aidons à identifier les formalités et les documents à préparer.'),
  ],
  p_eyebrow='COMMENT ÇA MARCHE', p_h2='Vous payez en ligne. On s’occupe du reste.', p_p='Pour Hong Kong, tout se passe en ligne, en 3 à 5 jours. Pour la Chine et les visas, on commence par un devis.',
  steps=[('Laissez-vous guider', 'Répondez à quelques questions sur votre projet, choisissez votre formule et payez en ligne, par carte. Pas besoin de rendez-vous.'),
@@ -96,14 +96,14 @@ C = {
  lead='Luminos constituye y gestiona su empresa en Hong Kong o en China continental, y prepara su visado para China. Un contacto dedicado, desde su primera pregunta hasta sus documentos.',
  see='Entrar al sitio', assure='✓ Un contacto dedicado en cada etapa',
  card_small='SU BASE EN ASIA', card='Hong Kong. China continental.<br>Visados para China.', alt='Ailoun presenta el kit de empresa y los sellos de Luminos en la oficina',
- s_eyebrow='NUESTROS SERVICIOS', s_h2='Tres formas de hacer negocios<br>en Asia.', s_p='Elija el servicio que corresponde a su proyecto. Cada uno tiene su página con los pasos, los documentos y nuestro acompañamiento.',
+ s_h2='Tres formas de hacer<br>negocios en Asia.',
  services=[
-  ('hk', '🇭🇰 HONG KONG', 'Crear una empresa en Hong Kong', 'Constituya su empresa a distancia. Luminos la registra, le proporciona domicilio social y secretario de empresa, y le ayuda a solicitar una cuenta de empresa.',
-   'Descubrir Hong Kong'),
-  ('cn', '🇨🇳 CHINA CONTINENTAL', 'Crear una empresa en China continental', 'Vender en el mercado local, formar un equipo o gestionar pagos locales con una empresa registrada en China continental.',
-   'Descubrir China'),
-  ('visa', '🇨🇳 VISADOS CHINA', 'Preparar su visado para China', '¿Visita a proveedores, una feria, familia, un viaje o quiere instalarse en China? Le ayudamos a identificar los trámites y los documentos que debe preparar.',
-   'Descubrir los visados'),
+  ('hk', 'Empresa en Hong Kong', 'Sus clientes están fuera de China.', 'Descubrir Hong Kong',
+   'Crear una empresa en Hong Kong', 'Constituya su empresa a distancia. Luminos la registra, le proporciona domicilio social y secretario de empresa, y le ayuda a solicitar una cuenta de empresa.'),
+  ('cn', 'Empresa en China', 'Sus clientes están en China.', 'Descubrir China',
+   'Crear una empresa en China continental', 'Vender en el mercado local, formar un equipo o gestionar pagos locales con una empresa registrada en China continental.'),
+  ('visa', 'Visado para China', 'Quiere viajar o instalarse allí.', 'Descubrir los visados',
+   'Preparar su visado para China', '¿Visita a proveedores, una feria, familia, un viaje o quiere instalarse en China? Le ayudamos a identificar los trámites y los documentos que debe preparar.'),
  ],
  p_eyebrow='CÓMO FUNCIONA', p_h2='Usted paga en línea. Nosotros hacemos el resto.', p_p='Para Hong Kong, todo se hace en línea, en 3 a 5 días. Para China y los visados, empezamos con un presupuesto.',
  steps=[('Déjese guiar', 'Responda a unas preguntas sobre su proyecto, elija su plan y pague en línea con tarjeta. Sin necesidad de cita.'),
@@ -129,14 +129,14 @@ C = {
  lead='Luminos 为您在香港或中国内地注册并管理公司，并协助您准备中国签证。从第一个问题到拿到文件，都由专人跟进。',
  see='进入网站', assure='✓ 每一步都有专人跟进',
  card_small='您在亚洲的基地', card='香港。中国内地。<br>中国签证。', alt='Ailoun 在办公室展示 Luminos 公司套装与印章',
- s_eyebrow='我们的服务', s_h2='在亚洲开展业务<br>的三种方式。', s_p='选择适合您项目的服务。每项服务都有专属页面，介绍步骤、所需文件以及我们的协助方式。',
+ s_h2='在亚洲开展业务<br>的三种方式。',
  services=[
-  ('hk', '🇭🇰 香港', '在香港注册公司', '远程注册您的公司。Luminos 负责注册，提供注册地址和公司秘书，并协助您申请商业账户。',
-   '了解香港公司'),
-  ('cn', '🇨🇳 中国内地', '在中国内地注册公司', '通过在中国内地注册的公司开展本地销售、组建团队或处理本地收付款。',
-   '了解中国内地公司'),
-  ('visa', '🇨🇳 中国签证', '准备您的中国签证', '拜访供应商、参加展会、探亲、旅游，或计划来华长期居住？我们协助您了解所需手续和要准备的材料。',
-   '了解中国签证'),
+  ('hk', '香港公司', '您的客户在中国内地以外。', '了解香港公司',
+   '在香港注册公司', '远程注册您的公司。Luminos 负责注册，提供注册地址和公司秘书，并协助您申请商业账户。'),
+  ('cn', '中国内地公司', '您的客户在中国内地。', '了解内地公司',
+   '在中国内地注册公司', '通过在中国内地注册的公司开展本地销售、组建团队或处理本地收付款。'),
+  ('visa', '中国签证', '您想来华旅行或长期居住。', '了解中国签证',
+   '准备您的中国签证', '拜访供应商、参加展会、探亲、旅游，或计划来华长期居住？我们协助您了解所需手续和要准备的材料。'),
  ],
  p_eyebrow='服务流程', p_h2='在线付款，其余交给我们。', p_p='香港公司全程在线办理，3 至 5 天完成。中国内地公司和签证，先为您报价。',
  steps=[('跟着指引操作', '回答几个关于项目的问题，选择方案，然后在线刷卡付款，无需预约。'),
@@ -177,8 +177,9 @@ WHO = {'en': ('ABOUT US', 'One firm for<br>Hong Kong and China.', 'Luminos helps
               ['Un mismo equipo sigue su proyecto, desde el primer mensaje hasta la empresa creada', 'Preparamos los documentos, la solicitud de cuenta empresarial y el visado para China', 'Su kit de empresa y, después, las declaraciones de cada año'], 'Conocer al equipo', 'Un asesor de Luminos presenta el kit de empresa y los sellos en la oficina'),
        'zh': ('关于我们', '一家事务所，<br>兼顾香港与内地。', '无论您身在何处，Luminos 都能协助您在香港或中国内地注册公司。',
               ['从第一次沟通到公司成立，由同一团队跟进', '我们准备文件、商业账户申请资料和中国签证', '交付公司套装，并办理每年的申报'], '认识我们的团队', 'Luminos 顾问在办公室展示公司套装与印章')}
-OFFSHORE = {'en': 'Offshore company', 'fr': 'Société offshore', 'es': 'Sociedad offshore', 'zh': '离岸公司'}
-IMG = {'hk': ('/kit.jpg', 'Hong Kong company kit'), 'cn': ('/photos/china/business-licence-v2.webp', 'Chinese business licence'), 'visa': ('/photos/china-arrivals.jpg', 'China')}
+# The three choices: a flag for each company, a passport for the visa
+WAY_PIC = {'hk': '/flags/hk-4x3.svg', 'cn': '/flags/cn-4x3.svg', 'visa': '/flags/visa-passport.svg'}
+WAY_ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 LINK = {'hk': '/hong-kong', 'cn': '/china', 'visa': '/china-visa'}
 FLAG = {'hk': '🇭🇰', 'cn': '🇨🇳', 'visa': '🛂'}
 
@@ -221,14 +222,14 @@ def build(lg):
         keep = [i for i in items if i.get('@type') in ('Organization', 'WebSite')]
         if not keep: return m.group(0)
         svc = [{'@type': 'Service', '@id': f'{HOST}/#service-{k}', 'name': t, 'description': d,
-                'provider': {'@id': f'{HOST}/#organization'}, 'url': HOST + P(lg, LINK[k])} for k, _, t, d, _ in c['services']]
+                'provider': {'@id': f'{HOST}/#organization'}, 'url': HOST + P(lg, LINK[k])} for k, *_, t, d in c['services']]
         faq = {'@type': 'FAQPage', '@id': canon + '#faq', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in c['faq']]}
         return '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': keep + svc + [faq]}, ensure_ascii=False) + '</script>'
     head = re.sub(r'<script type="application/ld\+json">([\s\S]*?)</script>', ld, head)
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '').replace(hero_news.ASSETS, '') + '<link rel="stylesheet" href="/home-hub.css?v=31"><link rel="stylesheet" href="/home-compare.css?v=1"><link rel="stylesheet" href="/scroll-scenes.css?v=10"><script src="/home-hub.js?v=18" defer></script><script src="/home-compare.js?v=1" defer></script><script src="/scroll-scenes.js?v=15" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + hero_news.ASSETS + SCENES + '<noscript><style>.cmp-extra,.cmp-fold{display:grid!important}.cmp-more,.cmp-poster,.cmp-jump{display:none!important}.cmp-stage video{visibility:visible!important}</style></noscript></head>'
+    head = head.replace('</head>', '').replace(hero_news.ASSETS, '') + '<link rel="stylesheet" href="/home-hub.css?v=32"><link rel="stylesheet" href="/home-compare.css?v=1"><link rel="stylesheet" href="/scroll-scenes.css?v=11"><script src="/home-hub.js?v=19" defer></script><script src="/home-compare.js?v=1" defer></script><script src="/scroll-scenes.js?v=16" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + hero_news.ASSETS + SCENES + '<noscript><style>.cmp-extra,.cmp-fold{display:grid!important}.cmp-more,.cmp-poster,.cmp-jump{display:none!important}.cmp-stage video{visibility:visible!important}</style></noscript></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -251,15 +252,11 @@ def build(lg):
             f'{hero_news.form(lg)}'
             f'<div class="actions"><a class="button home-start" href="{P(lg,"/hong-kong")}" data-open-chooser>{START[lg]}</a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
             f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div></section></div>')
-    cards = ''
-    for i, (k, tag, t, d, more) in enumerate(c['services']):
-        src, _ = IMG[k]
-        cards += (f'<article class="hub-card hub-{k}"><a class="hub-photo" href="{P(lg, LINK[k])}" tabindex="-1" aria-hidden="true"><img src="{src}" alt="" loading="lazy" decoding="async" width="960" height="640"><span>{tag}</span>' + ('<b class="hub-badge">' + OFFSHORE[lg] + '</b>' if k == 'hk' else '') + ('<i class="hub-bubble"><img src="/photos/china/visa-stamp-bubble-v2.webp" alt="" loading="lazy" decoding="async" width="640" height="640"></i>' if k == 'visa' else '') + '</a>'
-                  f'<div class="hub-body"><span class="number">0{i+1}</span><h3><a href="{P(lg, LINK[k])}">{t}</a></h3><p>{d}</p>'
-                  f'<a class="button hub-more" href="{P(lg, LINK[k])}">{more} <span>↗</span></a></div></article>')
-    services = (f'<section class="section hub-services" id="services"><div class="wrap"><div class="services-title"><div class="section-heading"><div><p class="eyebrow">{c["s_eyebrow"]}</p><h2>{c["s_h2"]}</h2></div><p>{c["s_p"]}</p></div></div>'
-                f'<div class="hub-grid">{cards}</div><div class="hub-dots">'
-                + ''.join(f'<button type="button" aria-label="{e(x[2])}"{" class=is-on" if i == 0 else ""}></button>' for i, x in enumerate(c['services'])) + '</div></div></section>')
+    cards = ''.join(f'<a class="way way-{k}" style="--i:{i}" href="{P(lg, LINK[k])}"><span class="way-pic"><img src="{WAY_PIC[k]}" alt="" loading="lazy" decoding="async" width="640" height="480"></span>'
+                    f'<div class="way-info"><h3>{name}</h3><p class="way-line">{line}</p><span class="way-go">{more}{WAY_ARROW}</span></div></a>'
+                    for i, (k, name, line, more, *_) in enumerate(c['services']))
+    title = ' '.join(f'<span><i>{x}</i></span>' for x in c['s_h2'].split('<br>'))
+    services = f'<section class="hub-services" id="services"><div class="ways"><h2>{title}</h2><div class="ways-grid">{cards}</div></div></section>'
     k = COMPARE[lg]
     cues = CUES[lg]
     tri = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>'
