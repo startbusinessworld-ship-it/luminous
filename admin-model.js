@@ -309,6 +309,16 @@
     return null;
   }
 
+  // Prospect who came before the follow-ups were switched on and was never written to: gets the 'old' message once.
+  // Left out: clients, affiliates, stopped or unsubscribed people, our own addresses, anyone in touch in the last 14 days.
+  function oldLead(c, settings, now = Date.now(), channel = 'email_sent') {
+    const since = time(settings?.since), f = c.followup || {};
+    return !!since && c.stage === 'lead' && !c.isPaid && !c.archived && !c.affiliate?.joined_at && c.createdAt < since
+      && !f.stopped_at && !f.unsubscribed_at && !f[channel]?.old && !/luminos|winchine|startbusiness/.test(c.key)
+      && !c.enquiries.some(q => now - time(q.created_at) < 14 * DAY)
+      && !c.notes.some(n => n.author !== 'Relance auto' && now - time(n.created_at) < 14 * DAY);
+  }
+
   // Automatic + manual to-do items, most urgent first.
   function todos(clients, data, now = Date.now()) {
     const out = [];
@@ -481,7 +491,7 @@
     return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
   }
 
-  const api = {locale: 'fr-FR', activeAffiliates, funnelStats, serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, creationStatus, clientLang, renewalRow, pipelineItems, todos, followupTodo, periodStats, bucket, change, money, planLabel, stageLabel, matches, normalizeStage, startOfDay};
+  const api = {locale: 'fr-FR', activeAffiliates, funnelStats, serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, creationStatus, clientLang, renewalRow, pipelineItems, todos, followupTodo, oldLead, periodStats, bucket, change, money, planLabel, stageLabel, matches, normalizeStage, startOfDay};
   root.LuminosAdminModel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

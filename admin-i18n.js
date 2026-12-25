@@ -189,6 +189,9 @@
     // Prospect follow-ups
     "Chaque nouveau prospect reçoit un email à J+1, J+3 et J+7 (dans sa langue), sauf s'il paie, change d'étape, se désabonne ou si tu arrêtes ses relances. Les relances WhatsApp apparaissent dans « À faire » avec le message déjà écrit. Quand un dossier passe à « Terminé », le client reçoit une demande d'avis.": ['Each new prospect gets an email on D+1, D+3 and D+7 (in their language), unless they pay, move to another stage, unsubscribe or you stop their follow-ups. WhatsApp follow-ups appear in “To do” with the message already written. When a file moves to “Completed”, the client gets a review request.', '每位新潜在客户会在第1、3、7天收到一封邮件（使用其语言），除非对方已付款、进入其他阶段、退订，或你停止了跟进。WhatsApp 跟进会出现在“待办”中，消息已写好。案件变为“已完成”时，客户会收到评价邀请。'],
     'Relances automatiques': ['Automatic follow-ups', '自动跟进'], 'Actives': ['On', '已开启'], 'Désactivées': ['Off', '已关闭'], 'Arrêtées': ['Stopped', '已停止'],
+    'Anciens prospects': ['Old prospects', '以往潜在客户'], 'Écrire aussi aux anciens prospects': ['Also write to old prospects', '同时联系以往潜在客户'],
+    'Un seul email chacun, 40 par jour au maximum. La liste est dans Clients, filtre « Anciens prospects ».': ['One email each, 40 a day at most. The list is in Clients, filter “Old prospects”.', '每人仅一封邮件，每天最多 40 封。名单见“客户”中的“以往潜在客户”筛选。'],
+    'Email automatique : ancien prospect': ['Automatic email: old prospect', '自动邮件：以往潜在客户'], 'WhatsApp : ancien prospect relancé': ['WhatsApp: old prospect contacted', 'WhatsApp：已联系以往潜在客户'],
     'Désabonné des emails': ['Unsubscribed from emails', '已退订邮件'], 'Arrêter les relances': ['Stop follow-ups', '停止跟进'], 'Réactiver': ['Restart', '重新开启'],
     'Stop relances': ['Stop follow-ups', '停止跟进'], 'Envoyer sur WhatsApp': ['Send on WhatsApp', '通过 WhatsApp 发送'],
     'Aucune relance envoyée pour l\'instant.': ['No follow-up sent yet.', '尚未发送跟进。'], 'Relances activées': ['Follow-ups on', '开启跟进'],

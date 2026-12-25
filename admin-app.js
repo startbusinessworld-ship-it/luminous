@@ -414,7 +414,7 @@
   function followupButtons(c, step) {
     if (!FU) return '';
     const settings = S.raw.followupSettings || {};
-    const msg = FU.whatsappText(step, {lang: c.enquiries[0]?.lang || c.followup?.lang, name: c.name, service: c.service, reviewUrl: settings.reviewUrl});
+    const msg = FU.whatsappText(step, {lang: c.enquiries[0]?.lang || c.followup?.lang || (step === 'old' && FU.phoneLang(c.phone)), name: c.name, service: c.service, reviewUrl: settings.reviewUrl});
     const n = String(c.phone || '').replace(/[^\d]/g, '');
     return `<button class="btn sm red" type="button" data-fu-send="${esc(step)}" data-email="${esc(c.email)}" data-wa="${esc('https://wa.me/' + n + '?text=' + encodeURIComponent(msg))}" title="${esc(msg)}">Envoyer sur WhatsApp</button>` + (step === 'review' ? '' : `<button class="btn sm ghost" type="button" data-fu-stop="1" data-email="${esc(c.email)}">Stop relances</button>`) + `<a class="btn sm" href="#/client/${enc(c.key)}">Ouvrir</a>`;
   }
@@ -422,14 +422,14 @@
     const settings = S.raw.followupSettings;
     if (!settings) return '';
     const f = c.followup || {};
-    const sent = Object.entries(f.email_sent || {}).map(([k, v]) => 'Email J+' + k.slice(1) + ' (' + fmtDate(M.time(v)) + ')')
-      .concat(Object.entries(f.whatsapp_sent || {}).map(([k, v]) => 'WhatsApp J+' + k.slice(1) + ' (' + fmtDate(M.time(v)) + ')'))
+    const sent = Object.entries(f.email_sent || {}).map(([k, v]) => (k === 'old' ? 'Email ancien prospect' : 'Email J+' + k.slice(1)) + ' (' + fmtDate(M.time(v)) + ')')
+      .concat(Object.entries(f.whatsapp_sent || {}).map(([k, v]) => (k === 'old' ? 'WhatsApp ancien prospect' : 'WhatsApp J+' + k.slice(1)) + ' (' + fmtDate(M.time(v)) + ')'))
       .concat(f.review_email_at ? ['Email demande d\'avis (' + fmtDate(M.time(f.review_email_at)) + ')'] : [])
       .concat(f.review_whatsapp_at ? ['WhatsApp demande d\'avis (' + fmtDate(M.time(f.review_whatsapp_at)) + ')'] : []);
     if (!sent.length && !f.stopped_at && !f.unsubscribed_at && c.stage !== 'lead') return '';
     const state = f.unsubscribed_at ? '<span class="badge">Désabonné des emails</span>' : f.stopped_at ? '<span class="badge">Arrêtées</span>' : settings.since ? '<span class="badge green">Actives</span>' : '<span class="badge">Désactivées</span>';
     const btn = f.unsubscribed_at ? '' : `<button class="btn sm ghost" type="button" data-fu-stop="${f.stopped_at ? '0' : '1'}" data-email="${esc(c.email)}">${f.stopped_at ? 'Réactiver' : 'Arrêter les relances'}</button>`;
-    return `<section class="card"><div class="hd"><h2>Relances automatiques</h2>${state}</div><div class="bd"><div class="small">${sent.length ? sent.map(esc).join('<br>') : '<span class="muted">Aucune relance envoyée pour l\'instant.</span>'}</div><div class="row" style="margin-top:8px">${btn}</div></div></section>`;
+    return `<section class="card"><div class="hd"><h2>Relances automatiques</h2>${state}</div><div class="bd"><div class="small">${sent.length ? sent.map(esc).join('<br>') : '<span class="muted">Aucune relance envoyée pour l\'instant.</span>'}</div><div class="row" style="margin-top:8px">${c.phone && M.oldLead(c, settings, Date.now(), 'whatsapp_sent') ? followupButtons(c, 'old') : btn}</div></div></section>`;
   }
   const waLink = (phone, label) => { const n = String(phone).replace(/[^\d]/g, ''); return n.length >= 8 ? `<a class="btn sm" href="https://wa.me/${n}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : ''; };
   function viewTodo() {
@@ -475,7 +475,7 @@
   }
 
   // ---------- Clients ----------
-  const LIST_FILTERS = [['active', 'En cours', c => M.ACTIVE.has(c.stage)], ['leads', 'Prospects', c => c.stage === 'lead'], ['paid', 'Clients payants', c => c.isPaid], ['completed', 'Terminés', c => c.stage === 'completed'], ['lost', 'Perdus', c => c.stage === 'lost'], ['all', 'Tous', () => true], ['whatsapp', 'Via WhatsApp', c => c.enquiries.some(q => q.topic === 'WhatsApp')]];
+  const LIST_FILTERS = [['active', 'En cours', c => M.ACTIVE.has(c.stage)], ['leads', 'Prospects', c => c.stage === 'lead'], ['paid', 'Clients payants', c => c.isPaid], ['completed', 'Terminés', c => c.stage === 'completed'], ['lost', 'Perdus', c => c.stage === 'lost'], ['all', 'Tous', () => true], ['old', 'Anciens prospects', c => M.oldLead(c, S.raw.followupSettings)], ['whatsapp', 'Via WhatsApp', c => c.enquiries.some(q => q.topic === 'WhatsApp')]];
   function viewClients() {
     const l = S.list;
     const base = S.clients.filter(c => l.filter === 'archived' ? c.archived : !c.archived);
@@ -663,7 +663,7 @@
       });
       $('#fu-form')?.addEventListener('submit', async e => {
         e.preventDefault(); const f = e.target;
-        await act('followup_settings', {enabled: f.enabled.checked, review_url: f.review.value.trim()}, 'Relances enregistrées').catch(() => {});
+        await act('followup_settings', {enabled: f.enabled.checked, old: f.old.checked, review_url: f.review.value.trim()}, 'Relances enregistrées').catch(() => {});
       });
       $('#staff-off')?.addEventListener('click', async () => { if (await confirmBox('Couper l\'accès employé ?', 'Les employés connectés seront déconnectés et ne pourront plus se connecter.', 'Couper l\'accès', true)) act('set_staff_password', {password: null}, 'Accès employé coupé').catch(() => {}); });
     });
@@ -697,6 +697,8 @@
       <p class="small muted" style="margin-top:0">Chaque nouveau prospect reçoit un email à J+1, J+3 et J+7 (dans sa langue), sauf s'il paie, change d'étape, se désabonne ou si tu arrêtes ses relances. Les relances WhatsApp apparaissent dans « À faire » avec le message déjà écrit. Quand un dossier passe à « Terminé », le client reçoit une demande d'avis.</p>${fs.since ? '<p class="small muted">' + esc('Actives depuis le ' + fmtDate(M.time(fs.since)) + ' : seuls les prospects arrivés depuis sont relancés.') + '</p>' : ''}
       <p class="small" style="margin:0 0 10px">${esc('30 derniers jours : ' + emails + ' emails envoyés · ' + was + ' WhatsApp envoyés')}</p>
       <form id="fu-form" class="grid" style="gap:8px"><label class="row" style="gap:8px"><input type="checkbox" name="enabled" ${fs.since ? 'checked' : ''} ${admin ? '' : 'disabled'}> Relances activées</label>
+        <label class="row" style="gap:8px"><input type="checkbox" name="old" ${fs.old ? 'checked' : ''} ${admin ? '' : 'disabled'}> Écrire aussi aux anciens prospects</label>
+        <p class="small muted" style="margin:0">Un seul email chacun, 40 par jour au maximum. La liste est dans Clients, filtre « Anciens prospects ».</p>
         <label class="field">Lien pour laisser un avis (Google, Trustpilot…)<input class="input" name="review" type="url" placeholder="https://g.page/r/…" value="${esc(fs.reviewUrl || '')}" ${admin ? '' : 'disabled'}></label>
         <p class="small muted" style="margin:0">Sans lien, aucune demande d'avis n'est envoyée.</p>
         ${admin ? '<div class="row" style="justify-content:flex-end"><button class="btn primary">Enregistrer</button></div>' : '<p class="small faint" style="margin:0">Réservé à l\'admin</p>'}</form></div></section>`;
