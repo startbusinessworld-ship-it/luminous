@@ -15,10 +15,10 @@
   // Reset to the country choice each time the step is shown again.
   new MutationObserver(() => { if (!step.hidden) show('country'); }).observe(step, {attributes: true, attributeFilter: ['hidden']});
   const messages = {
-    en: 'Hello Luminos, I would like to renew my company in mainland China. Could you send me a quote?',
-    fr: 'Bonjour Luminos, je souhaite renouveler ma société en Chine continentale. Pouvez-vous m’envoyer un devis ?',
-    es: 'Hola Luminos, quisiera renovar mi empresa en China continental. ¿Podrían enviarme un presupuesto?',
-    zh: '您好，我想为我在中国内地的公司办理年审，请问可以报价吗？'
+    en: 'Hello Luminos, I would like to renew my company in mainland China. How does it work?',
+    fr: 'Bonjour Luminos, je souhaite renouveler ma société en Chine continentale. Comment ça se passe ?',
+    es: 'Hola Luminos, quisiera renovar mi empresa en China continental. ¿Cómo funciona?',
+    zh: '您好，我想为我在中国内地的公司办理年审，请问流程是怎样的？'
   };
   const refresh = () => {
     const lang = (document.querySelector('.locale-picker select')?.value || document.documentElement.lang || 'en').slice(0, 2);
