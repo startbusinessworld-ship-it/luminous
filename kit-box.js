@@ -178,11 +178,14 @@ function measure() {
 /* First screen: the main title and the arrow. The arrow goes as soon as the visitor scrolls, and leads to the open box.
    "Skip" is there while the box opens; on the first screen and beside the questions, scrolling is enough */
 const start = $('kb-c0');
+const root = document.documentElement;
 let moved = null;
 function firstScreen() {
   const away = y > top + 8;
   skip.classList.toggle('is-off', !away || asking);
   start.inert = y > top + len * .16;
+  /* The e-mail field under the questions has its own start button: no floating one beside it */
+  root.classList.toggle('on-ask', asking && y < top + track.offsetHeight - H * .6);
   if (away === moved) return;
   moved = away; start.classList.toggle('is-moved', away);
 }
@@ -197,6 +200,7 @@ function tick() {
 /* Nothing is downloaded or drawn until the visitor gets close */
 new IntersectionObserver(([e]) => {
   const was = near; near = e.isIntersecting;
+  if (!near) root.classList.remove('on-ask');
   if (near && !asked) { asked = true; loadFrames(); }
   if (near && !was) { y = scrollY; measure(); tick(); }
 }, { rootMargin: '120% 0px' }).observe(track);

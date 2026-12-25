@@ -1,4 +1,4 @@
-"""E-mail field over the opening film of the home and Hong Kong pages (newsletter.js, newsletter.css).
+"""E-mail field over the opening film of the home, and under the questions of the Hong Kong pages (newsletter.js, newsletter.css).
 build_home.py writes it in the home pages. Run this file after changing a word: it updates the eight pages."""
 from html import escape as e
 from pathlib import Path
@@ -17,8 +17,8 @@ def form(lg, service=''):
             f'<div class="hero-news-trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>'
             f'<p role="status">{leave} <a href="/privacy">{privacy}</a></p></form>')
 def add(page, lg):
-    # Hong Kong: after the box and its questions (section hk-intro), replaced where it stands
-    if 'class="section hk-intro"' in page:
+    # Hong Kong: under the questions that follow the box (build_kit_box.py), replaced where it stands. Then run build_guarantee.py
+    if 'id="kit-box"' in page:
         return re.sub(r'<form class="hero-news"[\s\S]*?</form>', lambda m: form(lg, 'service=formation&amp;'), page)
     page = re.sub(r'<form class="hero-news"[\s\S]*?</form>', '', page)
     page = page.replace(ASSETS, '')
