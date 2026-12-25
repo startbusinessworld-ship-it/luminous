@@ -42,6 +42,15 @@
     email.value = emailHint;
     message('');
   }
+  // Last step of the purchase counted by visit.js, only when it was started in this tab.
+  if (params.get('session') && emailHint) try {
+    const run = JSON.parse(sessionStorage.getItem('lum_run'));
+    if (run?.seen.includes('payment') && !run.seen.includes('paid')) {
+      run.seen.push('paid');
+      sessionStorage.setItem('lum_run', JSON.stringify(run));
+      navigator.sendBeacon('/api/track', new Blob([JSON.stringify({step:'paid', run:run.id, lang:document.documentElement.lang.slice(0,2), device:matchMedia('(max-width: 760px)').matches ? 'mobile' : 'desktop'})], {type:'application/json'}));
+    }
+  } catch {}
   async function openDashboard(session) {
     next.disabled = true;
     try {

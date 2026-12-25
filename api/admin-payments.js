@@ -10,6 +10,7 @@ module.exports = async function adminPayments(req, res) {
       return require('../lib/client-invoices')(req,res,req.query.email);
     }
     if(req.query?.visits==='1') return res.json(await require('../lib/admin-visits')());
+    if(req.query?.funnel==='1') return res.json(await require('../lib/admin-funnel')());
     const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY,
       {auth:{persistSession:false, autoRefreshToken:false}});
     const {payments, past: history} = await require('../lib/site-payments')(db);
