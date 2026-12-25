@@ -1,7 +1,8 @@
 // Which Stripe orders count as a Hong Kong company, with what plan, and which were refunded.
 const assert = require('node:assert/strict');
 const Module = require('node:module');
-const list = rows => ({async *[Symbol.asyncIterator]() { yield* rows; }});
+// Like Stripe's: can be looped over, but awaiting it gives a plain first page.
+const list = rows => Object.assign(Promise.resolve({object: 'list', data: rows}), {async *[Symbol.asyncIterator]() { yield* rows; }});
 const link = {url: 'https://buy.stripe.com/eVq14m3Eu07Mg9K2bf33W04'};
 const session = (id, amount_total, title, more) => ({id, amount_total, title, livemode: true, payment_status: 'paid', created: 1770000000, currency: 'usd', payment_intent: 'pi_' + id, metadata: {}, customer_details: {email: id + '@X.io'}, ...more});
 const sessions = [session('euro', 120000, 'Création Société Hong Kong 🇭🇰', {currency: 'eur'}), session('talk', 15000, 'Session business privée', {currency: 'eur'}),
