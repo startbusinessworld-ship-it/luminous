@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-V = '7'
+V = '8'
 # file: (skip button, box description, certificate description, three titles and texts)
 COPY = {
 'hong-kong.html': ('Skip', 'The green Luminos box opens on the certificate of incorporation', 'Certificate of incorporation of a Hong Kong company', [
@@ -102,7 +102,7 @@ for file, (skip, box, cert, caps) in COPY.items():
     section = ('<!-- kit-box --><section class="kb" id="kit-box"><div id="kb-stage">'
       f'<canvas id="kb-canvas" role="img" aria-label="{box}"></canvas><div id="kb-veil"></div>'
       f'<div class="kb-docwrap"><div id="kb-doc"><img src="/media/kit-box/certificat-exemple.webp" alt="{cert}" width="1316" height="1858" loading="lazy">'
-      f'</div></div>{texts}{ask}<a class="kb-skip is-off" href="#questions">{skip}</a></div><i class="kb-spot" id="questions"></i><i class="kb-spot" id="hero"></i></section><!-- /kit-box -->\n')
+      f'</div></div>{texts}{ask}<a class="kb-skip is-off" href="#questions">{skip}</a></div><i class="kb-stop kb-stop0" aria-hidden="true"></i><i class="kb-stop kb-stop1" aria-hidden="true"></i><i class="kb-stop kb-stop2" aria-hidden="true"></i><i class="kb-stop kb-stop3" aria-hidden="true"></i><i class="kb-spot" id="questions"></i><i class="kb-spot" id="hero"></i></section><!-- /kit-box -->\n')
     at = page.index('<main id="main">\n') + len('<main id="main">\n')
     page = page[:at] + section + page[at:]
     page = page.replace('</head>', f'<link rel="stylesheet" href="/kit-box.css?v={V}"><script defer src="/kit-box.js?v={V}"></script><script defer src="/hk-film.js?v=1"></script>{FROM_AD}</head>', 1)

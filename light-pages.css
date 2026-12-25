@@ -369,6 +369,6 @@ main>.section:not(.hub-flow,.hub-compare,.lite-photo),main .section.lite-photo,m
 @media(max-width:650px) and (prefers-reduced-motion:no-preference){
  html{scroll-snap-type:y mandatory}
  html:has(:is(input,textarea,select):focus){scroll-snap-type:none}
- main>.section:not(.av-a),main>.gb-wrap,main>.sc-track,.av-a>:is(.av-top,.av-low),.av-a .wrap>:is(.av-top,.av-low),.snap{scroll-snap-align:start;scroll-snap-stop:always}
+ main>.section:not(.av-a),main>.gb-wrap,main>.film-track,.av-a>:is(.av-top,.av-low),.av-a .wrap>:is(.av-top,.av-low),.kb-stop{scroll-snap-align:start;scroll-snap-stop:always}
  body>footer{scroll-snap-align:end}
 }
