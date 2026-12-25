@@ -317,3 +317,9 @@
 .site-header{transition:transform .35s cubic-bezier(.3,.7,.2,1),visibility .35s}
 .site-header.is-away{transform:translateY(-101%);visibility:hidden}
 @media(prefers-reduced-motion:reduce){.site-header{transition:none}}
+
+/* Hong Kong page: the timing note and the links under the steps, on the same dark ground */
+.hub-flow .process-note{margin-top:clamp(36px,4vw,56px);background:#ffffff12}
+.hub-flow .process-note>p{font-size:14px;color:#c3cbd9}
+.hub-flow .process-note>span{color:#ff8fa3}
+.hub-flow .process-note>a,.hub-flow .section-page-link a{color:#fff}

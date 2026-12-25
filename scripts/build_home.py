@@ -228,7 +228,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '').replace(hero_news.ASSETS, '') + '<link rel="stylesheet" href="/home-hub.css?v=29"><link rel="stylesheet" href="/scroll-scenes.css?v=8"><script src="/home-hub.js?v=17" defer></script><script src="/scroll-scenes.js?v=12" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + hero_news.ASSETS + SCENES + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
+    head = head.replace('</head>', '').replace(hero_news.ASSETS, '') + '<link rel="stylesheet" href="/home-hub.css?v=30"><link rel="stylesheet" href="/scroll-scenes.css?v=8"><script src="/home-hub.js?v=17" defer></script><script src="/scroll-scenes.js?v=12" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + hero_news.ASSETS + SCENES + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -302,9 +302,17 @@ def build(lg):
     scenes = [paper(' is-on', w['order'], w['pay'], w['paid']), paper('', w['file'], w['docs'], w['ready']),
               picture(' flow-desk', '/photos/ailoun-office-portrait-polished.webp', 'width="943" height="1667"', w['desk']), chat,
               picture('', '/media/process/company-kit.webp', 'width="1600" height="900"', w['done'])]
+    flow = (f'<div class="flow" data-flow-root><ol class="flow-list">{steps}</ol><div class="flow-stage">{"".join(scenes)}</div>'
+            f'<div class="flow-tabs">{"".join(f'<button type="button" data-flow="{i}" aria-label="{e(t)}">{i+1}</button>' for i, (t, _) in enumerate(c["steps"]))}</div></div>')
     process = (f'<section class="section hub-flow" id="process"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{c["p_eyebrow"]}</p><h2>{c["p_h2"]}</h2></div><p>{c["p_p"]}</p></div>'
-               f'<div class="flow" data-flow-root><ol class="flow-list">{steps}</ol><div class="flow-stage">{"".join(scenes)}</div>'
-               f'<div class="flow-tabs">{"".join(f'<button type="button" data-flow="{i}" aria-label="{e(t)}">{i+1}</button>' for i, (t, _) in enumerate(c["steps"]))}</div></div></div></section>')
+               f'{flow}</div></section>')
+    # Hong Kong page: the same steps under its own title
+    path = R / SRC[lg]
+    page = path.read_text(encoding='utf-8')
+    page = page.replace('<section class="section process" id="process">', '<section class="section process hub-flow" id="process">')
+    page, found = re.subn(r'(id="process">[\s\S]*?)(?:<ol class="steps">[\s\S]*?</ol>|<div class="flow" data-flow-root>[\s\S]*?)(?=<div class="process-note">)', lambda m: m.group(1) + flow, page, count=1)
+    assert found
+    path.write_text(page, encoding='utf-8')
     faqs = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in c['faq'])
     faq = (f'<section class="section faq" id="faq"><div class="wrap faq-grid"><div><p class="eyebrow">{c["f_eyebrow"]}</p><h2>{c["f_h2"]}</h2></div>'
            f'<div class="faq-list">{faqs}</div></div></section>')
