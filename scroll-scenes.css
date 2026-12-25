@@ -160,3 +160,27 @@
 .scenes .hub-hero.has-news .film-enter.film-enter{width:auto;height:74px;padding:4px 14px 48px;border-radius:14px;font-family:inherit;font-size:14px;font-weight:500;line-height:22px;white-space:nowrap;text-shadow:0 1px 8px #000c}
 .scenes .hub-hero.has-news .film-enter.film-enter:before{top:29px}
 .scenes .hub-hero.has-news .film-enter.film-enter:after{top:42px}
+
+/* Home: the big title, then the same title small above the three choices (scroll-scenes.js, "ways").
+   Without "two-stops" (a window too short for both) the title has its screen and the choices follow */
+.scenes .hub-services.two-stops{height:calc(100vh + var(--run,0px));height:calc(100svh + var(--run,0px));padding-block:0}
+.scenes .two-stops>.wrap{position:sticky;top:0;display:flex;flex-direction:column;height:100vh;height:100svh;padding-bottom:16px}
+.scenes .two-stops .services-title{position:absolute;inset:0;height:auto;margin:0;pointer-events:none}
+.scenes .two-stops .services-title .section-heading{position:absolute;inset:0;height:auto}
+.scenes .two-stops .services-title h2{transform-origin:50% 0}
+.scenes .two-stops .hub-grid{flex:0 1 auto;grid-template-rows:minmax(0,1fr);min-height:0;margin-top:var(--cards,0px)}
+.scenes .two-stops .hub-dots{flex:none}
+.scenes .two-stops.is-measured .hub-grid{flex:none;margin-top:0}
+.scenes .two-stops .hub-card{min-height:0}
+.scenes .two-stops .hub-photo{flex:0 1 auto;min-height:84px}
+.scenes .two-stops .hub-body{flex:1 0 auto}
+@media(max-width:980px){.scenes .two-stops .hub-grid{padding-bottom:14px}.scenes .two-stops .hub-card{flex-basis:min(80%,400px)}}
+.scenes .hub-grid.is-hinting .hub-card{animation:row-hint 1.5s .4s cubic-bezier(.45,0,.3,1) both}
+@keyframes row-hint{0%,100%{transform:none}38%,55%{transform:translate3d(-84px,0,0)}}
+/* Small phones: tighter cards, so that the title and a whole card fit together */
+@media(max-width:680px) and (max-height:680px){
+  .scenes .two-stops .hub-body{padding:14px 18px 16px}
+  .scenes .two-stops .hub-body .number{display:none}
+  .scenes .two-stops .hub-body h3{margin:0 0 6px;font-size:19px}
+  .scenes .two-stops .hub-body p{margin-bottom:12px;font-size:13.5px;line-height:1.5}
+}
