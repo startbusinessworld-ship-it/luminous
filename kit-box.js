@@ -12,7 +12,7 @@ const ease = t => t * t * (3 - 2 * t);
 const out = t => 1 - (1 - t) ** 3;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const touch = matchMedia('(pointer:coarse)').matches;
-let W = 0, H = 0, tall = false, dpr = 1, dirty = true, y = scrollY, top = 0, len = 1, near = false, asked = false;
+let W = 0, H = 0, tall = false, dpr = 1, dirty = true, y = scrollY, top = 0, len = 1, near = false, asked = false, under = 0;
 
 /* Text that comes in between a and b, and leaves between c and d */
 function cap(el, p, a, b, c = 2, d = 3, move = 46) {
@@ -81,44 +81,38 @@ function onto(el, w, h, q) {
 const docLocal = [[0, 0], [1, 0], [1, 1], [0, 1]];
 /* Corners of the real certificate inside the last video image */
 const SRC = [[1165, 780], [745, 920], [468, 564], [830, 488]].map(([x, y]) => [x / 1400, y / 1154]);
-const FOCUS = [[.505, .36], [.2, .105], [.655, .74]];
 function box(p) {
-  const o = seg(p, .09, .36), i = Math.round(ease(o) * (N - 1)), r = place(ease(o));
-  const lift = seg(p, .42, .58), e = ease(lift), doc = $('kb-doc');
+  const o = seg(p, .13, .53), i = Math.round(ease(o) * (N - 1)), r = place(ease(o));
+  const lift = seg(p, .62, .86), e = ease(lift), doc = $('kb-doc');
   drawBox($('kb-canvas'), i, r, lift > 0);
-  $('kb-veil').style.opacity = .82 * ease(seg(p, .45, .58));
+  $('kb-veil').style.opacity = .82 * ease(seg(p, .67, .86));
   doc.style.visibility = lift > 0 ? 'visible' : 'hidden';
   if (lift > 0) {
     const S = SRC.map(([x, y]) => [r.x + x * r.w, r.y + y * r.h]);
     const cs = [0, 1].map(k => S.reduce((a, q) => a + q[k], 0) / 4);
     const a0 = Math.atan2(S[1][1] - S[0][1], S[1][0] - S[0][0]), rot = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
-    /* 0 = whole page, then a close-up on each detail */
-    const zoom = [ease(seg(p, .64, .69)), ease(seg(p, .74, .79)), ease(seg(p, .84, .89))];
-    let f = [.5, .5]; FOCUS.forEach((q, k) => { f = [lerp(f[0], q[0], zoom[k]), lerp(f[1], q[1], zoom[k])]; });
-    const h = (tall ? Math.min(H * .58, W * .84 / .708) : H * .8) * lerp(1, tall ? 1.75 : 1.8, zoom[0]) * lerp(1, .84, zoom[2]);
-    const w = h * .708, cd = tall ? [W * .5, H * .66] : [W * lerp(.685, .74, zoom[0]), H * .53];
+    /* On a phone it stays clear of the text above it */
+    const h = tall ? Math.min(H * .58, W * .84 / .708, H * .95 - under) : H * .8;
+    const w = h * .708, cd = tall ? [W * .5, Math.max(H * .66, under + h / 2)] : [W * .685, H * .53];
     const c = [lerp(cs[0], cd[0], e), lerp(cs[1], cd[1], e) - Math.sin(lift * Math.PI) * H * .06];
     const q = docLocal.map(([x, y], k) => {
-      const s = rot([S[k][0] - cs[0], S[k][1] - cs[1]], -a0), d = [(x - f[0]) * w, (y - f[1]) * h];
+      const s = rot([S[k][0] - cs[0], S[k][1] - cs[1]], -a0), d = [(x - .5) * w, (y - .5) * h];
       const v = rot([lerp(s[0], d[0], e), lerp(s[1], d[1], e)], a0 * (1 - e));
       return [c[0] + v[0], c[1] + v[1]];
     });
     onto(doc, 708, 1000, q);
     doc.style.setProperty('--sh', e);
     doc.style.opacity = seg(lift, 0, .04);
-    doc.querySelectorAll('b').forEach((b, k) => { b.style.opacity = Math.min(seg(p, [.67, .77, .87][k], [.7, .8, .9][k]), 1 - seg(p, [.73, .83, 2][k], [.75, .85, 3][k])); });
   }
-  cap($('kb-c0'), p, 0, 0, .09, .13);
-  cap($('kb-c1'), p, .14, .19, .42, .46);
-  cap($('kb-c2'), p, .48, .55, .62, .65);
-  cap($('kb-c3'), p, .66, .7, .73, .76);
-  cap($('kb-c4'), p, .76, .8, .83, .86);
-  cap($('kb-c5'), p, .86, .9);
+  cap($('kb-c0'), p, 0, 0, .13, .19);
+  cap($('kb-c1'), p, .21, .28, .6, .66);
+  cap($('kb-c2'), p, .71, .81);
 }
 
 function measure() {
   W = document.documentElement.clientWidth; H = $('kb-stage').clientHeight;
   tall = W <= 820 || W <= H; dpr = Math.min(devicePixelRatio || 1, big ? 1.75 : 2);
+  const last = $('kb-c2'); under = last.offsetTop + last.offsetHeight + 18;
   top = track.getBoundingClientRect().top + scrollY; len = track.offsetHeight - H; dirty = true;
 }
 function tick() {
