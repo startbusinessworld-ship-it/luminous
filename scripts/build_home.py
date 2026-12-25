@@ -12,7 +12,7 @@ SRC = {'en': 'hong-kong.html', 'fr': 'fr/hong-kong.html', 'es': 'es/hong-kong.ht
 OUT = {'en': 'index.html', 'fr': 'fr.html', 'es': 'es.html', 'zh': 'zh.html'}
 HOME = {'en': '/', 'fr': '/fr', 'es': '/es', 'zh': '/zh'}
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from compare_copy import COMPARE, CUES, ROW_KEYS
+from compare_copy import COMPARE
 from process_copy import FLOW
 
 # the word of the floating button, also under the title on an upright phone (scroll-scenes.css)
@@ -230,7 +230,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '').replace(hero_news.ASSETS, '') + '<link rel="stylesheet" href="/home-hub.css?v=33"><link rel="stylesheet" href="/home-compare.css?v=1"><link rel="stylesheet" href="/home-steps.css?v=1"><link rel="stylesheet" href="/scroll-scenes.css?v=11"><script src="/home-hub.js?v=20" defer></script><script src="/home-compare.js?v=1" defer></script><script src="/home-steps.js?v=1" defer></script><script src="/scroll-scenes.js?v=16" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + hero_news.ASSETS + SCENES + '<noscript><style>.cmp-extra,.cmp-fold{display:grid!important}.cmp-more,.cmp-poster,.cmp-jump{display:none!important}.cmp-stage video{visibility:visible!important}</style></noscript></head>'
+    head = head.replace('</head>', '').replace(hero_news.ASSETS, '') + '<link rel="stylesheet" href="/home-hub.css?v=33"><link rel="stylesheet" href="/home-compare.css?v=2"><link rel="stylesheet" href="/home-steps.css?v=1"><link rel="stylesheet" href="/scroll-scenes.css?v=11"><script src="/home-hub.js?v=20" defer></script><script src="/home-compare.js?v=2" defer></script><script src="/home-steps.js?v=1" defer></script><script src="/scroll-scenes.js?v=17" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + hero_news.ASSETS + SCENES + '<noscript><style>.cmp-poster{display:none!important}.cmp-stage video{visibility:visible!important}</style></noscript></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -259,27 +259,13 @@ def build(lg):
     title = ' '.join(f'<span><i>{x}</i></span>' for x in c['s_h2'].split('<br>'))
     services = f'<section class="hub-services" id="services"><div class="ways"><h2>{title}</h2><div class="ways-grid">{cards}</div></div></section>'
     k = COMPARE[lg]
-    cues = CUES[lg]
     tri = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>'
-    def cmp_head(i):
-        c_, fl, n = ('hk', 'cn')[i], ('🇭🇰', '🇨🇳')[i], k['names'][i]
-        at = next(t for t, side, _ in cues if side == c_)
-        clock = f'{int(at) // 60}:{int(at) % 60:02d}'
-        return (f'<div role="columnheader" class="cmp-{c_}"><span class="cmp-flag" aria-hidden="true">{fl}</span><div><a class="cmp-name" href="{P(lg, LINK[c_])}"><i aria-hidden="true">{fl} </i>{n}</a>'
-                f'<p>{k["tags"][i]}</p><button type="button" class="cmp-jump" data-at="{at}" aria-label="{k["video"]} {clock}, {n}">{tri}{k["video"]} {clock}</button></div></div>')
-    def cmp_cell(c_, v, key):
-        return (f'<div role="cell" class="cmp-{c_}"><a href="{P(lg, LINK[c_])}" tabindex="-1"><strong{" class=cmp-star" if key == "tax" and c_ == "hk" else ""}>{v[0]}</strong>'
-                + ''.join(f'<small>{x}</small>' for x in v[1].split('|') if x) + '</a></div>')
-    rows = ''.join(f'<div role="row" data-row="{key}"{" class=cmp-fold" if i == 2 else " class=cmp-extra" if i > 2 else ""}><div role="rowheader" class="cmp-crit">{r[0]}</div>{cmp_cell("hk", r[1], key)}{cmp_cell("cn", r[2], key)}</div>'
-                   for i, (key, r) in enumerate(zip(ROW_KEYS, k['rows'])))
-    # one block: the 2-minute video beside the table (on top of it on phones), and the table follows the video
-    compare = (f'<section class="section hub-compare" id="compare" data-cues="{e(json.dumps(cues))}"><div class="wrap cmp"><div class="cmp-left"><div class="cmp-title"><p class="cmp-eyebrow">{k["eyebrow"]}</p><h2>{k["h2"]}</h2><p>{k["p"]}</p></div>'
+    # the 2-minute video, the two choices, then the link to the full comparison article
+    compare = (f'<section class="section hub-compare" id="compare"><div class="wrap cmp"><div class="cmp-title"><p class="cmp-eyebrow">{k["eyebrow"]}</p><h2>{k["h2"]}</h2><p>{k["p"]}</p></div>'
                f'<div class="cmp-stage"><video controls preload="none" playsinline aria-label="{e(VIDEO_LABEL[lg])}"><source src="/media/youtube/luminos-your-base-in-asia{VSUF[lg]}.mp4" type="video/mp4"></video>'
                f'<button type="button" class="cmp-poster" aria-label="{e(VIDEO_LABEL[lg])}"><span><img src="/media/compare/hong-kong.webp" alt="" width="1200" height="600" loading="lazy" decoding="async"></span><span><img src="/media/compare/china.webp" alt="" width="1200" height="600" loading="lazy" decoding="async"></span><b><i>{tri}</i>{k["watch"]} <small>{k["length"]}</small></b></button></div>'
-               f'<div class="cmp-both"><h3>{k["both"]}</h3><p>{k["both_p"]}</p><a href="{k["guide_href"]}">{k["guide"]}</a></div></div>'
-               f'<div class="cmp-panel"><div class="cmp-table" id="compare-table" role="table" aria-label="{e(k["eyebrow"])}"><div role="row" class="cmp-head"><span role="cell"></span>{cmp_head(0)}{cmp_head(1)}</div>{rows}</div>'
-               f'<button type="button" class="cmp-more" aria-expanded="false" aria-controls="compare-table" data-more="{k["more"]}" data-less="{k["less"]}">{k["more"]}</button>'
-               f'<div class="cmp-go"><a href="{P(lg, LINK["hk"])}">{k["cta"][0]}</a><a href="{P(lg, LINK["cn"])}">{k["cta"][1]}</a></div></div></div></section>')
+               f'<div class="cmp-go"><a href="{P(lg, LINK["hk"])}"><i aria-hidden="true">🇭🇰</i>{k["cta"][0]}</a><a href="{P(lg, LINK["cn"])}"><i aria-hidden="true">🇨🇳</i>{k["cta"][1]}</a></div>'
+               f'<div class="cmp-both"><h3>{k["both"]}</h3><p>{k["both_p"]}</p><a href="{k["guide_href"]}">{k["guide"]}</a></div></div></section>')
     w = WHO[lg]
     who = (f'<section class="section hub-who" id="about-us"><div class="wrap hub-who-grid"><div class="hero-art"><img src="/photos/coffret-retouche.jpeg" alt="{e(w[5])}" width="946" height="1663" loading="lazy" decoding="async"></div>'
            f'<div><p class="eyebrow">{w[0]}</p><h2>{w[1]}</h2><p>{w[2]}</p><ul>{"".join(f"<li>{x}</li>" for x in w[3])}</ul>'
