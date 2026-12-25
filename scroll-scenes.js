@@ -105,7 +105,7 @@ function runFilm() {
 function lightEntrances() {
   const parts = all(`.section-heading,.section>.wrap>:is(.eyebrow,h2,.section-intro,.profile-tabs,#profile-panel,.plan-bundle,.hero-art),
     .banking-grid>div>:is(.eyebrow,h2,.body-large),.pay-panel,.bank-strip-intro,.offshore-grid>*,.hk-picture,.kit-copy,
-    .office-feedback-photo,.office-feedback-copy,.team-gallery,.reviews-copy,.review-visual,.faq-grid>*,.contact-grid>*,.hub-who-grid>*,.hub-grid,.flow,.cmp-table,.cmp-both`)
+    .office-feedback-photo,.office-feedback-copy,.team-gallery,.reviews-copy,.review-visual,.faq-grid>*,.contact-grid>*,.hub-who-grid>*,.hub-grid,.flow,.cmp-left,.cmp-panel`)
     .filter(q => !q.closest('.sc,.luminos-reveal,.hub-services') && !$('.luminos-reveal', q));
   parts.forEach(q => q.classList.add('luminos-reveal'));
   const seen = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting, intersectionRatio, boundingClientRect: r }) => {
