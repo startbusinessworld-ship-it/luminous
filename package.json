@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Luminous — Hong Kong Company Formation",
   "private": true,
+  "scripts": {
+    "preinstall": "node scripts/locked-pages.cjs"
+  },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",
     "onnxruntime-web": "^1.31.1",

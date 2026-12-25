@@ -13,6 +13,8 @@ from pathlib import Path
 
 from lxml import html
 
+from locked_pages import is_locked
+
 ROOT = Path(__file__).resolve().parents[1]
 DECORATIVE = ('/flags/', '/photos/brands/', 'visa-stamp-bubble')
 SKIP_DIRS = {'node_modules', '.git', 'admin', 'dashboard', 'api', 'scripts', 'tests'}
@@ -70,6 +72,8 @@ def process(path):
             continue
         tag = m.group(0).replace('alt=""', f'alt="{htmllib.escape(alt, quote=False).replace('"', "&quot;")}"', 1)
         out.append(raw[last:m.start()]); out.append(tag); last = m.end(); n += 1
+    if is_locked(path):
+        return 0
     if n:
         out.append(raw[last:])
         path.write_text(''.join(out), encoding='utf-8')

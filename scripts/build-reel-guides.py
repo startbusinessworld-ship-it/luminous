@@ -1,6 +1,7 @@
 """Build one static, indexable guide per approved Luminos reel. No network or deployment."""
 from pathlib import Path
 import json,re,html,xml.etree.ElementTree as ET
+from locked_pages import write_page
 R=Path(__file__).resolve().parents[1];DATE='2026-11-12';BASE='https://www.luminoscorp.com'
 def esc(s):return html.escape(str(s),quote=True)
 items=json.loads((R/'scripts/reel-editorial.json').read_text());media={x['number']:x for x in json.loads((R/'media/reels/manifest.json').read_text())};blog=(R/'blog.html').read_text();header=re.search(r'<header class="unified-header"[\s\S]*?</header>',blog).group();footer=re.search(r'<footer class="unified-footer"[\s\S]*?</footer>',blog).group()
@@ -52,7 +53,7 @@ for i in items:
 <h2>{esc(i['question'])}</h2><p>{esc(i['answer'])}</p>
 <div class="luminos-action" data-position="closing"><a href="/start?service=formation">Set up my Hong Kong company →</a></div>
 <section class="reel-related"><h2>Related video guides</h2><ul>{relatedhtml}<li><a href="/blog">Explore all Luminos guides</a></li></ul></section></article></main>{footer}</body></html>'''
- (R/'articles'/f'{i["slug"]}.html').write_text(s)
+ write_page(R/'articles'/f'{i["slug"]}.html',s)
 # The whole library is present in HTML, even with JavaScript disabled.
 start='<!-- REEL LIBRARY START -->';end='<!-- REEL LIBRARY END -->';blog=re.sub(re.escape(start)+r'[\s\S]*?'+re.escape(end),'',blog)
 cards=''.join(f'<a class="reel-guide-card" href="/articles/{i["slug"]}" data-reel-card data-category="{esc(i["category"])}"><div class="reel-card-photo"><img src="{i["poster"]}" width="480" height="854" alt="" loading="lazy"><span>▶ {round(i["duration"])} sec</span></div><div class="reel-card-copy"><p class="reel-kicker">{esc(i["category"])}</p><h3>{esc(i["title"])}</h3><p>{esc(i["description"])}</p><span class="reel-text-link">Watch &amp; read ↗</span></div></a>' for i in items)
