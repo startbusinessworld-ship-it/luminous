@@ -23,3 +23,8 @@
 @media(max-width:560px){.cos .co{grid-template-columns:minmax(0,1fr) auto;padding:14px 16px}.cos .co .tags{grid-column:1/-1;grid-row:2;justify-content:flex-start}.cos .ar{grid-column:2;grid-row:1}}
 /* Six tabs on a phone. */
 @media(max-width:768px){.mobile-nav .mobile-nav-inner{justify-content:stretch}.mobile-nav .mn-btn{flex:1 1 0;min-width:0;padding:6px 1px;letter-spacing:0;text-transform:none;font-size:10.5px;line-height:1.15;text-align:center;justify-content:flex-start}}
+/* My details (client-info.js). */
+.info .gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;margin:16px 0 18px}.info .fd{display:grid;gap:6px;align-content:start}.info .fd label,.info .fd .lb{font-size:14px;font-weight:500}.info .fd p{min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}
+.info input,.info select{width:100%;min-height:44px;border:1px solid #c8cfda;border-radius:8px;padding:0 12px;font:inherit;color:inherit;background:#fff}.info .fd:has(textarea){grid-column:1/-1}.info .rw .good,.info .rw .bad{margin:0}
+.user-pill{cursor:pointer;font:inherit;color:inherit;min-height:34px}.user-pill:hover{border-color:#aeb7c5}
+@media(max-width:620px){.info .gr{grid-template-columns:1fr}}
