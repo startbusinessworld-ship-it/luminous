@@ -36,11 +36,9 @@
   .hero-news button{padding:0 15px}
 }
 @media(max-width:680px) and (max-aspect-ratio:7/10) and (min-height:760px){.scenes .hub-hero:not(.is-open) .film-enter{bottom:64px}}
-/* The field with its arrow, then the buttons, in the same place (scroll-scenes.js) */
-.hero-swap{pointer-events:none;display:grid;width:100%;justify-items:center;align-items:start}
-.hero-swap>div{pointer-events:auto;grid-area:1/1;width:100%;display:flex;flex-direction:column;align-items:center}
-.hero-next .hero-assurance{justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:16px 0 0}
-.scenes .hub-hero .hero-swap .film-enter{position:relative!important;display:inline-flex!important;left:auto;bottom:auto;margin:10px 0 0!important}
+/* Under the title, the field and its arrow stand alone (scroll-scenes.js) */
+.scenes .has-news :is(.actions,.hero-assurance),.no-news :is(.hero-news,.hero-news+.film-enter){display:none!important}
+.scenes .hub-hero.has-news .hero-news+.film-enter{position:relative!important;display:inline-flex!important;left:auto;bottom:auto;margin:10px 0 0!important}
 /* First screen: start and sign in, under the sound button (computer) or under the title (upright phone) */
 .hero-entry{display:flex;justify-content:center;gap:12px;pointer-events:none}
 .scenes .is-open .hero-entry{display:none}

@@ -104,24 +104,19 @@ let filmOff = false;
 const direct = /[?&](gclid|gbraid|wbraid|gad_source)=/.test(location.search);
 /* On an upright phone: the title and the two buttons are there at once, under the film (same query in scroll-scenes.css) */
 const upright = matchMedia('(max-width:680px) and (max-aspect-ratio:7/10)');
-/* The scroll of the hero: the title with the e-mail field (NEWS = fully there, HOLD = until then), then the buttons take the place of the field */
-const NEWS = .64, HOLD = .82;
-scene('hero', direct ? [0, 0] : [138, 128], (S, one) => {
+scene('hero', direct ? [0, 0] : [90, 80], (S, one) => {
   S.held = direct;
-  /* The field and its arrow, and the buttons, share one place (.hero-swap in newsletter.css) */
-  const form = one('.hero-news'), actions = one('.actions'), swap = document.createElement('div'), next = document.createElement('div'), more = one('[data-film-enter]').cloneNode(true);
-  swap.className = 'hero-swap'; next.className = 'hero-next';
-  actions.before(swap);
-  const news = document.createElement('div');
-  news.append(form, more); next.append(actions, ...(hk ? [one('.hero-assurance')] : []));
-  swap.append(news, next);
+  /* Under the title: the e-mail field and the arrow, nothing else (newsletter.css). Visitors from an ad get the buttons instead */
+  const form = one('.hero-news'), more = one('[data-film-enter]').cloneNode(true);
+  form.after(more);
+  S.el.classList.add(direct ? 'no-news' : 'has-news');
   /* First screen, over the film: start, and sign in (the floating button and the link of the menu, side by side) */
   const entry = document.createElement('div');
   entry.className = 'hero-entry';
   for (const [link, look] of [[$('.floating-start'), 'button'], [$('#navigation a[href^="/login"]'), 'hero-login']]) if (link) { const a = link.cloneNode(true); a.className = look; entry.append(a); }
   one('.trailer-sound').after(entry);
   S.head = () => $('.site-header').offsetHeight;
-  const shade = document.createElement('i'), bar = one('.film-bar'), texts = [...(hk ? ['.eyebrow', 'h1', '.lead'] : ['h1']).map(one), news];
+  const shade = document.createElement('i'), bar = one('.film-bar'), texts = [...(hk ? ['.eyebrow', 'h1', '.lead'] : ['h1']), ...(direct ? ['.actions', '.hero-assurance'] : ['.hero-news'])].map(one).concat(direct ? [] : more);
   shade.className = 'sc-shade'; shade.setAttribute('aria-hidden', 'true');
   one('[data-film]').append(shade);
   video.loop = true;
@@ -136,12 +131,9 @@ scene('hero', direct ? [0, 0] : [138, 128], (S, one) => {
   video.addEventListener('webkitendfullscreen', () => setTimeout(() => { if (!filmOff) video.play().catch(() => {}); }, 300));
   /* The Hong Kong film is an 8-minute guide: with the sound on, the visitor gets the player to move around in it */
   if (hk) for (const type of ['volumechange', 'fullscreenchange']) video.addEventListener(type, () => { S.last = ''; dirty = true; });
-  /* Where the page stands when the field is there */
-  S.news = () => S.top + S.run * PLAY * (NEWS + HOLD) / 2;
-  one('.film-bar [data-film-enter]').addEventListener('click', () => scrollTo({ top: S.news(), behavior: 'smooth' }));
-  more.addEventListener('click', () => scrollTo({ top: S.top + S.run, behavior: 'smooth' }));
-  return whole => {
-    const p = seg(whole, 0, NEWS);
+  one('.film-bar [data-film-enter]').addEventListener('click', () => scrollTo({ top: S.top + S.run, behavior: 'smooth' }));
+  more.addEventListener('click', () => scrollTo({ top: S.top + S.run + S.h, behavior: 'smooth' }));
+  return p => {
     const open = p > .12;
     S.el.classList.toggle('is-open', open);
     const player = hk && !video.muted && (!open && !tall || document.fullscreenElement === video);
@@ -159,12 +151,6 @@ scene('hero', direct ? [0, 0] : [138, 128], (S, one) => {
     const rest = texts.filter(t => !first.includes(t));
     line(rest, p, first.length ? .6 : .15, first.length ? .95 : .85, 90);
     texts.forEach(t => { t.style.visibility = p > .15 || first.includes(t) ? '' : 'hidden'; });
-    /* The field leaves, the buttons come. */
-    const gone = seg(whole, HOLD, .91), came = seg(whole, .9, 1);
-    if (gone) { el3(news, `translate3d(0,${-30 * gone}px,0)`, 1 - gone); if (gone === 1) news.style.visibility = 'hidden'; }
-    come(next, came);
-    next.style.visibility = came ? '' : 'hidden';
-    root.classList.toggle('on-news', !came);
   };
 });
 /* The film and its sound go on behind the title, and stop when the next section takes over the window */
@@ -174,6 +160,8 @@ function runFilm() {
   video.volume = 1 - seg(away, .05, .55);
   /* Home on an upright phone: the floating "Start now" waits until the one under the title has left */
   root.classList.toggle('home-first', !hk && upright.matches && away < .6);
+  /* The same with the field, on every screen: no other button beside it */
+  root.classList.toggle('on-news', !S.held && away < .6);
 }
 
 /* 4 and 6. A photo fills the window, then takes its place, and the text lights up line by line */
@@ -399,7 +387,6 @@ document.addEventListener('focusin', event => {
   if (!S || !event.target.matches(':focus-visible')) return;
   if (S.el.id === 'contact') { S.held = true; dirty = true; return; }
   if (S === scenes[0] && event.target.closest('.film-bar')) return;
-  if (S === scenes[0] && event.target.closest('.hero-news') && !S.held) { if (y < S.top + S.run * PLAY * NEWS || y > S.top + S.run * PLAY * HOLD) scrollTo({ top: S.news(), behavior: 'instant' }); return; }
   if (S.focus) scrollTo({ top: S.top + S.run * PLAY * S.focus(event.target), behavior: 'instant' });
   else if (y < S.top + S.run) scrollTo({ top: S.top + S.run, behavior: 'instant' });
 });
