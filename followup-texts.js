@@ -180,6 +180,16 @@
   const button = (label, href, color, icon) => `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:26px 0 10px"><tr><td align="center" bgcolor="${color}" style="border-radius:10px;background:${color}">
 <a href="${esc(href)}" style="display:block;padding:17px 18px;font-family:${FONT};font-size:17px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:10px">${icon ? `<img src="${IMG}${icon}" width="20" height="20" alt="" style="vertical-align:-4px;margin-right:8px;border:0">` : ''}${esc(label)}&nbsp;&rarr;</a></td></tr></table>`;
 
+  // Invitation at the bottom of every email. The link opens a page where the person signs up (news.html): it never signs anybody up by itself.
+  const NEWS = {
+    en: ['Want Hong Kong and China news by email?', 'Yes, sign me up'],
+    fr: ['Recevoir les actualités de Hong Kong et de Chine par e-mail ?', 'Oui, m’inscrire'],
+    es: ['¿Quieres recibir por correo las noticias de Hong Kong y China?', 'Sí, suscribirme'],
+    zh: ['想通过邮件接收香港和中国内地的资讯吗？', '是的，我要订阅']
+  };
+  const newsUrl = l => `${SITE}/news?lang=${l}`;
+  const newsText = l => `${NEWS[l][0]} ${NEWS[l][1]}: ${newsUrl(l)}`;
+
   // Shared frame of every designed email: header, photo, title, footer.
   function layout({lang, subject, preview, image, width, eyebrow, title, content, footer, unsubscribeUrl, unsubscribe}) {
     return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(subject)}</title></head>
@@ -194,6 +204,7 @@
 <h1 style="margin:0 0 18px;font-family:${FONT};font-size:28px;line-height:34px;font-weight:600;letter-spacing:-0.4px;color:${INK}">${esc(title)}</h1>
 ${content}
 </td></tr>
+<tr><td align="center" style="padding:16px 32px;border-top:1px solid #E4E8EF;font-family:${FONT};font-size:14px;line-height:21px;color:${MUTED}">${esc(NEWS[lang][0])} <a href="${newsUrl(lang)}" style="color:${RED};font-weight:bold">${esc(NEWS[lang][1])}</a></td></tr>
 <tr><td bgcolor="${NAVY}" style="background:${NAVY};padding:24px 32px;text-align:center">
 <p style="margin:0 0 6px;font-family:${FONT};font-size:14px;color:#ffffff;font-weight:bold">Luminos <span style="font-weight:normal;color:#9AA6BA">徕米诺</span></p>
 <p style="margin:0 0 12px;font-family:${FONT};font-size:13px;line-height:19px;color:#9AA6BA">${esc(X[lang].tagline)}</p>
@@ -229,7 +240,7 @@ ${content}
     const content = para(T[l].hi(firstName(name))) + para(body) + numbered(steps) + button(label, url, china ? GREEN : RED, china ? 'whatsapp.png' : '')
       + (login ? `<p style="margin:0;text-align:center;font-family:${FONT};font-size:14px;color:${MUTED}">${esc(login)}</p>` : '');
     const html = layout({lang: l, subject, preview: body, image: china ? 'guangzhou.jpg' : 'hong-kong.jpg', width: 600, eyebrow: r.eyebrow, title: r.title, content, footer: r.footer});
-    const text = [T[l].hi(firstName(name)), '', body, ...steps.map((s, i) => `${i + 1}. ${s}`), '', `${label}: ${url}`, login, '', 'Luminos · WhatsApp +852 6645 5426 · luminoscorp.com', '', r.footer].join('\n');
+    const text = [T[l].hi(firstName(name)), '', body, ...steps.map((s, i) => `${i + 1}. ${s}`), '', `${label}: ${url}`, login, '', newsText(l), '', 'Luminos · WhatsApp +852 6645 5426 · luminoscorp.com', '', r.footer].join('\n');
     return {subject, html, text};
   }
 
@@ -254,7 +265,7 @@ ${content}
     const html = layout({lang: l, subject, preview: body, image: hero, width: hw, eyebrow: x.eyebrow[step], title: m.title,
       content: `${p(t.hi(n))}${p(body)}${steps}${trust}${stars}${main}${photos}${team}`, footer: t.footer, unsubscribeUrl, unsubscribe: t.unsubscribe});
     const cta = step === 'd3' ? `${start}: ${SITE}${page}` : step === 'review' ? (reviewUrl ? `${m.button}: ${reviewUrl}` : '') : `${m.button}: ${wa}`;
-    const text = [t.hi(n), '', body, ...list.map((item, i) => `${i + 1}. ${item}`), '', cta, '', 'Luminos · WhatsApp +852 6645 5426 · luminoscorp.com', '', t.footer + (unsubscribeUrl ? ' ' + t.unsubscribe + ': ' + unsubscribeUrl : '')].join('\n');
+    const text = [t.hi(n), '', body, ...list.map((item, i) => `${i + 1}. ${item}`), '', cta, '', newsText(l), '', 'Luminos · WhatsApp +852 6645 5426 · luminoscorp.com', '', t.footer + (unsubscribeUrl ? ' ' + t.unsubscribe + ': ' + unsubscribeUrl : '')].join('\n');
     return {subject, html, text};
   }
 

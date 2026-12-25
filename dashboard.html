@@ -211,7 +211,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-design.css?v=1"><script src="/site-design.js?v=1" defer></script>
 <script src="/invoice-list.js" defer></script>
-<link rel="stylesheet" href="/accounting-client.css?v=5"><link rel="stylesheet" href="/client-companies.css?v=2"><script src="/client-companies.js?v=3" defer></script><script src="/accounting-model.js?v=3" defer></script><script src="/accounting-zip.js" defer></script><script src="/accounting-client.js?v=5" defer></script></head>
+<link rel="stylesheet" href="/accounting-client.css?v=5"><link rel="stylesheet" href="/client-companies.css?v=2"><script src="/client-companies.js?v=3" defer></script><script src="/newsletter-client.js?v=1" defer></script><style>.news-invite{margin-top:18px}.news-card{display:flex;gap:12px 18px;justify-content:space-between;align-items:center;flex-wrap:wrap}.news-card>div{flex:1 1 260px}.news-card p{margin-top:4px}</style><script src="/accounting-model.js?v=3" defer></script><script src="/accounting-zip.js" defer></script><script src="/accounting-client.js?v=5" defer></script></head>
 <body data-page="dashboard">
 
 <div class="topbar">
@@ -273,7 +273,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
     <div id="renew-note" hidden></div>
 
     <!-- MY COMPANIES, RENEWAL (client-companies.js) -->
-    <div class="panel" id="panel-documents"><div id="companies"></div></div>
+    <div class="panel" id="panel-documents"><div id="companies"></div><div id="news-invite" class="news-invite" hidden></div></div>
     <div class="panel" id="panel-renewal"><div id="renewal"></div></div>
 
     <div class="panel" id="panel-bank">
@@ -1417,6 +1417,7 @@ function setLangAll(lang) {
   // Re-render dynamic panels that use JS-generated content
   if (typeof companiesView !== 'undefined') { companiesView?.setLang(lang); markReceived(); }
   if (typeof renderAffiliate === 'function' && affiliate) renderAffiliate();
+  if (typeof newsView !== 'undefined') newsView?.setLang(lang);
   if (typeof accountingView !== 'undefined') accountingView?.setLang(lang);
 }
 
@@ -1587,7 +1588,9 @@ async function companiesApi(body) {
   if (!res.ok) throw new Error(answer.error || 'server');
   return answer;
 }
+let newsView;
 function openCompanies(paying) {
+  newsView = LuminosNews.mount({box: document.getElementById('news-invite'), email: currentUser.email, lang: getLang()});
   companiesView = LuminosCompanies.mount({
     list: document.getElementById('companies'), renewal: document.getElementById('renewal'), creation: document.getElementById('new-company'), paying, email: currentUser.email, banners: [document.getElementById('renew-note')],
     lang: getLang(), openTab: show,
