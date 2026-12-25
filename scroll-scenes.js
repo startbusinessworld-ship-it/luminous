@@ -102,7 +102,7 @@ const video = document.getElementById('trailer');
 /* A visitor from a Google ad gets the title and the buttons at once */
 let filmOff = false;
 const direct = /[?&](gclid|gbraid|wbraid|gad_source)=/.test(location.search);
-/* Hong Kong page on an upright phone: the title and the button are there at once, under the film (same query in scroll-scenes.css) */
+/* On an upright phone: the title and the button are there at once, under the film (same query in scroll-scenes.css) */
 const upright = matchMedia('(max-aspect-ratio:7/10)');
 scene('hero', direct ? [0, 0] : [90, 80], (S, one) => {
   S.held = direct;
@@ -132,7 +132,7 @@ scene('hero', direct ? [0, 0] : [90, 80], (S, one) => {
     bar.style.opacity = open ? seg(p, .12, .3) : 1 - seg(p, .04, .12);
     shade.style.opacity = ease(seg(p, .1, .6));
     /* On a phone the film is a band: it moves up to make room for the text */
-    const k = ease(seg(p, .1, .7)), first = hk && upright.matches ? texts.filter(t => t.matches('h1,.actions')) : [];
+    const k = ease(seg(p, .1, .7)), first = upright.matches ? texts.filter(t => t.matches('h1,.actions')) : [];
     video.style.transform = tall ? `translate3d(0,${first.length ? k * (H * .16 - W * 9 / 32 - S.head()) : -H * (hk ? .27 : .09) * k}px,0)` : '';
     /* From under the film and its buttons to their own place */
     let top = first.length && S.head() + W * 9 / 16 + 80;
@@ -147,6 +147,8 @@ function runFilm() {
   const S = scenes[0], away = (y - S.top - S.run) / H, stop = away > .55;
   if (stop !== filmOff) { filmOff = stop; stop ? video.pause() : video.play().catch(() => {}); }
   video.volume = 1 - seg(away, .05, .55);
+  /* Home on an upright phone: the floating "Start now" waits until the one under the title has left */
+  root.classList.toggle('home-first', !hk && upright.matches && away < .6);
 }
 
 /* 4 and 6. A photo fills the window, then takes its place, and the text lights up line by line */
@@ -382,8 +384,8 @@ addEventListener('resize', measure);
 addEventListener('load', () => { measure(); const top = goal(location.hash);
   if (top != null) scrollTo({ top, behavior: 'instant' });
   else if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' }); });
-/* Hong Kong page: the font can arrive after the first drawing and move the title without changing the size of the section */
-if (hk) document.fonts?.addEventListener('loadingdone', measure);
+/* The font can arrive after the first drawing and move the title without changing the size of the section */
+document.fonts?.addEventListener('loadingdone', measure);
 measure();
 tick();
 })();
