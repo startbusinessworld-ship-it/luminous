@@ -5,6 +5,7 @@ import sys
 import re, json, html as H
 import link_arrows
 import hero_news
+import build_guarantee
 from pathlib import Path
 R = Path(__file__).resolve().parents[1]; HOST = 'https://www.luminoscorp.com'
 SRC = {'en': 'hong-kong.html', 'fr': 'fr/hong-kong.html', 'es': 'es/hong-kong.html', 'zh': 'zh/hong-kong.html'}
@@ -198,7 +199,7 @@ def section(s, cls):
 def start_url(lg): return f'/start?service=formation&amp;lang={lg}'
 
 def build(lg):
-    c = C[lg]; s = (R / SRC[lg]).read_text(); e = H.escape
+    c = C[lg]; s = build_guarantee.clean((R / SRC[lg]).read_text()); e = H.escape
     head_end = s.index('</head>')
     head = s[:head_end]
     # the Hong Kong pages have scroll scenes and the company box of their own
@@ -253,7 +254,7 @@ def build(lg):
             f'<div class="actions"><a class="button home-start" href="{P(lg,"/hong-kong")}" data-open-chooser>{START[lg]}</a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
             f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div></section></div>')
     cards = ''.join(f'<a class="way way-{k}" style="--i:{i}" href="{P(lg, LINK[k])}"><span class="way-pic"><img src="{WAY_PIC[k]}" alt="" loading="lazy" decoding="async" width="640" height="480"></span>'
-                    f'<div class="way-info"><h3>{name}</h3><p class="way-line">{line}</p><span class="way-go">{more}{WAY_ARROW}</span></div></a>'
+                    f'<div class="way-info"><h3>{name}</h3><p class="way-line">{line}</p>{build_guarantee.card(lg) if k != "visa" else ""}<span class="way-go">{more}{WAY_ARROW}</span></div></a>'
                     for i, (k, name, line, more, *_) in enumerate(c['services']))
     title = ' '.join(f'<span><i>{x}</i></span>' for x in c['s_h2'].split('<br>'))
     services = f'<section class="hub-services" id="services"><div class="ways"><h2>{title}</h2><div class="ways-grid">{cards}</div></div></section>'
@@ -336,7 +337,8 @@ def build(lg):
     chooser = (f'<dialog class="service-chooser" id="choose" aria-labelledby="chooser-title"><form method="dialog"><button class="chooser-close" aria-label="{c["close"]}">×</button></form>'
                f'<p class="eyebrow"><span class="status-dot"></span> LUMINOS</p><h2 id="chooser-title">{c["ch_title"]}</h2><div class="chooser-list">{opts_html}</div><p class="chooser-note">* {c["ch_note"]}</p></dialog>')
     tail = tail.replace('</body>', chooser + '</body>', 1)
-    page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, services, process, reviews, compare, who, people, office, faq, contact, resources]) + '\n</main>' + tail
+    page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, services, build_guarantee.big(lg, 'both'), process, reviews, compare, who, people, office, faq, contact, resources]) + '\n</main>' + tail
+    page = build_guarantee.footer(page.replace('</head>', build_guarantee.ASSETS + '</head>', 1), lg)
     (R / OUT[lg]).write_text(link_arrows.clean(page))
     print(OUT[lg], len(page))
 
