@@ -21,6 +21,8 @@ const touch = matchMedia('(pointer:coarse)').matches;
 /* Time to read. PACE: how much scroll a scene takes (1 = the lengths written below). PLAY: the scene is over
    at this share of its scroll, and the section then stays still, complete, before it leaves */
 const PACE = 1.7, PLAY = .86;
+/* The title comes in over the film at this share of the scene */
+const OPEN = .04;
 let W = 0, H = 0, tall = false, dirty = true, y = scrollY;
 
 const el3 = (el, transform, opacity = 1) => { el.style.transform = transform; el.style.opacity = opacity >= 1 ? '' : opacity; };
@@ -54,6 +56,8 @@ function scene(id, len, make) {
 const video = document.getElementById('trailer');
 /* A visitor from a Google ad gets the title and the buttons at once */
 let filmOff = false;
+/* Computer: the title stays while the wheel movement that brought the visitor back up to it goes on (openingSteps) */
+let kept = false;
 const direct = /[?&](gclid|gbraid|wbraid|gad_source)=/.test(location.search);
 /* An upright phone (same query in scroll-scenes.css) */
 const upright = matchMedia('(max-width:680px) and (max-aspect-ratio:7/10)');
@@ -83,7 +87,7 @@ scene('hero', direct ? [0, 0] : [60, 60], (S, one) => {
   more.addEventListener('click', () => scrollTo({ top: S.top + S.run + S.h, behavior: 'smooth' }));
   return p => {
     /* The first scroll is enough: the movement then plays by itself, and backwards when the visitor returns to the top */
-    const open = p > .04;
+    const open = p > OPEN || kept;
     S.el.classList.toggle('is-open', open);
     if (video.controls) video.controls = false;
     root.classList.toggle('on-film', !open);
@@ -166,7 +170,7 @@ function draw() {
     const near = y > S.top + S.pin - H && y < S.top + S.run + S.h + 40;
     const low = S.top + S.run + S.pin + S.h - y, from = Math.min(H, S.pin + S.h);
     const x = S.held || p < 1 ? 0 : clamp((from - low) / from);
-    const key = [p, e, near && p === 1 ? y : 0].join();
+    const key = [p, e, near && p === 1 ? y : 0, kept].join();
     if (key === S.last || (!near && S.last)) { if (near || S.off) continue; }
     S.last = key; S.off = !near;
     if (!x) leave(S, 0);
@@ -183,6 +187,49 @@ function tick() {
   if (dirty) { dirty = false; draw(); }
   requestAnimationFrame(tick);
 }
+/* ---- Computer, the opening in two steps ----
+   One movement of the wheel or of the trackpad brings the title and the e-mail field, and nothing else moves; the next one goes
+   down the page. The run-on of a movement never counts as a second one. The same on the way back up: the title first, then the film.
+   Only the wheel is concerned: the keyboard, the scroll bar and the buttons go where they like. */
+function openingSteps(S) {
+  const READ = 900;  /* the title stays at least this long (ms) */
+  let last = 0, start = 0, low = 0, slow = 0, sum = 0, stop = 0, fresh = true, idle = 0;
+  const jump = top => { scrollTo({ top, behavior: 'instant' }); y = top; dirty = true; };
+  const rest = () => {
+    if (kept && scrollY < S.top + S.run) jump(S.top + S.run);
+    kept = false; dirty = true;
+  };
+  const wait = () => { clearTimeout(idle); idle = setTimeout(rest, 280); };
+  addEventListener('scroll', () => {
+    if (!kept) return;
+    if (performance.now() - last > 600) { kept = false; dirty = true; } else wait();
+  }, { passive: true });
+  addEventListener('wheel', event => {
+    if (event.ctrlKey || event.defaultPrevented || Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.target.closest?.('dialog,[role=dialog]')) return;
+    const now = event.timeStamp, d = event.deltaY * (event.deltaMode ? 33 : 1), size = Math.abs(d), speed = size / Math.max(8, now - last), title = S.top + S.run, at = scrollY;
+    if (!d) return;
+    /* A new movement: after a pause, or when the run-on, which only slows down, picks up speed again
+       (size and speed: a busy page gives several small steps as a big one) */
+    if (now - last > 200 || (now - start > 500 && size >= 12 && size > low * 2.5 && speed > slow * 2.5)) { start = now; low = size; slow = Infinity; sum = 0; fresh = true; }
+    low = Math.min(low, size); slow = Math.min(slow, speed); last = now; sum += d;
+    const hold = () => { if (event.cancelable) event.preventDefault(); };
+    if (at > title + 1) { stop = 0; if (d < 0) { kept = true; wait(); } return; }
+    if (kept || at > S.top + S.run * PLAY * OPEN) {
+      if (kept) { wait(); if (!stop) { stop = now; fresh = false; } }
+      /* Someone who keeps turning the wheel is not held for ever */
+      if (stop && !(fresh && now - stop > READ) && !(now - stop > 2500 && size >= 40)) return hold();
+      if (d > 0) { stop = 0; if (at < title - 1) { hold(); jump(title); } kept = false; return; }
+      hold(); kept = false; stop = now; fresh = false; jump(S.top);
+      return;
+    }
+    if (d < 0) return;
+    hold();
+    if (!fresh || sum < 12) return;
+    stop = now; fresh = false; jump(title);
+  }, { passive: false });
+}
+if (!touch && !direct) openingSteps(scenes[0]);
+
 /* A link to a section goes to the section once it is in place, not to the start of its scene */
 const settled = S => S.top + S.run;
 const target = hash => scenes.find(S => '#' + S.el.id === hash);
