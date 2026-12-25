@@ -17,14 +17,14 @@ def form(lg, service=''):
             f'<div class="hero-news-trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>'
             f'<p role="status">{leave} <a href="/privacy">{privacy}</a></p></form>')
 def add(page, lg):
+    # Hong Kong: after the box and its questions (section hk-intro), replaced where it stands
+    if 'class="section hk-intro"' in page:
+        return re.sub(r'<form class="hero-news"[\s\S]*?</form>', lambda m: form(lg, 'service=formation&amp;'), page)
     page = re.sub(r'<form class="hero-news"[\s\S]*?</form>', '', page)
     page = page.replace(ASSETS, '')
     start = page.index('<section class="hero hub-hero')
-    # Home: under the title. Hong Kong: under the button that opens the purchase
-    hk = 'hk-hero' in page[start:start + 80]
-    at = page.index('<div class="hero-assurance">' if hk else '<div class="actions">', start)
-    # The button opens the form: for a Hong Kong company there; from the home the form asks Hong Kong, China or visa
-    return (page[:at] + form(lg, 'service=formation&amp;' if hk else '') + page[at:]).replace('</head>', ASSETS + '</head>', 1)
+    at = page.index('<div class="actions">', start)
+    return (page[:at] + form(lg) + page[at:]).replace('</head>', ASSETS + '</head>', 1)
 if __name__ == '__main__':
     root = Path(__file__).resolve().parents[1]
     for lg in WORDS:
