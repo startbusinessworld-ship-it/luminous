@@ -15,7 +15,7 @@ assert.equal(F.dueStep(now - 8 * DAY, now, {d7: 'x'}), null);
 assert.equal(F.dueStep(now - 10 * DAY, now, {}), null, 'expired after D+9');
 
 // Emails and WhatsApp texts in every language
-for (const lang of ['en', 'fr', 'es', 'zh']) for (const step of ['d1', 'd3', 'd7', 'review']) for (const service of ['hong_kong', 'china', 'china_visa']) {
+for (const lang of ['en', 'fr', 'es', 'zh']) for (const step of ['d1', 'd3', 'd7', 'review']) for (const service of ['hong_kong', 'china', 'china_visa', 'renewal']) {
   const m = F.email(step, {lang, name: 'Marie <b>Curie</b>', service, reviewUrl: 'https://g.page/r/x', unsubscribeUrl: 'https://www.luminoscorp.com/api/project-lead?action=unsubscribe&t=1'});
   assert.ok(m.subject && m.html && m.text, `${lang} ${step}`);
   assert.ok(!m.html.includes('<b>Curie'), 'name is escaped');
@@ -26,6 +26,11 @@ for (const lang of ['en', 'fr', 'es', 'zh']) for (const step of ['d1', 'd3', 'd7
 }
 assert.ok(F.whatsappText('d1', {lang: 'fr', name: 'Marie Curie'}).startsWith('Bonjour Marie,'));
 assert.ok(F.whatsappText('d1', {lang: 'de'}).startsWith('Hi,'), 'unknown language falls back to English, no name');
+
+// French texts per service: the WhatsApp button opens with a message already written, shared pages open in French
+assert.ok(F.email('d1', {lang: 'fr', service: 'china'}).html.includes('wa.me/85266455426?text=Bonjour'));
+assert.ok(F.email('d3', {lang: 'fr', service: 'hong_kong'}).html.includes('/start?lang=fr'));
+assert.notEqual(F.email('d3', {lang: 'fr', service: 'china'}).subject, F.email('d3', {lang: 'fr', service: 'renewal'}).subject);
 
 // Who gets what
 const since = iso(now - 20 * DAY);

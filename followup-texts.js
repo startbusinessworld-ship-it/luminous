@@ -8,6 +8,7 @@
   const EXPIRES = 9 * DAY;
   const WHATSAPP = '85266455426';
   const SITE = 'https://www.luminoscorp.com';
+  const REVIEWS = 'https://fr.trustpilot.com/review/luminoscorp.com';
 
   // The step to send now (or null): the latest step already due, if it was not sent yet
   // and no later step was sent. `sent` holds the keys already done on this channel.
@@ -141,11 +142,93 @@
     }
   };
 
+  // Follow-up texts per service: each step answers one hesitation. A language without an entry here
+  // uses the general texts above. `after` comes under the numbered list, `ask` is the message already
+  // written when the prospect opens WhatsApp, `wa` is the text the team sends by hand.
+  const LAST_FR = 'C’est notre dernier message. Si votre projet est toujours d’actualité, répondez à cet email ou écrivez-nous sur WhatsApp.';
+  const COPY = {
+    fr: {
+      hong_kong: {
+        d1: {image: 'kit.jpg', subject: 'Votre société à Hong Kong, sans prendre l’avion', title: 'Créez votre société sans vous déplacer',
+          body: ['Pour créer votre société, il nous faut trois idées de nom, votre activité, votre passeport, un selfie et un justificatif de domicile. Vous envoyez tout en ligne.',
+            'Nous déposons ensuite votre dossier au registre de Hong Kong. Comptez 3 à 5 jours.',
+            'Dites-nous en une phrase ce que vous vendez, et nous vous répondons avec la première étape.'],
+          button: 'Décrire mon projet sur WhatsApp', ask: 'Bonjour, je souhaite créer une société à Hong Kong. Voici ce que je vends : ',
+          wa: 'ici l’équipe Luminos 👋 Vous nous avez écrit pour créer une société à Hong Kong. Tout se fait en ligne, sans vous déplacer. Que vendez-vous ? Je vous réponds avec la première étape.'},
+        d3: {image: 'team-office.jpg', eyebrow: 'Compte professionnel', subject: 'Comment recevoir l’argent de vos clients ?', title: 'Et le compte professionnel ?',
+          body: ['Une fois votre société créée, vous pouvez demander un compte à son nom, pour recevoir des virements et payer vos fournisseurs. Nous préparons cette demande avec vous :'],
+          list: ['Vous nous dites où sont vos clients et dans quelles devises ils vous paient.', 'Nous vous aidons à choisir une solution, par exemple Airwallex ou Wise.', 'Nous réunissons avec vous les documents demandés.'],
+          after: ['L’établissement étudie votre dossier et décide de l’ouverture. Il peut demander un appel vidéo ou un rendez-vous.'],
+          wa: 'on nous demande souvent comment recevoir l’argent des clients avec une société à Hong Kong. Nous vous aidons à préparer la demande de compte professionnel. Dans quelles devises vos clients vous paient-ils ?'},
+        d7: {image: 'hong-kong.jpg', subject: 'L’avis de deux clients de Luminos', title: 'Ce que nos clients disent de nous',
+          body: ['Confier la création de sa société à une équipe que l’on n’a jamais rencontrée demande de la confiance. Voici deux avis publiés sur Trustpilot :'],
+          quotes: [['Société ouverte en 5 jours. Excellent suivi.', 'Berrajah'], ['Bon service, très content de travailler avec eux, équipe rapide et honnête.', 'Clem']], reviews: 'Lire tous les avis sur Trustpilot',
+          after: ['Les délais varient selon le dossier.', LAST_FR], button: 'Reprendre mon projet sur WhatsApp', ask: 'Bonjour, je souhaite reprendre mon projet de société à Hong Kong.',
+          wa: 'c’est mon dernier message au sujet de votre société à Hong Kong. Si vous hésitez encore, les avis de nos clients sont ici : https://fr.trustpilot.com/review/luminoscorp.com Voulez-vous que nous reprenions votre projet ?'}
+      },
+      china: {
+        d1: {image: 'team-office.jpg', subject: 'Votre société en Chine : trois questions pour votre devis', title: 'Trois réponses, et nous préparons votre devis',
+          body: ['Le prix et les étapes dépendent de votre projet. Pour préparer votre devis, dites-nous :'],
+          list: ['Dans quelle ville voulez-vous travailler ?', 'Qui détiendra la société ?', 'Que vendrez-vous ?'],
+          after: ['Vous hésitez sur la ville ? Dites-nous où sont vos clients, et nous étudions ce point avec vous.'],
+          button: 'Répondre sur WhatsApp', ask: 'Bonjour, je souhaite un devis pour une société en Chine. Ville : … Associés : … Activité : …',
+          wa: 'ici l’équipe Luminos 👋 Vous nous avez écrit pour créer une société en Chine. Pour préparer votre devis : dans quelle ville voulez-vous travailler, qui détiendra la société et que vendrez-vous ?'},
+        d3: {image: 'guangzhou.jpg', eyebrow: 'Bien choisir', subject: 'Hong Kong ou Chine continentale ?', title: 'Hong Kong ou Chine continentale ?',
+          body: ['Une société en Chine continentale convient si vous vendez sur place, recrutez une équipe ou encaissez des paiements en Chine.',
+            'Une société à Hong Kong convient au commerce international et aux clients à l’étranger.',
+            'Dites-nous où sont vos clients. Nous vous aidons à choisir avant de vous envoyer le devis.'],
+          wa: 'vous hésitez peut-être entre Hong Kong et la Chine continentale. Où seront vos clients : en Chine ou à l’étranger ? Je vous dis quelle société convient.'},
+        d7: {image: 'china-tax-bureau.jpg', subject: 'Votre société en Chine, après la création', title: 'Et une fois la société créée ?',
+          body: ['En Chine, une société s’enregistre auprès du bureau des impôts pour facturer. Elle dépose ensuite ses comptes et ses rapports chaque année.',
+            'Notre équipe à Guangzhou prépare l’enregistrement fiscal, puis coordonne l’audit et les déclarations annuelles avec vous.'],
+          after: [LAST_FR], button: 'Reprendre mon projet sur WhatsApp', ask: 'Bonjour, je souhaite reprendre mon projet de société en Chine.',
+          wa: 'c’est mon dernier message au sujet de votre société en Chine. Après la création, notre équipe à Guangzhou suit aussi les impôts et les déclarations annuelles. Voulez-vous toujours recevoir un devis ?'}
+      },
+      china_visa: {
+        d1: {image: 'guangzhou.jpg', subject: 'Quel visa pour la Chine ?', title: 'Trouvons le visa qui vous correspond',
+          body: ['Le visa dépend de votre situation. Pour vous répondre, il nous faut trois informations :'],
+          list: ['Le motif : affaires, tourisme, famille ou installation en Chine.', 'Vos dates et les villes prévues.', 'La nationalité de chaque voyageur.'],
+          after: ['Nous vous indiquons ensuite le visa à étudier et les documents à préparer.'],
+          button: 'Répondre sur WhatsApp', ask: 'Bonjour, je prépare un visa pour la Chine. Motif : … Dates et villes : … Nationalité : …',
+          wa: 'ici l’équipe Luminos 👋 Vous nous avez écrit pour un visa pour la Chine. Quel est le motif de votre séjour, à quelles dates, et quelle est votre nationalité ? Je vous indique les documents à préparer.'},
+        d3: {image: 'team-office.jpg', eyebrow: 'Vos documents', subject: 'Nous vérifions vos documents avant le dépôt', title: 'Un dossier vérifié avant le dépôt',
+          body: ['Vous n’avez pas à deviner quels documents fournir :'],
+          list: ['Vous recevez la liste des documents adaptée à votre situation.', 'Nous les vérifions avec vous avant le dépôt.', 'Votre interlocuteur répond à vos questions sur WhatsApp jusqu’à votre départ.'],
+          after: ['Les délais dépendent du visa et de l’autorité qui le délivre. Donnez-nous vos dates dès que possible pour garder une marge.'],
+          wa: 'pour votre visa pour la Chine, nous vérifions vos documents avec vous avant le dépôt. Avez-vous déjà vos dates ? Plus tôt nous les avons, plus vous gardez de marge.'},
+        d7: {image: 'guangzhou.jpg', subject: 'Votre séjour en Chine est-il toujours prévu ?', title: 'Votre séjour en Chine est-il toujours prévu ?',
+          body: ['Si vos dates ont changé, envoyez-nous simplement les nouvelles. Nous vérifions les règles d’entrée pour votre nationalité à la date de votre voyage.'],
+          after: [LAST_FR], button: 'Envoyer mes dates sur WhatsApp', ask: 'Bonjour, voici mes dates pour la Chine : ',
+          wa: 'c’est mon dernier message au sujet de votre visa pour la Chine. Votre séjour est-il toujours prévu ? Si oui, envoyez-moi vos dates et nous reprenons.'}
+      },
+      renewal: {
+        d1: {image: 'hong-kong.jpg', eyebrow: 'Votre société', subject: 'Le renouvellement de votre société à Hong Kong', title: 'Renouvelez votre société pour un an',
+          body: ['Le renouvellement avec Luminos comprend, pour un an :'],
+          list: ['Le dépôt de votre déclaration annuelle.', 'Le renouvellement de votre enregistrement commercial.', 'Le siège social et le secrétaire de société.'],
+          after: ['Envoyez-nous le nom de votre société et sa date de création, et nous vous répondons avec le prix.'],
+          button: 'Demander le prix sur WhatsApp', ask: 'Bonjour, je souhaite renouveler ma société à Hong Kong. Nom : … Date de création : …',
+          wa: 'ici l’équipe Luminos 👋 Vous nous avez écrit pour renouveler votre société à Hong Kong. Quel est son nom, et quelle est sa date de création ? Je vous réponds avec le prix.'},
+        d3: {image: 'team-office.jpg', eyebrow: 'La date à retenir', subject: 'Avant quelle date renouveler votre société ?', title: 'Avant quelle date renouveler ?',
+          body: ['La déclaration annuelle se dépose dans les 42 jours qui suivent l’anniversaire de la création de votre société.',
+            'Dans les délais, les frais officiels sont de 105 HKD. En retard, ils passent à 870 HKD, puis jusqu’à 3 480 HKD.',
+            'Vous ne connaissez pas la date ? Envoyez-nous le nom de votre société et nous la vérifions.'],
+          wa: 'la déclaration annuelle de votre société se dépose dans les 42 jours après son anniversaire, et les frais augmentent en cas de retard. Voulez-vous que je vérifie votre date ? Il me faut juste le nom de la société.'},
+        d7: {image: 'hong-kong.jpg', eyebrow: 'Dernier message', subject: 'Votre société est-elle déjà renouvelée ?', title: 'Votre société est-elle déjà renouvelée ?',
+          body: ['Si c’est fait, vous pouvez ignorer cet email.', 'Sinon, envoyez-nous le nom de votre société. Nous vérifions la date et préparons les documents.'],
+          after: ['C’est notre dernier message à ce sujet.'], button: 'Renouveler avec Luminos sur WhatsApp', ask: 'Bonjour, je souhaite renouveler ma société à Hong Kong. Nom : ',
+          wa: 'c’est mon dernier message au sujet du renouvellement. Votre société est-elle déjà renouvelée ? Sinon, envoyez-moi son nom et je vérifie la date.'}
+      }
+    }
+  };
+  const HELLO = {fr: n => n ? `Bonjour ${n}, ` : 'Bonjour, '};
+  const copyFor = (lang, service, step) => { const c = COPY[lang]; return c ? (c[service] || c.hong_kong)[step] || null : null; };
+
   const svc = (lang, service) => SERVICE[lang][service] || SERVICE[lang].hong_kong;
 
   // WhatsApp text the team sends by hand for a step (d1, d3, d7 or review).
   function whatsappText(step, {lang, name, service, reviewUrl} = {}) {
-    const l = pickLang(lang), t = T[l].wa, n = firstName(name), [s, g] = svc(l, service);
+    const l = pickLang(lang), t = T[l].wa, n = firstName(name), [s, g] = svc(l, service), c = copyFor(l, service, step);
+    if (c) return HELLO[l](n) + c.wa;
     return step === 'review' ? t.review(n, reviewUrl || '') : t[step](n, s, g);
   }
 
@@ -236,25 +319,31 @@ ${content}
   // Email for a step: {subject, html, text}. `unsubscribeUrl` goes in the footer.
   function email(step, {lang, name, service, reviewUrl, unsubscribeUrl} = {}) {
     const l = pickLang(lang), t = T[l], x = X[l], m = t[step], n = firstName(name), [s, g, page, start] = svc(l, service);
-    const wa = `https://wa.me/${WHATSAPP}`;
-    const body = step === 'd1' ? m.body(s) : step === 'd7' ? m.body(g) : m.body();
-    const list = step === 'd3' ? (HOW[l][service] || HOW[l].hong_kong) : [];
-    const subject = m.subject(s);
-    const [hero, hw, hh] = heroFor(step, service);
+    const c = copyFor(l, service, step);
+    const wa = `https://wa.me/${WHATSAPP}` + (c && c.ask ? '?text=' + encodeURIComponent(c.ask) : '');
+    const body = c ? c.body : [step === 'd1' ? m.body(s) : step === 'd7' ? m.body(g) : m.body()];
+    const list = c ? c.list || [] : step === 'd3' ? (HOW[l][service] || HOW[l].hong_kong) : [];
+    const quotes = c && c.quotes || [], after = c && c.after || [];
+    const subject = c ? c.subject : m.subject(s), waLabel = c && c.button || m.button;
+    // /start and /renewal are shared by every language: open them in the prospect's.
+    const link = SITE + page + (page === '/start' || page === '/renewal' ? '?lang=' + l : '');
+    const [hero, hw] = c ? [c.image, 600] : heroFor(step, service);
     const p = para;
     let main = '';
-    if (step === 'd1' || step === 'd7') main = button(m.button, wa, GREEN, 'whatsapp.png') + `<p style="margin:0;text-align:center;font-family:${FONT};font-size:14px;color:${MUTED}">${esc(x.orReply)}</p>`;
-    else if (step === 'd3') main = button(start, SITE + page, RED) + `<p style="margin:0;text-align:center;font-family:${FONT};font-size:14px"><a href="${wa}" style="color:#128C4B;font-weight:bold;text-decoration:none"><img src="${IMG}whatsapp-green.png" width="16" height="16" alt="" style="vertical-align:-3px;margin-right:6px;border:0">WhatsApp +852 6645 5426</a></p>`;
+    if (step === 'd1' || step === 'd7') main = button(waLabel, wa, GREEN, 'whatsapp.png') + `<p style="margin:0;text-align:center;font-family:${FONT};font-size:14px;color:${MUTED}">${esc(x.orReply)}</p>`;
+    else if (step === 'd3') main = button(start, link, RED) + `<p style="margin:0;text-align:center;font-family:${FONT};font-size:14px"><a href="${wa}" style="color:#128C4B;font-weight:bold;text-decoration:none"><img src="${IMG}whatsapp-green.png" width="16" height="16" alt="" style="vertical-align:-3px;margin-right:6px;border:0">WhatsApp +852 6645 5426</a></p>`;
     else main = (reviewUrl ? button(m.button, reviewUrl, RED) : '');
     const steps = numbered(list);
-    const trust = step === 'd3' && (service || 'hong_kong') === 'hong_kong' ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 6px;background:#F6F8FC;border-radius:10px"><tr>${x.trust.map(w => `<td align="center" width="33%" style="padding:14px 6px;font-family:${FONT};font-size:13px;line-height:18px;color:${INK};font-weight:bold"><span style="color:${RED};font-size:16px">&#10003;</span><br>${esc(w)}</td>`).join('')}</tr></table>` : '';
+    const said = quotes.map(([q, who]) => `<p style="margin:0 0 14px;padding:14px 18px;background:#F6F8FC;border-radius:10px;font-family:${FONT};font-size:16px;line-height:25px;color:${INK}">« ${esc(q)} »<br><span style="font-size:14px;color:${MUTED}">${esc(who)}</span></p>`).join('')
+      + (c && c.reviews ? `<p style="margin:0 0 18px;font-family:${FONT};font-size:14px"><a href="${REVIEWS}" style="color:${RED};font-weight:bold;text-decoration:none">${esc(c.reviews)} &rarr;</a></p>` : '');
+    const trust = !c && step === 'd3' && (service || 'hong_kong') === 'hong_kong' ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 6px;background:#F6F8FC;border-radius:10px"><tr>${x.trust.map(w => `<td align="center" width="33%" style="padding:14px 6px;font-family:${FONT};font-size:13px;line-height:18px;color:${INK};font-weight:bold"><span style="color:${RED};font-size:16px">&#10003;</span><br>${esc(w)}</td>`).join('')}</tr></table>` : '';
     const team = step === 'd1' || step === 'd7' ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:26px 0 0;border-top:1px solid #E4E8EF"><tr><td style="padding:20px 0 0" width="112" valign="middle"><img src="${IMG}ailoun.jpg" width="48" height="48" alt="Ailoun" style="border-radius:24px;border:2px solid #fff;display:inline-block;vertical-align:middle"><img src="${IMG}lina.jpg" width="48" height="48" alt="Lina" style="border-radius:24px;border:2px solid #fff;display:inline-block;vertical-align:middle;margin-left:-10px"></td><td style="padding:20px 0 0;font-family:${FONT};font-size:14px;line-height:21px;color:${MUTED}" valign="middle">${esc(x.team)}</td></tr></table>` : '';
-    const photos = step === 'd3' ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td width="50%" style="padding-right:6px"><img src="${IMG}certificate.jpg" width="262" alt="" style="width:100%;height:auto;border-radius:10px;display:block;border:0"></td><td width="50%" style="padding-left:6px"><img src="${IMG}office.jpg" width="262" alt="" style="width:100%;height:auto;border-radius:10px;display:block;border:0"></td></tr><tr><td colspan="2" style="padding-top:10px;font-family:${FONT};font-size:13px;line-height:19px;color:${MUTED};text-align:center">${esc(x.proof)}</td></tr></table>` : '';
+    const photos = step === 'd3' && (!c || (service || 'hong_kong') === 'hong_kong') ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td width="50%" style="padding-right:6px"><img src="${IMG}certificate.jpg" width="262" alt="" style="width:100%;height:auto;border-radius:10px;display:block;border:0"></td><td width="50%" style="padding-left:6px"><img src="${IMG}office.jpg" width="262" alt="" style="width:100%;height:auto;border-radius:10px;display:block;border:0"></td></tr><tr><td colspan="2" style="padding-top:10px;font-family:${FONT};font-size:13px;line-height:19px;color:${MUTED};text-align:center">${esc(x.proof)}</td></tr></table>` : '';
     const stars = step === 'review' ? `<p style="margin:4px 0 0;text-align:center;font-size:30px;letter-spacing:6px;color:#F5B301">&#9733;&#9733;&#9733;&#9733;&#9733;</p><p style="margin:2px 0 0;text-align:center;font-family:${FONT};font-size:13px;color:${MUTED}">${esc(x.stars)}</p>` : '';
-    const html = layout({lang: l, subject, preview: body, image: hero, width: hw, eyebrow: x.eyebrow[step], title: m.title,
-      content: `${p(t.hi(n))}${p(body)}${steps}${trust}${stars}${main}${photos}${team}`, footer: t.footer, unsubscribeUrl, unsubscribe: t.unsubscribe});
-    const cta = step === 'd3' ? `${start}: ${SITE}${page}` : step === 'review' ? (reviewUrl ? `${m.button}: ${reviewUrl}` : '') : `${m.button}: ${wa}`;
-    const text = [t.hi(n), '', body, ...list.map((item, i) => `${i + 1}. ${item}`), '', cta, '', 'Luminos · WhatsApp +852 6645 5426 · luminoscorp.com', '', t.footer + (unsubscribeUrl ? ' ' + t.unsubscribe + ': ' + unsubscribeUrl : '')].join('\n');
+    const html = layout({lang: l, subject, preview: body.join(' '), image: hero, width: hw, eyebrow: c && c.eyebrow || x.eyebrow[step], title: c ? c.title : m.title,
+      content: `${p(t.hi(n))}${body.map(p).join('')}${steps}${said}${after.map(p).join('')}${trust}${stars}${main}${photos}${team}`, footer: t.footer, unsubscribeUrl, unsubscribe: t.unsubscribe});
+    const cta = step === 'd3' ? `${start}: ${link}` : step === 'review' ? (reviewUrl ? `${m.button}: ${reviewUrl}` : '') : `${waLabel}: ${wa}`;
+    const text = [t.hi(n), '', ...body, ...list.map((item, i) => `${i + 1}. ${item}`), ...quotes.map(([q, who]) => `« ${q} » ${who}`), ...(c && c.reviews ? [`${c.reviews}: ${REVIEWS}`] : []), ...after, '', cta, '', 'Luminos · WhatsApp +852 6645 5426 · luminoscorp.com', '', t.footer + (unsubscribeUrl ? ' ' + t.unsubscribe + ': ' + unsubscribeUrl : '')].join('\n');
     return {subject, html, text};
   }
 
