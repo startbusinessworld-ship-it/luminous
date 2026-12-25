@@ -10,13 +10,15 @@ Idempotent: a line already present is not added twice.
 import json, re
 from pathlib import Path
 
+from locked_pages import is_locked
+
 ROOT = Path(__file__).resolve().parent.parent
 LINKS = json.loads((ROOT / 'scripts/pillar-links.json').read_text(encoding='utf-8'))
 
 
 def apply(slug, lines):
     p = ROOT / 'articles' / f'{slug}.html'
-    if not p.exists():
+    if not p.exists() or is_locked(p):
         return False
     t = p.read_text(encoding='utf-8')
     changed = False
