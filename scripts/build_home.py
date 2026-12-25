@@ -230,7 +230,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '').replace(hero_news.ASSETS, '') + '<link rel="stylesheet" href="/home-hub.css?v=33"><link rel="stylesheet" href="/home-compare.css?v=2"><link rel="stylesheet" href="/home-steps.css?v=1"><link rel="stylesheet" href="/scroll-scenes.css?v=11"><script src="/home-hub.js?v=20" defer></script><script src="/home-compare.js?v=2" defer></script><script src="/home-steps.js?v=1" defer></script><script src="/scroll-scenes.js?v=18" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + hero_news.ASSETS + SCENES + '<noscript><style>.cmp-poster{display:none!important}.cmp-stage video{visibility:visible!important}</style></noscript></head>'
+    head = head.replace('</head>', '').replace(hero_news.ASSETS, '') + '<link rel="stylesheet" href="/home-hub.css?v=33"><link rel="stylesheet" href="/home-compare.css?v=3"><link rel="stylesheet" href="/home-steps.css?v=1"><link rel="stylesheet" href="/scroll-scenes.css?v=11"><script src="/home-hub.js?v=20" defer></script><script src="/home-compare.js?v=2" defer></script><script src="/home-steps.js?v=1" defer></script><script src="/scroll-scenes.js?v=18" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + hero_news.ASSETS + SCENES + '<noscript><style>.cmp-poster{display:none!important}.cmp-stage video{visibility:visible!important}</style></noscript></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -260,10 +260,11 @@ def build(lg):
     services = f'<section class="hub-services" id="services"><div class="ways"><h2>{title}</h2><div class="ways-grid">{cards}</div></div></section>'
     k = COMPARE[lg]
     tri = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>'
+    flags = ''.join(f'<span><img src="/flags/{f}-4x3.svg" alt="" width="640" height="480" loading="lazy" decoding="async"><strong>{n}</strong></span>' for f, n in zip(('hk', 'cn'), k['cards']))
     # the 2-minute video, the two choices, then the link to the full comparison article
     compare = (f'<section class="section hub-compare" id="compare"><div class="wrap cmp"><div class="cmp-title"><p class="cmp-eyebrow">{k["eyebrow"]}</p><h2>{k["h2"]}</h2><p>{k["p"]}</p></div>'
                f'<div class="cmp-stage"><video controls preload="none" playsinline aria-label="{e(VIDEO_LABEL[lg])}"><source src="/media/youtube/luminos-your-base-in-asia{VSUF[lg]}.mp4" type="video/mp4"></video>'
-               f'<button type="button" class="cmp-poster" aria-label="{e(VIDEO_LABEL[lg])}"><span><img src="/media/compare/hong-kong.webp" alt="" width="1200" height="600" loading="lazy" decoding="async"></span><span><img src="/media/compare/china.webp" alt="" width="1200" height="600" loading="lazy" decoding="async"></span><b><i>{tri}</i>{k["watch"]} <small>{k["length"]}</small></b></button></div>'
+               f'<button type="button" class="cmp-poster" aria-label="{e(VIDEO_LABEL[lg])}">{flags}<b><i>{tri}</i>{k["watch"]} <small>{k["length"]}</small></b></button></div>'
                f'<div class="cmp-go"><a href="{P(lg, LINK["hk"])}"><i aria-hidden="true">🇭🇰</i>{k["cta"][0]}</a><a href="{P(lg, LINK["cn"])}"><i aria-hidden="true">🇨🇳</i>{k["cta"][1]}</a></div>'
                f'<div class="cmp-both"><h3>{k["both"]}</h3><p>{k["both_p"]}</p><a href="{k["guide_href"]}">{k["guide"]}</a></div></div></section>')
     w = WHO[lg]
