@@ -2,7 +2,7 @@
 # Usage: python3 v25_supertonic.py <lines.json> <sid> <speed> <out.wav>; also writes <out>.lines.json with [start, end, text].
 import json, sys, numpy as np, soundfile as sf, sherpa_onnx as S
 D = "/tmp/tts/dl/x_sherpa-onnx-supertonic-3-tts-int8-2026-05-11/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/"
-SAY = [("FATCA", "Fat-ka"), ("Marwan", "Marwahn"), ("VAT", "V.A.T."), ("luminoscorp.com", "Luminos corp dot com")]
+SAY = [("FATCA", "Fatka"), ("Marwan", "Marwahn"), ("VAT", "V.A.T."), ("luminoscorp.com", "Loominos corp dot com")]
 src, sid, speed, out = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), sys.argv[4]
 m = S.OfflineTtsSupertonicModelConfig(duration_predictor=D + "duration_predictor.int8.onnx", text_encoder=D + "text_encoder.int8.onnx", vector_estimator=D + "vector_estimator.int8.onnx", vocoder=D + "vocoder.int8.onnx", tts_json=D + "tts.json", unicode_indexer=D + "unicode_indexer.bin", voice_style=D + "voice.bin")
 tts = S.OfflineTts(S.OfflineTtsConfig(model=S.OfflineTtsModelConfig(supertonic=m, num_threads=2)))
