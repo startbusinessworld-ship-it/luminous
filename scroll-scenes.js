@@ -107,7 +107,7 @@ const upright = matchMedia('(max-width:680px) and (max-aspect-ratio:7/10)');
 scene('hero', direct ? [0, 0] : [90, 80], (S, one) => {
   S.held = direct;
   S.head = () => $('.site-header').offsetHeight;
-  const shade = document.createElement('i'), bar = one('.film-bar'), texts = (hk ? ['.eyebrow', 'h1', '.lead', '.actions', '.hero-assurance'] : ['h1', '.actions']).map(one);
+  const shade = document.createElement('i'), bar = one('.film-bar'), texts = (hk ? ['.eyebrow', 'h1', '.lead', '.actions', '.hero-news', '.hero-assurance'] : ['h1', '.hero-news', '.actions']).map(one).filter(Boolean);
   shade.className = 'sc-shade'; shade.setAttribute('aria-hidden', 'true');
   one('[data-film]').append(shade);
   video.loop = true;

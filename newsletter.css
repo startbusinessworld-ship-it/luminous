@@ -1,0 +1,41 @@
+/* E-mail field over the opening film of the home and Hong Kong pages (newsletter.js, lib/newsletter.js) */
+.hero-news.hero-news{position:relative;display:block;width:100%;max-width:520px;margin:22px 0 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;text-align:left}
+.hub-hero .hero-news.hero-news{margin-inline:auto}
+.hero-news label{display:block;color:#fff;margin:0 0 9px;font-size:16px;font-weight:600;line-height:1.35;text-align:center;text-shadow:0 1px 8px #000a}
+.hero-news-row{display:flex;gap:6px;padding:5px;border-radius:10px;background:#fff;box-shadow:0 10px 34px -10px #000a}
+.hero-news-row:focus-within{outline:3px solid #ff5c7c;outline-offset:2px}
+/* 16px: below that the iPhone zooms into the page when the field is tapped */
+.hero-news .hero-news-row input[type=email]{flex:1;min-width:0;height:46px;padding:0 13px;border:0;background:none;color:#0c1425;font-size:16px;font-weight:400;line-height:1.2;font-family:inherit;outline:0;box-shadow:none}
+.hero-news input::placeholder{color:#5c6779;opacity:1}
+.hero-news button{flex:none;height:46px;padding:0 20px;border:0;border-radius:7px;background:#d91e43;color:#fff;font-size:15px;font-weight:600;line-height:1;font-family:inherit;cursor:pointer}
+.hero-news button:hover{background:#b9163a}
+.hero-news button:disabled{opacity:.6;cursor:default}
+.hero-news p{margin:8px 0 0;font-size:13px;line-height:1.4;color:#e6eaf1;text-align:center;text-shadow:0 1px 6px #000a}
+.hero-news p a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.hero-news .is-error{color:#ffc2cd;font-weight:600}
+.hero-news.is-done :is(label,.hero-news-row){display:none}
+.hero-news.is-done p{padding:15px 18px;border-radius:10px;background:#ffffff26;font-size:16px;font-weight:600;color:#fff}
+/* Not for people: filled in only by robots */
+.hero-news-trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.scenes .hub-hero:not(.sc) .hero-news{visibility:hidden}
+
+/* No full screen button any more; the sound button is alone, in the middle, and the arrow stands a little higher */
+.hub-hero .film-wide{display:none!important}
+.scenes .hub-hero:not(.hk-hero) .hero-copy{padding-bottom:9vh}
+@media(min-width:681px) and (min-aspect-ratio:1/1){
+  .scenes .hub-hero:not(.is-open) .film-bar,.scenes .hk-hero:not(.is-open) .film-bar{inset:auto 0 7.5vh;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px}
+  /* The guide has its subtitles at the bottom of the picture */
+  .scenes .hk-hero:not(.is-open) .film-bar{bottom:17vh}
+}
+@media(max-width:680px),(max-aspect-ratio:1/1){.scenes .hub-hero:not(.hk-hero) .hero-copy{padding-bottom:calc(var(--vh) - 100svh + 11vh)}}
+@media(max-width:680px) and (max-aspect-ratio:7/10){
+  .scenes .hub-hero:not(.is-open) .film-enter{bottom:34px}
+  .scenes .hero-news.hero-news{margin-top:16px}
+  .scenes .hero-news label{font-size:15px}
+  .hero-news button{padding:0 15px}
+}
+@media(max-width:680px) and (max-aspect-ratio:7/10) and (min-height:760px){.scenes .hub-hero:not(.is-open) .film-enter{bottom:64px}}
+/* Short phones: the line under the field gives its place to the field */
+@media(max-width:680px) and (max-height:740px){.scenes .hk-hero .hero-copy>.hero-assurance{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}}
+/* The film has words in the middle of the picture: a darker ground behind the title, which now stands higher */
+@media(min-width:681px) and (min-aspect-ratio:1/1){.scenes .hub-hero:not(.hk-hero) .sc-shade{background:linear-gradient(#05070d00 18%,#05070dc9 50%,#05070de6)}}
