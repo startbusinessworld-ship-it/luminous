@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-V = '6'
+V = '7'
 # file: (skip button, box description, certificate description, three titles and texts)
 COPY = {
 'hong-kong.html': ('Skip', 'The green Luminos box opens on the certificate of incorporation', 'Certificate of incorporation of a Hong Kong company', [
@@ -77,6 +77,8 @@ FROM_AD = "<script>if(/[?&](gclid|gbraid|wbraid|gad_source)=/.test(location.sear
 for file, (skip, box, cert, caps) in COPY.items():
     path = ROOT / file
     page = path.read_text(encoding='utf-8')
+    # The e-mail field stands under the questions (words: hero_news.py; its guarantee link: build_guarantee.py). It is kept as it is
+    news = re.search(r'<form class="hero-news".*?</form>', page, re.S)[0]
     page = re.sub(r'<!-- kit-box -->.*?<!-- /kit-box -->\n?', '', page, flags=re.S)
     page = re.sub(r'<link rel="stylesheet" href="/kit-box\.css[^>]*>|<script defer src="/(?:kit-box|hk-film)\.js[^>]*></script>', '', page)
     page = page.replace(FROM_AD, '')
@@ -93,14 +95,14 @@ for file, (skip, box, cert, caps) in COPY.items():
       f'<a href="{link}&amp;plan=formation-1"><span>{one}</span><strong>{price1} <small>{usd}</small></strong></a>')
     # Each answer: its paragraphs, its article, and the two offers for the price question
     answers = json.dumps([[lines, article] + ([plans] if i == 0 else []) for i, (_, lines, article) in enumerate(questions)], ensure_ascii=False).replace('<', '\\u003c')
-    ask = (f'<div class="kb-cap" id="kb-c3"><h2>{title}</h2><ul class="kb-ask">{rows}</ul></div>'
+    ask = (f'<div class="kb-cap" id="kb-c3"><h2>{title}</h2><ul class="kb-ask">{rows}</ul>{news}</div>'
       f'<div class="kb-sheet" id="kb-sheet" inert><button class="kb-x" type="button" aria-label="{close}"></button><h3 tabindex="-1"></h3><div class="kb-text"></div>'
       f'<div class="kb-go"><a class="kb-start" href="{link}">{start}</a><a class="kb-more" hidden>{read}</a></div></div>'
       f'<script type="application/json" id="kb-answers">{answers}</script>')
     section = ('<!-- kit-box --><section class="kb" id="kit-box"><div id="kb-stage">'
       f'<canvas id="kb-canvas" role="img" aria-label="{box}"></canvas><div id="kb-veil"></div>'
       f'<div class="kb-docwrap"><div id="kb-doc"><img src="/media/kit-box/certificat-exemple.webp" alt="{cert}" width="1316" height="1858" loading="lazy">'
-      f'</div></div>{texts}{ask}<a class="kb-skip is-off" href="#hero">{skip}</a></div></section><!-- /kit-box -->\n')
+      f'</div></div>{texts}{ask}<a class="kb-skip is-off" href="#questions">{skip}</a></div><i class="kb-spot" id="questions"></i><i class="kb-spot" id="hero"></i></section><!-- /kit-box -->\n')
     at = page.index('<main id="main">\n') + len('<main id="main">\n')
     page = page[:at] + section + page[at:]
     page = page.replace('</head>', f'<link rel="stylesheet" href="/kit-box.css?v={V}"><script defer src="/kit-box.js?v={V}"></script><script defer src="/hk-film.js?v=1"></script>{FROM_AD}</head>', 1)

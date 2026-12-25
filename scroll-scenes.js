@@ -12,9 +12,6 @@ const clamp = x => Math.min(1, Math.max(0, x));
 const seg = (p, a, b) => clamp((p - a) / (b - a));
 if (!$('.film-track')) {
   lightEntrances();
-  /* While the e-mail field is on screen, no floating "Start now" beside its own button */
-  const intro = $('.hk-intro');
-  if (intro) new IntersectionObserver(([e]) => root.classList.toggle('on-news', e.isIntersecting), { rootMargin: '-35% 0px' }).observe(intro);
   return;
 }
 const touch = matchMedia('(pointer:coarse)').matches;
