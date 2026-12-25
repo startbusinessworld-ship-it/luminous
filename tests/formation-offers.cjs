@@ -77,6 +77,7 @@ test('the homepage introduces formation without a price in the hero or page desc
 
 test('the two-year plan compares the total with twice the one-year price',()=>{
   const oneYear = 1490, twoYears = 2490;
+  assert.equal(require('../lib/companies').PRICE, oneYear * 100); // "2 ×" is true only while a renewal costs the same
   const reference = oneYear * 2, savings = reference - twoYears;
   const amounts = html => html.replace(/<[^>]*>/g,' ').replace(/(\d)[,.\s](?=\d{3})/g,'$1').match(/\d{3,}/g).map(Number);
   for (const path of ['hong-kong.html','fr/hong-kong.html','es/hong-kong.html','zh/hong-kong.html','pricing.html','fr/pricing.html','es/pricing.html','zh/pricing.html','formation.html']) {
