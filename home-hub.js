@@ -342,19 +342,6 @@ function openFullScreen(video, onChange, soundOn) {
   }));
 })();
 
-// Comparison: "See more" opens the rows under the first one.
-(() => {
-  const button = document.querySelector('[data-compare-more]');
-  if (!button) return;
-  const table = button.closest('table');
-  button.addEventListener('click', () => {
-    const open = table.classList.toggle('is-open');
-    button.setAttribute('aria-expanded', open);
-    button.textContent = open ? button.dataset.compareLess : button.dataset.compareMore;
-    if (!open) table.scrollIntoView({ block: 'nearest' });
-  });
-})();
-
 // How it works: the steps play one after the other while the section is on screen. Pointing at it
 // pauses, choosing a step stops the automatic play. Nothing moves by itself with reduced motion.
 // In the WhatsApp step the visitor picks a question and gets the answer; the first one is asked by itself.
