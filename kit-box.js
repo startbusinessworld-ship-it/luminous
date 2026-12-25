@@ -111,7 +111,7 @@ function box(p) {
 }
 
 /* After the certificate, x goes from 0 to 1: its text leaves and the questions take its place in the same screen */
-const wrap = track.querySelector('.kb-docwrap'), skip = track.querySelector('.kb-skip'), skipText = skip.textContent;
+const wrap = track.querySelector('.kb-docwrap'), skip = track.querySelector('.kb-skip');
 let asking = false;
 function questions(x) {
   const c2 = $('kb-c2'), c3 = $('kb-c3'), on = x > .2;
@@ -123,7 +123,8 @@ function questions(x) {
   wrap.style.opacity = 1 - gone; wrap.style.transform = gone ? `translate3d(0,${gone * H * .3}px,0)` : '';
   if (on === asking) return;
   asking = on; c3.classList.toggle('is-on', on);
-  skip.textContent = on ? skip.dataset.next : skipText;
+  /* The questions stand alone: scrolling goes on to the next section */
+  skip.classList.toggle('is-off', on);
   if (!on) hide(false);
 }
 

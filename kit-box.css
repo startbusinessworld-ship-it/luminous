@@ -52,7 +52,7 @@
 .kb-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:none;cursor:pointer}
 .kb-x:hover{background:#eef1f6}
 .kb-x:before,.kb-x:after{content:"";position:absolute;left:13px;top:21px;width:18px;height:2px;background:#101827;transform:rotate(45deg)}.kb-x:after{transform:rotate(-45deg)}
-.kb-skip{z-index:3}
+.kb-skip{z-index:3;transition:opacity .3s,visibility .3s}.kb-skip.is-off{opacity:0;visibility:hidden}
 @media(max-width:820px),(max-aspect-ratio:1/1){
   .kb-skip{left:162px}#kb-c3{top:96px}#kb-c3 h2{font-size:clamp(30px,8.4vw,54px)}
   .kb-ask{margin-top:20px;gap:9px}.kb-ask button{min-height:54px;padding:8px 18px;font-size:17px}
