@@ -203,7 +203,7 @@ def build(lg):
     head_end = s.index('</head>')
     head = s[:head_end]
     # the Hong Kong pages have scroll scenes and the company box of their own
-    head = re.sub(r'<!-- scenes -->.*?<!-- /scenes -->', '', head, flags=re.S)
+    head = re.sub(r'<!-- (scenes|benefits) -->.*?<!-- /\1 -->', '', head, flags=re.S)
     head = re.sub(r'<link rel="stylesheet" href="/kit-box\.css[^>]*>|<script defer src="/(?:kit-box|hk-film)\.js[^>]*></script>|<script>if\(/\[\?&\]\(gclid[^<]*</script>', '', head)
     # metadata
     canon = HOST + HOME[lg]
