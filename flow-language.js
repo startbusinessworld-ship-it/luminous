@@ -79,6 +79,9 @@ Offered|Offert|Gratis|免费
 Use my own Hong Kong address|Utiliser ma propre adresse à Hong Kong|Usar mi dirección en Hong Kong|使用我自己的香港地址
 Your registered office must be in Hong Kong and able to receive official mail.|Votre siège doit être situé à Hong Kong et pouvoir recevoir le courrier officiel.|El domicilio debe estar en Hong Kong y poder recibir correo oficial.|注册地址必须位于香港，并可接收官方信件。
 Continue to plans →|Choisir ma formule →|Elegir mi plan →|选择方案 →
+Company set up, or 100% refunded|Société créée ou 100 % remboursé|Empresa creada o 100 % reembolsado|公司未能成立，100% 退款
+If your company is not created, we give you back everything, official fees included.|Si votre société n’est pas créée, nous vous rendons tout, frais officiels compris.|Si su empresa no se crea, le devolvemos todo, tasas oficiales incluidas.|如果公司未能成立，我们将全额退款，包括政府费用。
+See the conditions|Voir les conditions|Ver las condiciones|查看条件
 Choose your plan|Choisissez votre formule|Elija su plan|选择您的方案
 Choose a duration|Choisissez une durée|Elija una duración|选择期限
 1 year|1 an|1 año|1 年
@@ -159,6 +162,9 @@ Prepare your ID, proof of address and a short description of your business. We r
     const due=source.match(/^Due today: USD ([\d,]+)(.*)$/);
     if(due){const amount=Number(due[1].replaceAll(',','')).toLocaleString(lang);
       return [source,'À payer aujourd’hui : '+amount+' USD'+(due[2]?' (premier mois inclus), puis 99 USD/mois jusqu’à résiliation.':''),'Total hoy: '+amount+' USD'+(due[2]?' (primer mes incluido), después 99 USD/mes hasta cancelar.':''),'今日应付：'+amount+' 美元'+(due[2]?'（含首月），之后每月 99 美元，直至取消。':'')][index]}
+    const refund=source.match(/^No company created\? USD ([\d,]+) refunded\.$/);
+    if(refund){const amount=Number(refund[1].replaceAll(',','')).toLocaleString(lang);
+      return [source,'Société non créée\u00a0? '+amount+' USD remboursés.','¿Empresa no creada? Le devolvemos '+amount+' USD.','公司未能成立？退还 '+amount+' 美元。'][index];}
     return source;
   }
   function render(){
