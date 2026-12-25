@@ -74,7 +74,8 @@ scene('hero', direct ? [0, 0] : [60, 60], (S, one) => {
   video.addEventListener('webkitendfullscreen', () => setTimeout(() => { if (!filmOff) video.play().catch(() => {}); }, 300));
   /* The Hong Kong film is an 8-minute guide: with the sound on, the visitor gets the player to move around in it */
   if (hk) for (const type of ['volumechange', 'fullscreenchange']) video.addEventListener(type, () => { S.last = ''; dirty = true; });
-  one('.film-bar [data-film-enter]').addEventListener('click', () => scrollTo({ top: S.top + S.run, behavior: 'smooth' }));
+  /* The arrow, and "Skip" beside the sound: down to the title and the e-mail field */
+  for (const q of ['[data-film-enter]', '[data-film-skip]']) one('.film-bar ' + q).addEventListener('click', () => scrollTo({ top: S.top + S.run, behavior: 'smooth' }));
   more.addEventListener('click', () => scrollTo({ top: S.top + S.run + S.h, behavior: 'smooth' }));
   return p => {
     /* The first scroll is enough: the movement then plays by itself, and backwards when the visitor returns to the top */
@@ -103,7 +104,7 @@ function runFilm() {
    Same movement as the rest of the site (.luminos-reveal), given to every section and played again on the way back up. */
 function lightEntrances() {
   const parts = all(`.section-heading,.section>.wrap>:is(.eyebrow,h2,.section-intro,.profile-tabs,#profile-panel,.plan-bundle,.hero-art),
-    .banking-grid>div>:is(.eyebrow,h2,.body-large),.pay-panel,.bank-strip-intro,.offshore-grid>*,.hk-picture,.hk-skyline,.kit-copy,
+    .banking-grid>div>:is(.eyebrow,h2,.body-large),.pay-panel,.bank-strip-intro,.offshore-grid>*,.hk-picture,.kit-copy,
     .office-feedback-photo,.office-feedback-copy,.team-gallery,.reviews-copy,.review-visual,.faq-grid>*,.contact-grid>*,.hub-who-grid>*,.hub-grid,.flow,.cmp-table,.cmp-both`)
     .filter(q => !q.closest('.sc,.luminos-reveal') && !$('.luminos-reveal', q));
   parts.forEach(q => q.classList.add('luminos-reveal'));
@@ -143,6 +144,9 @@ function measure() {
     S.el.style.top = S.pin + 'px';
   }
   for (const S of scenes) { let t = 0; for (let n = S.track; n; n = n.offsetParent) t += n.offsetTop; S.top = t - S.pin; S.h = S.el.offsetHeight; S.last = ''; }
+  /* Phones: the sound button stands right above the first line of the title (scroll-scenes.css) */
+  const first = all('.hero-copy>:is(.eyebrow,h1)', scenes[0].el).find(q => q.offsetHeight);
+  if (first) scenes[0].el.style.setProperty('--sound', scenes[0].box(first).y - 44 - 16 + 'px');
   dirty = true;
 }
 function draw() {

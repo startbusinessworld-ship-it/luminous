@@ -15,6 +15,7 @@ from compare_copy import COMPARE
 from process_copy import FLOW
 
 # the word of the floating button, also under the title on an upright phone (scroll-scenes.css)
+SKIP = {'en': 'Skip', 'fr': 'Passer', 'es': 'Saltar', 'zh': '跳过'}
 START = {'en': 'Start now', 'fr': 'Commencer', 'es': 'Empezar', 'zh': '立即开始'}
 
 def P(lg, path):  # localized page path
@@ -128,7 +129,7 @@ C = {
  lead='Luminos 为您在香港或中国内地注册并管理公司，并协助您准备中国签证。从第一个问题到拿到文件，都由专人跟进。',
  see='进入网站', assure='✓ 每一步都有专人跟进',
  card_small='您在亚洲的基地', card='香港。中国内地。<br>中国签证。', alt='Ailoun 在办公室展示 Luminos 公司套装与印章',
- s_eyebrow='我们的服务', s_h2='在亚洲开展业务的三种方式。', s_p='选择适合您项目的服务。每项服务都有专属页面，介绍步骤、所需文件以及我们的协助方式。',
+ s_eyebrow='我们的服务', s_h2='在亚洲开展业务<br>的三种方式。', s_p='选择适合您项目的服务。每项服务都有专属页面，介绍步骤、所需文件以及我们的协助方式。',
  services=[
   ('hk', '🇭🇰 香港', '在香港注册公司', '远程注册您的公司。Luminos 负责注册，提供注册地址和公司秘书，并协助您申请商业账户。',
    '了解香港公司'),
@@ -160,7 +161,7 @@ VIDEO_LABEL = {'en': 'Watch the video: Hong Kong company, China company or China
 TRAILER = '/media/trailer/luminos-trailer'  # self-hosted, starts by itself (muted: browsers block autoplay with sound); one film per language (VSUF): .mp4 / -720.mp4
 TRAILER_LABEL = {'en': 'Luminos trailer', 'fr': 'Bande-annonce Luminos', 'es': 'Tráiler de Luminos', 'zh': 'Luminos 预告片'}
 # Opening: the film fills the window and goes on while the title and the buttons come up over it (scroll-scenes.js).
-TRAILER_ENTER = {'en': 'Enter the site', 'fr': 'Entrer sur le site', 'es': 'Entrar al sitio', 'zh': '进入网站'}
+TRAILER_ENTER = {'en': 'More information', 'fr': 'Plus d’informations', 'es': 'Más información', 'zh': '了解更多'}
 TRAILER_MUTE = {'en': 'Mute', 'fr': 'Couper le son', 'es': 'Silenciar', 'zh': '静音'}
 TRAILER_WIDE = {'en': 'Full screen', 'fr': 'Plein écran', 'es': 'Pantalla completa', 'zh': '全屏观看'}
 # Scroll scenes: every section is played by the scroll (scroll-scenes.js/.css). The class is set in the head, before the first
@@ -227,7 +228,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '').replace(hero_news.ASSETS, '') + '<link rel="stylesheet" href="/home-hub.css?v=29"><link rel="stylesheet" href="/scroll-scenes.css?v=7"><script src="/home-hub.js?v=17" defer></script><script src="/scroll-scenes.js?v=11" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + hero_news.ASSETS + SCENES + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
+    head = head.replace('</head>', '').replace(hero_news.ASSETS, '') + '<link rel="stylesheet" href="/home-hub.css?v=29"><link rel="stylesheet" href="/scroll-scenes.css?v=8"><script src="/home-hub.js?v=17" defer></script><script src="/scroll-scenes.js?v=12" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + hero_news.ASSETS + SCENES + '<noscript><style>.cmp-rest{display:table-row-group!important}.cmp-more{display:none!important}</style></noscript></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -245,7 +246,7 @@ def build(lg):
             f'<div class="hero-video-wrap"><div class="hero-art hero-video"><div class="film" data-film><video id="trailer" autoplay muted playsinline preload="auto" poster="{TRAILER}{VSUF[lg]}-poster.webp?v=17" width="1920" height="1080" aria-label="{e(TRAILER_LABEL[lg])}"><source src="{TRAILER}{VSUF[lg]}-720.mp4?v=20" type="video/mp4" media="(max-width:680px)"><source src="{TRAILER}{VSUF[lg]}.mp4?v=20" type="video/mp4"></video>'
             # full screen on a phone deserves the sharp film, unless the visitor saves data
             + f'<script>if(innerWidth<=680&&document.documentElement.classList.contains("scenes")&&!(navigator.connection||{{}}).saveData)document.getElementById("trailer").src="{TRAILER}{VSUF[lg]}.mp4?v=20"</script>'
-            + f'<div class="film-bar"><button class="trailer-sound" type="button" data-trailer-sound data-mute="{TRAILER_MUTE[lg]}" hidden>{TRAILER_SOUND[lg]}</button><button class="film-enter" type="button" data-film-enter>{TRAILER_ENTER[lg]}</button></div><button class="film-wide" type="button" data-film-wide>{TRAILER_WIDE[lg]}</button><button class="film-close" type="button" data-film-close aria-label="{c["close"]}">×</button></div></div></div>'
+            + f'<div class="film-bar"><button class="trailer-sound" type="button" data-trailer-sound data-mute="{TRAILER_MUTE[lg]}" hidden>{TRAILER_SOUND[lg]}</button><button class="film-skip" type="button" data-film-skip>{SKIP[lg]}</button><button class="film-enter" type="button" data-film-enter>{TRAILER_ENTER[lg]}</button></div><button class="film-wide" type="button" data-film-wide>{TRAILER_WIDE[lg]}</button><button class="film-close" type="button" data-film-close aria-label="{c["close"]}">×</button></div></div></div>'
             f'<p class="lead">{c["lead"]}</p>'
             f'{hero_news.form(lg)}'
             f'<div class="actions"><a class="button home-start" href="{P(lg,"/hong-kong")}" data-open-chooser>{START[lg]}</a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
@@ -256,7 +257,7 @@ def build(lg):
         cards += (f'<article class="hub-card hub-{k}"><a class="hub-photo" href="{P(lg, LINK[k])}" tabindex="-1" aria-hidden="true"><img src="{src}" alt="" loading="lazy" decoding="async" width="960" height="640"><span>{tag}</span>' + ('<b class="hub-badge">' + OFFSHORE[lg] + '</b>' if k == 'hk' else '') + ('<i class="hub-bubble"><img src="/photos/china/visa-stamp-bubble-v2.webp" alt="" loading="lazy" decoding="async" width="640" height="640"></i>' if k == 'visa' else '') + '</a>'
                   f'<div class="hub-body"><span class="number">0{i+1}</span><h3><a href="{P(lg, LINK[k])}">{t}</a></h3><p>{d}</p>'
                   f'<a class="button hub-more" href="{P(lg, LINK[k])}">{more} <span>↗</span></a></div></article>')
-    services = (f'<section class="section hub-services" id="services"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">{c["s_eyebrow"]}</p><h2>{c["s_h2"]}</h2></div><p>{c["s_p"]}</p></div>'
+    services = (f'<section class="section hub-services" id="services"><div class="wrap"><div class="services-title"><div class="section-heading"><div><p class="eyebrow">{c["s_eyebrow"]}</p><h2>{c["s_h2"]}</h2></div><p>{c["s_p"]}</p></div></div>'
                 f'<div class="hub-grid">{cards}</div><div class="hub-dots">'
                 + ''.join(f'<button type="button" aria-label="{e(x[2])}"{" class=is-on" if i == 0 else ""}></button>' for i, x in enumerate(c['services'])) + '</div></div></section>')
     k = COMPARE[lg]
