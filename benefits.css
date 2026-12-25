@@ -1,0 +1,77 @@
+/* Benefits of a Hong Kong company (scripts/build_benefits.py): av-a = tiles on /hong-kong, av-b = animated diagram on /why-hong-kong */
+.av{--red:#d91e43}
+.av h2{margin:12px 0 16px;font-size:clamp(32px,4vw,58px);line-height:1.07;letter-spacing:-.035em;text-wrap:balance}
+.av h2 span{white-space:nowrap}
+:lang(zh) .av h2{letter-spacing:0}
+.av .av-lead{max-width:36em;margin:0;color:#59667b;font-size:clamp(16px,1.25vw,18px);line-height:1.55}
+.av .hk-film{width:100%;margin:0}
+.av .av-more{margin:24px 0 0}
+.av .av-more a{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin:0;font-size:17px;font-weight:600;text-decoration:underline;text-underline-offset:.25em;color:#161e2b}
+.av .av-more a:hover{color:var(--red)}
+.av-photo{container-type:inline-size;position:relative;margin:0;border-radius:18px;overflow:hidden;aspect-ratio:4/5;background:#0c1425}
+.av-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 54%}
+.av-photo:after{content:"";position:absolute;inset:58% 0 0;background:linear-gradient(0deg,#0c1425 12%,#0c1425d9 55%,transparent)}
+.av-photo figcaption{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:6.5cqw;color:#fff;font-size:7.7cqw;font-weight:560;line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
+:lang(zh) .av-photo figcaption{letter-spacing:0}
+.av-list{display:grid}
+.av-list button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;-webkit-tap-highlight-color:transparent}
+.av-list button:focus-visible{outline:3px solid #ff5c7c;outline-offset:3px}
+.av-list svg{flex:none}
+.av-panels{display:grid}
+.av-panels>div{grid-area:1/1}
+.av-panels>div[hidden]{display:block;visibility:hidden}
+.av-panels h3{margin:0 0 8px;font-size:clamp(20px,1.7vw,25px);line-height:1.2;letter-spacing:-.02em}
+.av-panels p{margin:0 0 10px;font-size:16px;line-height:1.55}
+.av .benefit-guide{padding-block:6px}
+
+/* A: four big icon tiles, all in sight; the explanation of the chosen one just under */
+.av-a .av-top,.av-low{display:grid;grid-template-columns:5fr 7fr;gap:clamp(32px,5vw,72px);align-items:center}
+.av-a .av-low{grid-template-columns:7fr 5fr;margin-top:clamp(40px,5vw,72px)}
+@media(min-width:901px){.av-a h2{font-size:clamp(32px,3.5vw,50px)}}
+.av-a .av-list{grid-template-columns:1fr 1fr;gap:14px}
+.av-a .av-list button{flex-direction:column;gap:14px;padding:22px;border-radius:16px;background:#fff;color:#161e2b;font-size:18px;font-weight:600;line-height:1.25;letter-spacing:-.01em;box-shadow:0 0 0 1px #e1e5eb;transition:box-shadow .2s,transform .2s}
+.av-a .av-list button:hover{transform:translateY(-2px)}
+.av-a .av-list button[aria-selected=true]{box-shadow:0 0 0 2px var(--red),0 16px 34px -18px #d91e4366}
+.av-a .av-list svg{width:52px;height:52px;padding:6px;box-sizing:content-box;border-radius:14px;background:#fdecef}
+.av-a .av-panels{margin-top:20px}
+.av-a .av-panels h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.av-a .av-panels p{color:#3c485b;font-size:17px}
+
+/* B: one dark scene that shows what moves where; it goes from one benefit to the next */
+.av-b .av-head{max-width:900px;margin:0 auto clamp(26px,3.5vw,44px);text-align:center}
+.av-b .av-head .eyebrow{justify-content:center}.av-b .av-lead{margin-inline:auto}
+.av-b .av-tabs{padding:clamp(16px,2.6vw,36px);border-radius:24px;background:radial-gradient(circle at 85% 0,#3a1830,transparent 55%),#0c1425;color:#fff}
+.av-b .av-list{grid-template-columns:repeat(4,1fr);gap:8px;max-width:860px;margin:auto}
+.av-b .av-list button{align-items:center;justify-content:center;gap:10px;min-height:56px;padding:8px 10px;border-radius:14px;background:#ffffff12;font-size:16px;font-weight:550;line-height:1.15;text-align:center;position:relative;overflow:hidden}
+.av-b .av-list button[aria-selected=true]{background:#fff;color:#101827}
+.av-b .av-list svg{width:30px;height:30px}.av-b .av-list svg [fill="#fff"]{fill:none}.av-b .av-list [stroke="#d91e43"]{stroke:#ff8aa3}
+.av-b .av-list [aria-selected=true] [stroke="#d91e43"]{stroke:#d91e43}
+.av-b .auto .av-list [aria-selected=true]:after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:#d91e43;transform-origin:0 0;animation:av-bar 7s linear both}
+@keyframes av-bar{from{transform:scaleX(0)}}
+.av-b .av-panels{max-width:660px;margin:clamp(10px,2vw,24px) auto 0;text-align:center}
+.av-b .av-panels>div>svg{display:block;width:100%;height:auto;font-family:"DM Sans",Arial,sans-serif}
+.nd{fill:#1c2740;stroke:#ffffff2e;stroke-width:1.5}.nd.hk{fill:#fff;stroke:#d91e43;stroke-width:3}
+.ln{fill:none;stroke:#ffffff59;stroke-width:1.600;stroke-dasharray:2 6;stroke-linecap:round}
+.mv{offset-rotate:0deg;offset-distance:50%;animation:av-go 3.2s ease-in-out infinite both}
+[hidden] .mv{animation:none}
+@keyframes av-go{0%{offset-distance:0%;opacity:0}12%{opacity:1}55%{opacity:1}68%,100%{offset-distance:100%;opacity:0}}
+.av-names{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 22px;font-size:15px;line-height:1.25;color:#d5dce8}
+.av-names span:nth-child(2){color:#fff;font-weight:600}
+.av-b .av-panels p{max-width:35em;margin-inline:auto;color:#d5dce8}
+
+@media(max-width:900px){.av-a .av-top,.av .av-low{grid-template-columns:minmax(0,1fr);gap:24px}}
+@media(max-width:680px){
+  .av h2{margin:8px 0 12px;font-size:clamp(28px,8vw,40px)}
+  .av .av-more{margin-top:14px}
+  .av-a .av-low{margin-top:24px}
+  .av-a .av-list{gap:10px}
+  .av-a .av-list button{gap:10px;padding:14px;font-size:16px;line-height:1.2}
+  .av-a .av-list svg{width:38px;height:38px}
+  .av-a .av-panels{margin-top:16px}.av-a .av-panels p{font-size:16px;line-height:1.5}
+  .av-b .av-tabs{margin-inline:-8px;padding:12px 12px 20px;border-radius:20px}
+  .av-b .av-list{gap:6px}
+  .av-b .av-list button{flex-direction:column;gap:5px;padding:8px 3px;font-size:13px}
+  .av-names{font-size:13.500px;margin-bottom:18px}
+  .av-b .av-panels p{font-size:15.500px;line-height:1.5}
+}
+@media(prefers-reduced-motion:reduce){.mv{animation:none}.av-list button{transition:none!important}}
