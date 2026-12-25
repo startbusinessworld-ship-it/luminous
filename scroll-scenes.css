@@ -1,4 +1,4 @@
-/* Home and Hong Kong pages, scene by scene (see scroll-scenes.js). Everything is under .scenes, a class set in the page head:
+/* Home and Hong Kong pages: the opening film (see scroll-scenes.js). Everything is under .scenes, a class set in the page head:
    without the script, or with reduced motion, the page is the plain one. The texts and the links do not change. */
 .scenes{--vh:100vh}
 @supports(height:100lvh){.scenes{--vh:100lvh}}
@@ -10,12 +10,9 @@
 /* Two scenes in a row on white need their own ground, or the one below shows through */
 .scenes .sc:not(.sc-dark,.payment-solutions){background-color:#f6f8fc}
 .scenes .sc .luminos-reveal{opacity:1;transform:none;transition:none}
-.scenes .sc-el{transition:box-shadow .25s!important;backface-visibility:hidden}
-.scenes .sc-up{position:relative;z-index:6}
 .scenes .sc-veil{position:absolute;inset:0;z-index:5;opacity:0;pointer-events:none;background:#f6f8fc}
 .scenes .sc-dark .sc-veil{background:#0c1425}
-.sc-w{display:inline-block}
-.scenes .sc h2{text-wrap:balance}
+.scenes :is(.sc,#process,#testimonials) h2{text-wrap:balance}
 
 /* Opening film, then the title and the buttons over it */
 .scenes .film-track{margin-top:calc(-1*var(--bar,85px))}
@@ -51,77 +48,18 @@
 .scenes.on-film .site-header:not(:hover,:focus-within){background:linear-gradient(#0c1425cc,#0c142500);border-color:transparent;backdrop-filter:none}
 .scenes.on-film .floating-start,.scenes.on-film .floating-contact{opacity:0;pointer-events:none}
 
-.scenes #resources.sc .wrap{width:100%;padding-inline:max(24px,calc((100vw - 1200px)/2))}
-.scenes #resources.sc .resource-grid{display:flex;gap:26px;width:max-content;align-items:stretch}
-.scenes #resources.sc .resource-grid>a{flex:none;width:clamp(290px,29vw,420px)}
-.scenes .sc-lit{transition:none}
 .scenes .team-gallery{z-index:auto}
 
-/* Five steps: only the current one shows its details */
-@media(min-width:981px){
-  .scenes #process .flow-list{min-height:480px}
-  .scenes #process .flow-list li{padding-bottom:26px}
-  .scenes #process .flow-list li p{max-height:0;margin:0;overflow:hidden;opacity:0;transition:max-height .5s,margin .5s,opacity .35s}
-  .scenes #process .flow-list li.is-on p{max-height:170px;margin-top:9px;opacity:1}
-}
-@media(max-width:980px){
-  .scenes .sc{padding-block:84px 40px}
-  /* The steps are read one at a time, under the screen they describe */
-  .scenes #process.hub-flow .flow-list{display:grid}
-  .scenes #process.hub-flow .flow-list li{grid-area:1/1;padding-bottom:0;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .35s,transform .35s,visibility .35s}
-  /* Clear of the floating WhatsApp button */
-  .scenes #process.hub-flow .flow-list p{padding-right:64px}
-  .scenes #process.hub-flow .flow-list li.is-on{opacity:1;visibility:visible;transform:none}
-  .scenes #process.hub-flow .flow-list li:before,.scenes #process.hub-flow .flow-list li:after{display:none}
-}
+@media(max-width:980px){.scenes .sc{padding-block:84px 40px}}
 @media(max-width:680px),(max-aspect-ratio:1/1){
   .scenes .hub-hero .film video{object-fit:contain;height:86%}
   .scenes .hub-hero:not(.is-open) .film-wide{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#ffffff26;color:#fff;font:500 14px/1 inherit;font-family:inherit}
   .scenes .hub-hero .film-bar{bottom:11vh;flex-direction:column;align-items:center}
   .scenes .hub-hero .hero-copy{padding:0 24px calc(var(--vh) - 100svh + 13vh)}
   .scenes .hub-hero .hero-copy>:is(.lead,.hero-assurance){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .scenes .flow-stage{height:min(390px,45svh)}
-  .scenes #process.hub-flow{padding-bottom:104px}
 }
 .scenes #testimonials .pricing-note>a:first-child{color:#00794f;font-weight:600}
 .scenes #faq summary{font-size:clamp(18px,1.6vw,23px)}.scenes #faq details p{font-size:17px;line-height:1.65}
-/* Small phones: the screen of each step keeps all its lines */
-@media(max-width:980px) and (max-height:780px){
-  .scenes .flow-stage{height:min(330px,47svh)}
-  .scenes #process.hub-flow .flow{gap:22px}
-  .scenes #process.hub-flow{padding-bottom:64px}
-  .scenes #process .flow-file{padding:12px 16px}
-  .scenes #process .flow-paper{padding:14px 18px}
-  .scenes #process .flow-paper>b{font-size:18px}
-  .scenes #process .flow-bar{height:6px;margin:9px 0 3px}
-  .scenes #process .flow-file li{gap:11px;padding:6px 0;font-size:14.5px;line-height:1.3}
-  .scenes #process .flow-scene li span{width:23px;height:23px}
-  .scenes #process .flow-file em{margin-top:7px;padding:6px 13px 6px 9px;font-size:13.5px}
-  .scenes #process .flow-chat{gap:8px;padding:14px}
-  .scenes #process .flow-chat .flow-top{margin-bottom:0}
-  .scenes #process .flow-chat p{padding:9px 14px;font-size:14.5px;line-height:1.35}
-  .scenes #process .flow-chips span{padding:7px 13px;font-size:13.5px}
-  .scenes #process .flow-done ul{gap:6px;bottom:14px}
-  .scenes #process .flow-done li{padding:5px 14px 5px 5px;font-size:14px}
-  .scenes #process .flow-list p{font-size:15.5px;line-height:1.5}
-  .scenes #process .flow-desk img{object-position:50% 45%}
-}
-/* Laptops with a low window: the five titles stay above the floating buttons */
-@media(min-width:981px) and (max-height:800px){
-  .scenes #process.sc{padding-block:60px 30px}
-  .scenes #process .flow{margin-top:26px}
-  .scenes #process .flow-list{min-height:420px}
-  .scenes #process .flow-list li{padding-bottom:14px}
-  .scenes #process .flow-stage{aspect-ratio:auto;height:min(440px,60svh)}
-  .scenes #process .flow-num{left:4px;top:3px;width:44px;height:44px;font-size:18px}
-  .scenes #process .flow-file{padding:16px}
-  .scenes #process .flow-paper{padding:18px 26px}
-  .scenes #process .flow-bar{margin:10px 0 4px}
-  .scenes #process .flow-file li{padding:8px 0}
-  .scenes.on-steps .floating-start{opacity:0;pointer-events:none}
-}
-@media(max-width:680px){.scenes.on-steps .floating-start{opacity:0;pointer-events:none}}
-
 /* ---- Hong Kong pages ---- */
 .hk-kit-photo .hero-art{height:min(76vh,760px);min-height:460px}
 .scenes .hub-hero .luminos-beams{display:none}
@@ -132,6 +70,14 @@
 .scenes .hk-hero .hero-copy>.hero-assurance{position:relative;width:auto;height:auto;justify-content:center;margin:20px 0 0;overflow:visible;clip-path:none}
 .scenes .hk-hero:not(.sc) .hero-copy>:is(.eyebrow,.lead,.hero-assurance){visibility:hidden}
 .scenes .hk-hero .sc-shade{background:linear-gradient(#05070d8c,#05070db3 40%,#05070df2)}
+/* Computer: the film starts right under the header, which stays solid */
+@media(min-width:981px){
+  .scenes .film-track:has(.hk-hero){margin-top:0;min-height:calc(var(--vh) - var(--bar,85px))}
+  .scenes .hub-hero.hk-hero.hk-hero{height:calc(var(--vh) - var(--bar,85px));min-height:0}
+  .scenes .hub-hero.hk-hero.has-news.has-news .hero-copy{padding-top:0}
+  .scenes .hk-hero.is-open .film-bar{top:16px}
+  .scenes.on-film:has(.hk-hero) .site-header.site-header:not(:hover,:focus-within){background:#0c1425}
+}
 /* The guide has its own words on the picture: it goes out of focus behind the title, and the buttons leave its subtitles free */
 .scenes .hk-hero .film video{transition:filter .5s}
 .scenes .hk-hero.is-open .film video{filter:blur(16px) brightness(.7)}
