@@ -103,7 +103,7 @@ const video = document.getElementById('trailer');
 let filmOff = false;
 const direct = /[?&](gclid|gbraid|wbraid|gad_source)=/.test(location.search);
 /* On an upright phone: the title and the button are there at once, under the film (same query in scroll-scenes.css) */
-const upright = matchMedia('(max-aspect-ratio:7/10)');
+const upright = matchMedia('(max-width:680px) and (max-aspect-ratio:7/10)');
 scene('hero', direct ? [0, 0] : [90, 80], (S, one) => {
   S.held = direct;
   S.head = () => $('.site-header').offsetHeight;
