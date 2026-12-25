@@ -1,0 +1,88 @@
+/* The guarantee "company set up, or 100% refunded": texts and pages in scripts/build_guarantee.py */
+@font-face{font-family:"DM Sans";src:url(/fonts/dm-sans-stripe.woff2) format("woff2");font-weight:400 800;font-display:swap}
+
+/* Large block: homepage, Hong Kong, China */
+.gb-wrap{padding:clamp(20px,4vw,56px) max(14px,calc(50vw - 640px));background:#f6f8fc;scroll-margin-top:70px}
+.gb{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);min-height:min(620px,78vh);overflow:hidden;border-radius:24px;background:radial-gradient(90% 120% at 82% 20%,#1c6b4e,#0f4433 62%,#0b3528);color:#fff}
+.gb-txt{align-self:center;padding:clamp(28px,5vw,72px) 0 clamp(28px,5vw,72px) clamp(22px,5vw,72px)}
+.gb h2{max-width:none;margin:0;font-size:clamp(35px,4.5vw,66px);font-weight:570;line-height:1.03;letter-spacing:-.045em;text-wrap:balance;color:#fff}
+.gb h2 em{display:block;margin-top:.1em;font-style:normal;font-size:1.62em;line-height:1;letter-spacing:-.06em}
+.gb:lang(zh) h2{letter-spacing:-.01em;line-height:1.15}
+.gb .gb-txt p{margin:clamp(16px,2vw,26px) 0 0;max-width:31em;font-size:clamp(17px,1.4vw,20px);line-height:1.45;color:#d9ede3}
+.gb p span{display:block;margin-top:8px;font-size:.86em;color:#b9dccb}
+.gb-act{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-top:clamp(22px,2.6vw,36px)}
+.gb-go{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 26px;border-radius:999px;background:#fff;color:#0f4433;font-size:17px;font-weight:650;line-height:1.2;text-align:center;text-decoration:none}
+.gb-go:hover{background:#e3f4eb;color:#0f4433}
+.gb-line{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff9c}.gb-line:hover{background:#ffffff1f;color:#fff}
+.gb .gar-open{display:inline-flex;align-items:center;min-height:44px;margin-left:8px;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.gb :focus-visible{outline:3px solid #ffb8ce;outline-offset:3px}
+.gb-pic{position:relative}
+.gb-pic img{position:absolute;top:12%;left:50%;width:min(94%,440px);max-width:none;height:auto;transform:translateX(-54%) rotate(4deg);border-radius:6px;box-shadow:0 30px 70px #04160fa6;transition:transform 1s cubic-bezier(.2,.75,.2,1),opacity .5s}
+.gb-seal{position:absolute;right:clamp(14px,3vw,46px);bottom:clamp(18px,4vw,50px);width:clamp(150px,17vw,226px);transform:rotate(-11deg);filter:drop-shadow(0 12px 22px #04160f80);transition:transform .5s cubic-bezier(.3,1.5,.5,1) .55s,opacity .2s .55s}
+.gb-seal text{font-family:"DM Sans",Arial,sans-serif;fill:#fff}
+.gb-ring{font-size:12px;font-weight:650}.gb-num{font-size:42px;font-weight:700;letter-spacing:-.05em}.gb-back{font-size:18px;font-weight:600;letter-spacing:-.02em}
+.gb-cn .gb-pic img{inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 58%;transform:none;border-radius:0;box-shadow:none}
+@media(prefers-reduced-motion:no-preference){
+  .gb-js .gb:not(.gb-cn):not(.in) .gb-pic img{transform:translate(-54%,34%) rotate(10deg);opacity:0}
+  .gb-js .gb-cn:not(.in) .gb-pic img{transform:scale(1.08);opacity:.4}
+  .gb-js .gb:not(.in) .gb-seal{transform:rotate(18deg) scale(2);opacity:0;transition:none}
+}
+@media(prefers-reduced-motion:reduce){.gb-pic img,.gb-seal{transition:none}}
+
+/* Small block, above the choice of plan */
+.gar{display:flex;gap:14px;align-items:flex-start;margin:0 0 20px;padding:16px 18px;border:1px solid #bfe3cf;border-radius:16px;background:#eff9f3;color:#161e2b;text-align:left}
+.gar-i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#d5f1e0;color:#10613e}
+.gar-i svg,.gar-line svg,.gar-sum svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.gar strong{display:block;font-size:20px;font-weight:700;line-height:1.2;letter-spacing:-.025em}
+.gar p{max-width:none;margin:4px 0 0;text-align:left;font-size:15.5px;line-height:1.42;color:#3d4a5e}
+.gar .gar-open{display:inline-block;padding:7px 0 3px;color:#10613e;font-size:14.5px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+
+/* Amount given back, under the button */
+.gar-sum,.bundle-panel p.gar-sum{display:flex;align-items:center;justify-content:center;gap:7px;max-width:none;margin:12px 0 0;color:#10613e;font-size:15px;font-weight:550;line-height:1.35;text-align:left}
+.gar-sum svg{flex:none;width:20px;height:20px}.gar-sum b{font-weight:700;white-space:nowrap}
+
+/* Line in the Hong Kong and China cards of the homepage */
+.gar-line{display:flex;align-items:center;gap:8px;width:fit-content;margin:0 0 clamp(12px,2.2vh,20px);padding:7px 14px 7px 10px;border-radius:10px;background:#e6f6ec;color:#10613e;font-size:16.5px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
+.gar-line svg{flex:none;width:21px;height:21px}
+.ways .way-line:has(+.gar-line){margin-bottom:12px}
+
+/* Conditions: over the page, or on their own page */
+.gar-d{box-sizing:border-box;width:min(580px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;margin:auto;padding:28px;border:0;border-radius:20px;background:#fff;color:#161e2b;box-shadow:0 30px 80px #0c142550;text-align:left}
+.gar-d::backdrop{background:#0c1425a8}
+.gar-d h2{margin:16px 0 8px;font-size:clamp(26px,5vw,34px);font-weight:600;line-height:1.08;letter-spacing:-.04em}
+.gar-d p{margin:0;font-size:17px;line-height:1.45;color:#161e2b}
+.gar-x{position:absolute;top:16px;right:16px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#eef1f6;color:#161e2b;font:26px/1 Arial,sans-serif;cursor:pointer}
+.gar-d dl,.gar-page dl{margin:20px 0 0;padding:0}
+.gar-d dl div,.gar-page dl div{padding:14px 0;border-top:1px solid #dbe0e8}
+.gar-d dt,.gar-page dt{font-weight:650;letter-spacing:-.015em}
+.gar-d dd,.gar-page dd{margin:3px 0 0;color:#4d5a6e;line-height:1.5}
+.gar-d .gar-ask{padding-top:14px;border-top:1px solid #dbe0e8;font-size:15.5px}
+.gar-body{margin:0;background:#f6f8fc;color:#161e2b;font:17px/1.5 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.gar-head{display:flex;align-items:center;justify-content:space-between;padding:14px clamp(16px,4vw,48px);background:#fff;border-bottom:1px solid #e1e5eb}
+.gar-head a{display:flex;align-items:center;gap:10px;min-height:44px;color:inherit;text-decoration:none}.gar-head a:first-child{font-size:24px;font-weight:600;letter-spacing:-.04em}
+.gar-page{max-width:760px;margin:0 auto;padding:clamp(40px,8vw,90px) 20px 60px}
+.gar-page h1{margin:20px 0 14px;font-size:clamp(38px,6vw,64px);font-weight:600;line-height:1.04;letter-spacing:-.045em;text-wrap:balance}
+.gar-lead{margin:0 0 34px;font-size:clamp(18px,2vw,22px);line-height:1.45}
+.gar-page dl div{padding:20px 0}.gar-page dt{font-size:19px}
+.gar-page .gar-ask{margin:14px 0 0;padding:18px 20px;border-radius:14px;background:#fff}
+.gar-ask a{color:#10613e;font-weight:650;white-space:nowrap}
+.gar-foot{display:flex;flex-wrap:wrap;gap:8px 22px;max-width:760px;margin:0 auto;padding:22px 20px 40px;color:#59667b;font-size:15px}.gar-foot a{color:inherit}
+
+@media(max-width:820px){
+  .gb-wrap{padding:14px}
+  .gb{grid-template-columns:minmax(0,1fr);gap:0;min-height:0}
+  .gb-txt{padding:30px 22px 0}
+  .gb h2{font-size:clamp(33px,9.4vw,42px)}
+  .gb-act{flex-direction:column;align-items:stretch;gap:10px}
+  .gb .gar-open{align-self:center;margin:0}
+  .gb-pic{height:270px;margin-top:8px}
+  .gb-pic img{top:22px;left:44%;width:min(64%,300px)}
+  .gb-cn .gb-pic{height:330px;margin-top:16px}
+  .gb-seal{right:16px;bottom:20px;width:150px}
+  .gar{padding:14px;gap:12px}.gar strong{font-size:18.5px}
+  .gar-line{gap:5px;margin:0 0 7px;padding:0;background:none;font-size:clamp(13px,3.7vw,15px)}
+  .gar-line svg{width:17px;height:17px}
+  .ways .way-line:has(+.gar-line){margin-bottom:5px}
+}
+.gb h2 i{display:inline-block;font-style:normal}
+@media(max-width:820px) and (max-height:700px){.gar-line{margin-bottom:3px}.ways .way-line:has(+.gar-line){margin-bottom:2px}}
