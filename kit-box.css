@@ -1,5 +1,5 @@
 /* Company box that opens with the scroll (Hong Kong pages). See kit-box.js */
-.kb{--kb-vh:100vh;position:relative;height:640vh;background:#0c1425;color:#fff}
+.kb{--kb-vh:100vh;position:relative;height:830vh;background:#0c1425;color:#fff}
 @supports(height:100lvh){.kb{--kb-vh:100lvh}}
 #kb-stage{position:sticky;top:0;height:var(--kb-vh);overflow:hidden}
 #kb-canvas,#kb-veil{position:absolute;inset:0;width:100%;height:100%}
@@ -23,3 +23,50 @@
 :lang(zh) .kb-cap h2{word-break:keep-all;overflow-wrap:anywhere;letter-spacing:0}
 @media(max-width:820px),(max-aspect-ratio:1/1){:lang(zh) .kb-cap h2{font-size:clamp(28px,8.4vw,56px)}}
 @media(max-width:820px) and (max-height:700px){.kb-cap{top:88px}.kb-cap h2{font-size:31px}.kb-cap p{margin-top:9px;font-size:16.5px;line-height:1.45}}
+/* The questions after the certificate, in the same screen */
+#kb-c3{pointer-events:none;visibility:hidden}
+#kb-c3.is-on{pointer-events:auto;visibility:visible}
+#kb-c3 h2{font-size:clamp(34px,3.7vw,60px)}
+.kb-ask{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:10px}
+.kb-ask button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:56px;padding:10px 20px;border:1.5px solid #ffffff38;border-radius:14px;background:#17233a;color:#fff;font:600 clamp(16px,1.25vw,19px)/1.25 inherit;font-family:inherit;text-align:left;cursor:pointer;transition:background .25s,color .25s,border-color .25s,transform .25s}
+.kb-ask button:after{content:"";flex:none;width:9px;height:9px;border:solid;border-width:2px 2px 0 0;transform:rotate(45deg);opacity:.75}
+.kb-ask button[aria-expanded=true]{background:#fff;border-color:#fff;color:#101827;transform:translateX(10px)}
+.kb-ask button:focus-visible,.kb-sheet :is(a,button):focus-visible{outline:3px solid #a99ee8;outline-offset:3px}
+@media(hover:hover){.kb-ask button:not([aria-expanded=true]):hover{background:#22314d;border-color:#ffffff80}}
+#kb-doc img{transition:filter .5s}.kb.has-answer #kb-doc img{filter:brightness(.42)}
+/* The answer is a sheet of paper that comes out over the certificate */
+.kb-sheet{position:absolute;z-index:2;left:68.5%;top:53%;width:min(43vw,600px);padding:clamp(28px,3vw,48px);background:#fff;color:#101827;border-radius:6px;box-shadow:0 40px 100px #000b;opacity:0;visibility:hidden;transform:translate(-50%,calc(-50% + 46vh)) rotate(5deg);transition:transform .65s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility 0s .65s}
+.kb.has-answer .kb-sheet{opacity:1;visibility:visible;transform:translate(-50%,-50%) rotate(-1.2deg);transition-delay:0s}
+.kb-sheet h3{margin:0;outline:0;padding-right:30px;font-size:clamp(25px,2.2vw,36px);line-height:1.12;letter-spacing:-.025em;font-weight:600;text-wrap:balance}
+.kb-sheet p{margin:16px 0 0;font-size:clamp(17px,1.35vw,20px);line-height:1.5;color:#36435a}
+.kb-sheet p:first-child{color:#101827;font-weight:600}.kb-sheet p+p{margin-top:10px}.kb-sheet p:nth-child(3){font-size:clamp(15px,1.1vw,17px)}
+.kb-sheet .kb-go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:26px}
+.kb-go a{display:inline-flex;align-items:center;min-height:44px;color:#101827;font-size:16px;font-weight:600;text-underline-offset:4px}
+.kb-go .kb-start{min-height:52px;padding:0 30px;border-radius:999px;background:#cd1238;color:#fff;font-size:17px;text-decoration:none;transition:background .2s,transform .2s}
+.kb-go .kb-start:hover{background:#ac1030}
+@media(hover:hover){.kb-go .kb-start:hover{transform:translateY(-2px)}}
+.kb-go .kb-more[hidden]{display:none}
+/* Three soft pulses with a halo when the answer arrives, then nothing more */
+@media(prefers-reduced-motion:no-preference){.kb.has-answer .kb-start{animation:kb-halo 1.5s .7s ease-in-out 3}}
+@keyframes kb-halo{0%{box-shadow:0 0 0 0 #cd123859,0 0 0 0 #cd123800}45%{transform:scale(1.045);box-shadow:0 0 0 9px #cd12381f,0 6px 30px 4px #cd123859}100%{box-shadow:0 0 0 16px #cd123800,0 0 0 0 #cd123800}}
+.kb-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:none;cursor:pointer}
+.kb-x:hover{background:#eef1f6}
+.kb-x:before,.kb-x:after{content:"";position:absolute;left:13px;top:21px;width:18px;height:2px;background:#101827;transform:rotate(45deg)}.kb-x:after{transform:rotate(-45deg)}
+.kb-skip{z-index:3;transition:opacity .3s,visibility .3s}.kb-skip.is-off{opacity:0;visibility:hidden}
+@media(max-width:820px),(max-aspect-ratio:1/1){
+  .kb-skip{left:162px}#kb-c3{top:96px}#kb-c3 h2{font-size:clamp(30px,8.4vw,54px)}
+  .kb-ask{margin-top:20px;gap:9px}.kb-ask button{min-height:54px;padding:8px 18px;font-size:17px}
+  .kb-ask button[aria-expanded=true]{transform:none}
+  #kb-c3>*{transition:opacity .3s,visibility 0s}
+  .kb.has-answer #kb-c3>*{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+  .kb-sheet{left:20px;right:20px;top:104px;width:auto;max-width:620px;margin:auto;padding:26px 24px 22px;transform:translateY(60vh) rotate(5deg)}
+  .kb.has-answer .kb-sheet{transform:rotate(-.8deg)}
+  .kb-sheet h3{font-size:28px}.kb-sheet p{margin-top:12px;font-size:17px;line-height:1.45}.kb-sheet .kb-go{margin-top:22px}
+  body:has(.kb.has-answer) :is(.floating-start,.floating-contact),.kb.has-answer .kb-skip{opacity:0;visibility:hidden}
+}
+@media(max-width:820px) and (max-height:620px){
+  #kb-c3{top:80px}#kb-c3 h2{font-size:27px}.kb-ask{margin-top:13px;gap:6px}.kb-ask button{min-height:46px;font-size:16px;padding:5px 16px}
+  .kb-sheet{top:82px;padding:20px 20px 18px}.kb-sheet h3{font-size:24px}.kb-sheet p{margin-top:8px;font-size:16px;line-height:1.36}.kb-sheet p+p{margin-top:6px}.kb-sheet p:nth-child(3){font-size:15px}.kb-sheet .kb-go{margin-top:12px}.kb-go .kb-start{min-height:46px;padding:0 24px}
+}
+@media(min-width:821px) and (max-height:760px){.kb-ask{margin-top:18px;gap:7px}.kb-ask button{min-height:46px;padding:6px 18px}#kb-c3 h2{font-size:clamp(30px,3vw,42px)}}
+@media(prefers-reduced-motion:reduce){.kb-sheet,.kb.has-answer .kb-sheet,.kb-ask button,#kb-doc img{transition:none}}
