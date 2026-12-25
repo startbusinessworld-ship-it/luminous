@@ -102,12 +102,21 @@ const video = document.getElementById('trailer');
 /* A visitor from a Google ad gets the title and the buttons at once */
 let filmOff = false;
 const direct = /[?&](gclid|gbraid|wbraid|gad_source)=/.test(location.search);
-/* On an upright phone: the title and the button are there at once, under the film (same query in scroll-scenes.css) */
+/* On an upright phone: the title and the two buttons are there at once, under the film (same query in scroll-scenes.css) */
 const upright = matchMedia('(max-width:680px) and (max-aspect-ratio:7/10)');
 scene('hero', direct ? [0, 0] : [90, 80], (S, one) => {
   S.held = direct;
+  /* Under the title: the e-mail field and the arrow, nothing else (newsletter.css). Visitors from an ad get the buttons instead */
+  const form = one('.hero-news'), more = one('[data-film-enter]').cloneNode(true);
+  form.after(more);
+  S.el.classList.add(direct ? 'no-news' : 'has-news');
+  /* First screen, over the film: start, and sign in (the floating button and the link of the menu, side by side) */
+  const entry = document.createElement('div');
+  entry.className = 'hero-entry';
+  for (const [link, look] of [[$('.floating-start'), 'button'], [$('#navigation a[href^="/login"]'), 'hero-login']]) if (link) { const a = link.cloneNode(true); a.className = look; entry.append(a); }
+  one('.trailer-sound').after(entry);
   S.head = () => $('.site-header').offsetHeight;
-  const shade = document.createElement('i'), bar = one('.film-bar'), texts = (hk ? ['.eyebrow', 'h1', '.lead', '.actions', '.hero-assurance'] : ['h1', '.actions']).map(one);
+  const shade = document.createElement('i'), bar = one('.film-bar'), texts = [...(hk ? ['.eyebrow', 'h1', '.lead'] : ['h1']), ...(direct ? ['.actions', '.hero-assurance'] : ['.hero-news'])].map(one).concat(direct ? [] : more);
   shade.className = 'sc-shade'; shade.setAttribute('aria-hidden', 'true');
   one('[data-film]').append(shade);
   video.loop = true;
@@ -122,7 +131,8 @@ scene('hero', direct ? [0, 0] : [90, 80], (S, one) => {
   video.addEventListener('webkitendfullscreen', () => setTimeout(() => { if (!filmOff) video.play().catch(() => {}); }, 300));
   /* The Hong Kong film is an 8-minute guide: with the sound on, the visitor gets the player to move around in it */
   if (hk) for (const type of ['volumechange', 'fullscreenchange']) video.addEventListener(type, () => { S.last = ''; dirty = true; });
-  one('[data-film-enter]').addEventListener('click', () => scrollTo({ top: S.top + S.run, behavior: 'smooth' }));
+  one('.film-bar [data-film-enter]').addEventListener('click', () => scrollTo({ top: S.top + S.run, behavior: 'smooth' }));
+  more.addEventListener('click', () => scrollTo({ top: S.top + S.run + S.h, behavior: 'smooth' }));
   return p => {
     const open = p > .12;
     S.el.classList.toggle('is-open', open);
@@ -132,11 +142,12 @@ scene('hero', direct ? [0, 0] : [90, 80], (S, one) => {
     bar.style.opacity = open ? seg(p, .12, .3) : 1 - seg(p, .04, .12);
     shade.style.opacity = ease(seg(p, .1, .6));
     /* On a phone the film is a band: it moves up to make room for the text */
-    const k = ease(seg(p, .1, .7)), first = upright.matches ? texts.filter(t => t.matches('h1,.actions')) : [];
+    const k = ease(seg(p, .1, .7)), first = upright.matches ? [one('h1')] : [];
     video.style.transform = tall ? `translate3d(0,${first.length ? k * (H * .16 - W * 9 / 32 - S.head()) : -H * (hk ? .27 : .09) * k}px,0)` : '';
     /* From under the film and its buttons to their own place */
     let top = first.length && S.head() + W * 9 / 16 + 80;
     for (const t of first) { el3(t, k < 1 ? `translate3d(0,${(top - S.box(t).y) * (1 - k)}px,0)` : ''); top += t.offsetHeight + 24; }
+    entry.style.top = first.length ? top - S.head() - W * 9 / 16 - 12 + 'px' : '';
     const rest = texts.filter(t => !first.includes(t));
     line(rest, p, first.length ? .6 : .15, first.length ? .95 : .85, 90);
     texts.forEach(t => { t.style.visibility = p > .15 || first.includes(t) ? '' : 'hidden'; });
@@ -149,6 +160,8 @@ function runFilm() {
   video.volume = 1 - seg(away, .05, .55);
   /* Home on an upright phone: the floating "Start now" waits until the one under the title has left */
   root.classList.toggle('home-first', !hk && upright.matches && away < .6);
+  /* The same with the field, on every screen: no other button beside it */
+  root.classList.toggle('on-news', !S.held && away < .6);
 }
 
 /* 4 and 6. A photo fills the window, then takes its place, and the text lights up line by line */
