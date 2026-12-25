@@ -29,6 +29,10 @@ const frames = [];
 let blank;
 /* The images come in four packs: every 4th image first, so the box can already open while the rest arrives */
 async function loadFrames() {
+  /* The closed box first, alone: the page starts with it (preloaded in the page head) */
+  const first = new Image();
+  first.src = '/media/kit-box/start.webp';
+  first.decode().then(() => { frames[0] ||= first; dirty = true; }).catch(() => {});
   for (const k of [0, 1, 2, 3]) {
     try {
       const rows = await (await fetch(`${DIR}${k}.json`)).json();
@@ -123,8 +127,6 @@ function questions(x) {
   wrap.style.opacity = 1 - gone; wrap.style.transform = gone ? `translate3d(0,${gone * H * .3}px,0)` : '';
   if (on === asking) return;
   asking = on; c3.classList.toggle('is-on', on);
-  /* The questions stand alone: scrolling goes on to the next section */
-  skip.classList.toggle('is-off', on);
   if (!on) hide(false);
 }
 
@@ -166,11 +168,23 @@ function measure() {
   const last = $('kb-c2'); under = last.offsetTop + last.offsetHeight + 18;
   top = track.getBoundingClientRect().top + scrollY; len = (track.offsetHeight - H) * 540 / 730; dirty = true;
 }
+/* First screen: the main title and the arrow. The arrow goes as soon as the visitor scrolls, and leads to the open box.
+   "Skip" is there while the box opens; on the first screen and beside the questions, scrolling is enough */
+const start = $('kb-c0');
+let moved = null;
+function firstScreen() {
+  const away = y > top + 8;
+  skip.classList.toggle('is-off', !away || asking);
+  start.inert = y > top + len * .16;
+  if (away === moved) return;
+  moved = away; start.classList.toggle('is-moved', away);
+}
+start.querySelector('.kb-arrow').addEventListener('click', () => scrollTo({ top: top + len * .56, behavior: calm ? 'instant' : 'smooth' }));
 function tick() {
   if (!near) return;
   const d = scrollY - y;
   if (Math.abs(d) > .3) { y = calm || Math.abs(d) > H * 3 ? scrollY : y + d * (touch ? .22 : .1); dirty = true; }
-  if (dirty) { dirty = false; box(clamp((y - top) / len)); questions(clamp((y - top - len) / (len * 190 / 540))); }
+  if (dirty) { dirty = false; box(clamp((y - top) / len)); questions(clamp((y - top - len) / (len * 190 / 540))); firstScreen(); }
   requestAnimationFrame(tick);
 }
 /* Nothing is downloaded or drawn until the visitor gets close */
