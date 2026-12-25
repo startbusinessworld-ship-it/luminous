@@ -10,9 +10,10 @@
 .hero-news button{flex:none;height:46px;padding:0 20px;border:0;border-radius:7px;background:#d91e43;color:#fff;font-size:15px;font-weight:600;line-height:1;font-family:inherit;cursor:pointer}
 .hero-news button:hover{background:#b9163a}
 .hero-news button:disabled{opacity:.6;cursor:default}
-.hero-news p{margin:8px 0 0;font-size:13px;line-height:1.4;color:#e6eaf1;text-align:center;text-shadow:0 1px 6px #000a}
+.hero-news sup{margin-left:2px;font-size:.75em;line-height:0}
+.hero-news p{margin:8px 0 0;font-size:11.5px;line-height:1.45;color:#dfe4ec;text-align:center;text-shadow:0 1px 6px #000a}
 .hero-news p a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-.hero-news .is-error{color:#ffc2cd;font-weight:600}
+.hero-news .is-error{font-size:13px;color:#ffc2cd;font-weight:600}
 .hero-news.is-done :is(label,.hero-news-row){display:none}
 .hero-news.is-done p{padding:15px 18px;border-radius:10px;background:#ffffff26;font-size:16px;font-weight:600;color:#fff}
 /* Not for people: filled in only by robots */
