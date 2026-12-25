@@ -24,7 +24,7 @@ def shell(lg, path, c):
     for k in ('property="og:title"', 'name="twitter:title"'):
         head = re.sub(rf'(<meta {k} content=")[^"]*"', lambda m: m.group(1) + e(c['title']) + '"', head)
     head = re.sub(r'(property="og:url" content=")[^"]*"', rf'\g<1>{url}"', head)
-    head = re.sub(r'(property="og:image" content=")[^"]*"', rf'\g<1>{HOST}/photos/china/tax-service-center.webp"', head)
+    head = re.sub(r'(property="og:image" content=")[^"]*"', rf'\g<1>{HOST}/photos/share/{P(lg, path).strip("/").replace("/", "-")}.jpg"', head)
     head = re.sub(r'(<link rel="alternate" hreflang="(en|fr|es|zh|x-default)" href=")[^"]*"',
                   lambda m: m.group(1) + HOST + P('en' if m.group(2) == 'x-default' else m.group(2), path) + '"', head)
     head = re.sub(r'<link rel="preload" as="image"[^>]*>', '', head)

@@ -2,7 +2,7 @@
 """Rebuild image-sitemap.xml from every page listed in sitemap.xml.
 
 For each page: its content images (<img>, <picture><source>, video posters
-and og:image), skipping flags and brand logos. Run after any page change.
+and og:image), skipping flags, brand logos and share images. Run after any page change.
 """
 import re
 from pathlib import Path
@@ -13,7 +13,7 @@ from lxml import html
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = 'https://www.luminoscorp.com'
-DECORATIVE = ('/flags/', '/photos/brands/', 'visa-stamp-bubble', '/favicon', '/icons/')
+DECORATIVE = ('/flags/', '/photos/brands/', '/photos/share/', 'visa-stamp-bubble', '/favicon', '/icons/')
 IMAGE_EXT = ('.webp', '.png', '.jpg', '.jpeg', '.gif', '.avif', '.svg')
 
 
