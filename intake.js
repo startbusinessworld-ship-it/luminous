@@ -17,7 +17,11 @@
   const forms = ['activity-step', 'email-step', 'choice-step'].map(id => document.getElementById(id));
   if (forms[0]) {
     const activity = document.getElementById('activity'), email = document.getElementById('email');
-    activity.value = draft.activity || ''; email.value = draft.email || '';
+    activity.value = draft.activity || '';
+    // Address typed over the opening film (newsletter.js)
+    let typed = '';
+    try { typed = sessionStorage.getItem('luminos-start-email') || ''; } catch {}
+    email.value = typed || draft.email || '';
     const reminder = document.getElementById('reminder');
     reminder.checked = draft.reminder === true;
     let current = 0;
@@ -33,6 +37,7 @@
       if (!activity.value.trim()) { activity.value=''; show(0); activity.reportValidity(); return; }
       draft = {activity:activity.value.trim(),email:email.value.trim(),reminder:reminder.checked, ...(chosen ? {plan:chosen} : {})};
       try { sessionStorage.setItem(key,JSON.stringify(draft)); } catch { document.getElementById('progress').textContent='Please allow session storage to continue.'; return; }
+      if (index === 1) try { sessionStorage.removeItem('luminos-start-email'); } catch {}
       if (index === 1 && !['localhost','127.0.0.1'].includes(location.hostname)) {
         const submit = form.querySelector('button'), back = form.querySelector('.back');
         if (submit.disabled) return;

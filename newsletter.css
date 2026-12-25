@@ -14,8 +14,6 @@
 .hero-news p{margin:8px 0 0;font-size:11.5px;line-height:1.45;color:#dfe4ec;text-align:center;text-shadow:0 1px 6px #000a}
 .hero-news p a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .hero-news .is-error{font-size:13px;color:#ffc2cd;font-weight:600}
-.hero-news.is-done :is(label,.hero-news-row){display:none}
-.hero-news.is-done p{padding:15px 18px;border-radius:10px;background:#ffffff26;font-size:16px;font-weight:600;color:#fff}
 /* Not for people: filled in only by robots */
 .hero-news-trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .scenes .hub-hero:not(.sc) .hero-news{visibility:hidden}
