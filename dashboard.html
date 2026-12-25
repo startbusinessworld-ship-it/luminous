@@ -181,6 +181,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 @media(min-width:769px){.whatsapp-float{bottom:32px;right:32px;}}
 
 /* MOBILE NAV */
+#aff-course:not([hidden]){display:flex;}
 .mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--drk);border-top:1px solid rgba(255,255,255,0.08);padding:6px 0 env(safe-area-inset-bottom,6px);}
 .mobile-nav-inner{display:flex;justify-content:space-around;}
 .mn-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 14px;background:none;border:none;color:var(--sv);cursor:pointer;font-family:inherit;font-size:.52rem;letter-spacing:.06em;text-transform:uppercase;transition:color .2s;min-width:52px;}
@@ -529,11 +530,6 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       </div>
 
       </div><!-- /aff-content -->
-      <!-- TRAINING (French course for affiliates) -->
-      <a class="scard" href="/fr/formation-affilies" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:18px 0;padding:20px 24px;text-decoration:none;color:inherit;">
-        <span style="flex:1;min-width:220px;"><span style="display:block;font-size:1.02rem;font-weight:600;color:var(--wh);margin-bottom:4px;"><span data-t="dash.aff.course.title">Affiliate training</span></span><span style="display:block;font-size:.85rem;color:var(--sv);line-height:1.6;"><span data-t="dash.aff.course.sub">Your website with Claude, social media, Meta Ads, Google and the messages that turn contacts into clients. 9 modules, in French.</span></span></span>
-        <span class="copy-btn" style="display:inline-flex;"><span data-t="dash.aff.course.btn">Open the training ↗</span></span>
-      </a>
     <!-- Affiliate earnings -->
     <div id="aff-earnings" hidden>
       <div class="ph">
@@ -554,6 +550,11 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       </div>
     </div>
 
+      <!-- TRAINING (French course for affiliates) -->
+      <a class="scard" id="aff-course" hidden href="/fr/formation-affilies" style="align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:18px 0;padding:20px 24px;text-decoration:none;color:inherit;">
+        <span style="flex:1;min-width:220px;"><span style="display:block;font-size:1.02rem;font-weight:600;color:var(--wh);margin-bottom:4px;"><span data-t="dash.aff.course.title">Affiliate training</span></span><span style="display:block;font-size:.85rem;color:var(--sv);line-height:1.6;"><span data-t="dash.aff.course.sub">Your website with Claude, social media, Meta Ads, Google and the messages that turn contacts into clients. 9 modules, in French.</span></span></span>
+        <span class="copy-btn" style="display:inline-flex;"><span data-t="dash.aff.course.btn">Open the training ↗</span></span>
+      </a>
     </div>
   </main>
 </div>
@@ -1433,7 +1434,7 @@ const SB = supabase.createClient(
 );
 
 let currentUser = null;
-let profile = null;
+let profile = null, profileReady = null;
 let affiliate = null;
 let uploadType = '';
 let uploadName = '';
@@ -1480,19 +1481,8 @@ function paidOrder(id, tab) {
 }
 const forgetOrder = () => { try { localStorage.removeItem('lum_paid'); } catch {} };
 
-// ── INIT ──
-async function init() {
-  try {
-  const {data:{session}} = await SB.auth.getSession();
-  if (!session) {
-    const wanted = new URLSearchParams(location.search).get('tab');
-    if (wanted) sessionStorage.setItem('lum_goto', wanted); // e.g. ?tab=renewal from an email
-    paidOrder(new URLSearchParams(location.search).get('session_id'), wanted);
-    window.location.href = 'login.html'; return;
-  }
-  currentUser = session.user;
-
-  // Load profile
+// Name shown at the top. Nothing on the page waits for it.
+async function loadProfile() {
   const {data:p} = await SB.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
   profile = p;
 
@@ -1511,6 +1501,19 @@ async function init() {
     });
     profile = { id: currentUser.id, email: currentUser.email, full_name: displayName };
   }
+}
+
+// ── INIT ──
+async function init() {
+  try {
+  const {data:{session}} = await SB.auth.getSession();
+  if (!session) {
+    const wanted = new URLSearchParams(location.search).get('tab');
+    if (wanted) sessionStorage.setItem('lum_goto', wanted); // e.g. ?tab=renewal from an email
+    paidOrder(new URLSearchParams(location.search).get('session_id'), wanted);
+    window.location.href = 'login.html'; return;
+  }
+  currentUser = session.user;
 
   // The scripts and the mobile menu below this one are needed from here
   if (document.readyState === 'loading') await new Promise(done => document.addEventListener('DOMContentLoaded', done));
@@ -1518,6 +1521,8 @@ async function init() {
   const order = paidOrder(params.get('session_id'), params.get('tab'));
   const wanted = order?.tab || params.get('tab') || sessionStorage.getItem('lum_goto');
   sessionStorage.removeItem('lum_goto');
+  profileReady = loadProfile();
+  const affiliateReady = loadAffiliate(); // link and earnings (the link is created when the tab is first opened)
   openCompanies(order?.tab === 'uploads');
   if (wanted) show(wanted);
   const loaded = companiesView.load();
@@ -1531,8 +1536,7 @@ async function init() {
   else if (params.get('paid') && wanted === 'uploads') loaded.then(() => { if (creation && creation.state !== 'open') show('documents'); });
   if (!wanted) loaded.then(() => { if (creation?.state !== 'open' && companyCount && document.getElementById('panel-uploads').classList.contains('act')) show('documents'); });
 
-  // Affiliate link and earnings (the link is created when the tab is first opened)
-  await loadAffiliate();
+  await Promise.all([profileReady, affiliateReady]);
 
   } catch(err) {
     console.error('Dashboard init error:', err);
@@ -1645,7 +1649,7 @@ function showAffiliate() {
   affiliate = affiliateState?.affiliate || null;
   document.getElementById('aff-wait').hidden = !!affiliate;
   document.getElementById('aff-content').hidden = !affiliate;
-  document.getElementById('aff-earnings').hidden = !affiliate;
+  document.getElementById('aff-earnings').hidden = document.getElementById('aff-course').hidden = !affiliate;
   if (affiliate) { renderAffiliate(); initPayout(); }
 }
 // Opening the tab shows the link at once: it is created the first time, then always the same.
@@ -1655,7 +1659,7 @@ async function openAffiliate(retry) {
   affiliateOpening = true;
   const failed = on => { document.getElementById('aff-loading').hidden = on; document.getElementById('aff-failed').hidden = document.getElementById('aff-retry').hidden = !on; };
   failed(false);
-  try { affiliateState = await affApi('join'); showAffiliate(); }
+  try { await profileReady; affiliateState = await affApi('join'); showAffiliate(); }
   catch (err) { console.error('Affiliate link error', err); failed(true); }
   affiliateOpening = false;
 }
