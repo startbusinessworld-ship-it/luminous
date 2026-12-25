@@ -5,7 +5,9 @@
   if (window.luminosWaForm) return;
   window.luminosWaForm = true;
   var NUMBER = '85266455426';
-  var lang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
+  // /start and /formation get their language after this script has loaded: read it when the form opens.
+  var pageLang = function () { return (document.documentElement.lang || 'en').slice(0, 2).toLowerCase(); };
+  var lang = pageLang();
   var path = location.pathname.replace(/^\/(fr|es|zh)(?=\/|$)/, '') || '/';
   var service = /china-visa/.test(path) ? 'china_visa' : /^\/china/.test(path) ? 'china' : 'hong_kong';
   var generic = path === '/' || path === '/index.html';
@@ -83,13 +85,17 @@
     form = root.querySelector('form');
     root.querySelector('.waf-x').addEventListener('click', close);
     root.addEventListener('click', function (e) { if (e.target === root) close(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !root.hidden) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root && !root.hidden) close(); });
     form.addEventListener('submit', submit);
   }
   var opener;
   function open(e, link) {
     e.preventDefault();
     opener = link;
+    if (lang !== pageLang()) {
+      lang = pageLang(); L = T[lang] || T.en;
+      if (root) { root.remove(); root = null; }
+    }
     if (!root) build();
     var preset = '';
     try { preset = (new URL(link.href).searchParams.get('text') || '').replace(/^\[[^\]]*\]\s*/, ''); } catch (x) {}
