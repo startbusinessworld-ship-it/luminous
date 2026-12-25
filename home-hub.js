@@ -13,10 +13,10 @@
 
   // It also opens by itself, once per visit: after 10 seconds spent below the film, when a scroll comes to
   // rest. Never while a video plays, a form is being filled in, or the contact section is on screen.
-  // On phones it is then a small panel at the bottom and the page stays readable behind it (home-hub.css).
-  const film = document.getElementById('trailer');
+  // In the middle of the window on every screen, exactly as after a click on "Start now".
+  // The section, not the video: on phones the video is enlarged behind the title and sticks out of it.
+  const film = document.getElementById('hero');
   const contact = document.getElementById('contact');
-  const small = matchMedia('(max-width:680px),(max-height:480px)');
   const key = 'chooser-seen';
   let done = false, seconds = 0, rest;
   try { done = !!sessionStorage.getItem(key); } catch (e) {}
@@ -39,18 +39,13 @@
     if (done || !film || seconds < 10) return;
     rest = setTimeout(() => {
       if (done || busy()) return;
-      if (!small.matches) return openChooser();
-      seen();
-      dialog.classList.add('is-panel');
-      dialog.show();
-      // The page keeps the keyboard and the scroll.
+      openChooser();
+      // No focus ring on the cross: nobody pressed a key
       document.activeElement.blur();
     }, 350);
   }, { passive: true });
-  dialog.addEventListener('close', () => dialog.classList.remove('is-panel'));
   function openChooser() {
     if (dialog.open) dialog.close();
-    dialog.classList.remove('is-panel');
     seen();
     dialog.showModal();
   }
