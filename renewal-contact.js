@@ -1,10 +1,10 @@
 // Open a chat only. Never send a customer's application data in this URL.
 (() => {
   const messages = {
-    "en": "Hello Luminos, how much does it cost to renew my Hong Kong company? What is included?",
-    "fr": "Bonjour Luminos, quel est le tarif pour renouveler ma société à Hong Kong et que comprend-il ?",
-    "es": "Hola Luminos, ¿cuánto cuesta la renovación anual de mi empresa en Hong Kong y qué incluye?",
-    "zh": "您好，请问香港公司年审的费用是多少？包含哪些服务？"
+    "en": "Hello Luminos, I would like to renew my Hong Kong company. How does it work, and what is included?",
+    "fr": "Bonjour Luminos, je souhaite renouveler ma société à Hong Kong. Comment ça se passe et que comprend le renouvellement ?",
+    "es": "Hola Luminos, quisiera renovar mi empresa en Hong Kong. ¿Cómo funciona y qué incluye la renovación?",
+    "zh": "您好，我想为我的香港公司办理年审。请问流程是怎样的？包含哪些服务？"
   };
   function whatsApp(locale) {
     const text = Object.hasOwn(messages, locale) ? messages[locale] : messages.en;

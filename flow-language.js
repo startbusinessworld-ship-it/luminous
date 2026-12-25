@@ -59,7 +59,6 @@ Renew my Hong Kong company|Renouveler mon entreprise à Hong Kong|Renovar mi emp
 Create my company in China|Créer mon entreprise en Chine|Crear mi empresa en China|在中国内地注册我的公司
 Renew my company in China|Renouveler mon entreprise en Chine|Renovar mi empresa en China|为我的中国内地公司办理年审
 Get a China visa|Obtenir un visa pour la Chine|Obtener un visado para China|办理中国签证
-Price on request|Tarif sur demande|Precio a solicitud|联系询价
 How can we help?|Quel est votre projet ?|¿Cómo podemos ayudarle?|您需要哪项服务？
 Choose your project to see what’s included.|Choisissez votre projet pour découvrir les prestations.|Elija su proyecto para ver qué incluye.|请选择项目以查看所含服务。
 Create a company|Créer une société|Crear una sociedad|成立公司
@@ -68,8 +67,8 @@ Start online, from anywhere|En ligne, depuis n’importe où|En línea, desde cu
 Create a company in mainland China|Créer une société en Chine continentale|Crear una sociedad en China continental|在中国内地成立公司
 Tailored quote|Devis sur mesure|Presupuesto a medida|按项目报价
 Business, tourism or family|Affaires, tourisme ou famille|Negocios, turismo o familia|商务、旅游或探亲
-Renewal price on request|Tarif sur demande|Precio a solicitud|联系询价
-Ask for the renewal price on WhatsApp|Demander le tarif du renouvellement sur WhatsApp|Consultar el precio de la renovación por WhatsApp|通过 WhatsApp 咨询年审费用
+Message us on WhatsApp|Écrivez-nous sur WhatsApp|Escríbanos por WhatsApp|通过 WhatsApp 联系我们
+Ask about renewal on WhatsApp|Parler du renouvellement sur WhatsApp|Consultar la renovación por WhatsApp|通过 WhatsApp 咨询年审
 Renew via WhatsApp|Renouveler sur WhatsApp|Renovar por WhatsApp|通过 WhatsApp 办理年审
 Renew my company|Renouveler ma société|Renovar mi sociedad|公司年审
 Hong Kong company formation|Création de société à Hong Kong|Constitución de sociedad en Hong Kong|成立香港公司
@@ -118,7 +117,7 @@ Your email could not be saved. Please try again.|Impossible d’enregistrer votr
 Please allow session storage to continue.|Autorisez le stockage de session pour continuer.|Permita el almacenamiento de sesión para continuar.|请启用会话存储以继续。
 Renew your Hong Kong company|Renouvelez votre société à Hong Kong|Renueve su sociedad en Hong Kong|办理香港公司年审
 Keep your existing company’s registration and records up to date. Luminos handles the annual filing and renews your registered address and company secretary for the year.|Gardez votre société à jour. Luminos dépose la déclaration annuelle et renouvelle votre domiciliation et votre secrétariat de société pour un an.|Mantenga sus registros al día. Luminos presenta la declaración anual y renueva el domicilio y el secretario de su sociedad por un año.|保持公司登记及记录有效。Luminos 负责递交周年申报表，并续办一年的注册地址和公司秘书服务。
-Ask for a quote on WhatsApp|Demander le tarif sur WhatsApp|Pedir precio por WhatsApp|通过 WhatsApp 询价
+Ask about renewal on WhatsApp|Parler du renouvellement sur WhatsApp|Consultar la renovación por WhatsApp|通过 WhatsApp 咨询年审
 What annual renewal includes|Ce que comprend le renouvellement annuel|Qué incluye la renovación anual|年度续期包含的服务
 Filing the annual return and covering government renewal fees.|Dépôt de la déclaration annuelle et frais officiels de renouvellement.|Presentación de la declaración anual y tasas oficiales de renovación.|递交周年申报表及政府续期费用。
 Renewing the Business Registration, registered address and company secretary.|Renouvellement du registre commercial, du siège et du secrétaire de société.|Renovación del registro comercial, el domicilio y el secretario societario.|续办商业登记、注册地址及公司秘书服务。

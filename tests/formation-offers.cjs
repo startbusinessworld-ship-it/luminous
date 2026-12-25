@@ -130,7 +130,8 @@ test('renewal requests use localized WhatsApp messages without an advertised pri
     const guide=lang==='fr'?'articles/renouvellement-societe-hong-kong.html':prefix+'articles/hong-kong-company-renewal.html';
     const url = renewLink(lang);
     const text = new URL(url).searchParams.get('text');
-    assert.match(text,[/how much/i,/tarif/,/cuánto/,/费用/][i]);
+    assert.match(text,[/renew/i,/renouveler/,/renovar/,/年审/][i]);
+    assert.doesNotMatch(text,/how much|cost|price|quote|tarif|prix|devis|cuesta|precio|presupuesto|费用|价格|报价/i);
     assert.doesNotMatch(text,/\d/);
     for(const path of [prefix+'solutions.html',guide,costGuides[i]]){
       assert(read(path).includes('href="'+url+'"'),path);
@@ -142,4 +143,13 @@ test('renewal requests use localized WhatsApp messages without an advertised pri
   }
   noPrice(visible(read('renewal.html')));
   noPrice(visible(read('start.html').match(/<a [^>]*data-renew-contact[\s\S]*?<\/a>/)[0]));
+});
+
+// Owner's rule: renewal can be explained, its price is never mentioned.
+test('no page, translation or message invites people to ask for a renewal price',()=>{
+  const {readdirSync}=require('node:fs');
+  const forbidden=[/renewal (?:price|quote)/i,/price for renewal/i,/how much (?:is|does) [^.?<]{0,20}renew/i,/(?:tarif|prix) (?:du|de|pour le) renouvellement/i,/combien coûte le renouvellement annuel/i,/precio de la renovaci/i,/cuesta la renovaci/i,/年审(?:的)?费用|年度续期报价/];
+  const files=['','articles','guides','fr','fr/guides','es','es/articles','es/guides','zh','zh/articles','zh/guides'].flatMap(dir=>
+    readdirSync('./'+dir).filter(name=>/\.(?:html|js)$/.test(name)).map(name=>dir?dir+'/'+name:name));
+  for(const path of files) for(const rule of forbidden) assert.doesNotMatch(read(path).replace(/%[0-9A-F]{2}/g,' '),rule,path);
 });

@@ -73,7 +73,7 @@ en: {
   'dash.payment.choose':      'Choose your service',
   'dash.payment.sub':         'Secure payment via Stripe',
   'dash.create.btn':          'Create my company — $1,490 →',
-  'dash.renew.btn':           'Ask for the renewal price on WhatsApp ↗',
+  'dash.renew.btn':           'Ask about renewal on WhatsApp ↗',
   'dash.payment.confirmed':   'Payment confirmed',
   'dash.processing':          'Your file is being processed.',
 
@@ -273,7 +273,7 @@ fr: {
   'dash.payment.choose':      'Choisissez votre service',
   'dash.payment.sub':         'Paiement sécurisé via Stripe',
   'dash.create.btn':          'Créer ma société — 1 490 $ →',
-  'dash.renew.btn':           'Demander le tarif du renouvellement sur WhatsApp ↗',
+  'dash.renew.btn':           'Parler du renouvellement sur WhatsApp ↗',
   'dash.payment.confirmed':   'Paiement confirmé',
   'dash.processing':          'Votre dossier est en cours de traitement.',
 
@@ -473,7 +473,7 @@ es: {
   'dash.payment.choose':      'Elija su servicio',
   'dash.payment.sub':         'Pago seguro mediante Stripe',
   'dash.create.btn':          'Crear mi empresa — 1.490 $ →',
-  'dash.renew.btn':           'Consultar el precio de la renovación por WhatsApp ↗',
+  'dash.renew.btn':           'Consultar la renovación por WhatsApp ↗',
   'dash.payment.confirmed':   'Pago confirmado',
   'dash.processing':          'Su expediente está siendo procesado.',
 
@@ -673,7 +673,7 @@ zh: {
   'dash.payment.choose':      '选择您的服务',
   'dash.payment.sub':         '通过Stripe安全付款',
   'dash.create.btn':          '注册我的公司 — $1,490 →',
-  'dash.renew.btn':           '通过 WhatsApp 咨询年审费用 ↗',
+  'dash.renew.btn':           '通过 WhatsApp 咨询年审 ↗',
   'dash.payment.confirmed':   '付款已确认',
   'dash.processing':          '您的档案正在处理中。',
 
