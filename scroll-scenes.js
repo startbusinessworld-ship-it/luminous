@@ -382,6 +382,8 @@ addEventListener('resize', measure);
 addEventListener('load', () => { measure(); const top = goal(location.hash);
   if (top != null) scrollTo({ top, behavior: 'instant' });
   else if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' }); });
+/* Hong Kong page: the font can arrive after the first drawing and move the title without changing the size of the section */
+if (hk) document.fonts?.addEventListener('loadingdone', measure);
 measure();
 tick();
 })();
