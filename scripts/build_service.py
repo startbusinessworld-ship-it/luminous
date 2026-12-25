@@ -1,6 +1,7 @@
 """Build /china and /china-visa (EN, FR, ES, ZH) from the Hong Kong page shell."""
 import re, json, html as H, sys
 import link_arrows
+import china_articles
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from service_copy import CHINA, VISA
@@ -113,7 +114,7 @@ def china(lg):
     docs = kit(c['k_eyebrow'], c['k_h3'].replace('<br>', ' '), c['k_p'],
                [(img('business-licence-v2', c['k_cap'][0]), c['k_cap'][0]), (img('company-seals', c['k_cap'][1]), c['k_cap'][1])],
                f'<div class="kit-copy"><ul>{items}</ul><a class="text-link" href="#contact">{c["cta"]} <span>↗</span></a></div>', 'documents')
-    main = '\n'.join([h, why, sol, ground, docs, steps(c), faq(c), contact])
+    main = '\n'.join([h, why, sol, ground, docs, steps(c), faq(c), china_articles.section(lg), contact])
     out = R / (P(lg, '/china').lstrip('/') + '.html'); out.write_text(link_arrows.clean(top + '\n<main id="main">\n' + main + '\n</main>' + tail)); print(out)
 
 def visa(lg):
