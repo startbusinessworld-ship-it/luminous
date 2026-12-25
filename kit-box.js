@@ -1,6 +1,7 @@
 /* The green company box on the Hong Kong pages: it opens as the visitor scrolls, and its certificate comes out.
    Everything follows one number, p, from 0 (the section arrives) to 1 (it leaves), so scrolling up plays it backwards.
-   The markup comes from scripts/build_kit_box.py. The images are real footage, cut into one image per step of scroll. */
+   The box takes the first 540vh of scroll; the 190vh after it hold the questions (heights in kit-box.css).
+   The markup and the answers come from scripts/build_kit_box.py. The images are real footage, cut into one image per step of scroll. */
 (() => {
 const $ = id => document.getElementById(id);
 const track = $('kit-box');
@@ -109,17 +110,66 @@ function box(p) {
   cap($('kb-c2'), p, .71, .81);
 }
 
+/* After the certificate, x goes from 0 to 1: its text leaves and the questions take its place in the same screen */
+const wrap = track.querySelector('.kb-docwrap'), skip = track.querySelector('.kb-skip'), skipText = skip.textContent;
+let asking = false;
+function questions(x) {
+  const c2 = $('kb-c2'), c3 = $('kb-c3'), on = x > .2;
+  if (x > 0) cap(c2, 1, 0, 0, 1 - x * 4, 2 - x * 4);
+  c2.style.visibility = x >= .25 ? 'hidden' : '';
+  cap(c3, x, .16, .38);
+  /* On a phone the questions need the whole screen, so the certificate slides back down */
+  const gone = tall ? ease(seg(x, 0, .26)) : 0;
+  wrap.style.opacity = 1 - gone; wrap.style.transform = gone ? `translate3d(0,${gone * H * .3}px,0)` : '';
+  if (on === asking) return;
+  asking = on; c3.classList.toggle('is-on', on);
+  skip.textContent = on ? skip.dataset.next : skipText;
+  if (!on) hide(false);
+}
+
+/* A tap on a question: its answer comes over the certificate on a sheet of paper */
+const sheet = $('kb-sheet'), sheetTitle = sheet.querySelector('h3'), sheetText = sheet.querySelector('.kb-text'), more = sheet.querySelector('.kb-more');
+const asks = [...track.querySelectorAll('.kb-ask button')], answers = JSON.parse($('kb-answers').textContent);
+let open = null;
+function hide(back) {
+  if (!open) return;
+  const last = open; open = null;
+  last.setAttribute('aria-expanded', 'false');
+  track.classList.remove('has-answer'); sheet.inert = true;
+  if (back) last.focus({ preventScroll: true });
+}
+function show(button) {
+  if (open === button) return hide(true);
+  if (open) {
+    open.setAttribute('aria-expanded', 'false');
+    /* The next sheet comes from below, like the first one */
+    sheet.style.transition = 'none'; track.classList.remove('has-answer'); sheet.offsetWidth; sheet.style.transition = '';
+  }
+  const [lines, article] = answers[asks.indexOf(button)];
+  sheetTitle.textContent = button.textContent;
+  sheetText.replaceChildren(...lines.map(t => Object.assign(document.createElement('p'), { textContent: t })));
+  more.hidden = !article; if (article) more.href = article;
+  open = button; button.setAttribute('aria-expanded', 'true');
+  track.classList.add('has-answer'); sheet.inert = false;
+  sheetTitle.focus({ preventScroll: true });
+}
+asks.forEach(b => b.addEventListener('click', () => show(b)));
+sheet.querySelector('.kb-x').addEventListener('click', () => hide(true));
+addEventListener('keydown', e => { if (e.key === 'Escape') hide(true); });
+/* Past the box, the sheet closes: the floating buttons it hides on phones come back */
+addEventListener('scroll', () => { if (open && track.getBoundingClientRect().bottom < innerHeight - 60) hide(false); }, { passive: true });
+
 function measure() {
   W = document.documentElement.clientWidth; H = $('kb-stage').clientHeight;
   tall = W <= 820 || W <= H; dpr = Math.min(devicePixelRatio || 1, big ? 1.75 : 2);
   const last = $('kb-c2'); under = last.offsetTop + last.offsetHeight + 18;
-  top = track.getBoundingClientRect().top + scrollY; len = track.offsetHeight - H; dirty = true;
+  top = track.getBoundingClientRect().top + scrollY; len = (track.offsetHeight - H) * 540 / 730; dirty = true;
 }
 function tick() {
   if (!near) return;
   const d = scrollY - y;
   if (Math.abs(d) > .3) { y = calm || Math.abs(d) > H * 3 ? scrollY : y + d * (touch ? .22 : .1); dirty = true; }
-  if (dirty) { dirty = false; box(clamp((y - top) / len)); }
+  if (dirty) { dirty = false; box(clamp((y - top) / len)); questions(clamp((y - top - len) / (len * 190 / 540))); }
   requestAnimationFrame(tick);
 }
 /* Nothing is downloaded or drawn until the visitor gets close */
