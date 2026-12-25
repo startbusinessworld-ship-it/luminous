@@ -108,7 +108,7 @@ function runFilm() {
 function lightEntrances() {
   const parts = all(`.section-heading,.section>.wrap>:is(.eyebrow,h2,.section-intro,.profile-tabs,#profile-panel,.plan-bundle,.hero-art),
     .banking-grid>div>:is(.eyebrow,h2,.body-large),.pay-panel,.bank-strip-intro,.offshore-grid>*,.hk-picture,.kit-copy,
-    .office-feedback-photo,.office-feedback-copy,.team-gallery,.reviews-copy,.review-visual,.faq-grid>*,.contact-grid>*,.hub-who-grid>*,.hub-grid,.flow,.cmp-left,.cmp-panel`)
+    .office-feedback-photo,.office-feedback-copy,.team-gallery,.reviews-copy,.review-visual,.faq-grid>*,.contact-grid>*,.hub-who-grid>*,.flow,.cmp-left,.cmp-panel`)
     .filter(q => !q.closest('.sc,.luminos-reveal,.hub-services') && !$('.luminos-reveal', q));
   parts.forEach(q => q.classList.add('luminos-reveal'));
   const seen = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting, intersectionRatio, boundingClientRect: r }) => {
@@ -121,49 +121,14 @@ function lightEntrances() {
 lightEntrances();
 
 /* ---- Home: "Three ways to do business in Asia" ----
-   The section stays on screen for two stops. First the title alone, very big; then it shrinks and goes up while the three
-   choices arrive under it, and everything waits together. t, from 0 to 1, is the way between the two; it also plays upwards. */
-const ways = (() => {
-  const el = $('.hub-services');
-  if (!el) return { measure() {}, draw() {} };
-  const stage = $('.wrap', el), title = $('h2', el), around = all('.section-heading :is(.eyebrow,p)', el), row = $('.hub-grid', el), dots = $('.hub-dots', el);
-  /* In window heights: first stop, movement, second stop */
-  const STOP = .4, MOVE = .55, WAIT = .75;
-  let top = 0, high = 0, from = 0, to = 0, small = 1, last = -1, on = false, shown = false;
-  function measure() {
-    el.classList.add('two-stops', 'is-measured');
-    high = stage.offsetHeight;
-    from = 0; for (let n = title; n !== stage; n = n.offsetParent) from += n.offsetTop;
-    small = Math.min(1, (W <= 680 ? (high < 600 ? 24 : 28) : high < 760 ? 34 : 42) / parseFloat(getComputedStyle(title).fontSize));
-    const head = title.offsetHeight * small, gap = W <= 980 ? 14 : 26, end = dots.offsetHeight + 16;
-    const least = Math.max(...all('.hub-body', row).map(q => q.offsetHeight)) + 84 + (row.offsetHeight - $('.hub-card', row).offsetHeight);
-    const edge = high >= 740 ? $('.site-header').offsetHeight + 12 : 16;
-    on = edge + head + gap + least + end <= high;
-    if (on) {
-      to = Math.max(edge, (high - head - gap - row.offsetHeight - end) / 2);
-      el.style.setProperty('--cards', to + head + gap + 'px');
-      el.style.setProperty('--run', high * (STOP + MOVE + WAIT) + 'px');
-    } else for (const q of [title, row, dots, ...around]) q.style.cssText = '';
-    el.classList.toggle('two-stops', on);
-    el.classList.remove('is-measured');
-    top = 0; for (let n = el; n; n = n.offsetParent) top += n.offsetTop;
-    last = -1;
-  }
-  function draw() {
-    if (!on) return;
-    const x = clamp((y - top - high * STOP) / (high * MOVE)), t = x * x * (3 - 2 * x);
-    if (t === last) return;
-    last = t;
-    title.style.transform = t ? `translate3d(0,${(to - from) * t}px,0) scale(${1 - (1 - small) * t})` : '';
-    around.forEach(q => { q.style.opacity = 1 - seg(t, 0, .4); });
-    for (const q of [row, dots]) { el3(q, t < 1 ? `translate3d(0,${(1 - t) * high * .4}px,0)` : '', seg(t, .3, .85)); q.style.pointerEvents = t < .7 ? 'none' : ''; }
-    /* Phones, once: the row moves a little, to show that there are other choices on the right */
-    if (t === 1 && !shown) { shown = true; if (row.scrollWidth > row.clientWidth + 40 && row.scrollLeft < 4) row.classList.add('is-hinting'); }
-  }
-  row.addEventListener('focusin', () => { if (on && last < 1) scrollTo({ top: top + high * (STOP + MOVE + .1), behavior: 'instant' }); });
-  row.addEventListener('pointerdown', () => { shown = true; row.classList.remove('is-hinting'); });
-  return { measure, draw };
-})();
+   The title and the three choices come in together, and again each time the section comes back, from above or from below. */
+const ways = $('.hub-services');
+function drawWays() {
+  if (!ways) return;
+  const { top, bottom } = ways.getBoundingClientRect(), h = innerHeight;
+  if (top < h * .62 && bottom > h * .2) ways.classList.add('is-in');
+  else if (top >= h || bottom <= 0) ways.classList.remove('is-in');
+}
 
 /* The way out, which is also the way in when scrolling up: the section leans back, and stands up again */
 function leave(S, x) {
@@ -189,7 +154,6 @@ function measure() {
     S.track.style.height = h + S.run + 'px';
     S.el.style.top = S.pin + 'px';
   }
-  ways.measure();
   for (const S of scenes) { let t = 0; for (let n = S.track; n; n = n.offsetParent) t += n.offsetTop; S.top = t - S.pin; S.h = S.el.offsetHeight; S.last = ''; }
   /* Phones: the sound button stands right above the first line of the title (scroll-scenes.css) */
   const first = all('.hero-copy>:is(.eyebrow,h1)', scenes[0].el).find(q => q.offsetHeight);
@@ -210,7 +174,7 @@ function draw() {
     if (x) leave(S, x);
   }
   runFilm();
-  ways.draw();
+  drawWays();
 }
 function tick() {
   const d = scrollY - y;

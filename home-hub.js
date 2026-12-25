@@ -320,26 +320,11 @@ function openFullScreen(video, onChange, soundOn) {
   header.addEventListener('focusin', event => { if (event.target.matches(':focus-visible')) show(); });
 })();
 
-// Service cards side by side on phones: the dots follow the finger, and a tap on one goes to its card.
+// The floating buttons step aside while the three choices are on screen: they would cover them.
 (() => {
-  const row = document.querySelector('.hub-grid');
-  const dots = [...document.querySelectorAll('.hub-dots button')];
-  if (!row || !dots.length) return;
-  const cards = [...row.children];
-  const place = card => Math.min(card.offsetLeft - cards[0].offsetLeft, row.scrollWidth - row.clientWidth);
-  const follow = () => {
-    const x = row.scrollLeft;
-    const near = cards.reduce((best, card, i) => Math.abs(place(card) - x) < Math.abs(place(cards[best]) - x) ? i : best, 0);
-    dots.forEach((dot, i) => {
-      dot.classList.toggle('is-on', i === near);
-      dot.setAttribute('aria-current', i === near);
-    });
-  };
-  row.addEventListener('scroll', follow, { passive: true });
-  addEventListener('resize', follow);
-  dots.forEach((dot, i) => dot.addEventListener('click', () => {
-    row.scrollTo({ left: place(cards[i]), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
-  }));
+  const choices = document.querySelector('.ways-grid');
+  if (!choices || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(([entry]) => document.documentElement.classList.toggle('on-ways', entry.isIntersecting)).observe(choices);
 })();
 
 // How it works: the steps play one after the other while the section is on screen. Pointing at it
