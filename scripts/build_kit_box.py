@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-V = '4'
+V = '5'
 # file: (skip button, box description, certificate description, three titles and texts)
 COPY = {
 'hong-kong.html': ('Skip', 'The green Luminos box opens on the certificate of incorporation', 'Certificate of incorporation of a Hong Kong company', [
@@ -55,25 +55,40 @@ ASK = {
   ('我要缴多少税？', ['您住在海外，业务和客户也在海外？这就是离岸：香港利得税为 0%。', '如果您在香港经营业务：首 200 万港元利润税率为 8.25%，其后为 16.5%。', '0% 并非自动适用：须向香港税务局申请并获其接纳。您所在国家的税务规定同样适用。'], '/zh/guides/hong-kong-tax-on-offshore-profits')]),
 }
 
+# The page starts with the box: its main title and the label of the arrow. Visitors from a Google ad also get the start button there
+# (class "from-ad", set in the page head)
+TOP = {
+'hong-kong.html': ('Set up your company in Hong Kong without travelling.', 'Scroll to open the box'),
+'fr/hong-kong.html': ('Créez votre société à Hong Kong sans vous déplacer.', 'Faire défiler pour ouvrir la boîte'),
+'es/hong-kong.html': ('Cree su empresa en Hong Kong sin viajar.', 'Desplazarse para abrir la caja'),
+'zh/hong-kong.html': ('无需亲赴香港，即可注册您的香港公司。', '向下滚动，打开盒子'),
+}
+FROM_AD = "<script>if(/[?&](gclid|gbraid|wbraid|gad_source)=/.test(location.search))document.documentElement.classList.add('from-ad')</script>"
+
 for file, (skip, box, cert, caps) in COPY.items():
     path = ROOT / file
     page = path.read_text(encoding='utf-8')
     page = re.sub(r'<!-- kit-box -->.*?<!-- /kit-box -->\n?', '', page, flags=re.S)
-    page = re.sub(r'<link rel="stylesheet" href="/kit-box\.css[^>]*>|<script defer src="/kit-box\.js[^>]*></script>', '', page)
-    texts = ''.join(f'<div class="kb-cap" id="kb-c{i}"><h2>{t}</h2>{f"<p>{p}</p>" if p else ""}</div>' for i, (t, p) in enumerate(caps))
+    page = re.sub(r'<link rel="stylesheet" href="/kit-box\.css[^>]*>|<script defer src="/(?:kit-box|hk-film)\.js[^>]*></script>', '', page)
+    page = page.replace(FROM_AD, '')
     title, read, close, start, lang, questions = ASK[file]
+    h1, arrow = TOP[file]
+    link = f'/start?service=formation&amp;lang={lang}'
+    first = (f'<div class="kb-cap" id="kb-c0"><h1>{h1}</h1><p class="kb-open">{caps[0][0]}</p><a class="kb-start kb-ad" href="{link}">{start}</a>'
+      f'<button class="kb-arrow" type="button" aria-label="{arrow}"></button></div>')
+    texts = first + ''.join(f'<div class="kb-cap" id="kb-c{i}"><h2>{t}</h2>{f"<p>{p}</p>" if p else ""}</div>' for i, (t, p) in enumerate(caps) if i)
     rows = ''.join(f'<li><button type="button" aria-expanded="false" aria-controls="kb-sheet">{q}</button></li>' for q, _, _ in questions)
     answers = json.dumps([[lines, article] for _, lines, article in questions], ensure_ascii=False).replace('<', '\\u003c')
     ask = (f'<div class="kb-cap" id="kb-c3"><h2>{title}</h2><ul class="kb-ask">{rows}</ul></div>'
       f'<div class="kb-sheet" id="kb-sheet" inert><button class="kb-x" type="button" aria-label="{close}"></button><h3 tabindex="-1"></h3><div class="kb-text"></div>'
-      f'<div class="kb-go"><a class="kb-start" href="/start?service=formation&amp;lang={lang}">{start}</a><a class="kb-more" hidden>{read}</a></div></div>'
+      f'<div class="kb-go"><a class="kb-start" href="{link}">{start}</a><a class="kb-more" hidden>{read}</a></div></div>'
       f'<script type="application/json" id="kb-answers">{answers}</script>')
     section = ('<!-- kit-box --><section class="kb" id="kit-box"><div id="kb-stage">'
       f'<canvas id="kb-canvas" role="img" aria-label="{box}"></canvas><div id="kb-veil"></div>'
       f'<div class="kb-docwrap"><div id="kb-doc"><img src="/media/kit-box/certificat-exemple.webp" alt="{cert}" width="1316" height="1858" loading="lazy">'
-      f'</div></div>{texts}{ask}<a class="kb-skip" href="#hong-kong">{skip}</a></div></section><!-- /kit-box -->\n')
-    at = page.index('<section class="section why" id="hong-kong">')
+      f'</div></div>{texts}{ask}<a class="kb-skip is-off" href="#hero">{skip}</a></div></section><!-- /kit-box -->\n')
+    at = page.index('<main id="main">\n') + len('<main id="main">\n')
     page = page[:at] + section + page[at:]
-    page = page.replace('</head>', f'<link rel="stylesheet" href="/kit-box.css?v={V}"><script defer src="/kit-box.js?v={V}"></script></head>', 1)
+    page = page.replace('</head>', f'<link rel="stylesheet" href="/kit-box.css?v={V}"><script defer src="/kit-box.js?v={V}"></script><script defer src="/hk-film.js?v=1"></script>{FROM_AD}</head>', 1)
     path.write_text(page, encoding='utf-8')
     print('ok', file)
