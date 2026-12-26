@@ -3,7 +3,7 @@
 .hero-art.hero-video{min-height:0;height:auto;aspect-ratio:16/9;background:#0c1425;border-radius:14px;align-self:auto}
 .hero-art.hero-video:before,.hero-art.hero-video:after{display:none}
 .hero-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0c1425}
-/* /hong-kong: the 2027 video guide in "The benefits" (hk-film.js), and the title with the e-mail field after the box. */
+/* /hong-kong: the 2027 video guide in "The benefits" (hk-film.js). */
 .hk-film{position:relative;width:min(1100px,100%);aspect-ratio:16/9;margin:0 auto clamp(44px,6vw,84px);border-radius:18px;overflow:hidden;background:#0c1425;box-shadow:0 30px 70px -30px #0c142566}
 .hk-film video{display:block;width:100%;height:100%;object-fit:cover;cursor:pointer}
 /* Above the subtitles of the guide; in the corner once the player is there */
@@ -11,21 +11,9 @@
 .hk-film button:hover{background:#e6eaf1}
 .hk-film.has-sound button{left:auto;right:14px;bottom:auto;top:14px;transform:none;min-height:44px;padding:0 18px;background:#0c1425cc;color:#fff;font-size:14px}
 .hk-film button:focus-visible{outline:3px solid #ff5c7c;outline-offset:3px}
-.hk-intro.hk-intro{padding-block:clamp(90px,13vh,150px);background:#0c1425;color:#fff;text-align:center}
-.hk-intro .wrap{display:flex;flex-direction:column;align-items:center}
-.hk-intro .eyebrow{justify-content:center;color:#d5dce8}
-.hk-intro h2{max-width:18em;margin:14px 0 20px;color:#fff;font-size:clamp(34px,4.6vw,72px);line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
-.hk-intro .lead{max-width:44em;margin:0;color:#d5dce8;font-size:clamp(16px,1.25vw,19px);line-height:1.6}
-.hk-intro .hero-assurance{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px;margin:26px 0 0;color:#d5dce8;font-size:15px}
-.hk-intro .hero-assurance a{color:#fff}
-:lang(zh) .hk-intro h2{letter-spacing:0}
 .why .hk-picture img{object-position:50% 30%}
 .hero-art>img[src="/kit.jpg"]{object-position:40% 50%}
-.hk-intro h2 span{display:inline-block;text-wrap:balance}
 @media(max-width:680px){
-  .hk-intro.hk-intro{padding-block:56px 84px}
-  .hk-intro .eyebrow{display:none}.hk-intro h2{margin:0 0 14px;font-size:clamp(28px,8vw,44px)}
-  .hk-intro .lead{font-size:15px;line-height:1.5}
   /* A small picture: the button stays in the corner, off the words of the guide */
   .hk-film button{left:auto;right:10px;bottom:auto;top:10px;transform:none;min-height:44px;padding:0 16px;font-size:14px}
 }

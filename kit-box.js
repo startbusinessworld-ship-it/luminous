@@ -148,9 +148,11 @@ function show(button) {
     /* The next sheet comes from below, like the first one */
     sheet.style.transition = 'none'; track.classList.remove('has-answer'); sheet.offsetWidth; sheet.style.transition = '';
   }
-  const [lines, article] = answers[asks.indexOf(button)];
+  const [lines, article, plans] = answers[asks.indexOf(button)];
   sheetTitle.textContent = button.textContent;
-  sheetText.replaceChildren(...lines.map(t => Object.assign(document.createElement('p'), { textContent: t })));
+  /* Our own text, with <mark> on the advantages. The two offers come right after the first line */
+  sheetText.replaceChildren(...lines.map(t => Object.assign(document.createElement('p'), { innerHTML: t })));
+  if (plans) sheetText.firstChild.after(Object.assign(document.createElement('div'), { className: 'kb-plans', innerHTML: plans }));
   more.hidden = !article; if (article) more.href = article;
   open = button; button.setAttribute('aria-expanded', 'true');
   track.classList.add('has-answer'); sheet.inert = false;
@@ -159,6 +161,11 @@ function show(button) {
 asks.forEach(b => b.addEventListener('click', () => show(b)));
 sheet.querySelector('.kb-x').addEventListener('click', () => hide(true));
 addEventListener('keydown', e => { if (e.key === 'Escape') hide(true); });
+/* A tap or a click beside the sheet closes it. Not when the press started inside, to select some text */
+let inside = false;
+const own = e => sheet.contains(e.target) || !!e.target.closest?.('.kb-ask button');
+addEventListener('pointerdown', e => { inside = own(e); }, true);
+addEventListener('click', e => { if (open && !inside && !own(e)) hide(false); });
 /* Past the box, the sheet closes: the floating buttons it hides on phones come back */
 addEventListener('scroll', () => { if (open && track.getBoundingClientRect().bottom < innerHeight - 60) hide(false); }, { passive: true });
 
@@ -171,11 +178,14 @@ function measure() {
 /* First screen: the main title and the arrow. The arrow goes as soon as the visitor scrolls, and leads to the open box.
    "Skip" is there while the box opens; on the first screen and beside the questions, scrolling is enough */
 const start = $('kb-c0');
+const root = document.documentElement;
 let moved = null;
 function firstScreen() {
   const away = y > top + 8;
   skip.classList.toggle('is-off', !away || asking);
   start.inert = y > top + len * .16;
+  /* The e-mail field under the questions has its own start button: no floating one beside it */
+  root.classList.toggle('on-ask', asking && y < top + track.offsetHeight - H * .6);
   if (away === moved) return;
   moved = away; start.classList.toggle('is-moved', away);
 }
@@ -190,6 +200,7 @@ function tick() {
 /* Nothing is downloaded or drawn until the visitor gets close */
 new IntersectionObserver(([e]) => {
   const was = near; near = e.isIntersecting;
+  if (!near) root.classList.remove('on-ask');
   if (near && !asked) { asked = true; loadFrames(); }
   if (near && !was) { y = scrollY; measure(); tick(); }
 }, { rootMargin: '120% 0px' }).observe(track);

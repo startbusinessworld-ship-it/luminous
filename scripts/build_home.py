@@ -5,13 +5,14 @@ import sys
 import re, json, html as H
 import link_arrows
 import hero_news
+import build_guarantee
 from pathlib import Path
 R = Path(__file__).resolve().parents[1]; HOST = 'https://www.luminoscorp.com'
 SRC = {'en': 'hong-kong.html', 'fr': 'fr/hong-kong.html', 'es': 'es/hong-kong.html', 'zh': 'zh/hong-kong.html'}
 OUT = {'en': 'index.html', 'fr': 'fr.html', 'es': 'es.html', 'zh': 'zh.html'}
 HOME = {'en': '/', 'fr': '/fr', 'es': '/es', 'zh': '/zh'}
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from compare_copy import COMPARE, CUES, ROW_KEYS
+from compare_copy import COMPARE
 from process_copy import FLOW
 
 # the word of the floating button, also under the title on an upright phone (scroll-scenes.css)
@@ -39,7 +40,7 @@ C = {
   ('visa', 'China visa', 'You want to visit or move there.', 'Discover visas',
    'Prepare your China visa', 'Visiting suppliers, a trade fair, family, travelling or moving to China? We help you identify the formalities and the documents to prepare.'),
  ],
- p_eyebrow='HOW IT WORKS', p_h2='You pay online. We do the rest.', p_p='For Hong Kong, everything happens online, in 3 to 5 days. For China and visas, we start with a quote.',
+ p_eyebrow='HOW IT WORKS', p_h2='We take care of everything, from A to Z.', p_p='For Hong Kong, everything happens online, in 3 to 5 days. For China and visas, we start with a quote.',
  steps=[('Tell us about your project', 'Answer a few questions about your project, choose your plan and pay online by card. No appointment needed.'),
         ('Add your documents', 'It all happens in your client area: three name ideas for your company, your activity, a photo of your passport, a selfie and a proof of address.'),
         ('We handle your file', 'One dedicated person checks your documents, prepares the paperwork and files it with the Hong Kong registry. Allow 3 to 5 days.'),
@@ -72,7 +73,7 @@ C = {
   ('visa', 'Visa pour la Chine', 'Vous voulez y aller ou vous y installer.', 'Découvrir les visas',
    'Préparer votre visa pour la Chine', 'Visite de fournisseurs, salon, famille, voyage ou installation en Chine ? Nous vous aidons à identifier les formalités et les documents à préparer.'),
  ],
- p_eyebrow='COMMENT ÇA MARCHE', p_h2='Vous payez en ligne. On s’occupe du reste.', p_p='Pour Hong Kong, tout se passe en ligne, en 3 à 5 jours. Pour la Chine et les visas, on commence par un devis.',
+ p_eyebrow='COMMENT ÇA MARCHE', p_h2='On s’occupe de tout, de A à Z.', p_p='Pour Hong Kong, tout se passe en ligne, en 3 à 5 jours. Pour la Chine et les visas, on commence par un devis.',
  steps=[('Parlez-nous de votre projet', 'Répondez à quelques questions sur votre projet, choisissez votre formule et payez en ligne, par carte. Pas besoin de rendez-vous.'),
         ('Déposez vos documents', 'Tout se passe dans votre espace client : trois idées de nom pour votre société, votre activité, une photo de votre passeport, un selfie et un justificatif de domicile.'),
         ('On traite votre dossier', 'Une personne dédiée vérifie vos documents, prépare les formalités et les dépose au registre de Hong Kong. Comptez 3 à 5 jours.'),
@@ -105,7 +106,7 @@ C = {
   ('visa', 'Visado para China', 'Quiere viajar o instalarse allí.', 'Descubrir los visados',
    'Preparar su visado para China', '¿Visita a proveedores, una feria, familia, un viaje o quiere instalarse en China? Le ayudamos a identificar los trámites y los documentos que debe preparar.'),
  ],
- p_eyebrow='CÓMO FUNCIONA', p_h2='Usted paga en línea. Nosotros hacemos el resto.', p_p='Para Hong Kong, todo se hace en línea, en 3 a 5 días. Para China y los visados, empezamos con un presupuesto.',
+ p_eyebrow='CÓMO FUNCIONA', p_h2='Nos ocupamos de todo, de principio a fin.', p_p='Para Hong Kong, todo se hace en línea, en 3 a 5 días. Para China y los visados, empezamos con un presupuesto.',
  steps=[('Cuéntenos su proyecto', 'Responda a unas preguntas sobre su proyecto, elija su plan y pague en línea con tarjeta. Sin necesidad de cita.'),
         ('Suba sus documentos', 'Todo se hace en su área de cliente: tres ideas de nombre para su empresa, su actividad, una foto de su pasaporte, un selfi y un justificante de domicilio.'),
         ('Tramitamos su expediente', 'Una persona dedicada revisa sus documentos, prepara los trámites y los presenta en el registro de Hong Kong. Cuente de 3 a 5 días.'),
@@ -138,7 +139,7 @@ C = {
   ('visa', '中国签证', '您想来华旅行或长期居住。', '了解中国签证',
    '准备您的中国签证', '拜访供应商、参加展会、探亲、旅游，或计划来华长期居住？我们协助您了解所需手续和要准备的材料。'),
  ],
- p_eyebrow='服务流程', p_h2='在线付款，其余交给我们。', p_p='香港公司全程在线办理，3 至 5 天完成。中国内地公司和签证，先为您报价。',
+ p_eyebrow='服务流程', p_h2='从头到尾，全程为您办妥。', p_p='香港公司全程在线办理，3 至 5 天完成。中国内地公司和签证，先为您报价。',
  steps=[('介绍您的项目', '回答几个关于项目的问题，选择方案，然后在线刷卡付款，无需预约。'),
         ('上传您的材料', '一切都在客户中心完成：三个备选公司名称、业务范围、护照照片、手持护照自拍和地址证明。'),
         ('我们办理您的材料', '专人审核您的文件，准备手续，并提交至香港公司注册处。预计 3 至 5 天。'),
@@ -198,11 +199,11 @@ def section(s, cls):
 def start_url(lg): return f'/start?service=formation&amp;lang={lg}'
 
 def build(lg):
-    c = C[lg]; s = (R / SRC[lg]).read_text(); e = H.escape
+    c = C[lg]; s = build_guarantee.clean((R / SRC[lg]).read_text()); e = H.escape
     head_end = s.index('</head>')
     head = s[:head_end]
     # the Hong Kong pages have scroll scenes and the company box of their own
-    head = re.sub(r'<!-- scenes -->.*?<!-- /scenes -->', '', head, flags=re.S)
+    head = re.sub(r'<!-- (scenes|benefits) -->.*?<!-- /\1 -->', '', head, flags=re.S)
     head = re.sub(r'<link rel="stylesheet" href="/kit-box\.css[^>]*>|<script defer src="/(?:kit-box|hk-film)\.js[^>]*></script>|<script>if\(/\[\?&\]\(gclid[^<]*</script>', '', head)
     # metadata
     canon = HOST + HOME[lg]
@@ -229,7 +230,7 @@ def build(lg):
     # drop HK-only data blob used by the activity tabs
     head = re.sub(r'<script type="application/json" id="localized-profile-copy">[\s\S]*?</script>', '', head)
     head = re.sub(r'hk-video\.css\?v=\d+', 'hk-video.css?v=4', head)
-    head = head.replace('</head>', '').replace(hero_news.ASSETS, '') + '<link rel="stylesheet" href="/home-hub.css?v=33"><link rel="stylesheet" href="/home-compare.css?v=1"><link rel="stylesheet" href="/home-steps.css?v=1"><link rel="stylesheet" href="/scroll-scenes.css?v=11"><script src="/home-hub.js?v=20" defer></script><script src="/home-compare.js?v=1" defer></script><script src="/home-steps.js?v=1" defer></script><script src="/scroll-scenes.js?v=16" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + hero_news.ASSETS + SCENES + '<noscript><style>.cmp-extra,.cmp-fold{display:grid!important}.cmp-more,.cmp-poster,.cmp-jump{display:none!important}.cmp-stage video{visibility:visible!important}</style></noscript></head>'
+    head = head.replace('</head>', '').replace(hero_news.ASSETS, '') + '<link rel="stylesheet" href="/home-hub.css?v=33"><link rel="stylesheet" href="/home-compare.css?v=3"><link rel="stylesheet" href="/home-steps.css?v=1"><link rel="stylesheet" href="/scroll-scenes.css?v=11"><script src="/home-hub.js?v=20" defer></script><script src="/home-compare.js?v=2" defer></script><script src="/home-steps.js?v=1" defer></script><script src="/scroll-scenes.js?v=18" defer onerror="document.documentElement.classList.remove(\'scenes\')"></script>' + hero_news.ASSETS + SCENES + '<noscript><style>.cmp-poster{display:none!important}.cmp-stage video{visibility:visible!important}</style></noscript></head>'
     # language selector back to home URLs
     body_start = s[head_end + len('</head>'):s.index('<header')]
     header = block(s, '<header', '</header>')
@@ -253,32 +254,19 @@ def build(lg):
             f'<div class="actions"><a class="button home-start" href="{P(lg,"/hong-kong")}" data-open-chooser>{START[lg]}</a><a class="text-link" href="#services">{c["see"]} <span>↓</span></a></div>'
             f'<div class="hero-assurance"><span>{c["assure"]}</span></div></div></section></div>')
     cards = ''.join(f'<a class="way way-{k}" style="--i:{i}" href="{P(lg, LINK[k])}"><span class="way-pic"><img src="{WAY_PIC[k]}" alt="" loading="lazy" decoding="async" width="640" height="480"></span>'
-                    f'<div class="way-info"><h3>{name}</h3><p class="way-line">{line}</p><span class="way-go">{more}{WAY_ARROW}</span></div></a>'
+                    f'<div class="way-info"><h3>{name}</h3><p class="way-line">{line}</p>{build_guarantee.card(lg) if k != "visa" else ""}<span class="way-go">{more}{WAY_ARROW}</span></div></a>'
                     for i, (k, name, line, more, *_) in enumerate(c['services']))
     title = ' '.join(f'<span><i>{x}</i></span>' for x in c['s_h2'].split('<br>'))
     services = f'<section class="hub-services" id="services"><div class="ways"><h2>{title}</h2><div class="ways-grid">{cards}</div></div></section>'
     k = COMPARE[lg]
-    cues = CUES[lg]
     tri = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>'
-    def cmp_head(i):
-        c_, fl, n = ('hk', 'cn')[i], ('🇭🇰', '🇨🇳')[i], k['names'][i]
-        at = next(t for t, side, _ in cues if side == c_)
-        clock = f'{int(at) // 60}:{int(at) % 60:02d}'
-        return (f'<div role="columnheader" class="cmp-{c_}"><span class="cmp-flag" aria-hidden="true">{fl}</span><div><a class="cmp-name" href="{P(lg, LINK[c_])}"><i aria-hidden="true">{fl} </i>{n}</a>'
-                f'<p>{k["tags"][i]}</p><button type="button" class="cmp-jump" data-at="{at}" aria-label="{k["video"]} {clock}, {n}">{tri}{k["video"]} {clock}</button></div></div>')
-    def cmp_cell(c_, v, key):
-        return (f'<div role="cell" class="cmp-{c_}"><a href="{P(lg, LINK[c_])}" tabindex="-1"><strong{" class=cmp-star" if key == "tax" and c_ == "hk" else ""}>{v[0]}</strong>'
-                + ''.join(f'<small>{x}</small>' for x in v[1].split('|') if x) + '</a></div>')
-    rows = ''.join(f'<div role="row" data-row="{key}"{" class=cmp-fold" if i == 2 else " class=cmp-extra" if i > 2 else ""}><div role="rowheader" class="cmp-crit">{r[0]}</div>{cmp_cell("hk", r[1], key)}{cmp_cell("cn", r[2], key)}</div>'
-                   for i, (key, r) in enumerate(zip(ROW_KEYS, k['rows'])))
-    # one block: the 2-minute video beside the table (on top of it on phones), and the table follows the video
-    compare = (f'<section class="section hub-compare" id="compare" data-cues="{e(json.dumps(cues))}"><div class="wrap cmp"><div class="cmp-left"><div class="cmp-title"><p class="cmp-eyebrow">{k["eyebrow"]}</p><h2>{k["h2"]}</h2><p>{k["p"]}</p></div>'
+    flags = ''.join(f'<span><img src="/flags/{f}-4x3.svg" alt="" width="640" height="480" loading="lazy" decoding="async"><strong>{n}</strong></span>' for f, n in zip(('hk', 'cn'), k['cards']))
+    # the 2-minute video, the two choices, then the link to the full comparison article
+    compare = (f'<section class="section hub-compare" id="compare"><div class="wrap cmp"><div class="cmp-title"><p class="cmp-eyebrow">{k["eyebrow"]}</p><h2>{k["h2"]}</h2><p>{k["p"]}</p></div>'
                f'<div class="cmp-stage"><video controls preload="none" playsinline aria-label="{e(VIDEO_LABEL[lg])}"><source src="/media/youtube/luminos-your-base-in-asia{VSUF[lg]}.mp4" type="video/mp4"></video>'
-               f'<button type="button" class="cmp-poster" aria-label="{e(VIDEO_LABEL[lg])}"><span><img src="/media/compare/hong-kong.webp" alt="" width="1200" height="600" loading="lazy" decoding="async"></span><span><img src="/media/compare/china.webp" alt="" width="1200" height="600" loading="lazy" decoding="async"></span><b><i>{tri}</i>{k["watch"]} <small>{k["length"]}</small></b></button></div>'
-               f'<div class="cmp-both"><h3>{k["both"]}</h3><p>{k["both_p"]}</p><a href="{k["guide_href"]}">{k["guide"]}</a></div></div>'
-               f'<div class="cmp-panel"><div class="cmp-table" id="compare-table" role="table" aria-label="{e(k["eyebrow"])}"><div role="row" class="cmp-head"><span role="cell"></span>{cmp_head(0)}{cmp_head(1)}</div>{rows}</div>'
-               f'<button type="button" class="cmp-more" aria-expanded="false" aria-controls="compare-table" data-more="{k["more"]}" data-less="{k["less"]}">{k["more"]}</button>'
-               f'<div class="cmp-go"><a href="{P(lg, LINK["hk"])}">{k["cta"][0]}</a><a href="{P(lg, LINK["cn"])}">{k["cta"][1]}</a></div></div></div></section>')
+               f'<button type="button" class="cmp-poster" aria-label="{e(VIDEO_LABEL[lg])}">{flags}<b><i>{tri}</i>{k["watch"]} <small>{k["length"]}</small></b></button></div>'
+               f'<div class="cmp-go"><a href="{P(lg, LINK["hk"])}"><i aria-hidden="true">🇭🇰</i>{k["cta"][0]}</a><a href="{P(lg, LINK["cn"])}"><i aria-hidden="true">🇨🇳</i>{k["cta"][1]}</a></div>'
+               f'<div class="cmp-both"><h3>{k["both"]}</h3><p>{k["both_p"]}</p><a href="{k["guide_href"]}">{k["guide"]}</a></div></div></section>')
     w = WHO[lg]
     who = (f'<section class="section hub-who" id="about-us"><div class="wrap hub-who-grid"><div class="hero-art"><img src="/photos/coffret-retouche.jpeg" alt="{e(w[5])}" width="946" height="1663" loading="lazy" decoding="async"></div>'
            f'<div><p class="eyebrow">{w[0]}</p><h2>{w[1]}</h2><p>{w[2]}</p><ul>{"".join(f"<li>{x}</li>" for x in w[3])}</ul>'
@@ -345,7 +333,8 @@ def build(lg):
     chooser = (f'<dialog class="service-chooser" id="choose" aria-labelledby="chooser-title"><form method="dialog"><button class="chooser-close" aria-label="{c["close"]}">×</button></form>'
                f'<p class="eyebrow"><span class="status-dot"></span> LUMINOS</p><h2 id="chooser-title">{c["ch_title"]}</h2><div class="chooser-list">{opts_html}</div><p class="chooser-note">* {c["ch_note"]}</p></dialog>')
     tail = tail.replace('</body>', chooser + '</body>', 1)
-    page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, services, process, reviews, compare, who, people, office, faq, contact, resources]) + '\n</main>' + tail
+    page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, services, build_guarantee.big(lg, 'both'), process, reviews, compare, who, people, office, faq, contact, resources]) + '\n</main>' + tail
+    page = build_guarantee.footer(page.replace('</head>', build_guarantee.ASSETS + '</head>', 1), lg)
     (R / OUT[lg]).write_text(link_arrows.clean(page))
     print(OUT[lg], len(page))
 

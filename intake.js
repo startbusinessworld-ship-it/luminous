@@ -120,6 +120,7 @@
       }
       const monthly = books.checked ? 99 : 0;
       const total = (plan === 'formation-2' ? 2490 : 1490) + monthly;
+      document.querySelector('#guarantee-sum span').textContent = 'No company created? USD ' + (plan === 'formation-2' ? '2,490' : '1,490') + ' refunded.';
       document.getElementById('books-scope').hidden = monthly === 0;
       document.getElementById('plan-total').textContent = 'Due today: USD ' + total.toLocaleString('en-US') + (monthly ? ' (includes month 1). Then USD ' + monthly + '/month until cancelled.' : '');
     };

@@ -2,6 +2,7 @@
 import re, json, html as H, sys
 import link_arrows
 import china_articles
+import build_guarantee
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from service_copy import CHINA, VISA
@@ -15,7 +16,7 @@ NAV = {'en': ['Hong Kong', 'China', 'China visas', 'Business accounts', 'Our tea
 BOTTOM = {'en': 'Company formation · China visas', 'fr': 'Création de société · Visas Chine', 'es': 'Constitución de empresas · Visados para China', 'zh': '公司注册 · 中国签证'}
 
 def shell(lg, path, c):
-    s = (R / P(lg, '/hong-kong').lstrip('/')).with_suffix('.html').read_text()
+    s = build_guarantee.clean((R / P(lg, '/hong-kong').lstrip('/')).with_suffix('.html').read_text())
     head = s[:s.index('</head>')]
     url = HOST + P(lg, path); e = H.escape
     head = re.sub(r'<link rel="canonical" href="[^"]*">', f'<link rel="canonical" href="{url}">', head)
@@ -133,6 +134,8 @@ def visa(lg):
 for lg in LANGS:
     china(lg); visa(lg)
 
+# The guarantee goes back on the China pages (the visa pages have none).
+build_guarantee.main()
 # Google Images: alt text from each card's title, then the image sitemap.
 import runpy as _runpy
 for _s in ('fill_image_alts.py', 'build_image_sitemap.py'):
