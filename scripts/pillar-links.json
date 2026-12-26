@@ -93,7 +93,8 @@
  ],
  "annual-return-versus-profits-tax-return": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-corporate-tax-rates\">Hong Kong corporate tax</a> (8.25% and 16.5% rates, offshore claim, no VAT, calendar, audit, FSIE).</p>",
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-audit\">Hong Kong company audit</a> (who needs one, deadlines, documents, cost, offshore claims).</p>"
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-audit\">Hong Kong company audit</a> (who needs one, deadlines, documents, cost, offshore claims).</p>",
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-annual-return-nar1\">Hong Kong annual return (NAR1)</a> (deadline, 2027 dates, late filing fees, how to submit).</p>"
  ],
  "bank-account-guide": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/airwallex-business-account-hong-kong-guide\">Airwallex Business Account in Hong Kong</a> (eligibility, documents, approval time, plans and fees).</p>"
@@ -187,7 +188,8 @@
  ],
  "hong-kong-company-annual-compliance": [
   "<p class=\"pillar-link\">Not incorporated yet? The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a>.</p>",
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-audit\">Hong Kong company audit</a> (who needs one, deadlines, documents, cost, offshore claims).</p>"
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-audit\">Hong Kong company audit</a> (who needs one, deadlines, documents, cost, offshore claims).</p>",
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-annual-return-nar1\">Hong Kong annual return (NAR1)</a> (deadline, 2027 dates, late filing fees, how to submit).</p>"
  ],
  "hong-kong-company-cost": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a> (requirements, steps, documents, fees, bank account and tax).</p>"
@@ -199,7 +201,8 @@
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a> (requirements, steps, documents, fees, bank account and tax).</p>"
  ],
  "hong-kong-company-name-too-similar-backup": [
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a> (requirements, steps, documents, fees, bank account and tax).</p>"
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a> (requirements, steps, documents, fees, bank account and tax).</p>",
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-registry-search\">Hong Kong company search</a> (Companies Registry, ICRIS, company number, official fees).</p>"
  ],
  "hong-kong-company-online-store-operations": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
@@ -344,7 +347,8 @@
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sell-online-with-a-hong-kong-company\">sell online with a Hong Kong company</a> (Shopify, Stripe, PayPal, Amazon, payouts, VAT).</p>"
  ],
  "understanding-hong-kong-business-registration-certificate": [
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-annual-compliance\">Hong Kong company annual compliance</a> (annual return, 42-day deadline, BR renewal, audit, tax).</p>"
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-annual-compliance\">Hong Kong company annual compliance</a> (annual return, 42-day deadline, BR renewal, audit, tax).</p>",
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-registry-search\">Hong Kong company search</a> (Companies Registry, ICRIS, company number, official fees).</p>"
  ],
  "versement-stripe-inferieur-ventes-societe-hong-kong": [
   "<p class=\"pillar-link\">Le guide complet : <a href=\"/articles/creer-societe-hong-kong-boutique-shopify\">vendre en ligne avec une société à Hong Kong</a> (Shopify, Stripe, PayPal, Amazon, versements, TVA).</p>"
@@ -366,5 +370,20 @@
  "zero-percent-tax-hong-kong-explained": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-corporate-tax-rates\">Hong Kong corporate tax</a> (8.25% and 16.5% rates, offshore claim, no VAT, calendar, audit, FSIE).</p>",
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-audit\">Hong Kong company audit</a> (who needs one, deadlines, documents, cost, offshore claims).</p>"
+ ],
+ "check-hong-kong-company-official-record": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-registry-search\">Hong Kong company search</a> (Companies Registry, ICRIS, company number, official fees).</p>"
+ ],
+ "hong-kong-certified-copy-articles-company-register": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-registry-search\">Hong Kong company search</a> (Companies Registry, ICRIS, company number, official fees).</p>"
+ ],
+ "42-day-annual-return-deadline-hong-kong": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-annual-return-nar1\">Hong Kong annual return (NAR1)</a> (deadline, 2027 dates, late filing fees, how to submit).</p>"
+ ],
+ "build-hong-kong-company-compliance-calendar": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-annual-return-nar1\">Hong Kong annual return (NAR1)</a> (deadline, 2027 dates, late filing fees, how to submit).</p>"
+ ],
+ "what-happens-every-year-hong-kong-company": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-annual-return-nar1\">Hong Kong annual return (NAR1)</a> (deadline, 2027 dates, late filing fees, how to submit).</p>"
  ]
 }
