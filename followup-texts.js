@@ -388,6 +388,41 @@
       }
     }
   };
+  // One message to the prospects who left their details before the follow-ups existed. Same text for every service.
+  const OLD = {
+    fr: {eyebrow: 'Votre projet', subject: 'Votre projet de société est-il toujours d’actualité ?', title: 'Où en est votre projet de société ?',
+      body: ['Vous nous avez laissé vos coordonnées sur luminoscorp.com pour un projet à Hong Kong ou en Chine. Dites-nous simplement où vous en êtes :'],
+      list: ['Vous voulez commencer : nous vous donnons la première étape.', 'Vous avez une question : nous y répondons, sans engagement.', 'Vous hésitez entre Hong Kong et la Chine : dites-nous où sont vos clients, et nous vous aidons à choisir.'],
+      after: ['Si votre projet n’est plus d’actualité, vous n’avez rien à faire : c’est le seul email que nous vous envoyons à ce sujet. Si vous êtes déjà client, ne tenez pas compte de ce message.'],
+      button: 'Répondre sur WhatsApp', ask: 'Bonjour, voici où en est mon projet de société : ',
+      wa: 'ici l’équipe Luminos 👋 Vous nous aviez laissé vos coordonnées pour un projet de société à Hong Kong ou en Chine. Est-il toujours d’actualité ? Si oui, dites-moi où sont vos clients, et je vous réponds avec la première étape.'},
+    en: {eyebrow: 'Your project', subject: 'Is your company project still on?', title: 'Where is your company project today?',
+      body: ['You left us your details on luminoscorp.com for a project in Hong Kong or China. Just tell us where you are:'],
+      list: ['You want to start: we’ll give you the first step.', 'You have a question: we’ll answer it, with no commitment.', 'You can’t decide between Hong Kong and China: tell us where your clients are, and we’ll help you choose.'],
+      after: ['If your project is no longer on, there is nothing to do: this is the only email we are sending you about it. If you are already a client, please ignore this message.'],
+      button: 'Reply on WhatsApp', ask: 'Hello, here is where my company project stands: ',
+      wa: 'this is the Luminos team 👋 You left us your details for a company project in Hong Kong or China. Is it still on? If so, tell me where your clients are, and I’ll reply with the first step.'},
+    es: {eyebrow: 'Tu proyecto', subject: '¿Sigue en pie tu proyecto de empresa?', title: '¿En qué punto está tu proyecto de empresa?',
+      body: ['Nos dejaste tus datos en luminoscorp.com para un proyecto en Hong Kong o en China. Dinos simplemente en qué punto estás:'],
+      list: ['Quieres empezar: te damos el primer paso.', 'Tienes una pregunta: te respondemos, sin compromiso.', 'Dudas entre Hong Kong y China: dinos dónde están tus clientes y te ayudamos a elegir.'],
+      after: ['Si tu proyecto ya no sigue en pie, no tienes que hacer nada: este es el único email que te enviamos sobre este tema. Si ya eres cliente, ignora este mensaje.'],
+      button: 'Responder por WhatsApp', ask: 'Hola, este es el estado de mi proyecto de empresa: ',
+      wa: 'somos el equipo de Luminos 👋 Nos dejaste tus datos para un proyecto de empresa en Hong Kong o en China. ¿Sigue en pie? Si es así, dime dónde están tus clientes y te respondo con el primer paso.'},
+    zh: {eyebrow: '您的项目', subject: '您的公司注册计划还在进行吗？', title: '您的公司注册计划进展如何？',
+      body: ['您曾在 luminoscorp.com 留下联系方式，咨询在香港或中国内地的项目。请告诉我们目前的情况：'],
+      list: ['想开始办理：我们告诉您第一步怎么做。', '有疑问：我们为您解答，无需承诺。', '在香港和内地之间犹豫：告诉我们您的客户在哪里，我们帮您选择。'],
+      after: ['如果计划已取消，您无需任何操作：关于此事，我们只发送这一封邮件。如果您已是我们的客户，请忽略此邮件。'],
+      button: '通过 WhatsApp 回复', ask: '您好，我的公司注册计划目前情况是：',
+      wa: '我们是 Luminos 团队 👋 您曾留下联系方式，咨询在香港或中国内地注册公司。这个计划还在进行吗？如果是，请告诉我您的客户在哪里，我会回复您第一步怎么做。'}
+  };
+  // Language of a prospect who only left a phone number, from its country code (06/07 = French mobile typed without the code).
+  function phoneLang(phone) {
+    const raw = String(phone || '').replace(/[^\d+]/g, ''), n = raw.replace(/^(00|\+)/, '');
+    if (/^0[67]\d{8}$/.test(raw) || /^(33|32|352|377|21[236]|22[1-9]|237|24[123]|261|262|269|59[046])/.test(n) && !/^22[047]/.test(n)) return 'fr';
+    if (/^(34|5[12346-8]|50[2-7]|59[1358])/.test(n)) return 'es';
+    return /^(86|886)/.test(n) ? 'zh' : null;
+  }
+
   // Photo at the top of each email, the same in every language.
   const PHOTO = {
     hong_kong: {d1: 'kit.jpg', d3: 'team-office.jpg', d7: 'hong-kong.jpg'},
@@ -402,6 +437,7 @@
   const QUOTE = {en: q => `“${q}”`, fr: q => `« ${q} »`, es: q => `«${q}»`, zh: q => `“${q}”`};
   // null for the review request, which uses the general texts.
   function copyFor(lang, service, step) {
+    if (step === 'old') return {...OLD[lang], image: 'team-office.jpg'};
     const key = COPY[lang][service] ? service : 'hong_kong', c = COPY[lang][key][step];
     return c ? {...c, image: PHOTO[key][step]} : null;
   }
@@ -505,13 +541,13 @@ ${content}
     const hero = c ? c.image : 'kit-delivery.jpg';
     const p = para;
     let main = '';
-    if (step === 'd1' || step === 'd7') main = button(waLabel, wa, GREEN, 'whatsapp.png') + `<p style="margin:0;text-align:center;font-family:${FONT};font-size:14px;color:${MUTED}">${esc(x.orReply)}</p>`;
+    if (step === 'd1' || step === 'd7' || step === 'old') main = button(waLabel, wa, GREEN, 'whatsapp.png') + `<p style="margin:0;text-align:center;font-family:${FONT};font-size:14px;color:${MUTED}">${esc(x.orReply)}</p>`;
     else if (step === 'd3') main = button(start, link, RED) + `<p style="margin:0;text-align:center;font-family:${FONT};font-size:14px"><a href="${wa}" style="color:#128C4B;font-weight:bold;text-decoration:none"><img src="${IMG}whatsapp-green.png" width="16" height="16" alt="" style="vertical-align:-3px;margin-right:6px;border:0">WhatsApp +852 6645 5426</a></p>`;
     else main = (reviewUrl ? button(m.button, reviewUrl, RED) : '');
     const steps = numbered(list);
     const said = quotes.map(([q, who]) => `<p style="margin:0 0 14px;padding:14px 18px;background:#F6F8FC;border-radius:10px;font-family:${FONT};font-size:16px;line-height:25px;color:${INK}">${esc(QUOTE[l](q))}<br><span style="font-size:14px;color:${MUTED}">${esc(who)}</span></p>`).join('')
       + (c && c.reviews ? `<p style="margin:0 0 18px;font-family:${FONT};font-size:14px"><a href="${REVIEWS[l]}" style="color:${RED};font-weight:bold;text-decoration:none">${esc(c.reviews)} &rarr;</a></p>` : '');
-    const team = step === 'd1' || step === 'd7' ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:26px 0 0;border-top:1px solid #E4E8EF"><tr><td style="padding:20px 0 0" width="112" valign="middle"><img src="${IMG}ailoun.jpg" width="48" height="48" alt="Ailoun" style="border-radius:24px;border:2px solid #fff;display:inline-block;vertical-align:middle"><img src="${IMG}lina.jpg" width="48" height="48" alt="Lina" style="border-radius:24px;border:2px solid #fff;display:inline-block;vertical-align:middle;margin-left:-10px"></td><td style="padding:20px 0 0;font-family:${FONT};font-size:14px;line-height:21px;color:${MUTED}" valign="middle">${esc(x.team)}</td></tr></table>` : '';
+    const team = step === 'd1' || step === 'd7' || step === 'old' ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:26px 0 0;border-top:1px solid #E4E8EF"><tr><td style="padding:20px 0 0" width="112" valign="middle"><img src="${IMG}ailoun.jpg" width="48" height="48" alt="Ailoun" style="border-radius:24px;border:2px solid #fff;display:inline-block;vertical-align:middle"><img src="${IMG}lina.jpg" width="48" height="48" alt="Lina" style="border-radius:24px;border:2px solid #fff;display:inline-block;vertical-align:middle;margin-left:-10px"></td><td style="padding:20px 0 0;font-family:${FONT};font-size:14px;line-height:21px;color:${MUTED}" valign="middle">${esc(x.team)}</td></tr></table>` : '';
     const photos = step === 'd3' && (service || 'hong_kong') === 'hong_kong' ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td width="50%" style="padding-right:6px"><img src="${IMG}certificate.jpg" width="262" alt="" style="width:100%;height:auto;border-radius:10px;display:block;border:0"></td><td width="50%" style="padding-left:6px"><img src="${IMG}office.jpg" width="262" alt="" style="width:100%;height:auto;border-radius:10px;display:block;border:0"></td></tr><tr><td colspan="2" style="padding-top:10px;font-family:${FONT};font-size:13px;line-height:19px;color:${MUTED};text-align:center">${esc(x.proof)}</td></tr></table>` : '';
     const stars = step === 'review' ? `<p style="margin:4px 0 0;text-align:center;font-size:30px;letter-spacing:6px;color:#F5B301">&#9733;&#9733;&#9733;&#9733;&#9733;</p><p style="margin:2px 0 0;text-align:center;font-family:${FONT};font-size:13px;color:${MUTED}">${esc(x.stars)}</p>` : '';
     const html = layout({lang: l, subject, preview: body.join(' '), image: hero, width: 600, eyebrow: c && c.eyebrow || x.eyebrow[step], title: c ? c.title : m.title,
@@ -521,7 +557,7 @@ ${content}
     return {subject, html, text};
   }
 
-  const api = {DAY, STEPS, EXPIRES, WHATSAPP, dueStep, whatsappText, email, renewalEmail, pickLang, firstName};
+  const api = {DAY, STEPS, EXPIRES, WHATSAPP, dueStep, whatsappText, email, renewalEmail, phoneLang, pickLang, firstName};
   root.LuminosFollowups = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
