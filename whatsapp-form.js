@@ -75,7 +75,7 @@
     root.querySelector('#waf-phone').placeholder = L.phoneHint;
     root.querySelector('label[for=waf-msg]').textContent = L.msg;
     root.querySelector('.waf-send span').textContent = L.send;
-    root.querySelector('#waf-msg').value = L.m[generic ? 'generic' : service];
+    root.querySelector('#waf-msg').value = given = L.m[generic ? 'generic' : service];
     try {
       var saved = JSON.parse(localStorage.getItem('lum_wa_contact') || '{}');
       if (saved.email) root.querySelector('#waf-email').value = saved.email;
@@ -88,7 +88,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root && !root.hidden) close(); });
     form.addEventListener('submit', submit);
   }
-  var opener;
+  var opener, given;
   function open(e, link) {
     e.preventDefault();
     opener = link;
@@ -99,7 +99,9 @@
     if (!root) build();
     var preset = '';
     try { preset = (new URL(link.href).searchParams.get('text') || '').replace(/^\[[^\]]*\]\s*/, ''); } catch (x) {}
-    root.querySelector('#waf-msg').value = preset || L.m[generic ? 'generic' : service];
+    // Closed and opened again: a message the visitor has started to write stays.
+    var box = root.querySelector('#waf-msg');
+    if (!box.value.trim() || box.value === given) box.value = given = preset || L.m[generic ? 'generic' : service];
     root.hidden = false;
     var first = root.querySelector('#waf-email');
     (first.value ? root.querySelector('#waf-msg') : first).focus();
@@ -133,6 +135,7 @@
       fetch('/api/project-lead', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: body, keepalive: true}).catch(function () {});
     } catch (x) {}
     root.hidden = true;
+    given = root.querySelector('#waf-msg').value;
     if (!win) location.href = url;
   }
 
