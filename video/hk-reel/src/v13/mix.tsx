@@ -21,7 +21,7 @@ export type MixDef = {
   vo: string;
   voEnd: number;
   words: Wd[];
-  hook: { eyebrow: string; head: Tok[]; until: number };
+  hook: { eyebrow: React.ReactNode; head: Tok[]; until: number; y?: number; size?: number };
   segs: Seg[];
   ctaLine: React.ReactNode;
   danger?: [number, number][];
@@ -154,11 +154,11 @@ const Hook: React.FC<{ h: MixDef["hook"] }> = ({ h }) => {
   if (t > h.until + 0.5) return null;
   const out = prog(t, h.until, h.until + 0.35, EASE_IO);
   return (
-    <div style={{ position: "absolute", left: 80, right: 80, top: 860, opacity: 1 - out, transform: `translateY(${-out * 40}px)` }}>
+    <div style={{ position: "absolute", left: 80, right: 80, top: h.y ?? 860, opacity: 1 - out, transform: `translateY(${-out * 40}px)` }}>
       <div style={{ background: "rgba(12,20,37,0.8)", border: "1.5px solid rgba(255,255,255,0.14)", borderRadius: 30, padding: "30px 38px 36px", boxShadow: "0 30px 80px rgba(0,0,0,0.45), 0 0 60px rgba(211,9,50,0.25)" }}>
         <Eyebrow at={-1}>{h.eyebrow}</Eyebrow>
         <div style={{ height: 18 }} />
-        <KHead at={-1} size={72} words={h.head} stagger={0.045} />
+        <KHead at={-1} size={h.size ?? 72} words={h.head} stagger={0.045} />
       </div>
     </div>
   );

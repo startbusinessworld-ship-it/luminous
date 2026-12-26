@@ -28,11 +28,14 @@ import { X5 } from "./v13/x5";
 import { P1 } from "./v22/p1";
 import { P2 } from "./v22/p2";
 import { P3 } from "./v22/p3";
+import { F1 } from "./v26/f1";
+import { F2 } from "./v26/f2";
+import { F3 } from "./v26/f3";
 import { REELS14 } from "./v14/reels";
 import { buildReel as buildReel14 } from "./v14/spec";
 import { REELS16 } from "./v16/reels16";
 const BUILT14 = REELS14.concat(REELS16).map((s) => ({ id: s.id, ...buildReel14(s) }));
-const MIX = [X1, X2, X3, X4, X5, P1, P2, P3];
+const MIX = [X1, X2, X3, X4, X5, P1, P2, P3, F1, F2, F3];
 const BUILT6 = REELS6.map((s) => ({ id: s.id, ...buildReel(s) }));
 
 export const RemotionRoot: React.FC = () => (
