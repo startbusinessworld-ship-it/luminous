@@ -36,7 +36,11 @@ function query(name) {
 }
 const users = {};
 const createClient = () => ({from: query, auth: {getUser: async t => users[t] ? {data: {user: users[t]}} : {data: {}, error: {}}}});
+const charges = {}, subs = {}; // refunds and subscriptions of the fake Stripe
 const stripe = () => ({
+  subscriptions: {retrieve: async id => subs[id]},
+  invoices: {retrieve: async id => ({id, charge: charges[id] || null})},
+  checkout: {sessions: {retrieve: async id => ({id, payment_intent: charges[id] ? {latest_charge: charges[id]} : null})}},
   paymentLinks: {retrieve: async id => ({url: id === 'plink_hk' ? 'https://buy.stripe.com/eVq14m3Eu07Mg9K2bf33W04' : 'https://buy.stripe.com/other'})},
   accounts: {retrieve: async () => ({capabilities: {transfers: 'active'}})},
   transfers: {create: async (p, o) => (transfers.push([p, o]), {id: 'tr_1'})}
@@ -111,7 +115,7 @@ function reset() {
   assert.deepEqual(refs(), [['client@x.io', 'pending', 150, 'cs_1']]);
   assert.equal(tables.referrals[0].referred_user_id, 'c1');
 
-  // No commission: own order, accounting alone, nobody behind, sign-up refused by the team.
+  // No commission: own order, unknown product, nobody behind, sign-up refused by the team.
   await pay(order('cs_3', 'ana@x.io', 'formation-1', {referral_code: 'ANA1'}));
   await attach('ta', 'ANA1');
   await R.recordPaidReferral({from: query}, order('cs_4', 'client@x.io', undefined, {kind: 'accounting', referral_code: 'ANA1'}));
@@ -152,6 +156,34 @@ function reset() {
   tables.referrals.push({id: uuid(), affiliate_id: tables.affiliates[0].id, status: 'registered', commission: 149});
   await actions.referral_status({id: tables.referrals.at(-1).id, status: 'approved'});
   assert.equal(tables.affiliates[0].pending_payout, 150);
+
+  // Monthly accounting: half of each payment, once per invoice, with a company or alone; nothing on other invoices.
+  reset();
+  const monthly = metadata => ({metadata, items: {data: [{quantity: 1, price: {unit_amount: 9900}}]}});
+  Object.assign(subs, {s1: monthly({bookkeeping: 'monthly', formation_plan: 'formation-1', referral_code: 'ANA1'}), s2: monthly({kind: 'accounting', bookkeeping: 'monthly', user_id: 'c1'}),
+    s3: monthly({bookkeeping: 'monthly', formation_plan: 'formation-1'}), other: monthly({})});
+  const invoice = (id, subscription, more) => R.recordAccountingReferral(stripe(), {id, subscription, livemode: true, status: 'paid', amount_paid: 9900, billing_reason: 'subscription_cycle', customer_email: 'New@x.io', ...more}, {from: query});
+  await pay(order('cs_a', 'new@x.io', 'formation-1', {referral_code: 'ANA1', bookkeeping: 'monthly'}, {subscription: 's1', amount_total: 158900}));
+  await invoice('in_1', 's1', {billing_reason: 'subscription_create', amount_paid: 158900}); await invoice('in_1', 's1', {billing_reason: 'subscription_create', amount_paid: 158900});
+  await invoice('in_2', 's1');
+  await invoice('in_x', 'other'); await invoice('in_y', 's3', {customer_email: 'nobody@x.io'}); await invoice('in_z', 's1', {amount_paid: 0}); await invoice('in_t', 's1', {livemode: false});
+  assert.deepEqual(refs(), [['new@x.io', 'pending', 150, 'cs_a'], ['new@x.io', 'pending', 49.5, 'in_1'], ['new@x.io', 'pending', 49.5, 'in_2']]);
+  // Taken alone by a client who signed up through the link: found from the account.
+  await attach('t1', 'ANA1'); await invoice('in_3', 's2', {customer_email: 'client@x.io', billing_reason: 'subscription_create'}); await invoice('in_4', 's2', {customer_email: 'client@x.io'});
+  assert.deepEqual(refs().slice(3), [['client@x.io', 'pending', 49.5, 'in_3'], ['client@x.io', 'pending', 49.5, 'in_4']]);
+  // The affiliate sees the service, the amount and the commission of each line, and only their own clients.
+  tables.referrals.push({id: uuid(), affiliate_id: tables.affiliates[1].id, referred_email: 'secret@x.io', status: 'pending', commission: 150, created_at: '2026-01-01'},
+    {id: uuid(), affiliate_id: tables.affiliates[0].id, referred_email: 'later@x.io', status: 'registered', commission: null, created_at: '2026-01-01'});
+  const mine = response();
+  await affiliateApi({method: 'GET', headers: {authorization: 'Bearer ta'}}, mine);
+  const seen = Object.fromEntries(mine.body.referrals.map(r => [tables.referrals.find(x => x.id === r.id).stripe_session_id || r.email, [r.services.join('+'), r.amount, r.commission]]));
+  assert.deepEqual(seen, {cs_a: ['formation-1', 149000, 150], in_1: ['accounting', 9900, 49.5], in_2: ['accounting', 9900, 49.5], in_3: ['accounting', 9900, 49.5], in_4: ['accounting', 9900, 49.5], 'later@x.io': ['', null, null]});
+  // Money given back before the approval: nothing on a full refund, half of what is left on a partial one.
+  const line = key => tables.referrals.find(r => r.stripe_session_id === key), approve = key => actions.referral_status({id: line(key).id, status: 'approved'});
+  charges.in_1 = {amount: 158900, amount_refunded: 158900}; charges.in_2 = {amount: 9900, amount_refunded: 4900}; charges.cs_a = {amount: 158900, amount_refunded: 158900};
+  await assert.rejects(approve('in_1'), /rembours/); await assert.rejects(approve('cs_a'), /rembours/);
+  await approve('in_2'); await approve('in_3');
+  assert.deepEqual([line('in_1').status, line('in_2').commission, tables.affiliates[0].pending_payout], ['pending', 25, 74.5]);
 
   // The Affiliate tab creates the link once, even from two tabs, and never changes an existing code.
   const open = t => { const r = response(); return affiliateApi({method: 'POST', headers: {authorization: 'Bearer ' + t}, body: {action: 'join'}}, r).then(() => r); };

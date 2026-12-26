@@ -146,6 +146,26 @@
     return {state: paid || payment ? 'open' : 'locked', dossier: paid || draft, payment, waiting};
   }
 
+  // Who brought this client, read in the same order as the commission (lib/referral.js): the paid order, the sign-up or
+  // order line, the account, then a request sent from the site with a partner tag. null = no affiliate.
+  // `referral` is the line that carries the commission, when there is one.
+  const REFERRAL_RANK = {paid: 0, approved: 1, pending: 2, registered: 3, rejected: 4};
+  function referrer(c, byId, byCode, byUser) {
+    const lines = c.referrals.slice().sort((a, b) => (REFERRAL_RANK[a.status] ?? 3) - (REFERRAL_RANK[b.status] ?? 3) || time(b.created_at) - time(a.created_at));
+    const code = v => byCode.get(String(v || '').trim().toUpperCase());
+    const affiliate = [
+      ...c.payments.slice().reverse().map(p => code(p.referral_code)),
+      ...lines.filter(r => r.status !== 'rejected').map(r => byId.get(r.affiliate_id)),
+      byId.get(c.profile?.referred_by),
+      ...c.enquiries.map(q => code(String(q.page || '').split('Partenaire ')[1])),
+      ...lines.map(r => byId.get(r.affiliate_id))
+    ].find(a => a && !(c.profile && a.user_id === c.profile.id));
+    if (!affiliate) return null;
+    const owner = byUser.get(affiliate.user_id);
+    return {affiliate, code: affiliate.referral_code || '', client: owner || null, name: owner?.name || owner?.email || affiliate.referral_code || '',
+      referral: lines.find(r => r.affiliate_id === affiliate.id) || null, lines: lines.filter(r => r.affiliate_id === affiliate.id && r.status !== 'registered')};
+  }
+
   // Merge every source into one record per email address.
   function buildClients(data, sitePayments) {
     const clients = new Map();
@@ -174,11 +194,11 @@
       if (!c.dossier || (isDraft(d) === isDraft(c.dossier) ? newer : isDraft(c.dossier))) c.dossier = d;
     }
     const payments = sitePayments || data.payments || [];
-    const seen = new Set();
+    const seen = new Set(), byPayment = new Map();
     for (const pay of payments) {
       if (seen.has(pay.stripe_session_id)) continue; seen.add(pay.stripe_session_id);
       const c = (pay.claimed_by && byUser.get(pay.claimed_by)) || get(pay.email); if (!c) continue;
-      c.payments.push(pay); c.sources.add('payment');
+      c.payments.push(pay); c.sources.add('payment'); if (pay.stripe_session_id) byPayment.set(pay.stripe_session_id, c);
       c.company = c.company || pay.company_name || '';
       c.country = c.country || pay.country || '';
       c.revenue += (Number(pay.amount_paid) || 0) / 100;
@@ -211,10 +231,9 @@
     const active = activeAffiliates(data);
     const affiliateByUser = new Map(active.map(a => [a.user_id, a]));
     const affiliateById = new Map((data.affiliates || []).map(a => [a.id, a]));
-    for (const r of data.referrals || []) {
-      const c = (r.referred_user_id && byUser.get(r.referred_user_id)) || clients.get(norm(r.referred_email));
-      if (c) c.referredBy = affiliateById.get(r.affiliate_id);
-    }
+    const affiliateByCode = new Map((data.affiliates || []).filter(a => a.referral_code).map(a => [a.referral_code.toUpperCase(), a]));
+    // The account and the e-mail of a sign-up can be two records (paid with another address): the line counts for both.
+    for (const r of data.referrals || []) for (const c of new Set([byUser.get(r.referred_user_id), clients.get(norm(r.referred_email)), byPayment.get(r.stripe_session_id)])) if (c) c.referrals.push(r);
 
     for (const c of clients.values()) {
       c.payments.sort((a, b) => time(a.recorded_at) - time(b.recorded_at));
@@ -226,6 +245,7 @@
       c.currentDocs = c.documents.filter(d => !d.superseded);
       c.company = c.company || c.dossier?.company_name || '';
       c.affiliate = c.profile ? affiliateByUser.get(c.profile.id) : null;
+      c.referredBy = referrer(c, affiliateById, affiliateByCode, byUser);
       c.isPaid = c.payments.length > 0 || (c.dossier && Number(c.dossier.amount_paid) > 0);
       c.firstPaidAt = c.payments.length ? time(c.payments[0].recorded_at) : null;
       c.lastPaidAt = c.payments.length ? time(c.payments[c.payments.length - 1].recorded_at) : null;
@@ -268,6 +288,8 @@
   }
 
   const money = (n, currency = 'USD') => new Intl.NumberFormat(api.locale || 'fr-FR', {style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0}).format(n || 0);
+  // What a referral line was paid for: a Stripe invoice (in_…) is a month of accounting, else the plan of the order.
+  const referralService = (r, payments) => /^in_/.test(r.stripe_session_id || '') ? 'Comptabilité' : planLabel((payments || []).find(p => p.stripe_session_id && p.stripe_session_id === r.stripe_session_id)?.plan) || '';
   const planLabel = plan => ({'formation-1': 'Création HK 1 an', 'formation-2': 'Création HK 2 ans', renewal: 'Renouvellement'})[plan] || plan;
 
   // Every renewal email due now, with its company and what was already sent.
@@ -491,7 +513,7 @@
     return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
   }
 
-  const api = {locale: 'fr-FR', activeAffiliates, funnelStats, serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, creationStatus, clientLang, renewalRow, pipelineItems, todos, followupTodo, oldLead, periodStats, bucket, change, money, planLabel, stageLabel, matches, normalizeStage, startOfDay};
+  const api = {locale: 'fr-FR', activeAffiliates, funnelStats, serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, creationStatus, clientLang, renewalRow, pipelineItems, todos, followupTodo, oldLead, periodStats, bucket, change, money, planLabel, referralService, stageLabel, matches, normalizeStage, startOfDay};
   root.LuminosAdminModel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
