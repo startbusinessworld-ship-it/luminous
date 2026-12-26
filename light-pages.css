@@ -372,3 +372,6 @@ main>.section:not(.hub-flow,.hub-compare,.lite-photo),main .section.lite-photo,m
  main>.section:not(.av-a),main>.gb-wrap,main>.film-track,.av-a>:is(.av-top,.av-low),.av-a .wrap>:is(.av-top,.av-low),.kb-stop{scroll-snap-align:start;scroll-snap-stop:always}
  body>footer{scroll-snap-align:end}
 }
+/* "The benefits": the video right under its text, and higher on the screen (owner, 26 December) */
+@media(max-width:650px){main .av-a .av-top{display:flex;justify-content:flex-start;padding-block:32px 24px;gap:22px}main .av-a .av-top .hk-film{margin:0}main .av-a .av-top .eyebrow{margin-bottom:12px}}
+@media(min-width:651px){main>.section.av-a.av-a{padding-top:48px}main .av-a .av-top{align-items:start}}

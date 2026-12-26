@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-V = '8'
+V = '9'
 # file: (skip button, box description, certificate description, three titles and texts)
 COPY = {
 'hong-kong.html': ('Skip', 'The green Luminos box opens on the certificate of incorporation', 'Certificate of incorporation of a Hong Kong company', [
@@ -72,22 +72,31 @@ TOP = {
 'es/hong-kong.html': ('Cree su empresa en Hong Kong sin viajar.', 'Desplazarse para abrir la caja'),
 'zh/hong-kong.html': ('无需亲赴香港，即可注册您的香港公司。', '向下滚动，打开盒子'),
 }
+# Under the questions: the start button of ASK, then "more information", which goes down to the page, and the guarantee
+NEXT = {
+'hong-kong.html': ('More information', 'Company set up or 100% refunded', '/guarantee'),
+'fr/hong-kong.html': ('Encore plus d’infos', f'Société créée ou 100{N}% remboursé', '/fr/guarantee'),
+'es/hong-kong.html': ('Más información', f'Empresa creada o 100{N}% devuelto', '/es/guarantee'),
+'zh/hong-kong.html': ('了解更多', '公司未能成立，100% 退款', '/zh/guarantee'),
+}
 FROM_AD = "<script>if(/[?&](gclid|gbraid|wbraid|gad_source)=/.test(location.search))document.documentElement.classList.add('from-ad')</script>"
 
 for file, (skip, box, cert, caps) in COPY.items():
     path = ROOT / file
     page = path.read_text(encoding='utf-8')
-    # The e-mail field stands under the questions (words: hero_news.py; its guarantee link: build_guarantee.py). It is kept as it is
-    news = re.search(r'<form class="hero-news".*?</form>', page, re.S)[0]
     page = re.sub(r'<!-- kit-box -->.*?<!-- /kit-box -->\n?', '', page, flags=re.S)
     page = re.sub(r'<link rel="stylesheet" href="/kit-box\.css[^>]*>|<script defer src="/(?:kit-box|hk-film)\.js[^>]*></script>', '', page)
     page = page.replace(FROM_AD, '')
+    page = re.sub(r'<link rel="stylesheet" href="/newsletter\.css[^>]*>|<script src="/newsletter\.js[^>]*></script>', '', page)  # the e-mail field is on the home only
     title, read, close, start, lang, questions = ASK[file]
     h1, arrow = TOP[file]
     link = f'/start?service=formation&amp;lang={lang}'
     first = (f'<div class="kb-cap" id="kb-c0"><h1>{h1}</h1><p class="kb-open">{caps[0][0]}</p><a class="kb-start kb-ad" href="{link}">{start}</a>'
       f'<button class="kb-arrow" type="button" aria-label="{arrow}"></button></div>')
     texts = first + ''.join(f'<div class="kb-cap" id="kb-c{i}"><h2>{t}</h2>{f"<p>{p}</p>" if p else ""}</div>' for i, (t, p) in enumerate(caps) if i)
+    down, sure, terms = NEXT[file]
+    go = (f'<div class="kb-next"><a class="kb-start" href="{link}">{start}</a><a class="kb-down" href="#hong-kong">{down}</a></div>'
+      f'<p class="kb-sure"><a href="{terms}">{sure}</a></p>')
     rows = ''.join(f'<li><button type="button" aria-expanded="false" aria-controls="kb-sheet">{q}</button></li>' for q, _, _ in questions)
     one, price1, two, price2, best, save = PLANS[file]
     usd = '美元' if lang == 'zh' else 'USD'
@@ -95,7 +104,7 @@ for file, (skip, box, cert, caps) in COPY.items():
       f'<a href="{link}&amp;plan=formation-1"><span>{one}</span><strong>{price1} <small>{usd}</small></strong></a>')
     # Each answer: its paragraphs, its article, and the two offers for the price question
     answers = json.dumps([[lines, article] + ([plans] if i == 0 else []) for i, (_, lines, article) in enumerate(questions)], ensure_ascii=False).replace('<', '\\u003c')
-    ask = (f'<div class="kb-cap" id="kb-c3"><h2>{title}</h2><ul class="kb-ask">{rows}</ul>{news}</div>'
+    ask = (f'<div class="kb-cap" id="kb-c3"><h2>{title}</h2><ul class="kb-ask">{rows}</ul>{go}</div>'
       f'<div class="kb-sheet" id="kb-sheet" inert><button class="kb-x" type="button" aria-label="{close}"></button><h3 tabindex="-1"></h3><div class="kb-text"></div>'
       f'<div class="kb-go"><a class="kb-start" href="{link}">{start}</a><a class="kb-more" hidden>{read}</a></div></div>'
       f'<script type="application/json" id="kb-answers">{answers}</script>')

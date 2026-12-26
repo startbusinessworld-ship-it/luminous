@@ -187,7 +187,7 @@ function firstScreen() {
   const away = y > top + 8;
   skip.classList.toggle('is-off', !away || asking);
   start.inert = y > top + step * .28;
-  /* The e-mail field under the questions has its own start button: no floating one beside it */
+  /* The questions have their own start button: no floating one beside it */
   root.classList.toggle('on-ask', asking && y < top + track.offsetHeight - H * .6);
   if (away === moved) return;
   moved = away; start.classList.toggle('is-moved', away);

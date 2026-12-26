@@ -85,14 +85,19 @@ def SC(lang):
 def parts(lang):
     t = L[lang]; src = (SITE / (('' if lang == 'en' else lang + '/') + 'hong-kong.html')).read_text()
     sec = re.search(r'<section class="section why[^"]*" id="hong-kong">.*?</section>', src, re.S)[0]
-    return t, src, sec, re.findall(r'<a class="benefit-guide".*?</a>', sec), re.search(r'<div class="hk-film">.*?</button></div>', sec, re.S)[0], re.search(r'<a class="text-link"[^>]*>', sec)[0]
+    # The guide link of each benefit, in the order of the texts above, whatever the order of the tiles on the page
+    found = re.findall(r'id="ava-p(\d)".*?(<a class="benefit-guide".*?</a>)', sec, re.S)
+    guides = [link for _, link in sorted(found)]
+    return t, src, sec, guides, re.search(r'<div class="hk-film">.*?</button></div>', sec, re.S)[0], re.search(r'<a class="text-link"[^>]*>', sec)[0]
+TILES = [3, 0, 2, 1]  # owner's order, 26 December: 0% offshore first, buy in Asia last
 def tabs(lang, v, links):
-    t, p = L[lang], 'av' + v
-    buttons = ''.join(f'<button type="button" role="tab" id="{p}-t{i}" aria-controls="{p}-p{i}" aria-selected="{"true" if not i else "false"}"{"" if not i else ' tabindex="-1"'}>{ICON[i]}<span>{t["items"][i][0] if v == "a" else t["tabs"][i]}</span></button>' for i in range(4))
+    t, p, order = L[lang], 'av' + v, TILES if v == 'a' else [0, 1, 2, 3]
+    first = order[0]
+    buttons = ''.join(f'<button type="button" role="tab" id="{p}-t{i}" aria-controls="{p}-p{i}" aria-selected="{"true" if i == first else "false"}"{"" if i == first else ' tabindex="-1"'}>{ICON[i]}<span>{t["items"][i][0] if v == "a" else t["tabs"][i]}</span></button>' for i in order)
     def panel(i):
         top = SC(lang)[i] + '<div class="av-names">' + ''.join(f'<span>{n}</span>' for n in t['nodes'][i]) + '</div>' if v == 'b' else ''
-        return f'<div role="tabpanel" id="{p}-p{i}" aria-labelledby="{p}-t{i}"{"" if not i else " hidden"}>{top}<h3>{t["items"][i][0]}</h3><p>{t["items"][i][1]}</p>{links[i]}</div>'
-    return f'<div class="av-tabs" data-av{" data-auto" if v == "b" else ""}><div class="av-list" role="tablist" aria-label="{t["group"]}">{buttons}</div><div class="av-panels">{"".join(panel(i) for i in range(4))}</div></div>'
+        return f'<div role="tabpanel" id="{p}-p{i}" aria-labelledby="{p}-t{i}"{"" if i == first else " hidden"}>{top}<h3>{t["items"][i][0]}</h3><p>{t["items"][i][1]}</p>{links[i]}</div>'
+    return f'<div class="av-tabs" data-av{" data-auto" if v == "b" else ""}><div class="av-list" role="tablist" aria-label="{t["group"]}">{buttons}</div><div class="av-panels">{"".join(panel(i) for i in order)}</div></div>'
 
 def tiles(lang, sec, links, film, more):
     t = L[lang]
