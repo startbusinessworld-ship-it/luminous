@@ -24,7 +24,9 @@ async function state(sb, user) {
   if (aff.error) throw aff.error;
   const affiliate = aff.data && (!('joined_at' in aff.data) || aff.data.joined_at) ? aff.data : null;
   const requests = affiliate ? (await sb.from('payout_requests').select('id,amount,status,created_at,processed_at').eq('user_id', user.id).order('created_at', {ascending: false})).data || [] : [];
-  return {affiliate, stripe: {connected: !!info.data?.stripe_account_id, onboarded: !!info.data?.stripe_onboarded}, requests};
+  const {referralList} = require('../lib/referral');
+  const referrals = affiliate ? await referralList(sb, affiliate.id) : [];
+  return {affiliate, referrals, stripe: {connected: !!info.data?.stripe_account_id, onboarded: !!info.data?.stripe_onboarded}, requests};
 }
 
 const actions = {

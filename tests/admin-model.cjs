@@ -67,4 +67,21 @@ const funnel = M.funnelStats([
 const step = key => funnel.steps.find(s => s.key === key);
 assert.deepEqual([step('activity').seen, step('activity').stopped, step('activity').rate], [50, 15, .3]);
 assert.deepEqual([funnel.other, funnel.worst, step('paid').stopped, step('plan').rate], [4, 'email', 0, null]);
+// Who brought each client: order code, sign-up line, account, WhatsApp tag; never the client's own code.
+{
+  const at = iso(now - DAY), person = (id, extra) => ({id, email: id + '@x.com', full_name: id.toUpperCase(), created_at: at, ...extra});
+  const list = M.buildClients({
+    profiles: [person('aff'), person('two'), person('signup'), person('account', {referred_by: 'A1'}), person('refused'), person('none')],
+    affiliates: [{id: 'A1', user_id: 'aff', referral_code: 'AFF1'}, {id: 'A2', user_id: 'two', referral_code: 'TEAM.TWO'}],
+    referrals: [
+      {id: 'r1', affiliate_id: 'A1', referred_user_id: 'signup', referred_email: 'signup@x.com', status: 'registered', created_at: at},
+      {id: 'r2', affiliate_id: 'A2', referred_email: 'order@x.com', stripe_session_id: 'o1', status: 'pending', commission: 150, created_at: at},
+      {id: 'r3', affiliate_id: 'A2', referred_user_id: 'refused', referred_email: 'refused@x.com', status: 'rejected', created_at: at}],
+    enquiries: [{email: 'wa@x.com', page: '/hong-kong · Partenaire TEAM.TWO', created_at: at}]
+  }, [{stripe_session_id: 'o1', email: 'order@x.com', amount_paid: 149000, plan: 'formation-1', referral_code: 'TEAM.TWO', recorded_at: at},
+    {stripe_session_id: 'o2', email: 'aff@x.com', amount_paid: 149000, plan: 'formation-1', referral_code: 'AFF1', recorded_at: at}]);
+  const ref = key => list.find(c => c.key === key + '@x.com').referredBy;
+  assert.deepEqual(['order', 'signup', 'account', 'wa', 'refused', 'none', 'aff'].map(k => ref(k)?.name || null), ['TWO', 'AFF', 'AFF', 'TWO', 'TWO', null, null]);
+  assert.deepEqual([ref('order').referral.commission, ref('account').referral, ref('order').client.key], [150, null, 'two@x.com']);
+}
 console.log('PASS: admin model (clients merge, stages, renewals, to-do, period stats, countries) and admin app syntax.');
