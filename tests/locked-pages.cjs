@@ -72,7 +72,8 @@ try {
   assert.strictEqual(run().status, 0);
   assert.strictEqual(run('unlock', other, '--approval', 'yes, unlock it').status, 0);
   const list = JSON.parse(fs.readFileSync(path.join(copy, 'scripts/locked-pages.json'), 'utf8'));
-  assert.ok(!list.pages[other] && list.approvals.length === 2 && list.approvals[0].approval === 'yes, new fee');
+  assert.ok(!list.pages[other]);
+  assert.deepStrictEqual(list.approvals.slice(-2).map(a => a.approval), ['yes, new fee', 'yes, unlock it']);
 } finally {
   fs.rmSync(copy, { recursive: true, force: true });
 }
