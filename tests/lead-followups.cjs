@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const F = require('../followup-texts.js');
 const M = require('../admin-model.js');
-const {plan} = require('../lib/lead-followups.js');
+const {plan, planOld} = require('../lib/lead-followups.js');
 const DAY = F.DAY, now = Date.parse('2026-12-30T12:00:00Z'), iso = t => new Date(t).toISOString();
 
 // Which step is due
@@ -65,6 +65,23 @@ assert.equal(out['done@example.com'].step, 'review');
 assert.equal(plan(clients, followups, {since, reviewUrl: '', now}).some(x => x.step === 'review'), false, 'no review request without a link');
 assert.equal(plan(clients, followups, {since: null, now}).length, 0, 'off until switched on');
 assert.equal(plan(clients, followups, {since: iso(now - DAY), reviewUrl: 'x', now}).filter(x => x.step !== 'review').length, 0, 'only prospects who arrived after switching on');
+
+// Old prospects: one message, only once switched on, never to a client, an affiliate or someone in touch lately
+const oldData = {...data, profiles: [...data.profiles, {id: 'u4', email: 'oldaff@example.com', created_at: iso(now - 40 * DAY)}, {id: 'u5', email: 'oldpaid@example.com', created_at: iso(now - 40 * DAY)},
+  {id: 'u6', email: 'oldtalk@example.com', created_at: iso(now - 40 * DAY)}, {id: 'u7', email: 'me@luminoscorp.com', created_at: iso(now - 40 * DAY)}, {id: 'u8', email: 'recent@example.com', whatsapp: '+33 6 11 22 33 44', created_at: iso(now - 25 * DAY)}],
+  affiliates: [...data.affiliates, {id: 'a4', user_id: 'u4', joined_at: iso(now - 40 * DAY), clicks: 5}], enquiries: [...data.enquiries, {email: 'oldtalk@example.com', created_at: iso(now - 3 * DAY)}]};
+const oldClients = M.buildClients(oldData, [...payments, {stripe_session_id: 's2', email: 'oldpaid@example.com', amount_paid: 149000, plan: 'formation-1', recorded_at: iso(now - 39 * DAY)}]);
+const old = (rows, extra) => planOld(oldClients, rows, {since, enabled: iso(now), now, ...extra}).map(x => x.email);
+assert.deepEqual(old([]), ['recent@example.com', 'old@example.com'], 'most recent first');
+assert.equal(planOld(oldClients, [], {since, enabled: iso(now), now})[0].lang, 'fr', 'language from the phone number');
+assert.deepEqual(old([], {enabled: null}), [], 'off until switched on');
+assert.deepEqual(old([{email: 'recent@example.com', email_sent: {old: iso(now - 5 * DAY)}}, {email: 'old@example.com', unsubscribed_at: iso(now)}]), [], 'once each, never after unsubscribing');
+assert.deepEqual(old(Array.from({length: 40}, (_, i) => ({email: i + '@x.com', email_sent: {old: iso(now - 3600000)}}))), [], '40 a day at most');
+for (const [phone, lang] of [['+33612345678', 'fr'], ['0612345678', 'fr'], ['+212612345678', 'fr'], ['00225071234', 'fr'], ['+34600111222', 'es'], ['+8613800000000', 'zh'], ['+971501234567', null], ['+2348012345678', null], ['', null]]) assert.equal(F.phoneLang(phone), lang, phone);
+for (const lang of ['en', 'fr', 'es', 'zh']) {
+  const m = F.email('old', {lang, name: 'Ana', unsubscribeUrl: 'https://x/?action=unsubscribe'});
+  assert.ok(m.html.includes('action=unsubscribe') && !/undefined|NaN/.test(m.html + m.text + m.subject + F.whatsappText('old', {lang})), 'old ' + lang);
+}
 
 // WhatsApp to-do
 const settings = {since, reviewUrl: 'https://g.page/r/x'};
