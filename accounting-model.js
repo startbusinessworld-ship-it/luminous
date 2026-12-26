@@ -102,10 +102,37 @@
     });
   }
 
+  const nextMonth = (m, n = 1) => { const d = new Date(m + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 10); };
+  // Where a month stands for the team. `x` = {lines, unsure, last (newest movement added), closed_at}; `since` = first month followed.
+  // none (before the service) | current (not over yet) | missing | check | ready | closed
+  function monthStatus(x, month, since, now) {
+    const over = nextMonth(month) <= new Date(now).toISOString().slice(0, 10);
+    if (x?.closed_at && !(x.last && Date.parse(x.last) > Date.parse(x.closed_at))) return 'closed';
+    if (x?.unsure) return 'check';
+    if (!over) return month >= since || x?.lines ? 'current' : 'none';
+    if (x?.lines) return 'ready';
+    return month >= since ? 'missing' : 'none';
+  }
+  // What each month holds, for monthStatus. `closed` = {month: date closed}.
+  function monthsOf(lines, closed = {}) {
+    const out = {}, at = m => out[m] ||= {lines: 0, unsure: 0, last: null};
+    for (const l of lines) {
+      const x = at(monthOf(l.line_date));
+      if (l.file_id) x.lines++;
+      if (l.flag === 'unsure') x.unsure++;
+      if (l.created_at && (!x.last || l.created_at > x.last)) x.last = l.created_at;
+    }
+    for (const m in closed) at(m).closed_at = closed[m];
+    return out;
+  }
+  // First month followed: the one of the first document or movement. With none yet, last month's statement is the first expected.
+  const firstMonth = (files, lines, now) => [...files.map(f => monthOf(f.uploaded_at)), ...lines.map(l => monthOf(l.line_date))].sort()[0] || previousMonth(now);
+  const lastMonths = (now, n) => Array.from({length: n}, (_, i) => nextMonth(monthOf(new Date(now).toISOString()), i - n + 1));
+
   // First day of the month before the given date (the statement a client sends now).
   function previousMonth(now) {
     const d = new Date(now);
     return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).toISOString().slice(0, 10);
   }
-  return {INCOME, EXPENSE, NEUTRAL, CATEGORIES, PEGGED, round, monthOf, counts, totals, estimatedTax, year, balanceCheck, matchInvoices, same, markDuplicates, previousMonth};
+  return {INCOME, EXPENSE, NEUTRAL, CATEGORIES, PEGGED, round, monthOf, counts, totals, estimatedTax, year, balanceCheck, matchInvoices, same, markDuplicates, previousMonth, nextMonth, monthStatus, monthsOf, firstMonth, lastMonths};
 });
