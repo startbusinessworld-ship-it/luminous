@@ -74,6 +74,9 @@ const oldClients = M.buildClients(oldData, [...payments, {stripe_session_id: 's2
 const old = (rows, extra) => planOld(oldClients, rows, {since, enabled: iso(now), now, ...extra}).map(x => x.email);
 assert.deepEqual(old([]), ['recent@example.com', 'old@example.com'], 'most recent first');
 assert.equal(planOld(oldClients, [], {since, enabled: iso(now), now})[0].lang, 'fr', 'language from the phone number');
+const arrived = at => planOld(M.buildClients({profiles: [{id: 'n1', email: 'nov@example.com', created_at: at}]}, []), [], {since, enabled: iso(now), now}).length;
+assert.equal(arrived('2026-10-31T23:59:59Z'), 0, 'nobody from before 1 November');
+assert.equal(arrived('2026-11-01T00:00:00Z'), 1, 'from 1 November on');
 assert.deepEqual(old([], {enabled: null}), [], 'off until switched on');
 assert.deepEqual(old([{email: 'recent@example.com', email_sent: {old: iso(now - 5 * DAY)}}, {email: 'old@example.com', unsubscribed_at: iso(now)}]), [], 'once each, never after unsubscribing');
 assert.deepEqual(old(Array.from({length: 40}, (_, i) => ({email: i + '@x.com', email_sent: {old: iso(now - 3600000)}}))), [], '40 a day at most');

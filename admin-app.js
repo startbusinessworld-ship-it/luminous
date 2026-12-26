@@ -698,7 +698,7 @@
       <p class="small" style="margin:0 0 10px">${esc('30 derniers jours : ' + emails + ' emails envoyés · ' + was + ' WhatsApp envoyés')}</p>
       <form id="fu-form" class="grid" style="gap:8px"><label class="row" style="gap:8px"><input type="checkbox" name="enabled" ${fs.since ? 'checked' : ''} ${admin ? '' : 'disabled'}> Relances activées</label>
         <label class="row" style="gap:8px"><input type="checkbox" name="old" ${fs.old ? 'checked' : ''} ${admin ? '' : 'disabled'}> Écrire aussi aux anciens prospects</label>
-        <p class="small muted" style="margin:0">Un seul email chacun, 40 par jour au maximum. La liste est dans Clients, filtre « Anciens prospects ».</p>
+        <p class="small muted" style="margin:0">Seulement ceux arrivés depuis le 1er novembre 2026. Un seul email chacun, 40 par jour au maximum.</p>
         <label class="field">Lien pour laisser un avis (Google, Trustpilot…)<input class="input" name="review" type="url" placeholder="https://g.page/r/…" value="${esc(fs.reviewUrl || '')}" ${admin ? '' : 'disabled'}></label>
         <p class="small muted" style="margin:0">Sans lien, aucune demande d'avis n'est envoyée.</p>
         ${admin ? '<div class="row" style="justify-content:flex-end"><button class="btn primary">Enregistrer</button></div>' : '<p class="small faint" style="margin:0">Réservé à l\'admin</p>'}</form></div></section>`;
