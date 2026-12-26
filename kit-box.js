@@ -1,6 +1,7 @@
 /* The green company box on the Hong Kong pages: it opens as the visitor scrolls, and its certificate comes out.
    Everything follows one number, p, from 0 (the section arrives) to 1 (it leaves), so scrolling up plays it backwards.
-   The box takes the first 540vh of scroll; the 190vh after it hold the questions (heights in kit-box.css).
+   Three equal steps of scroll (--kb-step in kit-box.css): the box opens, the certificate comes out, the questions take its place.
+   On a phone one swipe is one step: the page stops at the end of each (light-pages.css).
    The markup and the answers come from scripts/build_kit_box.py. The images are real footage, cut into one image per step of scroll. */
 (() => {
 const $ = id => document.getElementById(id);
@@ -12,8 +13,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => t * t * (3 - 2 * t);
 const out = t => 1 - (1 - t) ** 3;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const touch = matchMedia('(pointer:coarse)').matches;
-let W = 0, H = 0, tall = false, dpr = 1, dirty = true, y = scrollY, top = 0, len = 1, near = false, asked = false, under = 0;
+let W = 0, H = 0, tall = false, dpr = 1, dirty = true, y = scrollY, top = 0, step = 1, near = false, asked = false, under = 0;
 
 /* Text that comes in between a and b, and leaves between c and d */
 function cap(el, p, a, b, c = 2, d = 3, move = 46) {
@@ -86,6 +86,9 @@ function onto(el, w, h, q) {
 const docLocal = [[0, 0], [1, 0], [1, 1], [0, 1]];
 /* Corners of the real certificate inside the last video image */
 const SRC = [[1165, 780], [745, 920], [468, 564], [830, 488]].map(([x, y]) => [x / 1400, y / 1154]);
+/* Where the box is after q steps: open at 1, its certificate out and readable at 2 */
+const at = q => q < 1 ? q * OPEN : OPEN + (q - 1) * (1 - OPEN);
+const OPEN = .57;
 function box(p) {
   const o = seg(p, .13, .53), i = Math.round(ease(o) * (N - 1)), r = place(ease(o));
   const lift = seg(p, .62, .86), e = ease(lift), doc = $('kb-doc');
@@ -173,7 +176,7 @@ function measure() {
   W = document.documentElement.clientWidth; H = $('kb-stage').clientHeight;
   tall = W <= 820 || W <= H; dpr = Math.min(devicePixelRatio || 1, big ? 1.75 : 2);
   const last = $('kb-c2'); under = last.offsetTop + last.offsetHeight + 18;
-  top = track.getBoundingClientRect().top + scrollY; len = (track.offsetHeight - H) * 540 / 730; dirty = true;
+  top = track.getBoundingClientRect().top + scrollY; step = (track.offsetHeight - H) / 3; dirty = true;
 }
 /* First screen: the main title and the arrow. The arrow goes as soon as the visitor scrolls, and leads to the open box.
    "Skip" is there while the box opens; on the first screen and beside the questions, scrolling is enough */
@@ -183,18 +186,18 @@ let moved = null;
 function firstScreen() {
   const away = y > top + 8;
   skip.classList.toggle('is-off', !away || asking);
-  start.inert = y > top + len * .16;
-  /* The e-mail field under the questions has its own start button: no floating one beside it */
+  start.inert = y > top + step * .28;
+  /* The questions have their own start button: no floating one beside it */
   root.classList.toggle('on-ask', asking && y < top + track.offsetHeight - H * .6);
   if (away === moved) return;
   moved = away; start.classList.toggle('is-moved', away);
 }
-start.querySelector('.kb-arrow').addEventListener('click', () => scrollTo({ top: top + len * .56, behavior: calm ? 'instant' : 'smooth' }));
+start.querySelector('.kb-arrow').addEventListener('click', () => scrollTo({ top: top + step, behavior: calm ? 'instant' : 'smooth' }));
 function tick() {
   if (!near) return;
   const d = scrollY - y;
-  if (Math.abs(d) > .3) { y = calm || Math.abs(d) > H * 3 ? scrollY : y + d * (touch ? .22 : .1); dirty = true; }
-  if (dirty) { dirty = false; box(clamp((y - top) / len)); questions(clamp((y - top - len) / (len * 190 / 540))); firstScreen(); }
+  if (Math.abs(d) > .3) { y = calm || Math.abs(d) > H * 3 ? scrollY : y + d * .1; dirty = true; }
+  if (dirty) { dirty = false; const q = (y - top) / step; box(clamp(at(q))); questions(clamp(q - 2)); firstScreen(); }
   requestAnimationFrame(tick);
 }
 /* Nothing is downloaded or drawn until the visitor gets close */
