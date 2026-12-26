@@ -203,3 +203,25 @@ details.older summary{cursor:pointer;padding:4px 0}
 @media (max-width:1200px){.svcs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:900px){.svcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 a.svc{color:inherit;text-decoration:none}
+
+/* CRM: sales, client tabs, next action, accounting months */
+.kpi.still{cursor:default}.kpi.still .l{border:0}.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.now{display:grid;gap:4px}.now a{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline;padding:8px;margin:0 -8px;border-radius:9px;text-decoration:none}.now a:hover{background:var(--soft)}
+.now b{font-size:22px;letter-spacing:-.4px;min-width:34px}.now small{grid-column:2;color:var(--muted);font-size:12.5px}.now small.warn{color:var(--amber)}
+.tile .next{display:flex;gap:6px;align-items:center;font-size:12.5px;margin-top:8px;padding-top:7px;border-top:1px solid var(--line2);color:var(--ink2)}.tile .next svg{width:14px;height:14px;flex:none}.tile .next span:first-of-type{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile .next.late{color:var(--amber)}
+.tile .tact{margin-top:8px;flex-wrap:nowrap}.tile .tact select{padding:3px 6px;font-size:12.5px;flex:1;width:auto;min-width:0}
+.col.lostz{border:2px dashed #b9c0cc;background:transparent}
+.nexta{margin-bottom:16px;border-left:4px solid var(--red)}.nexta .lab{font-size:11.5px;font-weight:700;color:var(--muted);padding:12px 16px 0}.nexta .todo{padding-top:6px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 14px;font-weight:650;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--red)}.tabs .count{margin-left:6px;background:var(--red);color:#fff;border-radius:20px;font-size:11px;padding:0 6px}
+.mps{display:flex;gap:4px;flex-wrap:nowrap}.mp{display:inline-flex;flex-direction:column;align-items:center;min-width:38px;border-radius:7px;padding:3px 5px;font-size:11.5px;font-weight:600;line-height:1.25;background:var(--soft);color:var(--muted)}.mp i{font-style:normal;font-weight:800;min-height:15px}
+.mp.red{background:var(--redsoft);color:var(--red)}.mp.amber{background:var(--ambersoft);color:var(--amber)}.mp.blue{background:var(--bluesoft);color:var(--blue)}.mp.green{background:var(--greensoft);color:var(--green)}.mp.off{opacity:.55}
+.legend .mp{min-width:20px;padding:1px 5px}
+.mps.big{overflow-x:auto;padding:2px}.mps.big button{flex:1;border:0;background:none;padding:0;cursor:pointer;border-radius:8px}.mps.big .mp{width:100%;min-width:46px;padding:7px 4px;font-size:12.5px}.mps.big button[aria-pressed=true]{outline:2px solid var(--ink)}
+.monthbar{justify-content:space-between;background:var(--soft);border-radius:10px;padding:12px 14px;margin-top:12px}
+.bars.wide .b{grid-template-columns:minmax(110px,190px) 1fr auto}
+@media(max-width:1000px){.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.legend .mp i{width:auto;height:auto;margin:0;min-height:0}
+.nexta .todo .act a[href^="#/client/"]{display:none}
+@media(max-width:640px){.nexta .todo{flex-wrap:wrap}.nexta .todo .tx{flex-basis:calc(100% - 42px)}.nexta .todo .act{padding-left:42px;justify-content:flex-start}}

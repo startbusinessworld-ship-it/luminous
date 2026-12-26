@@ -61,6 +61,8 @@ async function saveEnquiry(req, res) {
   try {
     const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {auth:{persistSession:false}});
     const {error} = await client.from('enquiries').insert(row);
+    if (!error && ['china', 'china_visa'].includes(row.service)) await require('../lib/team-alerts').alert('Nouvelle demande : ' + (row.service === 'china' ? 'société en Chine' : 'visa pour la Chine'),
+      [[row.name, row.email, row.phone].filter(Boolean).join(' · '), row.message], row.email);
     return res.status(error ? 503 : 200).json({saved:!error});
   } catch {
     return res.status(503).json({saved:false});

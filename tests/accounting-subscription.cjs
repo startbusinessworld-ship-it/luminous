@@ -1,12 +1,13 @@
 // Accounting subscription taken in the client space. No network, no real payment. Run: node tests/accounting-subscription.cjs
 const assert = require('node:assert/strict'), Module = require('node:module');
-const tables = {accounting_clients: [], project_payments: [], accounting_files: [{id: 'f1', user_id: 'A', status: 'read'}], accounting_lines: [], profiles: [{id: 'A', email: 'a@x.co'}]};
+const tables = {accounting_clients: [], project_payments: [], accounting_files: [{id: 'f1', user_id: 'A', status: 'read', uploaded_at: '2026-12-01T00:00:00Z'}], accounting_lines: [], accounting_months: [], profiles: [{id: 'A', email: 'a@x.co'}]};
 class Query {
   constructor(name) { this.name = name; this.tests = []; }
   select() { return this; } order() { return this; } range() { return this; } limit() { return this; }
   update(row) { this.change = row; return this; }
   upsert(row) { const old = tables[this.name].find(r => r.user_id === row.user_id); if (old) Object.assign(old, row); else tables[this.name].push({enabled: false, ...row}); return this; }
   eq(k, v) { this.tests.push(r => r[k] === v); return this; }
+  gte(k, v) { this.tests.push(r => r[k] >= v); return this; }
   neq(k, v) { this.tests.push(r => r[k] !== v); return this; }
   is(k, v) { this.tests.push(r => (r[k] ?? null) === v); return this; }
   in(k, v) { this.tests.push(r => v.includes(r[k])); return this; }

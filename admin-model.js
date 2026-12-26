@@ -300,7 +300,7 @@
   // Language to write to a client: the one of their requests, else the one of their country, else English.
   const COUNTRY_LANG = {FR: 'fr', BE: 'fr', LU: 'fr', MC: 'fr', MA: 'fr', DZ: 'fr', TN: 'fr', SN: 'fr', CI: 'fr', CM: 'fr', GA: 'fr', BJ: 'fr', TG: 'fr', ML: 'fr', BF: 'fr', CG: 'fr', CD: 'fr', GN: 'fr', MG: 'fr', RE: 'fr', GP: 'fr', MQ: 'fr', GF: 'fr',
     ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', EC: 'es', UY: 'es', BO: 'es', PY: 'es', VE: 'es', CR: 'es', PA: 'es', DO: 'es', GT: 'es', CN: 'zh', TW: 'zh'};
-  const clientLang = c => c.enquiries[0]?.lang || c.followup?.lang || COUNTRY_LANG[String(c.country || '').toUpperCase()] || 'en';
+  const clientLang = c => c.enquiries[0]?.lang || COUNTRY_LANG[String(c.country || '').toUpperCase()] || F?.phoneLang(c.phone) || c.followup?.lang || 'en';
 
   // One pipeline card per company when a client has several dossiers.
   function pipelineItems(clients) {
@@ -355,8 +355,9 @@
         push({type: 'review', priority: 1, client: c, at: Math.max(...docs.map(d => time(d.uploaded_at) || 0)), docs,
           title: (submitted ? 'Dossier envoyé : ' : '') + (docs.length > 1 ? docs.length + ' documents à vérifier' : '1 document à vérifier') + ' (' + names + ')' + (submitted ? ' + noms de société' : '')});
       }
-      if (c.isPaid && !c.profile && c.lastPaidAt && now - c.lastPaidAt > DAY && now - c.lastPaidAt < 45 * DAY && !c.payments.every(p => p.historical) && !c.crm)
-        push({type: 'activation', priority: 1, client: c, at: c.firstPaidAt, title: "A payé mais n'a pas encore activé son espace client : le relancer"});
+      const reminded = time(data.clientEmailSettings?.since) && c.lastPaidAt >= time(data.clientEmailSettings.since) && !(c.followup?.stopped_at && c.followup.stop_reason === 'team');
+      if (c.isPaid && !c.profile && c.lastPaidAt && now - c.lastPaidAt > (reminded ? 8 * DAY : DAY) && now - c.lastPaidAt < 45 * DAY && !c.payments.every(p => p.historical) && !c.crm)
+        push({type: 'activation', priority: 1, client: c, at: c.firstPaidAt, title: reminded ? "A payé, 3 e-mails envoyés, espace toujours pas activé : l'appeler" : "A payé mais n'a pas encore activé son espace client : le relancer"});
       if (submitted && !docs.length)
         push({type: 'dossier', priority: 1, client: c, at: c.stageChangedAt, title: 'Dossier soumis : vérifier les noms de société et lancer la suite'});
       else if (ACTIVE.has(c.stage) && c.stageChangedAt && now - c.stageChangedAt > 10 * DAY)
@@ -387,6 +388,52 @@
       push({type: 'task', priority: due && due < now + DAY ? 1 : 3, client: c, at: due, title: t.title, task: t});
     }
     return out.sort((a, b) => a.priority - b.priority || (a.at || Infinity) - (b.at || Infinity));
+  }
+
+  // ---------- Sales ----------
+  const SALES = [
+    {key: 'new', label: 'Nouveau', color: '#8a94a6'}, {key: 'contacted', label: 'Contacté', color: '#3b6fd8'},
+    {key: 'talking', label: 'En discussion', color: '#7b52d1'}, {key: 'quote', label: 'Devis envoyé', color: '#c77d14'}
+  ];
+  const AUTO_AUTHORS = ['Relance auto', 'Client', 'Site'];
+  // Set by the team, else "contacted" once someone wrote, called or met the prospect.
+  function salesStage(c) {
+    if (SALES.some(s => s.key === c.crm?.sales_stage)) return c.crm.sales_stage;
+    return c.notes.some(n => ['call', 'whatsapp', 'email', 'meeting'].includes(n.kind) && !AUTO_AUTHORS.includes(n.author)) ? 'contacted' : 'new';
+  }
+  // Value of the deal in USD: the one typed by the team, else the 1-year formation for Hong Kong. China and visas are on quote.
+  function dealValue(c) {
+    const typed = Number(c.crm?.deal_amount);
+    if (typed > 0) return {amount: typed, estimated: false};
+    return {amount: ['hong_kong', ''].includes(c.service) ? 1490 : 0, estimated: true};
+  }
+  // Prospects worth following: recent ones, and those the team works on.
+  function salesClients(clients, now = Date.now()) {
+    return clients.filter(c => c.stage === 'lead' && !c.isPaid && !c.archived && !c.affiliate?.joined_at &&
+      (c.crm || c.lead && now - time(c.lead.created_at) < 45 * DAY || c.enquiries.length && now - time(c.enquiries[0].created_at) < 60 * DAY));
+  }
+  // Open task with the closest date = next step with this client.
+  const nextTask = c => c.tasks.filter(t => !t.done_at).sort((a, b) => (time(a.due_date) || Infinity) - (time(b.due_date) || Infinity))[0] || null;
+
+  // ---------- Files that move on by themselves ----------
+  const CREATION_DOCS = ['passport', 'selfie', 'address_proof'];
+  // Latest document of each kind for one company. Documents without company count when the client has only one.
+  function companyDocs(documents, dossierId, only) {
+    const last = {};
+    for (const d of documents.slice().sort((a, b) => time(a.uploaded_at) - time(b.uploaded_at))) if (d.dossier_id === dossierId || (only && !d.dossier_id)) last[d.type] = d;
+    return last;
+  }
+  // Submitted, paid, and its three documents approved: ready to be filed.
+  function readyToFile(dossier, documents, only) {
+    if (normalizeStage(dossier.status) !== 'docs_submitted' || !(Number(dossier.amount_paid) > 0) || dossier.product_type === 'renewal' || (dossier.service || 'hong_kong') !== 'hong_kong') return false;
+    const last = companyDocs(documents, dossier.id, only);
+    return CREATION_DOCS.every(k => last[k]?.status === 'verified');
+  }
+  // What a paid company still has to send. `form` = names and activity.
+  function missingItems(x) {
+    const last = {};
+    for (const d of x.documents) if (!last[d.type] || time(d.uploaded_at) > time(last[d.type].uploaded_at)) last[d.type] = d;
+    return [...(x.dossier?.company_name_2 && x.dossier?.business_activity ? [] : ['form']), ...CREATION_DOCS.filter(k => !last[k] || last[k].status === 'rejected')];
   }
 
   const stageLabel = key => STAGES[STAGE_INDEX[key]]?.label || key;
@@ -513,7 +560,7 @@
     return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
   }
 
-  const api = {locale: 'fr-FR', activeAffiliates, funnelStats, serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, creationStatus, clientLang, renewalRow, pipelineItems, todos, followupTodo, oldLead, periodStats, bucket, change, money, planLabel, referralService, stageLabel, matches, normalizeStage, startOfDay};
+  const api = {locale: 'fr-FR', SALES, salesStage, dealValue, salesClients, nextTask, CREATION_DOCS, readyToFile, missingItems, activeAffiliates, funnelStats, serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, creationStatus, clientLang, renewalRow, pipelineItems, todos, followupTodo, oldLead, periodStats, bucket, change, money, planLabel, referralService, stageLabel, matches, normalizeStage, startOfDay};
   root.LuminosAdminModel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

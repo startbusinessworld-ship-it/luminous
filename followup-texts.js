@@ -557,7 +557,9 @@ ${content}
     return {subject, html, text};
   }
 
-  const api = {DAY, STEPS, EXPIRES, WHATSAPP, dueStep, whatsappText, email, renewalEmail, phoneLang, pickLang, firstName};
+  // Parts reused by client-email-texts.js.
+  const kit = {layout, para, numbered, button, esc, FONT, INK, MUTED, RED, GREEN, hello: (lang, name) => T[lang].hi(firstName(name))};
+  const api = {kit, DAY, STEPS, EXPIRES, WHATSAPP, dueStep, whatsappText, email, renewalEmail, phoneLang, pickLang, firstName};
   root.LuminosFollowups = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
