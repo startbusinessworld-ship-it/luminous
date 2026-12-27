@@ -9,9 +9,13 @@
 .floating-start:hover{background:#ac1030;border-color:#ac1030;box-shadow:0 10px 30px #8b0d2945}
 .floating-start:focus-visible,.floating-contact:focus-visible{outline:3px solid #a99ee8;outline-offset:5px}
 footer{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
-@media(max-width:650px){:root{--floating-action-size:60px;--floating-action-edge:22px;--floating-action-bottom:28px}.floating-contact svg{width:32px;height:32px}.floating-start{padding:0 21px;gap:15px;font-size:14px}}
+@media(max-width:650px){:root{--floating-action-size:50px;--floating-action-edge:16px;--floating-action-bottom:12px}.floating-contact svg{width:28px;height:28px}.floating-start{padding:0 22px;gap:15px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.floating-start,.floating-contact{transition:none}}
 @media print{.floating-start,.floating-contact{display:none}}
 
 /* Phones: never cover the send button of the project form (class set by fintech.js). */
 @media(max-width:650px){.form-in-view .floating-start,.form-in-view .floating-contact{opacity:0;visibility:hidden;pointer-events:none}}
+
+/* "Start" calls softly, again and again (owner, 27 December) */
+@media(prefers-reduced-motion:no-preference){.floating-start{animation:start-call 2.6s 1s ease-in-out infinite}}
+@keyframes start-call{0%,100%{box-shadow:0 0 0 0 #ff2f5ab3}28%{transform:scale(1.05);background:#ec2350;box-shadow:0 0 0 7px #ff2f5a47,0 4px 26px 4px #ff2f5a66}60%{transform:none;box-shadow:0 0 0 18px #ff2f5a00,0 0 0 0 #ff2f5a00}}

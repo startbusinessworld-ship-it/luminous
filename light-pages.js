@@ -79,6 +79,7 @@ if (matchMedia('(max-width:650px)').matches) {
   const boxPoints = () => all('.kb-stop').map(el => { const y = Math.round(topOf(el)); return { y, end: y }; });
   function points() {
     const max = root.scrollHeight - innerHeight, list = boxPoints();
+    const dock = parseFloat(getComputedStyle(root).getPropertyValue('--dock')) || 0; // the floating buttons cover this much at the bottom
     const film = document.querySelector('main>.film-track');
     if (film) {
       const y = Math.max(0, Math.round(topOf(film))), end = Math.round(topOf(film) + film.offsetHeight - film.firstElementChild.offsetHeight);
@@ -87,7 +88,7 @@ if (matchMedia('(max-width:650px)').matches) {
     all('main>.section:not(.av-a),main>:is(.gb-wrap,.hub-services),.av-a :is(.av-top,.av-low)').forEach(el => {
       const y = Math.round(topOf(el)), over = el.offsetHeight - innerHeight;
       // a scroll of its own only when some content is cut off, not just the empty space at the bottom
-      list.push({ y, end: over - parseFloat(getComputedStyle(el.querySelector('.ways') || el).paddingBottom) > 12 ? y + over : y });
+      list.push({ y, end: over - parseFloat(getComputedStyle(el.querySelector('.ways') || el).paddingBottom) + (el.matches('.gb-wrap') ? 0 : dock) > 12 ? y + over : y });
     });
     list.push({ y: max, end: max });
     return list.filter(p => p.y <= max).sort((a, b) => a.y - b.y);
