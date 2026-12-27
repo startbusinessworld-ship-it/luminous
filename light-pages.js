@@ -88,10 +88,10 @@ if (matchMedia('(max-width:650px)').matches) {
     all('main>.section:not(.av-a),main>:is(.gb-wrap,.hub-services),.av-a :is(.av-top,.av-low)').forEach(el => {
       const y = Math.round(topOf(el)), over = el.offsetHeight - innerHeight;
       // a scroll of its own only when some content is cut off, not just the empty space at the bottom
-      list.push({ y, end: over - parseFloat(getComputedStyle(el.querySelector('.ways') || el).paddingBottom) + (el.matches('.gb-wrap') ? 0 : dock) > 12 ? y + over : y });
+      list.push({ y, end: over - parseFloat(getComputedStyle(el.querySelector('.ways') || el).paddingBottom) + (el.matches('.gb-wrap') ? 0 : dock) > 26 ? y + over : y });
     });
     list.push({ y: max, end: max });
-    return list.filter(p => p.y <= max).sort((a, b) => a.y - b.y);
+    return list.filter(p => p.y <= max).map(p => ({ y: p.y, end: Math.min(p.end, max) })).sort((a, b) => a.y - b.y);
   }
   let moving = 0;
   function go(to) {
@@ -128,8 +128,28 @@ if (matchMedia('(max-width:650px)').matches) {
     }
     return false;
   };
-  let x0 = 0, y0 = 0, mode = '', to = null;
+  /* This script alone moves the page on a phone: the browser's own snapping is off. Safari measures it on the tall window (its bars away) while
+     innerHeight is the visible part, so it pulled the page back at each swipe and the visitor stayed stuck (guarantee, 27 December) */
+  const own1 = () => root.classList.toggle('by-swipe', phone.matches);
+  own1(); phone.addEventListener('change', own1);
+  /* After a free scroll (inside a tall section, or started sideways) the page never rests between two sections */
+  let free = false, touching = false, idle = 0;
+  const settle = () => {
+    if (!free || touching || moving || typing()) return;
+    free = false;
+    const at = scrollY, list = points();
+    if (list.some(p => at >= p.y - 3 && at <= p.end + 3)) return;
+    const near = list.flatMap(p => [p.y, p.end]).reduce((a, b) => Math.abs(b - at) < Math.abs(a - at) ? b : a, at + 1e6);
+    if (near < 1e6 + at) go(near);
+  };
+  addEventListener('scroll', () => { if (free) { clearTimeout(idle); idle = setTimeout(settle, 180); } }, { passive: true });
+  for (const type of ['touchend', 'touchcancel']) addEventListener(type, e => {
+    touching = e.touches.length > 0;
+    if (mode === 'free' && phone.matches) { free = true; clearTimeout(idle); idle = setTimeout(settle, 180); }
+  }, { passive: true });
+  let x0 = 0, y0 = 0, mode = '', to = null, tried = null;
   addEventListener('touchstart', e => {
+    touching = true;
     mode = e.touches.length > 1 || !phone.matches ? 'free' : moving ? 'spent' : '';
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
   }, { passive: true });
@@ -142,6 +162,13 @@ if (matchMedia('(max-width:650px)').matches) {
       to = Math.abs(dx) > Math.abs(dy) || !e.cancelable || typing() || (visualViewport?.scale || 1) > 1.05 || own(e.target, dy < 0) ? null : next(points(), dy < 0);
       mode = to == null ? 'free' : 'held';
       if (to == null) return;
+      /* same swipe, same place, same target as just before: something holds the page, go to the following section instead */
+      const down = dy < 0, at = Math.round(scrollY);
+      if (tried && tried.to === to && tried.down === down && Math.abs(tried.at - at) < 4) {
+        const list = points(), more = down ? list.find(p => p.y > to + 3) : list.findLast?.(p => p.y < to - 3);
+        if (more) to = more.y;
+      }
+      tried = { to, down, at };
     }
     if (e.cancelable) e.preventDefault();
     if (mode === 'held' && Math.abs(dy) > 16) { mode = 'spent'; go(to); }

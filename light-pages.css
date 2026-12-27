@@ -412,8 +412,10 @@ html body:has(:is(input:not([type=radio],[type=checkbox]),textarea):focus) :is(.
 /* phones: --dock is the room kept for them at the bottom of each section; --s, what the screen has beyond a short phone.
    On a short phone everything gives a little, so that the section still holds above the buttons */
 @media(max-width:650px){
+ html.by-swipe{scroll-snap-type:none}
  :root{--s:clamp(0px,calc(100svh - 664px),110px)}
  main>.gb-wrap.gb-wrap.gb-wrap{padding-bottom:calc(8px + var(--low))}
+ .gb-wrap.gb-wrap .gb-pic.gb-pic{height:clamp(116px,calc(100svh - 535px),290px)}
  .gb-wrap.gb-wrap .gb-seal.gb-seal{bottom:60px;width:calc(88px + var(--s)*.4)}
  main>.section .eyebrow.eyebrow{height:clamp(0px,calc((100svh - 790px)*99),16px);margin-bottom:clamp(0px,calc((100svh - 790px)*99),10px);overflow:hidden}
  .ways.ways{gap:calc(12px + var(--s)*.16)}
