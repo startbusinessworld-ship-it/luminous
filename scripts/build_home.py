@@ -321,7 +321,7 @@ def build(lg):
                f'<p class="eyebrow"><span class="status-dot"></span> LUMINOS</p><h2 id="chooser-title">{c["ch_title"]}</h2><div class="chooser-list">{opts_html}</div><p class="chooser-note">* {c["ch_note"]}</p></dialog>')
     tail = tail.replace('href="#hong-kong"', f'href="{P(lg, "/hong-kong")}"')
     tail = tail.replace('</body>', chooser + '</body>', 1)
-    page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, services, build_guarantee.big(lg, 'both'), process, light_pages.reviews(lg), light_pages.who(lg), faq, compare, contact, resources]) + '\n</main>' + tail
+    page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, build_guarantee.big(lg, 'both'), services, process, light_pages.reviews(lg), light_pages.who(lg), faq, compare, contact, resources]) + '\n</main>' + tail
     page = build_guarantee.footer(page.replace('</head>', build_guarantee.ASSETS + light_pages.ASSETS + '</head>', 1), lg)
     (R / OUT[lg]).write_text(link_arrows.clean(page))
     print(OUT[lg], len(page))
