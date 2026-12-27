@@ -8,7 +8,7 @@ import html, json, re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-V = 2
+V = 3
 ASSETS = f'<link rel="stylesheet" href="/light-pages.css?v={V}"><script defer src="/light-pages.js?v={V}"></script>'
 LANGS = ('en', 'fr', 'es', 'zh')
 def P(lg, path): return path if lg == 'en' else f'/{lg}{path}'

@@ -379,15 +379,15 @@ main>.section:not(.hub-flow,.hub-compare,.lite-photo),main .section.lite-photo,m
    down) and down to the edge when Safari's bars are away (lvh). --low: the part these bars may cover, kept free of content.
    light-pages.js moves one section per swipe; the snapping above is what holds the page when a tall section is scrolled freely */
 @media(max-width:650px){
- :root{--full:100vh;--low:0px;--air:clamp(76px,calc(76px + (100svh - 664px)*.2),104px)}
+ :root{--full:100vh;--low:0px;--dock:74px;--air:clamp(76px,calc(76px + (100svh - 664px)*.2),104px)}
  @supports(height:100lvh){:root{--full:100lvh;--low:calc(100lvh - 100svh)}}
  html{scroll-padding-top:0}
- main>.section.section.section,main>.gb-wrap.gb-wrap.gb-wrap{min-height:var(--full);padding-block:var(--air) calc(22px + var(--low))}
+ main>.section.section.section,main>.gb-wrap.gb-wrap.gb-wrap{min-height:var(--full);padding-block:var(--air) calc(var(--dock) + var(--low))}
  main>.section.av-a.av-a.av-a{min-height:0;padding-block:0}
- main .av-a .av-top.av-top,main .av-a .av-low.av-low{min-height:var(--full);padding-block:var(--air) calc(22px + var(--low));justify-content:center}
+ main .av-a .av-top.av-top,main .av-a .av-low.av-low{min-height:var(--full);padding-block:var(--air) calc(var(--dock) + var(--low));justify-content:center}
  main .av-a .av-top.av-top{gap:26px}
  .scenes .hub-services.hub-services:after{display:none}
- .scenes .hub-services .ways{position:static;box-sizing:border-box;min-height:var(--full);padding-block:var(--air) calc(22px + var(--low))}
+ .scenes .hub-services .ways{position:static;box-sizing:border-box;min-height:var(--full);padding-block:var(--air) calc(var(--dock) + var(--low))}
  .kb .kb-stop{scroll-margin-top:0}
  /* the guarantee: its green is the background of the whole screen */
  main>.gb-wrap.gb-wrap.gb-wrap{padding-inline:0;background:radial-gradient(90% 70% at 82% 20%,#1c6b4e,#0f4433 62%,#0b3528)}
@@ -403,4 +403,45 @@ main>.section:not(.hub-flow,.hub-compare,.lite-photo),main .section.lite-photo,m
  .gb-wrap.gb-wrap .gb-seal{width:clamp(108px,20svh,150px);bottom:20px}
  main>.lite-who .who-mosaic.who-mosaic{height:clamp(235px,calc(100svh - 420px),320px)}
  main>.lite-who .who-grid.who-grid{gap:14px}
+}
+/* "Start" (bottom left) and WhatsApp (bottom right) stay on screen EVERYWHERE, over the opening film too (owner, 27 December): the rules of
+   the other files that hide them in some sections are lifted here. Hidden only while the visitor types, or reads an answer window of the box */
+html body :is(.floating-start,.floating-contact):is(.floating-start,.floating-contact):is(.floating-start,.floating-contact){opacity:1;visibility:visible;pointer-events:auto}
+html body:has(.kb.has-answer) :is(.floating-start,.floating-contact):is(.floating-start,.floating-contact):is(.floating-start,.floating-contact),
+html body:has(:is(input:not([type=radio],[type=checkbox]),textarea):focus) :is(.floating-start,.floating-contact):is(.floating-start,.floating-contact){opacity:0;visibility:hidden;pointer-events:none}
+/* phones: --dock is the room kept for them at the bottom of each section; --s, what the screen has beyond a short phone.
+   On a short phone everything gives a little, so that the section still holds above the buttons */
+@media(max-width:650px){
+ :root{--s:clamp(0px,calc(100svh - 664px),110px)}
+ main>.gb-wrap.gb-wrap.gb-wrap{padding-bottom:calc(8px + var(--low))}
+ .gb-wrap.gb-wrap .gb-seal.gb-seal{bottom:60px;width:calc(88px + var(--s)*.4)}
+ main>.section .eyebrow.eyebrow{height:clamp(0px,calc((100svh - 790px)*99),16px);margin-bottom:clamp(0px,calc((100svh - 790px)*99),10px);overflow:hidden}
+ .ways.ways{gap:calc(12px + var(--s)*.16)}
+ .ways.ways .way{padding-block:calc(8px + var(--s)*.12)}
+ .ways.ways h2{font-size:clamp(29px,8.2vw,40px)}
+ main>.lite-who .who-mosaic.who-mosaic{height:calc(196px + var(--s)*.7)}
+ .hub-flow .flow.flow{margin-top:calc(8px + var(--s)*.1)}
+ .hub-flow .flow-nav{margin-top:calc(5px + var(--s)*.07)}
+ .flow-text.flow-text{padding-bottom:calc(8px + var(--s)*.06)}.flow-text.flow-text p{margin-top:4px;line-height:1.4}
+ .flow-step.flow-step .flow-scene{aspect-ratio:auto;height:calc(204px + var(--s)*.4)}
+ .flow-file.flow-file{padding-block:8px}.flow-paper.flow-paper{padding-block:10px}.flow-file.flow-file li{padding-block:calc(3px + var(--s)*.03)}
+ .avis-score.avis-score{margin:calc(6px + var(--s)*.08) 0 calc(10px + var(--s)*.1)}
+ main>.lite-avis .pricing-note.pricing-note{margin-top:calc(10px + var(--s)*.1)}
+ .faq-list.faq-list summary{padding-block:calc(8px + var(--s)*.05)}.faq-list.faq-list summary::after{top:calc(4px + var(--s)*.05)}
+ main>.faq .faq-grid.faq-grid{gap:calc(8px + var(--s)*.1)}
+ main>.hub-compare .cmp.cmp{gap:calc(12px + var(--s)*.08)}
+ .cmp-go.cmp-go a{min-height:48px}.cmp-both.cmp-both{margin-top:0}.cmp-both.cmp-both h3{font-size:16px}.cmp-both.cmp-both a{margin-top:6px}
+ #resources .resource-body.resource-body{padding-block:10px 8px}#resources .resource-body.resource-body h3{font-size:15px;margin:2px 0 6px}
+ .lite-pay .lite-sub.lite-sub{height:clamp(0px,calc((100svh - 790px)*99),42px);margin-bottom:10px;overflow:hidden}
+ .bank-strip.lite-banks.lite-banks{margin:8px 0 4px;height:calc(46px + var(--s)*.2)}
+ .lite-pay .pay-minis.pay-minis{gap:9px}
+ main .av-a .av-low.av-low{gap:calc(14px + var(--s)*.12)}
+ .av-a .av-list.av-list{gap:9px}.av-a .av-list.av-list button{padding:calc(10px + var(--s)*.05) 14px;gap:10px;font-size:16px}
+ .flow-text.flow-text p{font-size:15.5px;line-height:1.36}
+ .lite-details.lite-details .lite-fold>summary{padding-block:calc(7px + var(--s)*.05)}
+ #resources .resource-body.resource-body>:first-child:not(h3){height:clamp(0px,calc((100svh - 790px)*99),18px);margin:0;overflow:hidden}
+ /* the round WhatsApp button already does what this link does */
+ .contact .contact-direct.contact-direct{display:none}
+ .contact.contact form{padding:14px 16px}.contact.contact form textarea{height:calc(64px + var(--s)*.4);min-height:0}
+ main>.contact .contact-grid.contact-grid{gap:10px}
 }
