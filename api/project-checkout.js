@@ -36,7 +36,7 @@ module.exports = async function handler(req,res) {
       mode:monthly?'subscription':'payment', customer_email:email, billing_address_collection:'required',
       line_items:items, locale:lang||'auto',
       adaptive_pricing:{enabled:false},
-      ...(monthly ? {subscription_data:{metadata:{bookkeeping,formation_plan:plan}}} : {}),
+      ...(monthly ? {subscription_data:{metadata:{bookkeeping,formation_plan:plan,...(referral?{referral_code:referral}:{})}}} : {}),
       custom_fields:[{key:'company_name',label:{type:'custom',custom:nameLabel},type:'text'}],
       metadata:{luminos_invoice:"v1",...(referral?{referral_code:referral}:{}),acquisition_source:require("../lib/marketing-channels").channel(req.body.source),product_type:type,plan,years:String(years),activity:activity.trim(),bookkeeping,...(type==='creation'?{registered_office:office}:{})},
       success_url:base+'/api/project-confirm?session_id={CHECKOUT_SESSION_ID}',cancel_url:base+cancelPath

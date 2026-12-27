@@ -2,15 +2,15 @@
   "pages": {
     "/articles/hong-kong-company-formation": {
       "why": "Cited in Google's AI Overview (Dec 25 2026)",
-      "lockedOn": "2026-12-25",
+      "lockedOn": "2026-12-26",
       "title": "Hong Kong Company Formation 2027: How to Set Up a Company in Hong Kong | Luminos",
       "description": "How to set up a company in Hong Kong from abroad: requirements, 7 steps, documents, official fees, timing, bank account, tax and annual compliance. The complete 2027 guide.",
       "fingerprints": {
         "title": "5f6f1b70095c60be6f7e4dc3",
         "description": "6407162918e29d9c03cdc276",
         "google": "9763cdb2bf106c07fc985371",
-        "structuredData": "e14a069b3cf90f2cdb7ead56",
-        "content": "af74bf35983fef1d3366fe5e"
+        "structuredData": "8f45a31e45ee8f233f9e6ebf",
+        "content": "9fc14bd1d5fe52beb4e52c1e"
       }
     },
     "/articles/is-hong-kong-tax-free": {
@@ -729,5 +729,12 @@
       }
     }
   },
-  "approvals": []
+  "approvals": [
+    {
+      "date": "2026-12-26",
+      "page": "/articles/hong-kong-company-formation",
+      "action": "accept",
+      "approval": "Option chosen on the decision card, 26 December 2026: « Corriger ces trois phrases » (enregistrement annuel, audit, revenus étrangers)"
+    }
+  ]
 }

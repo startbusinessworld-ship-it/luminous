@@ -142,6 +142,8 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 .stbl{width:100%;border-collapse:collapse;}
 .stbl th{font-size:.6rem;letter-spacing:.11em;text-transform:uppercase;color:var(--sv);padding:9px 12px;text-align:left;border-bottom:1px solid var(--gr);}
 .stbl td{font-size:.78rem;color:var(--lt);padding:11px 12px;border-bottom:1px solid rgba(255,255,255,0.04);}
+.ref-tbl b{font-weight:600;color:var(--wh);}.ref-tbl small{display:block;color:var(--sv);font-size:.68rem;margin-top:2px;}.ref-who{overflow-wrap:anywhere;}
+@media(max-width:700px){#tier-cards{grid-template-columns:repeat(2,1fr)!important;}.ref-tbl th,.ref-tbl td{padding:10px 8px;}.ref-tbl th{letter-spacing:.04em;}}
 .stbl tr:hover td{background:rgba(255,255,255,0.02);}
 .empty-row{text-align:center;padding:32px;color:var(--sv);font-size:.8rem;}
 
@@ -212,7 +214,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-design.css?v=1"><script src="/site-design.js?v=1" defer></script>
 <script src="/invoice-list.js" defer></script>
-<link rel="stylesheet" href="/accounting-client.css?v=5"><link rel="stylesheet" href="/client-companies.css?v=3"><script src="/client-companies.js?v=4" defer></script><script src="/client-info.js?v=1" defer></script><script src="/accounting-model.js?v=3" defer></script><script src="/accounting-zip.js" defer></script><script src="/accounting-client.js?v=5" defer></script></head>
+<link rel="stylesheet" href="/accounting-client.css?v=5"><link rel="stylesheet" href="/client-companies.css?v=4"><script src="/client-companies.js?v=5" defer></script><script src="/client-info.js?v=1" defer></script><script src="/accounting-model.js?v=4" defer></script><script src="/accounting-zip.js" defer></script><script src="/accounting-client.js?v=5" defer></script></head>
 <body data-page="dashboard">
 
 <div class="topbar">
@@ -441,7 +443,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       <div class="scard" style="margin-bottom:18px;">
         <div class="scard-hd"><div class="scard-title"><span data-t="dash.aff.commission">Commission structure</span></div></div>
         <div class="scard-body">
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;" id="tier-cards">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;" id="tier-cards">
             <div id="tier-1" style="background:var(--d3);border:1px solid var(--gr);border-radius:4px;padding:14px;text-align:center;">
               <div style="font-size:1.4rem;font-weight:600;color:var(--wh);">$150</div>
               <div style="font-size:.62rem;color:var(--sv);letter-spacing:.08em;text-transform:uppercase;margin-top:4px;"><span data-t="dash.aff.tier1">HK company · 1 year</span></div>
@@ -454,6 +456,10 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
               <div style="font-size:1.4rem;font-weight:600;color:var(--wh);">$80</div>
               <div style="font-size:.62rem;color:var(--sv);letter-spacing:.08em;text-transform:uppercase;margin-top:4px;"><span data-t="dash.aff.tier3">Annual renewal</span></div>
             </div>
+            <div id="tier-4" style="background:var(--d3);border:1px solid var(--gr);border-radius:4px;padding:14px;text-align:center;">
+              <div style="font-size:1.4rem;font-weight:600;color:var(--wh);">50%</div>
+              <div style="font-size:.62rem;color:var(--sv);letter-spacing:.08em;text-transform:uppercase;margin-top:4px;"><span data-t="dash.aff.tier4">Monthly accounting · every month</span></div>
+            </div>
           </div>
           <div style="font-size:.7rem;color:var(--sv);"><span data-t="dash.aff.renewal.note">Per paid order, once approved by Luminos · Paid to your Stripe account</span></div>
         </div>
@@ -463,8 +469,8 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       <div class="scard">
         <div class="scard-hd"><div class="scard-title"><span data-t="dash.aff.my.referrals">My referrals</span></div></div>
         <div class="scard-body" style="padding:0;">
-          <table class="stbl">
-            <thead><tr><th><span data-t="dash.aff.email.col">Email</span></th><th><span data-t="dash.aff.date.col">Date</span></th><th><span data-t="dash.aff.status.col">Status</span></th><th><span data-t="dash.aff.commission.col">Commission</span></th></tr></thead>
+          <table class="stbl ref-tbl">
+            <thead><tr><th><span data-t="dash.aff.client.col">Client</span></th><th><span data-t="dash.aff.services.col">Paid for</span></th><th><span data-t="dash.aff.commission.col">Commission</span></th><th><span data-t="dash.aff.status.col">Status</span></th></tr></thead>
             <tbody id="ref-table"><tr><td colspan="4" class="empty-row">No referrals yet — share your link to start earning</td></tr></tbody>
           </table>
         </div>
@@ -742,6 +748,20 @@ en: {
   "dash.aff.tier3": "Annual renewal",
   "dash.aff.renewal.note": "Per paid order, once approved by Luminos · Paid to your Stripe account",
   "dash.aff.my.referrals": "My referrals",
+  "dash.aff.services.col": "Paid for",
+  "dash.aff.svc.formation-1": "HK company · 1 year",
+  "dash.aff.svc.formation-2": "HK company · 2 years",
+  "dash.aff.svc.renewal": "Annual renewal",
+  "dash.aff.svc.accounting": "Monthly accounting",
+  "dash.aff.svc.order": "Order",
+  "dash.aff.svc.none": "Nothing yet",
+  "dash.aff.st.registered": "Signed up",
+  "dash.aff.st.pending": "To approve",
+  "dash.aff.st.approved": "Approved",
+  "dash.aff.st.paid": "Paid",
+  "dash.aff.st.rejected": "Declined",
+  "dash.aff.client.col": "Client",
+  "dash.aff.tier4": "Monthly accounting · every month",
   "dash.aff.email.col": "Email",
   "dash.aff.date.col": "Date",
   "dash.aff.status.col": "Status",
@@ -947,6 +967,20 @@ fr: {
   "dash.aff.tier3": "Renouvellement annuel",
   "dash.aff.renewal.note": "Par commande payée, après validation par Luminos · Versé sur votre compte Stripe",
   "dash.aff.my.referrals": "Mes parrainages",
+  "dash.aff.services.col": "Ce qu'il a payé",
+  "dash.aff.svc.formation-1": "Société HK · 1 an",
+  "dash.aff.svc.formation-2": "Société HK · 2 ans",
+  "dash.aff.svc.renewal": "Renouvellement annuel",
+  "dash.aff.svc.accounting": "Comptabilité mensuelle",
+  "dash.aff.svc.order": "Commande",
+  "dash.aff.svc.none": "Rien pour le moment",
+  "dash.aff.st.registered": "Inscrit",
+  "dash.aff.st.pending": "À valider",
+  "dash.aff.st.approved": "Validée",
+  "dash.aff.st.paid": "Payée",
+  "dash.aff.st.rejected": "Refusée",
+  "dash.aff.client.col": "Client",
+  "dash.aff.tier4": "Comptabilité · chaque mois",
   "dash.aff.email.col": "E-mail",
   "dash.aff.date.col": "Date",
   "dash.aff.status.col": "Statut",
@@ -1152,6 +1186,20 @@ es: {
   "dash.aff.tier3": "Renovación anual",
   "dash.aff.renewal.note": "Por pedido pagado, tras la validación de Luminos · Pagado en tu cuenta Stripe",
   "dash.aff.my.referrals": "Mis referidos",
+  "dash.aff.services.col": "Qué ha pagado",
+  "dash.aff.svc.formation-1": "Empresa HK · 1 año",
+  "dash.aff.svc.formation-2": "Empresa HK · 2 años",
+  "dash.aff.svc.renewal": "Renovación anual",
+  "dash.aff.svc.accounting": "Contabilidad mensual",
+  "dash.aff.svc.order": "Pedido",
+  "dash.aff.svc.none": "Nada por ahora",
+  "dash.aff.st.registered": "Registrado",
+  "dash.aff.st.pending": "Por validar",
+  "dash.aff.st.approved": "Validada",
+  "dash.aff.st.paid": "Pagada",
+  "dash.aff.st.rejected": "Rechazada",
+  "dash.aff.client.col": "Cliente",
+  "dash.aff.tier4": "Contabilidad · cada mes",
   "dash.aff.email.col": "Email",
   "dash.aff.date.col": "Fecha",
   "dash.aff.status.col": "Estado",
@@ -1357,6 +1405,20 @@ zh: {
   "dash.aff.tier3": "年度续期",
   "dash.aff.renewal.note": "每笔已付款订单，经 Luminos 审核后 · 打入您的 Stripe 账户",
   "dash.aff.my.referrals": "我的推荐记录",
+  "dash.aff.services.col": "已付款项目",
+  "dash.aff.svc.formation-1": "香港公司 · 1年",
+  "dash.aff.svc.formation-2": "香港公司 · 2年",
+  "dash.aff.svc.renewal": "年度续期",
+  "dash.aff.svc.accounting": "每月会计服务",
+  "dash.aff.svc.order": "订单",
+  "dash.aff.svc.none": "暂无",
+  "dash.aff.st.registered": "已注册",
+  "dash.aff.st.pending": "待审核",
+  "dash.aff.st.approved": "已通过",
+  "dash.aff.st.paid": "已支付",
+  "dash.aff.st.rejected": "已拒绝",
+  "dash.aff.client.col": "客户",
+  "dash.aff.tier4": "会计服务 · 每月",
   "dash.aff.email.col": "邮箱",
   "dash.aff.date.col": "日期",
   "dash.aff.status.col": "状态",
@@ -1684,8 +1746,8 @@ function renderAffiliate() {
   const code = affiliate.referral_code || 'LOADING';
   const link = 'https://luminoscorp.com/?ref=' + code;
   document.getElementById('aff-link').textContent = link;
-  document.getElementById('a-earned').textContent = '$' + (affiliate.total_earned || 0);
-  document.getElementById('a-pending-amt').textContent = '$' + (affiliate.pending_payout || 0);
+  document.getElementById('a-earned').textContent = usd(affiliate.total_earned);
+  document.getElementById('a-pending-amt').textContent = usd(affiliate.pending_payout);
   document.getElementById('a-conv').textContent = affiliate.conversions || 0;
   document.getElementById('a-clicks').textContent = affiliate.clicks || 0;
 
@@ -1693,37 +1755,25 @@ function renderAffiliate() {
   loadReferrals();
 }
 
-async function loadReferrals() {
-  if (!affiliate) return;
-  const {data} = await SB.from('referrals')
-    .select('*')
-    .eq('affiliate_id', affiliate.id)
-    .order('created_at', {ascending:false});
-
+const usd = n => '$' + Number(n || 0).toLocaleString('en-US', {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
+// What each referred client paid and the commission. The list comes from the server (lib/referral.js referralList).
+function loadReferrals() {
   const tb = document.getElementById('ref-table');
   if (!tb) return;
-
-  // Update pending count
-  const pending = data?.filter(r => r.status === 'registered').length || 0;
-  const pendingEl = document.getElementById('a-pending-count');
-  if (pendingEl) pendingEl.textContent = pending;
-
-  if (!data?.length) {
-    tb.innerHTML = '<tr><td colspan="4" class="empty-row" data-t="dash.no.referrals">' + (T[getLang()] || T.en)['dash.no.referrals'] + '</td></tr>';
+  const lang = getLang(), words = T[lang] || T.en, w = k => words['dash.aff.' + k] || T.en['dash.aff.' + k] || k;
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const list = affiliateState?.referrals || [];
+  if (!list.length) {
+    tb.innerHTML = '<tr><td colspan="4" class="empty-row" data-t="dash.no.referrals">' + words['dash.no.referrals'] + '</td></tr>';
     return;
   }
-
-  const statusColors = {
-    registered: '#c89600',
-    converted: '#3cc468',
-    paid: '#3cc468'
-  };
-
-  tb.innerHTML = data.map(r => `<tr>
-    <td style="color:var(--lt);">${r.referred_email || '—'}</td>
-    <td style="color:var(--sv);">${new Date(r.created_at).toLocaleDateString('en-GB')}</td>
-    <td><span style="font-size:.66rem;letter-spacing:.07em;text-transform:uppercase;color:${statusColors[r.status]||'var(--sv)'};">${r.status}</span></td>
-    <td style="color:var(--wh);font-weight:500;">${r.commission ? '$'+r.commission : r.status==='registered'?'Pending':'—'}</td>
+  const color = {registered: 'var(--sv)', pending: '#c89600', approved: '#3cc468', paid: '#3cc468', rejected: 'var(--sv)'};
+  const date = at => new Date(at).toLocaleDateString({fr: 'fr-FR', es: 'es-ES', zh: 'zh-CN'}[lang] || 'en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
+  tb.innerHTML = list.map(r => `<tr>
+    <td class="ref-who">${esc(r.email || '—')}<small>${esc(date(r.at))}</small></td>
+    <td>${r.services.length ? r.services.map(s => '<b>' + esc(w('svc.' + s)) + '</b>').join('<br>') + (r.amount ? '<small>' + usd(r.amount / 100) + '</small>' : '') : '<span style="color:var(--sv);">' + esc(w('svc.none')) + '</span>'}</td>
+    <td style="color:var(--wh);font-weight:600;">${r.commission && r.status !== 'rejected' ? usd(r.commission) : '—'}</td>
+    <td style="color:${color[r.status] || 'var(--sv)'};">${esc(w('st.' + r.status))}</td>
   </tr>`).join('');
 }
 
@@ -1889,7 +1939,7 @@ async function initPayout() {
   if (!affiliate) return;
   const pending = affiliate.pending_payout || 0;
   const el = document.getElementById('payout-amount-display');
-  if (el) el.textContent = '$' + pending;
+  if (el) el.textContent = usd(pending);
 
   stripeOnboarded = !!affiliateState?.stripe?.onboarded;
   const stripeConnected = !!affiliateState?.stripe?.connected;
@@ -1978,7 +2028,7 @@ async function loadPayoutHistory() {
   wrap.style.display = 'block';
   tbody.innerHTML = data.map(r => `<tr>
     <td style="color:var(--sv);">${new Date(r.created_at).toLocaleDateString('en-GB')}</td>
-    <td style="color:var(--wh);font-weight:500;">$${r.amount}</td>
+    <td style="color:var(--wh);font-weight:500;">${usd(r.amount)}</td>
     <td><span style="font-size:.66rem;color:${r.status === 'paid' ? '#3cc468' : r.status === 'pending' ? '#635BFF' : 'var(--sv)'};">${r.status}</span></td>
   </tr>`).join('');
 }

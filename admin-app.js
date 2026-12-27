@@ -45,6 +45,9 @@
     board: '<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
     users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
     doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/>',
+    sales: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M8 17V9M13 17V5M18 17v-6"/>',
+    mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/>',
     calc: '<path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/>',
     renew: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
     link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
@@ -57,7 +60,7 @@
   const icon = (name, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${I[name] || ''}</svg>`;
 
   const S = {raw: null, payments: null, visits: null, funnel: null, acquisition: null, world: null, clients: [], todos: [], period: 30, metric: 'revenue',
-    me: localStorage.getItem('lum_admin_name') || '', pipe: {service: '', who: '', q: ''}, list: {filter: 'active', q: '', sort: 'activity', country: ''}, docsFilter: 'received', affTab: 'payouts'};
+    me: localStorage.getItem('lum_admin_name') || '', pipe: {service: '', who: '', q: ''}, list: {filter: 'active', q: '', sort: 'activity', country: ''}, docsFilter: 'received', affTab: 'payouts', sales: {service: '', who: '', q: ''}, clientTab: 'suivi', acc: null, accFilter: 'all'};
 
   // ---------- Server ----------
   async function getJSON(url) {
@@ -74,7 +77,7 @@
     return data;
   }
   async function act(action, body, okText) {
-    try { const res = await post(action, body); if (okText) toast(okText); await reload(); return res; }
+    try { const res = await post(action, body); if (okText) toast(okText + (res.email ? ' · e-mail au client dans 10 min' : '')); await reload(); return res; }
     catch (e) { toast(e.message, true); throw e; }
   }
 
@@ -130,13 +133,15 @@
 
   // ---------- Navigation ----------
   const ROUTES = [
-    {id: 'accueil', label: 'Tableau de bord', icon: 'home'},
+    {id: 'accueil', label: 'Accueil', icon: 'home'},
     {id: 'a-faire', label: 'À faire', icon: 'todo', count: () => S.todos.filter(t => t.priority === 1).length},
+    {id: 'ventes', label: 'Ventes', icon: 'sales', count: () => M.salesClients(S.clients).filter(c => M.salesStage(c) === 'new').length, grey: true},
     {id: 'dossiers', label: 'Dossiers', icon: 'board', count: () => S.clients.filter(c => M.ACTIVE.has(c.stage) && !c.archived).length, grey: true},
     {id: 'clients', label: 'Clients', icon: 'users'},
     {id: 'documents', label: 'Documents', icon: 'doc', count: () => S.clients.reduce((n, c) => n + c.docsToReview, 0)},
     {id: 'renouvellements', label: 'Renouvellements', icon: 'renew', count: () => renewalCompanies().filter(x => x.renewalAt && x.renewalAt - Date.now() < 60 * DAY && x.renewalAt - Date.now() > -90 * DAY).length, grey: true},
     {id: 'comptabilite', label: 'Comptabilité', icon: 'calc'},
+    {id: 'statistiques', label: 'Statistiques', icon: 'chart'},
     {sep: 'Partenaires'},
     {id: 'affilies', label: 'Affiliés', icon: 'link', count: () => S.raw.payoutRequests.filter(r => r.status === 'pending').length + S.raw.referrals.filter(r => r.status === 'pending').length},
     {id: 'activite', label: 'Activité', icon: 'bell', count: () => S.raw.notifications.filter(n => !n.read).length, grey: true},
@@ -149,7 +154,7 @@
     })()).join('');
   }
   $('#menu').addEventListener('click', () => $('#side').classList.toggle('open'));
-  window.addEventListener('hashchange', () => { $('#side').classList.remove('open'); render(); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', () => { S.clientTab = 'suivi'; $('#side').classList.remove('open'); render(); window.scrollTo(0, 0); });
 
   function render() {
     if (!S.raw) return;
@@ -157,8 +162,8 @@
     renderNav(route === 'client' ? 'clients' : route);
     const page = $('#page');
     const banner = S.raw.missing.length ? `<div class="banner"><b>Une étape reste à faire :</b> lancer le script <code>SUPABASE-ADMIN-CRM.sql</code> dans Supabase (SQL Editor). Sans lui, les notes, tâches, fiches CRM et le programme d'affiliation volontaire ne sont pas enregistrés.</div>` : '';
-    const views = {accueil: viewDashboard, 'a-faire': viewTodo, dossiers: viewPipeline, clients: viewClients, client: () => viewClient(decodeURIComponent(rest.join('/'))), documents: viewDocuments, renouvellements: viewRenewals, comptabilite: () => viewAccounting(rest[0]), affilies: viewAffiliates, activite: viewActivity, equipe: () => isAdmin() ? viewTeam() : viewDashboard()};
-    page.innerHTML = banner + (views[route] || viewDashboard)();
+    const views = {accueil: viewHome, statistiques: viewStats, ventes: viewSales, 'a-faire': viewTodo, dossiers: viewPipeline, clients: viewClients, client: () => viewClient(decodeURIComponent(rest.join('/'))), documents: viewDocuments, renouvellements: viewRenewals, comptabilite: () => viewAccounting(rest[0]), affilies: viewAffiliates, activite: viewActivity, equipe: () => isAdmin() ? viewTeam() : viewHome()};
+    page.innerHTML = banner + (views[route] || viewHome)();
     after.splice(0).forEach(f => f());
   }
   const after = [];
@@ -181,7 +186,54 @@
     const cls = Math.abs(d) < 0.005 ? 'flat' : d > 0 ? 'up' : 'down';
     return `<span class="delta ${cls}">${d > 0 ? '↑' : d < 0 ? '↓' : ''} ${Math.abs(Math.round(d * 100))} %</span>`;
   }
-  function viewDashboard() {
+  // ---------- Home: what to do today ----------
+  function viewHome() {
+    const end = Date.now(), from = end - 30 * DAY, before = from - 30 * DAY;
+    const urgent = S.todos.filter(t => t.priority === 1), later = S.todos.filter(t => t.priority === 2);
+    const sv = M.serviceStats(S.payments || S.raw.payments, S.raw.enquiries, from, end);
+    const svPrev = M.serviceStats(S.payments || S.raw.payments, S.raw.enquiries, before, from);
+    const inProgress = k => S.clients.filter(c => !c.archived && c.service === k && (M.ACTIVE.has(c.stage) || c.stage === 'lead' && c.enquiries.length)).length;
+    const tiles = [
+      ['hong_kong', '🇭🇰', 'Créations de société HK', sv.hong_kong.count, svPrev.hong_kong.count, sv.hong_kong.revenue ? money(sv.hong_kong.revenue) : '', 'payées'],
+      ['renewal', '🔁', 'Renouvellements HK', sv.renewal.count, svPrev.renewal.count, sv.renewal.revenue ? money(sv.renewal.revenue) : '', 'payés'],
+      ['china', '🇨🇳', 'Demandes société Chine', sv.china.count, svPrev.china.count, '', 'reçues'],
+      ['china_visa', '🛂', 'Demandes de visa Chine', sv.china_visa.count, svPrev.china_visa.count, '', 'reçues']
+    ].map(([k, flagIcon, label, n, prev, amount, verb]) => `<button class="svc" type="button" data-svc="${k}"><span class="svc-h"><span class="svc-i">${flagIcon}</span>${esc(label)}</span><span class="svc-v">${num(n)} <small>${esc(verb)}</small> ${delta(n, prev)}</span><span class="svc-s">${amount ? esc(amount) + ' · ' : ''}${inProgress(k)} en cours</span></button>`).join('');
+    const waAll = (S.raw.enquiries || []).filter(q => q.topic === 'WhatsApp').length;
+    const waTile = `<a class="svc svc-wa" href="#/clients" data-wa-clients><span class="svc-h"><span class="svc-i">💬</span>${esc('Contacts via WhatsApp')}</span><span class="svc-v">${num(sv.whatsapp.count)} <small>${esc('reçus')}</small> ${delta(sv.whatsapp.count, svPrev.whatsapp.count)}</span><span class="svc-s">${num(waAll)} ${esc('au total, e-mail et numéro enregistrés')}</span></a>`;
+    const open = M.salesClients(S.clients), value = open.filter(c => M.salesStage(c) !== 'new').reduce((n, c) => n + M.dealValue(c).amount, 0);
+    const recentPay = (S.payments || S.raw.payments || []).slice().sort((a, b) => M.time(b.recorded_at) - M.time(a.recorded_at)).slice(0, 5);
+    const active = S.clients.filter(c => M.ACTIVE.has(c.stage) && !c.archived), slow = active.filter(c => c.stageChangedAt && end - c.stageChangedAt > 10 * DAY).length;
+    after.push(() => {
+      $('[data-wa-clients]')?.addEventListener('click', () => { S.list.filter = 'whatsapp'; S.list.q = ''; });
+      $$('[data-svc]').forEach(b => b.addEventListener('click', () => { const lead = ['china', 'china_visa'].includes(b.dataset.svc); S[lead ? 'sales' : 'pipe'].service = b.dataset.svc; location.hash = lead ? '#/ventes' : '#/dossiers'; }));
+      homeAccounting();
+    });
+    return `<div class="ph"><div><h1>Bonjour${S.me ? ' ' + esc(S.me) : ''} 👋</h1><p>${urgent.length ? 'Voici ce qui attend l\'équipe aujourd\'hui.' : 'Rien d\'urgent aujourd\'hui.'}</p></div><button class="btn" type="button" data-new-task="">+ Nouvelle tâche</button></div>
+      <div class="grid g-main" style="margin-bottom:16px">
+        <section class="card"><div class="hd"><h2>À faire aujourd'hui <span class="faint">${urgent.length}</span></h2><a class="btn sm" href="#/a-faire">Tout voir</a></div>
+          <div>${urgent.length ? urgent.slice(0, 8).map(todoRow).join('') : '<div class="empty">Rien d\'urgent. Bravo 🎉</div>'}</div>
+          ${later.length || urgent.length > 8 ? `<div class="bd small"><a href="#/a-faire">${urgent.length > 8 ? num(urgent.length - 8 + later.length) : num(later.length)} autres actions</a></div>` : ''}</section>
+        <div class="grid" style="align-content:start">
+          <section class="card"><div class="hd"><h2>En ce moment</h2></div><div class="bd now">
+            <a href="#/ventes"><b>${num(open.length)}</b><span>prospects suivis</span>${value ? `<small>${money(value)}</small>` : ''}</a>
+            <a href="#/dossiers"><b>${num(active.length)}</b><span>dossiers en cours</span>${slow ? '<small class="warn">' + num(slow) + ' sans mouvement depuis 10 jours</small>' : ''}</a>
+            <a href="#/comptabilite" id="home-acc"><b>…</b><span>relevés bancaires manquants</span></a>
+          </div></section>
+          <section class="card"><div class="hd"><h2>Derniers paiements</h2></div><div>${recentPay.length ? `<table class="t"><tbody>${recentPay.map(p => { const c = S.byKey.get(M.norm(p.email)); return `<tr class="click" data-go="#/client/${enc(M.norm(p.email))}"><td>${flag(p.country)}<b>${esc(c?.name || p.email)}</b><div class="small muted">${esc(fmtDate(M.time(p.recorded_at)))}${p.plan ? ' · ' + esc(M.planLabel(p.plan)) : ''}</div></td><td class="num"><b>${p.amount_paid ? money(p.amount_paid / 100) : '—'}</b></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Aucun paiement.</div>'}</div></section>
+        </div>
+      </div>
+      <h2 class="sec-t">30 derniers jours</h2>
+      <div class="svcs">${tiles}${waTile}</div>`;
+  }
+  async function homeAccounting() {
+    try { S.acc ||= await getJSON('/api/admin?r=accounting'); } catch { $('#home-acc')?.remove(); return; }
+    const box = $('#home-acc'); if (!box) return;
+    const m = accMissing(S.acc.clients), check = S.acc.clients.filter(a => accFollowed(a) && (a.unsure || a.failed)).length;
+    box.innerHTML = `<b>${num(m.length)}</b><span>relevés bancaires manquants</span>${check ? '<small class="warn">' + num(check) + ' clients à vérifier</small>' : ''}`;
+  }
+
+  function viewStats() {
     const st = stats();
     const unit = S.period <= 31 ? 'day' : S.period <= 120 ? 'week' : 'month';
     const metric = METRICS.find(m => m.key === S.metric) || METRICS[0];
@@ -200,8 +252,6 @@
     }).join('');
     after.push(() => {
       $$('.kpi').forEach(b => b.addEventListener('click', () => { S.metric = b.dataset.metric; render(); }));
-      $('[data-wa-clients]')?.addEventListener('click', () => { S.list.filter = 'whatsapp'; S.list.q = ''; });
-      $$('[data-svc]').forEach(b => b.addEventListener('click', () => { S.pipe.service = b.dataset.svc; location.hash = '#/dossiers'; }));
       $$('[data-period]').forEach(b => b.addEventListener('click', () => { S.period = Number(b.dataset.period); render(); }));
       const [cur, prev] = series(metric.key);
       lineChart($('#main-chart'), {cur, prev, fmt: metric.fmt, unit});
@@ -215,33 +265,15 @@
     const stagesCount = M.STAGES.filter(s => M.ACTIVE.has(s.key)).map(s => ({s, n: active.filter(c => c.stage === s.key).length}));
     const maxStage = Math.max(1, ...stagesCount.map(x => x.n));
     const services = Object.entries(M.SERVICES).map(([k, label]) => ({label, n: S.clients.filter(c => c.isPaid && c.service === k && c.firstPaidAt >= st.from).length})).filter(x => x.n);
-    const urgent = S.todos.filter(t => t.priority === 1).slice(0, 6);
-    const sv = M.serviceStats(S.payments || S.raw.payments, S.raw.enquiries, st.from, st.end);
-    const svPrev = M.serviceStats(S.payments || S.raw.payments, S.raw.enquiries, st.from - st.days * DAY, st.from);
-    const inProgress = k => S.clients.filter(c => !c.archived && c.service === k && (M.ACTIVE.has(c.stage) || c.stage === 'lead' && c.enquiries.length)).length;
-    const tiles = [
-      ['hong_kong', '🇭🇰', 'Créations de société HK', sv.hong_kong.count, svPrev.hong_kong.count, sv.hong_kong.revenue ? money(sv.hong_kong.revenue) : '', 'payées'],
-      ['renewal', '🔁', 'Renouvellements HK', sv.renewal.count, svPrev.renewal.count, sv.renewal.revenue ? money(sv.renewal.revenue) : '', 'payés'],
-      ['china', '🇨🇳', 'Demandes société Chine', sv.china.count, svPrev.china.count, '', 'reçues'],
-      ['china_visa', '🛂', 'Demandes de visa Chine', sv.china_visa.count, svPrev.china_visa.count, '', 'reçues']
-    ].map(([k, flagIcon, label, n, prev, amount, verb]) => `<button class="svc" type="button" data-svc="${k}"><span class="svc-h"><span class="svc-i">${flagIcon}</span>${esc(label)}</span><span class="svc-v">${num(n)} <small>${esc(verb)}</small> ${delta(n, prev)}</span><span class="svc-s">${amount ? esc(amount) + ' · ' : ''}${inProgress(k)} en cours</span></button>`).join('');
-    const waAll = (S.raw.enquiries || []).filter(q => q.topic === 'WhatsApp').length;
-    const waTile = `<a class="svc svc-wa" href="#/clients" data-wa-clients><span class="svc-h"><span class="svc-i">💬</span>${esc('Contacts via WhatsApp')}</span><span class="svc-v">${num(sv.whatsapp.count)} <small>${esc('reçus')}</small> ${delta(sv.whatsapp.count, svPrev.whatsapp.count)}</span><span class="svc-s">${num(waAll)} ${esc('au total, e-mail et numéro enregistrés')}</span></a>`;
     const recentPay = (S.payments || S.raw.payments).slice().sort((a, b) => M.time(b.recorded_at) - M.time(a.recorded_at)).slice(0, 6);
     const funnel = [['Visites', st.totals.visits, !S.visits], ['Contacts', st.totals.leads], ['Comptes créés', st.totals.accounts], ['Paiements', st.totals.orders]];
 
-    return `<div class="ph"><div><h1>Bonjour${S.me ? ' ' + esc(S.me) : ''} 👋</h1><p>Vue d'ensemble de Luminos, ${esc(periodLabel())} comparés à la période précédente.</p></div>
+    return `<div class="ph"><div><h1>Statistiques</h1><p>${esc(periodLabel())} comparés à la période précédente.</p></div>
       <div class="seg" role="group" aria-label="Période">${[[7, '7 jours'], [30, '30 jours'], [90, '90 jours'], [365, '12 mois']].map(([d, l]) => `<button type="button" data-period="${d}" aria-pressed="${S.period === d}">${l}</button>`).join('')}</div></div>
       ${S.payments ? '' : '<div class="banner">Les paiements Stripe sont momentanément indisponibles : le chiffre d\'affaires affiché ne compte que les commandes enregistrées sur le site.</div>'}
-      <div class="svcs">${tiles}${waTile}</div>
-      <div class="grid g-main">
-        <section class="card"><div class="hd"><h2>À traiter en priorité</h2><a class="btn sm" href="#/a-faire">Tout voir</a></div>
-          <div>${urgent.length ? urgent.map(todoRow).join('') : '<div class="empty">Rien d\'urgent. Bravo 🎉</div>'}</div></section>
-        <section class="card"><div class="hd"><h2>${esc(metric.label)}</h2><div class="legend"><span><i style="background:var(--red)"></i>${esc(periodLabel())}</span><span><i style="background:#b9c0cc"></i>Période précédente</span></div></div>
-          <div class="bd"><div class="bigv">${metric.key === 'visits' && !S.visits ? '—' : metric.fmt(st.totals[metric.key])}</div><div class="chart" id="main-chart"></div></div></section>
-      </div>
-      <h2 class="sec-t">Statistiques</h2>
       <div class="kpis">${kpis}</div>
+      <section class="card"><div class="hd"><h2>${esc(metric.label)}</h2><div class="legend"><span><i style="background:var(--red)"></i>${esc(periodLabel())}</span><span><i style="background:#b9c0cc"></i>Période précédente</span></div></div>
+        <div class="bd"><div class="bigv">${metric.key === 'visits' && !S.visits ? '—' : metric.fmt(st.totals[metric.key])}</div><div class="chart" id="main-chart"></div></div></section>
       <div class="grid g2" style="margin-top:16px">
         <section class="card"><div class="hd"><h2>Visiteurs par pays</h2><span class="small muted">${esc(periodLabel())}</span></div><div class="bd globe-wrap"><div class="globe" id="globe"></div><div id="globe-table"></div></div></section>
         <section class="card"><div class="hd"><h2>Visites du site</h2><span class="small muted">${S.visits ? 'Comptées depuis le ' + esc(fmtDate(Date.parse(S.visits.from))) : ''}</span></div><div class="bd">${S.visits ? `<div class="bigv">${num(st.totals.visits)}</div><div class="chart" id="visits-chart"></div>` : '<div class="empty">Statistiques Cloudflare indisponibles.</div>'}
@@ -414,7 +446,7 @@
   function followupButtons(c, step) {
     if (!FU) return '';
     const settings = S.raw.followupSettings || {};
-    const msg = FU.whatsappText(step, {lang: c.enquiries[0]?.lang || c.followup?.lang, name: c.name, service: c.service, reviewUrl: settings.reviewUrl});
+    const msg = FU.whatsappText(step, {lang: c.enquiries[0]?.lang || c.followup?.lang || (step === 'old' && FU.phoneLang(c.phone)), name: c.name, service: c.service, reviewUrl: settings.reviewUrl});
     const n = String(c.phone || '').replace(/[^\d]/g, '');
     return `<button class="btn sm red" type="button" data-fu-send="${esc(step)}" data-email="${esc(c.email)}" data-wa="${esc('https://wa.me/' + n + '?text=' + encodeURIComponent(msg))}" title="${esc(msg)}">Envoyer sur WhatsApp</button>` + (step === 'review' ? '' : `<button class="btn sm ghost" type="button" data-fu-stop="1" data-email="${esc(c.email)}">Stop relances</button>`) + `<a class="btn sm" href="#/client/${enc(c.key)}">Ouvrir</a>`;
   }
@@ -422,14 +454,14 @@
     const settings = S.raw.followupSettings;
     if (!settings) return '';
     const f = c.followup || {};
-    const sent = Object.entries(f.email_sent || {}).map(([k, v]) => 'Email J+' + k.slice(1) + ' (' + fmtDate(M.time(v)) + ')')
-      .concat(Object.entries(f.whatsapp_sent || {}).map(([k, v]) => 'WhatsApp J+' + k.slice(1) + ' (' + fmtDate(M.time(v)) + ')'))
+    const sent = Object.entries(f.email_sent || {}).map(([k, v]) => (k === 'old' ? 'Email ancien prospect' : 'Email J+' + k.slice(1)) + ' (' + fmtDate(M.time(v)) + ')')
+      .concat(Object.entries(f.whatsapp_sent || {}).map(([k, v]) => (k === 'old' ? 'WhatsApp ancien prospect' : 'WhatsApp J+' + k.slice(1)) + ' (' + fmtDate(M.time(v)) + ')'))
       .concat(f.review_email_at ? ['Email demande d\'avis (' + fmtDate(M.time(f.review_email_at)) + ')'] : [])
       .concat(f.review_whatsapp_at ? ['WhatsApp demande d\'avis (' + fmtDate(M.time(f.review_whatsapp_at)) + ')'] : []);
     if (!sent.length && !f.stopped_at && !f.unsubscribed_at && c.stage !== 'lead') return '';
     const state = f.unsubscribed_at ? '<span class="badge">Désabonné des emails</span>' : f.stopped_at ? '<span class="badge">Arrêtées</span>' : settings.since ? '<span class="badge green">Actives</span>' : '<span class="badge">Désactivées</span>';
     const btn = f.unsubscribed_at ? '' : `<button class="btn sm ghost" type="button" data-fu-stop="${f.stopped_at ? '0' : '1'}" data-email="${esc(c.email)}">${f.stopped_at ? 'Réactiver' : 'Arrêter les relances'}</button>`;
-    return `<section class="card"><div class="hd"><h2>Relances automatiques</h2>${state}</div><div class="bd"><div class="small">${sent.length ? sent.map(esc).join('<br>') : '<span class="muted">Aucune relance envoyée pour l\'instant.</span>'}</div><div class="row" style="margin-top:8px">${btn}</div></div></section>`;
+    return `<section class="card"><div class="hd"><h2>Relances automatiques</h2>${state}</div><div class="bd"><div class="small">${sent.length ? sent.map(esc).join('<br>') : '<span class="muted">Aucune relance envoyée pour l\'instant.</span>'}</div><div class="row" style="margin-top:8px">${c.phone && M.oldLead(c, settings, Date.now(), 'whatsapp_sent') ? followupButtons(c, 'old') : btn}</div></div></section>`;
   }
   const waLink = (phone, label) => { const n = String(phone).replace(/[^\d]/g, ''); return n.length >= 8 ? `<a class="btn sm" href="https://wa.me/${n}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : ''; };
   function viewTodo() {
@@ -438,10 +470,54 @@
       ${groups.map(([title, list]) => list.length ? `<section class="card" style="margin-bottom:16px"><div class="hd"><h2>${title} <span class="faint">${list.length}</span></h2></div><div style="margin-top:6px">${list.map(todoRow).join('')}</div></section>` : '').join('') || '<div class="card empty">Tout est à jour 🎉</div>'}`;
   }
 
+  // ---------- Sales ----------
+  const LOST = {price: 'Trop cher', silent: 'Ne répond plus', competitor: 'Parti ailleurs', later: 'Pas maintenant', unfit: 'Pas pour nous', other: 'Autre raison'};
+  const setSales = (c, stage) => act('set_sales', {email: c.email, stage, label: M.SALES.find(s => s.key === stage).label}, (c.name || c.email) + ' → ' + M.SALES.find(s => s.key === stage).label);
+  const lostForm = c => dialog({title: 'Prospect perdu', ok: 'Classer perdu', body: `<p style="margin:0"><b data-no-i18n>${esc(c.name || c.email)}</b></p><label class="field">Pourquoi ?${pick(LOST, 'silent', 'name="reason"')}</label><p class="small muted" style="margin:0">Ses relances automatiques s'arrêtent. Tu pourras le reprendre depuis sa fiche.</p>`,
+    onOk: f => act('set_sales', {email: c.email, lost: true, reason: f.reason.value, label: LOST[f.reason.value]}, 'Prospect classé perdu')});
+  const moveSales = (c, v) => v === 'lost' ? lostForm(c) : setSales(c, v).catch(() => {});
+  const salesPick = c => `<select class="input" data-sales="${esc(c.key)}" aria-label="Étape de la vente">${M.SALES.map(s => `<option value="${s.key}" ${s.key === M.salesStage(c) ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}<option value="lost">Perdu…</option></select>`;
+  function viewSales() {
+    const f = S.sales, now = Date.now(), all = M.salesClients(S.clients, now);
+    const list = all.filter(c => (!f.service || c.service === f.service) && (!f.who || c.assigned === f.who) && M.matches(c, f.q));
+    const month = now - 30 * DAY, won = S.clients.filter(c => c.firstPaidAt >= month), lost = S.clients.filter(c => c.stage === 'lost' && c.crm?.lost_reason && M.time(c.crm.updated_at) >= month);
+    const engaged = all.filter(c => M.salesStage(c) !== 'new'), value = engaged.reduce((n, c) => n + M.dealValue(c).amount, 0);
+    const why = Object.entries(LOST).map(([k, l]) => [l, lost.filter(c => c.crm.lost_reason === k).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+    after.push(() => {
+      $('#sales-q').addEventListener('input', e => { f.q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#sales-q'); i.focus(); i.setSelectionRange(pos, pos); });
+      $('#sales-service').addEventListener('change', e => { f.service = e.target.value; render(); });
+      $('#sales-who').addEventListener('change', e => { f.who = e.target.value; render(); });
+      $$('.tile').forEach(t => {
+        t.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', t.dataset.key); t.classList.add('drag'); $('#lost-zone').hidden = false; });
+        t.addEventListener('dragend', () => { t.classList.remove('drag'); if ($('#lost-zone')) $('#lost-zone').hidden = true; });
+      });
+      $$('[data-drop]').forEach(z => {
+        z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('over'); });
+        z.addEventListener('dragleave', () => z.classList.remove('over'));
+        z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('over'); const c = S.byKey.get(e.dataTransfer.getData('text/plain')); if (c && M.salesStage(c) !== z.dataset.drop) moveSales(c, z.dataset.drop); });
+      });
+    });
+    const kpi = (l, v, sub) => `<div class="kpi still"><span class="l">${l}</span><div class="v">${v}</div><div class="small muted">${sub}</div></div>`;
+    return `<div class="ph"><div><h1>Ventes</h1><p>Chaque prospect, du premier message au paiement. Dès qu'il paie, il passe tout seul dans « Dossiers ».</p></div>
+      <div class="row"><input class="input" id="sales-q" placeholder="Filtrer…" value="${esc(f.q)}" style="width:180px">
+      <select class="input" id="sales-service" style="width:auto"><option value="">Tous les services</option>${Object.entries(M.SERVICES).map(([k, l]) => `<option value="${k}" ${f.service === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
+      <select class="input" id="sales-who" style="width:auto"><option value="">Toute l'équipe</option>${S.team.map(n => `<option ${f.who === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div></div>
+      <div class="kpis k4">${kpi('Ventes en discussion', money(value), '<span>' + num(engaged.length) + ' prospects contactés</span>')}${kpi('Nouveaux à contacter', num(all.length - engaged.length), '<span>jamais contactés par l\'équipe</span>')}${kpi('Gagnés', num(won.length), '<span>30 derniers jours</span>')}${kpi('Perdus', num(lost.length), why.length ? `<span>${esc(why[0][0])}</span> (${why[0][1]})` : '<span>30 derniers jours</span>')}</div>
+      <div class="board">${M.SALES.map(s => { const items = list.filter(c => M.salesStage(c) === s.key).sort((a, b) => (M.time(M.nextTask(a)?.due_date) || Infinity) - (M.time(M.nextTask(b)?.due_date) || Infinity) || (b.lastActivity || 0) - (a.lastActivity || 0)), sum = items.reduce((n, c) => n + M.dealValue(c).amount, 0);
+        return `<div class="col" data-drop="${s.key}"><h3><span class="dot" style="background:${s.color}"></span><span>${esc(s.label)}</span><span class="n">${items.length}${sum && s.key !== 'new' ? ' · ' + money(sum) : ''}</span></h3>${items.slice(0, 60).map(salesTile).join('') || '<div class="small faint" style="padding:8px">—</div>'}${items.length > 60 ? `<div class="small muted" style="padding:4px 8px">60 premiers affichés. Affine la recherche.</div>` : ''}</div>`; }).join('')}
+        <div class="col lostz" id="lost-zone" data-drop="lost" hidden><h3>Perdu</h3><div class="small muted" style="padding:8px">Dépose la carte ici</div></div></div>`;
+  }
+  function salesTile(c) {
+    const v = M.dealValue(c), t = M.nextTask(c), due = M.time(t?.due_date), late = due && due < M.startOfDay(Date.now());
+    return `<div class="tile ${late ? 'late' : ''}" draggable="true" data-key="${esc(c.key)}" data-go="#/client/${enc(c.key)}"><b>${flag(c.country)}${esc(c.name || c.email)}</b><div class="s">${esc(c.enquiries[0]?.message || c.company || c.email)}</div>
+      <div class="meta">${c.service ? `<span class="badge">${esc(M.SERVICES[c.service] || c.service)}</span>` : ''}${v.amount && !v.estimated ? `<span class="badge green">${money(v.amount)}</span>` : ''}${c.lastActivity ? `<span class="badge">${esc(ago(c.lastActivity))}</span>` : ''}${c.assigned ? `<span class="badge">👤 ${esc(c.assigned)}</span>` : ''}</div>
+      ${t ? `<div class="next ${late ? 'late' : ''}">${icon('check')}<span>${esc(t.title)}</span>${due ? `<span>${esc(fmtShort(due))}</span>` : ''}</div>` : ''}<div class="row tact">${salesPick(c)}${c.phone ? waLink(c.phone, 'WhatsApp') : ''}</div></div>`;
+  }
+
   // ---------- Pipeline ----------
   function viewPipeline() {
     const f = S.pipe;
-    const list = M.pipelineItems(S.clients).filter(c => !c.archived && c.stage !== 'lost' && (c.stage !== 'lead' || c.crm || c.lead && Date.now() - M.time(c.lead.created_at) < 45 * DAY || c.enquiries.length && Date.now() - M.time(c.enquiries[0].created_at) < 60 * DAY) && (c.stage !== 'completed' || (c.stageChangedAt && Date.now() - c.stageChangedAt < 60 * DAY))
+    const list = M.pipelineItems(S.clients).filter(c => !c.archived && !['lost', 'lead'].includes(c.stage) && (c.stage !== 'completed' || (c.stageChangedAt && Date.now() - c.stageChangedAt < 60 * DAY))
       && (!f.service || c.service === f.service) && (!f.who || c.assigned === f.who) && M.matches(c, f.q));
     after.push(() => {
       $('#pipe-q').addEventListener('input', e => { S.pipe.q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#pipe-q'); i.focus(); i.setSelectionRange(pos, pos); });
@@ -457,8 +533,8 @@
         col.addEventListener('drop', e => { e.preventDefault(); col.classList.remove('over'); const c = list.find(x => tileKey(x) === e.dataTransfer.getData('text/plain')); if (c && c.stage !== col.dataset.stage) setStage(c, col.dataset.stage); });
       });
     });
-    const cols = M.STAGES.filter(s => s.key !== 'lost');
-    return `<div class="ph"><div><h1>Dossiers</h1><p>Glisse une carte d'une colonne à l'autre pour changer l'étape. Le client voit l'avancement dans son espace.</p></div>
+    const cols = M.STAGES.filter(s => !['lost', 'lead'].includes(s.key));
+    return `<div class="ph"><div><h1>Dossiers</h1><p>Les sociétés payées, étape par étape. Glisse une carte pour la faire avancer : le client voit l'avancement dans son espace.</p></div>
       <div class="row"><input class="input" id="pipe-q" placeholder="Filtrer…" value="${esc(f.q)}" style="width:180px">
       <select class="input" id="pipe-service" style="width:auto"><option value="">Tous les services</option>${Object.entries(M.SERVICES).map(([k, l]) => `<option value="${k}" ${f.service === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
       <select class="input" id="pipe-who" style="width:auto"><option value="">Toute l'équipe</option>${S.team.map(n => `<option ${f.who === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div></div>
@@ -475,7 +551,7 @@
   }
 
   // ---------- Clients ----------
-  const LIST_FILTERS = [['active', 'En cours', c => M.ACTIVE.has(c.stage)], ['leads', 'Prospects', c => c.stage === 'lead'], ['paid', 'Clients payants', c => c.isPaid], ['completed', 'Terminés', c => c.stage === 'completed'], ['lost', 'Perdus', c => c.stage === 'lost'], ['all', 'Tous', () => true], ['whatsapp', 'Via WhatsApp', c => c.enquiries.some(q => q.topic === 'WhatsApp')]];
+  const LIST_FILTERS = [['active', 'En cours', c => M.ACTIVE.has(c.stage)], ['leads', 'Prospects', c => c.stage === 'lead'], ['paid', 'Clients payants', c => c.isPaid], ['completed', 'Terminés', c => c.stage === 'completed'], ['lost', 'Perdus', c => c.stage === 'lost'], ['all', 'Tous', () => true], ['old', 'Anciens prospects', c => M.oldLead(c, S.raw.followupSettings)], ['whatsapp', 'Via WhatsApp', c => c.enquiries.some(q => q.topic === 'WhatsApp')]];
   function viewClients() {
     const l = S.list;
     const base = S.clients.filter(c => l.filter === 'archived' ? c.archived : !c.archived);
@@ -497,17 +573,29 @@
     return `<div class="ph"><div><h1>Clients</h1><p>${S.clients.length} contacts : comptes du site, paiements Stripe, formulaires et clients ajoutés à la main.</p></div>${isAdmin() ? '<button class="btn" id="export" type="button">Exporter (CSV)</button>' : ''}</div>
       <div class="row" style="margin-bottom:12px;justify-content:space-between"><div class="chips">${[...LIST_FILTERS, ['archived', 'Archivés', c => c.archived]].map(([k, label, f]) => `<button class="chip" type="button" data-filter="${k}" aria-pressed="${l.filter === k}">${label}<span class="n">${S.clients.filter(c => (k === 'archived' ? c.archived : !c.archived) && f(c)).length}</span></button>`).join('')}</div>
       <div class="row"><select class="input" id="list-country" style="width:auto;max-width:220px" aria-label="Pays"><option value="">🌍 Tous les pays</option>${countries.map(([k, n]) => `<option value="${esc(k)}" ${l.country === k ? 'selected' : ''}>${/^[A-Z]{2}$/.test(k) ? flag(k) : ''}${esc(clabel(k))} (${n})</option>`).join('')}</select><input class="input" id="list-q" placeholder="Nom, email, société, téléphone…" value="${esc(l.q)}" style="width:240px"><select class="input" id="list-sort" style="width:auto">${[['activity', 'Activité récente'], ['created', 'Plus récents'], ['revenue', 'Chiffre d\'affaires'], ['name', 'Nom']].map(([k, t]) => `<option value="${k}" ${l.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
-      <div class="card tablewrap"><table class="t"><thead><tr><th>Client</th><th class="hide-sm">Société</th><th>Étape</th><th class="hide-sm">Service</th><th class="num">CA</th><th class="hide-sm">Dernière activité</th></tr></thead><tbody>
-      ${list.slice(0, 500).map(c => `<tr class="click" data-go="#/client/${enc(c.key)}"><td>${flag(c.country)}<b>${esc(c.name || '—')}</b><div class="small muted">${esc(c.email)}${c.phone ? ' · ' + esc(c.phone) : ''}</div></td><td class="hide-sm">${esc(c.company || '—')}</td><td>${stageBadge(c.stage)}${c.docsToReview ? ' <span class="badge red">docs</span>' : ''}</td><td class="hide-sm">${esc(M.SERVICES[c.service] || '—')}</td><td class="num">${c.revenue ? money(c.revenue) : '—'}</td><td class="hide-sm small muted">${esc(ago(c.lastActivity))}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">Aucun client dans cette vue.</td></tr>'}
+      <div class="card tablewrap"><table class="t"><thead><tr><th>Client</th><th class="hide-sm">Société</th><th>Étape</th><th class="hide-sm">Service</th><th class="hide-sm">Affilié par</th><th class="num">CA</th><th class="hide-sm">Dernière activité</th></tr></thead><tbody>
+      ${list.slice(0, 500).map(c => `<tr class="click" data-go="#/client/${enc(c.key)}"><td>${flag(c.country)}<b>${esc(c.name || '—')}</b><div class="small muted">${esc(c.email)}${c.phone ? ' · ' + esc(c.phone) : ''}</div>${c.referredBy ? `<div class="show-sm">${refBadge(c.referredBy)}</div>` : ''}</td><td class="hide-sm">${esc(c.company || '—')}</td><td>${stageBadge(c.stage)}${c.docsToReview ? ' <span class="badge red">docs</span>' : ''}</td><td class="hide-sm">${esc(M.SERVICES[c.service] || '—')}</td><td class="hide-sm">${c.referredBy ? `<span class="badge blue" data-no-i18n>${esc(c.referredBy.name)}</span>` : '<span class="small faint">Non</span>'}</td><td class="num">${c.revenue ? money(c.revenue) : '—'}</td><td class="hide-sm small muted">${esc(ago(c.lastActivity))}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">Aucun client dans cette vue.</td></tr>'}
       </tbody></table></div>${list.length > 500 ? '<p class="small muted">500 premiers résultats affichés. Affine la recherche.</p>' : ''}`;
   }
   function stageBadge(key) { const s = M.STAGES[M.STAGE_INDEX[key]] || M.STAGES[0]; return `<span class="badge"><span class="dot" style="background:${s.color}"></span>${esc(s.short)}</span>`; }
+  function refBadge(r) { return `<span class="badge blue">Affilié par <span data-no-i18n>${esc(r.name)}</span></span>`; }
+  const REFERRAL_STATUS = {registered: ['Inscrit', ''], pending: ['Commande payée, à valider', 'amber'], approved: ['Validée', 'green'], paid: ['Payée', 'green'], rejected: ['Refusée', '']};
+  // Client file: who brought this client, and where the commission stands.
+  function referrerInfo(r) {
+    if (!r) return 'Non affilié';
+    return `${r.client ? `<a href="#/client/${enc(r.client.key)}" data-no-i18n><b>${esc(r.name)}</b></a>` : `<b data-no-i18n>${esc(r.name)}</b>`}${r.code && r.code !== r.name ? ` <code>${esc(r.code)}</code>` : ''}
+      ${r.lines.map(l => { const [label, cls] = REFERRAL_STATUS[l.status] || [l.status, ''], service = M.referralService(l, S.payments || S.raw.payments); return `<div class="small muted" style="margin-top:3px"><span>${esc(service || 'Commission')}</span> <span>${money(l.commission)}</span> <span class="badge ${cls}">${esc(l.status === 'pending' ? 'À valider' : label)}</span></div>`; }).join('') || '<div class="small muted" style="margin-top:3px">Aucune commission pour le moment</div>'}`;
+  }
   function exportCSV(list) {
     if (!isAdmin()) return;
-    const cols = [['Nom', c => c.name], ['Email', c => c.email], ['Téléphone', c => c.phone], ['Pays', c => c.country], ['Société', c => c.company], ['Service', c => T(M.SERVICES[c.service] || '')], ['Étape', c => T(M.stageLabel(c.stage))], ['CA (USD)', c => c.revenue], ['Premier paiement', c => c.firstPaidAt ? M.isoDay(c.firstPaidAt) : ''], ['Renouvellement', c => c.renewalAt ? M.isoDay(c.renewalAt) : ''], ['Responsable', c => c.assigned]];
-    const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const cols = [['Nom', c => c.name], ['Email', c => c.email], ['Téléphone', c => c.phone], ['Pays', c => c.country], ['Société', c => c.company], ['Service', c => T(M.SERVICES[c.service] || '')], ['Affilié par', c => c.referredBy?.name], ['Étape', c => T(M.stageLabel(c.stage))], ['CA (USD)', c => c.revenue], ['Premier paiement', c => c.firstPaidAt ? M.isoDay(c.firstPaidAt) : ''], ['Renouvellement', c => c.renewalAt ? M.isoDay(c.renewalAt) : ''], ['Responsable', c => c.assigned]];
+    csvFile('clients-luminos-' + M.isoDay(Date.now()), cols, list);
+  }
+  // Text that a spreadsheet would run as a formula is neutralised; numbers stay numbers.
+  function csvFile(name, cols, list) {
+    const cell = v => { let s = String(v ?? ''); if (typeof v !== 'number' && /^[=+\-@]/.test(s)) s = "'" + s; return '"' + (typeof v === 'number' && LANG === 'fr' ? s.replace('.', ',') : s).replace(/"/g, '""') + '"'; };
     const csv = '\ufeff' + [cols.map(c => cell(T(c[0]))).join(';'), ...list.map(c => cols.map(([, f]) => cell(f(c))).join(';'))].join('\n');
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = 'clients-luminos-' + M.isoDay(Date.now()) + '.csv'; a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = name + '.csv'; a.click();
   }
 
   // ---------- Client file ----------
@@ -519,14 +607,21 @@
     const tl = M.timeline(c);
     after.push(() => {
       $$('[data-stage-set]').forEach(b => b.addEventListener('click', () => { if (b.dataset.stageSet !== c.stage) setStage(c, b.dataset.stageSet); }));
-      $('#note-form').addEventListener('submit', async e => {
+      $('#note-form')?.addEventListener('submit', async e => {
         e.preventDefault(); const f = e.target;
         if (!f.body.value.trim()) return;
         f.querySelector('button').disabled = true;
         try { await act('add_note', {email: c.email, kind: f.kind.value, body: f.body.value}, 'Note ajoutée'); } catch { f.querySelector('button').disabled = false; }
       });
       $('#edit-client').addEventListener('click', () => clientForm(c));
+      $('#client-email').addEventListener('click', () => emailForm(c));
       $('#client-task').addEventListener('click', () => taskForm(c));
+      $('[data-client-task]')?.addEventListener('click', () => taskForm(c));
+      $$('[data-ctab]').forEach(b => b.addEventListener('click', () => { S.clientTab = b.dataset.ctab; render(); }));
+      $$('[data-sales-set]').forEach(b => b.addEventListener('click', () => moveSales(c, b.dataset.salesSet)));
+      $('#deal-form')?.addEventListener('submit', e => { e.preventDefault(); act('save_client', {email: c.email, fields: {deal_amount: e.target.amount.value}}, 'Montant enregistré').catch(() => {}); });
+      $('#to-client')?.addEventListener('click', async () => { if (await confirmBox('Passer en dossier ?', 'Le prospect devient un client payé, à l\'étape « Paiement confirmé ».', 'Passer en dossier')) setStage(c, 'payment_confirmed').catch(() => {}); });
+      if (c.profile && $('#client-acc')) clientAccounting(c);
       $$('[data-company-edit]').forEach(b => b.addEventListener('click', () => companyForm(c, c.companies[b.dataset.companyEdit])));
       $$('[data-open-creation]').forEach(b => b.addEventListener('click', () => creationForm(c, b.dataset.openCreation || null)));
       $('#add-company')?.addEventListener('click', () => companyForm(c, null));
@@ -537,13 +632,10 @@
     const stages = M.STAGES;
     const curIdx = M.STAGE_INDEX[c.stage];
     const several = c.companies.length > 1 || c.unassigned.length > 0;
-    return `<div class="client-hd"><a class="btn ghost sm" href="#/clients">← Clients</a></div>
-      <div class="client-hd"><div class="avatar">${esc((c.name || c.email).slice(0, 1))}</div><div style="flex:1;min-width:200px"><h1>${esc(c.name || c.email)}</h1><div class="muted">${flag(c.country)}${[c.company, M.SERVICES[c.service], c.country && countryName(c.country)].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join(' · ') || esc(c.email)}</div></div>
-        <div class="row">${c.phone ? waLink(c.phone, 'WhatsApp') : ''}<a class="btn sm" href="mailto:${esc(c.email)}">Email</a><button class="btn sm" id="client-task" type="button">+ Tâche</button>${c.profile ? '<button class="btn sm" id="add-company" type="button">+ Société</button>' : ''}<button class="btn sm primary" id="edit-client" type="button">Modifier</button></div></div>
-      ${several ? companySection(c) : ''}
-      <section class="card" style="margin-bottom:16px" ${several && c.dossier ? 'hidden' : ''}><div class="bd"><div class="stepper">${stages.map((s, i) => `<button type="button" class="step ${s.key === 'lost' ? 'lost' : ''} ${s.key === c.stage ? 'cur' : (c.stage !== 'lost' && i < curIdx ? 'done' : '')}" data-stage-set="${s.key}" title="Passer à : ${esc(s.label)}">${esc(s.short)}</button>`).join('')}</div>
-        <p class="small muted" style="margin:8px 0 0">Étape actuelle : <b>${esc(M.stageLabel(c.stage))}</b>${c.stageChangedAt ? ' <span>depuis ' + Math.floor((Date.now() - c.stageChangedAt) / DAY) + ' j. ' + (c.dossier ? 'Le client voit cette étape dans son espace.' : 'Pas d\'espace client sur le site : étape suivie dans le CRM.') + '</span>' : ''}</p></div></section>
-      <div class="grid g-main">
+    const prospect = c.stage === 'lead' || c.stage === 'lost' && !c.isPaid;
+    const tabs = [['suivi', 'Suivi', c.openTasks], ['societe', 'Société et documents', c.docsToReview + c.unassigned.length], ['argent', 'Paiements et comptabilité', 0]];
+    const tab = tabs.some(t => t[0] === S.clientTab) ? S.clientTab : 'suivi';
+    const panel = k => k === 'suivi' ? `<div class="grid g-main">
         <div class="grid" style="align-content:start">
           <section class="card"><div class="hd"><h2>Historique et notes</h2></div><div class="bd">
             <form id="note-form" class="grid" style="gap:8px;margin-bottom:10px"><textarea class="input" name="body" placeholder="Ajouter une note : appel, échange WhatsApp, décision…" maxlength="4000"></textarea>
@@ -551,6 +643,8 @@
             <ul class="tl">${tl.map(i => `<li><div class="ic">${NOTE_ICONS[i.kind] || '•'}</div><div><div class="body">${esc(i.text)}</div><div class="when">${esc(fmtDT(i.at))}${i.author ? ' · ' + esc(i.author) : ''}${i.editable ? ` · <button class="linkbtn" data-del-note="${i.id}">supprimer</button>` : ''}</div></div></li>`).join('') || '<li><div></div><div class="muted">Aucun historique.</div></li>'}</ul></div></section>
         </div>
         <div class="grid" style="align-content:start">
+          <section class="card"><div class="hd"><h2>Tâches</h2></div><div class="bd">${c.tasks.length ? c.tasks.sort((a, b) => !!a.done_at - !!b.done_at || (M.time(a.due_date) || Infinity) - (M.time(b.due_date) || Infinity)).map(taskRow).join('') : '<div class="muted small">Aucune tâche.</div>'}</div></section>
+          ${scheduledCard(c)}
           <section class="card"><div class="hd"><h2>Informations</h2></div><div class="bd"><dl class="kv">
             <dt>Email</dt><dd>${esc(c.email)}</dd><dt>Téléphone</dt><dd>${esc(c.phone || '—')}</dd><dt>Pays</dt><dd>${c.country ? flag(c.country) + esc(countryName(c.country)) : '—'}</dd>
             <dt>Société</dt><dd>${esc(c.company || '—')}${c.dossier?.company_name_2 ? `<div class="small muted">2e choix : ${esc(c.dossier.company_name_2)}<br>3e choix : ${esc(c.dossier.company_name_3 || '—')}</div>` : ''}</dd>
@@ -558,16 +652,65 @@
             <dt>Service</dt><dd>${esc(M.SERVICES[c.service] || '—')}</dd><dt>Responsable</dt><dd>${esc(c.assigned || '—')}</dd>
             <dt>Renouvellement</dt><dd>${c.renewalAt ? esc(fmtDate(c.renewalAt)) + (c.renewalEstimated ? ' <span class="badge amber">estimé</span>' : '') : '—'}</dd>
             <dt>Client depuis</dt><dd>${esc(fmtDate(c.createdAt))}</dd><dt>Chiffre d'affaires</dt><dd><b>${money(c.revenue)}</b></dd>
-            <dt>Origine</dt><dd>${esc([c.crm?.source, c.referredBy ? 'Parrainé (code ' + c.referredBy.referral_code + ')' : '', c.sources.map(s => ({account: 'compte site', payment: 'paiement Stripe', lead: 'formulaire', enquiry: 'demande via le site', crm: 'ajout manuel'})[s]).join(', ')].filter(Boolean).join(' · '))}</dd>
+            <dt>Affilié par</dt><dd>${referrerInfo(c.referredBy)}</dd>
+            <dt>Origine</dt><dd>${esc([c.crm?.source, c.sources.map(s => ({account: 'compte site', payment: 'paiement Stripe', lead: 'formulaire', enquiry: 'demande via le site', crm: 'ajout manuel'})[s]).join(', ')].filter(Boolean).join(' · '))}</dd>
           </dl></div></section>
           ${followupStatus(c)}
           ${c.enquiries.length ? `<section class="card"><div class="hd"><h2>Demandes reçues</h2></div><div class="bd">${c.enquiries.map(q => `<div class="doc"><div class="tx"><b>${esc(M.SERVICES[q.service] || q.service)}</b>${q.topic ? ' · ' + esc(q.topic) : ''}<div class="s">${esc(fmtDT(M.time(q.created_at)))}${q.page ? ' · ' + esc(q.page) : ''}</div>${q.message ? `<p class="small" style="margin:6px 0 0;white-space:pre-wrap">${esc(q.message)}</p>` : ''}</div></div>`).join('')}</div></section>` : ''}
-          <section class="card"><div class="hd"><h2>Tâches</h2></div><div class="bd">${c.tasks.length ? c.tasks.sort((a, b) => !!a.done_at - !!b.done_at || (M.time(a.due_date) || Infinity) - (M.time(b.due_date) || Infinity)).map(taskRow).join('') : '<div class="muted small">Aucune tâche.</div>'}</div></section>
-          ${several ? '' : companyCards(c, c.companies[0])}
-          ${c.profile ? creationCard(c) : ''}
-          <section class="card"><div class="hd"><h2>Paiements et factures</h2></div><div class="bd">${c.payments.length ? c.payments.slice().reverse().map(p => `<div class="doc"><div class="tx"><b>${money((p.amount_paid || 0) / 100)}</b> · ${esc(M.planLabel(p.plan) || 'Commande')}<div class="s">${esc(fmtDate(M.time(p.recorded_at)))}${p.country ? ' · ' + flag(p.country) : ''}</div></div></div>`).join('') : '<div class="muted small">Aucun paiement.</div>'}<div id="invoices" class="small" style="margin-top:8px"></div></div></section>
-        </div>
-      </div>`;
+        </div></div>`
+      : k === 'societe' ? `${several ? companySection(c) : ''}${several ? '' : `<div class="grid g2">${companyCards(c, c.companies[0])}</div>`}${c.profile ? `<div style="margin-top:16px">${creationCard(c)}</div>` : ''}`
+      : `<div class="grid g2"><section class="card"><div class="hd"><h2>Paiements et factures</h2></div><div class="bd">${c.payments.length ? c.payments.slice().reverse().map(p => `<div class="doc"><div class="tx"><b>${money((p.amount_paid || 0) / 100)}</b> · ${esc(M.planLabel(p.plan) || 'Commande')}<div class="s">${esc(fmtDate(M.time(p.recorded_at)))}${p.country ? ' · ' + flag(p.country) : ''}</div></div></div>`).join('') : '<div class="muted small">Aucun paiement.</div>'}<div id="invoices" class="small" style="margin-top:8px"></div></div></section><section class="card" id="client-acc"><div class="hd"><h2>Comptabilité</h2></div><div class="bd muted small">${c.profile ? 'Chargement…' : 'Le client n\'a pas encore d\'espace sur le site.'}</div></section></div>`;
+    return `<div class="client-hd"><a class="btn ghost sm" href="#/${prospect ? 'ventes' : 'clients'}">← ${prospect ? 'Ventes' : 'Clients'}</a></div>
+      <div class="client-hd"><div class="avatar">${esc((c.name || c.email).slice(0, 1))}</div><div style="flex:1;min-width:200px"><h1>${esc(c.name || c.email)}</h1><div class="muted">${flag(c.country)}${[c.company, M.SERVICES[c.service], c.country && countryName(c.country)].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join(' · ') || esc(c.email)}</div>${c.referredBy ? `<div style="margin-top:5px">${refBadge(c.referredBy)}</div>` : ''}</div>
+        <div class="row">${c.phone ? waLink(c.phone, 'WhatsApp') : ''}<button class="btn sm" id="client-email" type="button">E-mail</button><button class="btn sm" id="client-task" type="button">+ Tâche</button>${c.profile ? '<button class="btn sm" id="add-company" type="button">+ Société</button>' : ''}<button class="btn sm primary" id="edit-client" type="button">Modifier</button></div></div>
+      ${nextAction(c)}
+      ${prospect ? salesCard(c) : `<section class="card" style="margin-bottom:16px" ${several && c.dossier ? 'hidden' : ''}><div class="bd"><div class="stepper">${stages.map((s, i) => s.key === 'lead' ? '' : `<button type="button" class="step ${s.key === 'lost' ? 'lost' : ''} ${s.key === c.stage ? 'cur' : (c.stage !== 'lost' && i < curIdx ? 'done' : '')}" data-stage-set="${s.key}" title="Passer à : ${esc(s.label)}">${esc(s.short)}</button>`).join('')}</div>
+        <p class="small muted" style="margin:8px 0 0">Étape actuelle : <b>${esc(M.stageLabel(c.stage))}</b>${c.stageChangedAt ? ' <span>depuis ' + Math.floor((Date.now() - c.stageChangedAt) / DAY) + ' j. ' + (c.dossier ? 'Le client voit cette étape dans son espace.' : 'Pas d\'espace client sur le site : étape suivie dans le CRM.') + '</span>' : ''}</p></div></section>`}
+      <div class="tabs" role="tablist">${tabs.map(([k, l, n]) => `<button type="button" role="tab" data-ctab="${k}" aria-selected="${k === tab}">${l}${n ? `<span class="count">${n}</span>` : ''}</button>`).join('')}</div>
+      ${panel(tab)}`;
+  }
+  // The one thing to do next for this client: the first to-do, else the next task, else nothing planned.
+  function nextAction(c) {
+    if (c.archived) return '';
+    const todo = S.todos.filter(t => t.client === c).sort((a, b) => a.priority - b.priority)[0], task = M.nextTask(c);
+    if (todo) return `<section class="card nexta"><div class="lab">Prochaine action</div>${todoRow(todo)}</section>`;
+    if (task) return `<section class="card nexta"><div class="lab">Prochaine action</div>${todoRow({type: 'task', task, priority: 3, title: task.title})}</section>`;
+    return ['completed', 'lost'].includes(c.stage) ? '' : `<section class="card nexta"><div class="lab">Prochaine action</div><div class="todo prio3"><div class="ic">${icon('check')}</div><div class="tx"><div>Rien de prévu avec ce client</div><div class="s">Ajoute une tâche pour ne pas l'oublier.</div></div><div class="act"><button class="btn sm" type="button" data-client-task>+ Tâche</button></div></div></section>`;
+  }
+  function salesCard(c) {
+    if (c.stage === 'lost') return `<section class="card" style="margin-bottom:16px"><div class="bd row" style="justify-content:space-between"><div><b>Prospect perdu</b>${c.crm?.lost_reason ? ' · <span>' + esc(LOST[c.crm.lost_reason] || '') + '</span>' : ''}</div><button class="btn sm" type="button" data-sales-set="talking">Reprendre ce prospect</button></div></section>`;
+    const cur = M.SALES.findIndex(s => s.key === M.salesStage(c)), v = M.dealValue(c);
+    return `<section class="card" style="margin-bottom:16px"><div class="bd"><div class="stepper">${M.SALES.map((s, i) => `<button type="button" class="step ${i === cur ? 'cur' : i < cur ? 'done' : ''}" data-sales-set="${s.key}">${esc(s.label)}</button>`).join('')}<button type="button" class="step lost" data-sales-set="lost">Perdu…</button></div>
+      <div class="row" style="justify-content:space-between;margin-top:10px"><form id="deal-form" class="row"><label class="row small muted" style="gap:6px">Montant de la vente (USD)<input class="input" type="number" name="amount" min="0" step="1" style="width:110px" value="${v.estimated ? '' : v.amount}" placeholder="${v.amount || ''}"></label><button class="btn sm">Enregistrer</button></form><button class="linkbtn" type="button" id="to-client">A payé hors du site ? Passer en dossier</button></div></div></section>`;
+  }
+  // Automatic emails that will leave soon. Those already sent are in the history.
+  function scheduledCard(c) {
+    const list = (S.raw.clientEmails || []).filter(e => !e.sent_at && e.email === c.key);
+    if (!list.length) return '';
+    const name = e => e.kind === 'stage' ? 'Étape : ' + M.stageLabel(e.ref.split(':')[1]) : e.kind === 'reject' ? 'Document à renvoyer' : 'Document officiel disponible';
+    return `<section class="card"><div class="hd"><h2>E-mails programmés</h2></div><div class="bd">${list.map(e => `<div class="doc"><div class="tx"><b>${esc(name(e))}</b><div class="s">Part tout seul dans l'heure</div></div><button class="btn sm ghost" type="button" data-cancel-email="${e.id}">Annuler</button></div>`).join('')}</div></section>`;
+  }
+  function emailForm(c, preset = {}) {
+    const key = crypto.randomUUID ? crypto.randomUUID() : '', lang = M.clientLang(c);
+    const d = dialog({title: 'Écrire à ' + (c.name || c.email), ok: 'Envoyer', body: `<p class="small muted" style="margin:0" data-no-i18n>${esc(c.email)}</p><label class="field">Objet<input class="input" name="subject" required maxlength="150" value="${esc(preset.subject || '')}"></label>
+      <label class="field">Message<textarea class="input" name="body" required maxlength="5000" style="min-height:170px" placeholder="Le « Bonjour » et la signature Luminos sont ajoutés automatiquement.">${esc(preset.body || '')}</textarea></label>
+      <div class="row" style="justify-content:space-between"><label class="row small muted" style="gap:6px">Langue du client<select class="input" name="lang" style="width:auto" data-no-i18n>${Object.entries({fr: 'Français', en: 'English', es: 'Español', zh: '中文'}).map(([k, l]) => `<option value="${k}" ${k === lang ? 'selected' : ''}>${l}</option>`).join('')}</select></label><button class="btn sm" type="button" data-preview>Aperçu</button></div>`,
+      onOk: f => act('send_email', {email: c.email, name: c.name, lang: f.lang.value, subject: f.subject.value, body: f.body.value, key}, 'E-mail envoyé')});
+    $('[data-preview]', d.el).onclick = () => { const f = $('form', d.el).elements; mailPreview([['Aperçu', CE.manualEmail({lang: f.lang.value, name: c.name, subject: f.subject.value || '…', body: f.body.value || '…'})]]); };
+  }
+  // The real emails, drawn in a closed frame: nothing in them can run.
+  const CE = window.LuminosClientEmails;
+  function mailPreview(list) {
+    const d = dialog({title: 'Aperçu de l\'e-mail', wide: true, body: `${list.length > 1 ? `<select class="input" id="mail-pick" aria-label="E-mail">${list.map(([l], i) => `<option value="${i}">${esc(l)}</option>`).join('')}</select>` : ''}<p class="small" style="margin:0"><span class="muted">Objet</span> : <b id="mail-subject" data-no-i18n></b></p><iframe id="mail-frame" sandbox title="E-mail"></iframe>`});
+    const show = i => { $('#mail-subject', d.el).textContent = list[i][1].subject; $('#mail-frame', d.el).srcdoc = list[i][1].html; };
+    $('#mail-pick', d.el)?.addEventListener('change', e => show(+e.target.value)); show(0);
+  }
+  const REASONS = {blurry: 'Photo floue ou difficile à lire', cropped: 'Document coupé', expired: 'Document expiré', mismatch: 'Nom ou adresse différent du dossier', wrong: 'Mauvais document', other: 'Autre raison'};
+  function refuseForm(id, address) {
+    const c = S.byKey.get(M.norm(address)), doc = c?.documents.find(x => x.id === id), on = S.raw.clientEmailSettings?.since;
+    return new Promise(res => dialog({title: 'Refuser le document', ok: 'Refuser', danger: true, body: `<p style="margin:0"><b>${esc(M.DOC_LABELS[doc?.type] || doc?.name || 'Document')}</b></p><label class="field">Raison${pick(REASONS, 'blurry', 'name="reason"')}</label><label class="field">Précision pour le client (facultatif, dans sa langue)<textarea class="input" name="note" maxlength="500"></textarea></label>
+      <p class="small muted" style="margin:0">${on ? 'Le client reçoit un e-mail dans sa langue avec la raison, et la voit dans son espace.' : 'Le client voit la raison dans son espace. Les e-mails automatiques sont désactivés : préviens-le toi-même.'}</p>`,
+      onOk: async f => { await act('doc_status', {id, status: 'rejected', reason: f.reason.value, note: f.note.value}, 'Document refusé'); res(true); }}));
   }
   // "New company" in the client space: open once a formation is paid. The team opens it for payments the site cannot see.
   function creationCard(c) {
@@ -627,7 +770,7 @@
   function docRow(d, c, old, showCompany) {
     const st = d.status || 'received';
     if (old) return `<div class="doc"><div class="tx"><b>${esc(M.DOC_LABELS[d.type] || d.name || 'Document')}</b> <span class="badge">Remplacé</span><div class="s">${esc(d.file_name || '')} · ${esc(fmtDate(M.time(d.uploaded_at)))}</div></div><button class="btn sm ghost" data-view-doc="${d.id}" data-table="documents">Voir</button></div>`;
-    return `<div class="doc"><div class="tx"><b>${esc(M.DOC_LABELS[d.type] || d.name || 'Document')}</b> ${st === 'verified' ? '<span class="badge green">Validé</span>' : st === 'rejected' ? '<span class="badge red">Refusé</span>' : '<span class="badge amber">À vérifier</span>'}${showCompany ? docCompany(d, c) : ''}<div class="s">${esc(d.file_name || '')} · ${d.file_size ? Math.round(d.file_size / 1024) + ' Ko · ' : ''}${esc(fmtDate(M.time(d.uploaded_at)))}</div></div>
+    return `<div class="doc"><div class="tx"><b>${esc(M.DOC_LABELS[d.type] || d.name || 'Document')}</b> ${st === 'verified' ? '<span class="badge green">Validé</span>' : st === 'rejected' ? '<span class="badge red">Refusé</span>' : '<span class="badge amber">À vérifier</span>'}${showCompany ? docCompany(d, c) : ''}${st === 'rejected' && d.reject_reason ? `<div class="small" style="color:var(--red)"><span>${esc(REASONS[d.reject_reason] || '')}</span>${d.reject_note ? ' · <span data-no-i18n>' + esc(d.reject_note) + '</span>' : ''}</div>` : ''}<div class="s">${esc(d.file_name || '')} · ${d.file_size ? Math.round(d.file_size / 1024) + ' Ko · ' : ''}${esc(fmtDate(M.time(d.uploaded_at)))}</div></div>
       <button class="btn sm" data-view-doc="${d.id}" data-table="documents">Voir</button>${st !== 'verified' ? `<button class="btn sm" data-doc="${d.id}" data-status="verified" data-email="${esc(c.email)}">Valider</button>` : ''}${st !== 'rejected' ? `<button class="btn sm ghost" data-doc="${d.id}" data-status="rejected" data-email="${esc(c.email)}">Refuser</button>` : ''}</div>`;
   }
   function taskRow(t) {
@@ -663,7 +806,7 @@
       });
       $('#fu-form')?.addEventListener('submit', async e => {
         e.preventDefault(); const f = e.target;
-        await act('followup_settings', {enabled: f.enabled.checked, review_url: f.review.value.trim()}, 'Relances enregistrées').catch(() => {});
+        await act('followup_settings', {enabled: f.enabled.checked, old: f.old.checked, review_url: f.review.value.trim()}, 'Relances enregistrées').catch(() => {});
       });
       $('#staff-off')?.addEventListener('click', async () => { if (await confirmBox('Couper l\'accès employé ?', 'Les employés connectés seront déconnectés et ne pourront plus se connecter.', 'Couper l\'accès', true)) act('set_staff_password', {password: null}, 'Accès employé coupé').catch(() => {}); });
     });
@@ -681,10 +824,31 @@
           <p class="small muted" style="margin-top:0">${st.adminChangedAt ? 'Modifié le ' + esc(fmtDate(M.time(st.adminChangedAt))) + '.' : 'Toujours le mot de passe d\'origine.'} Seul l'admin peut le changer. Les autres sessions admin ouvertes seront déconnectées.</p>
           <form id="admin-form" class="grid" style="gap:8px"><label class="field">Mot de passe actuel<input class="input" name="current" type="password" required autocomplete="current-password"></label><label class="field">Nouveau mot de passe (10 caractères minimum)<input class="input" name="pwd" type="password" minlength="10" maxlength="200" required autocomplete="new-password"></label><label class="field">Confirmer<input class="input" name="pwd2" type="password" minlength="10" maxlength="200" required autocomplete="new-password"></label>
           <div class="row" style="justify-content:flex-end"><button class="btn primary">Changer mon mot de passe</button></div></form></div></section>
+        ${clientEmailCard()}
         ${followupCard()}
       </div>`;
   }
 
+  function clientEmailCard() {
+    const cs = S.raw.clientEmailSettings;
+    if (!cs) return `<section class="card"><div class="hd"><h2>E-mails aux clients</h2><span class="badge">Pas encore installés</span></div><div class="bd small muted">Lance le script SUPABASE-CRM.sql dans Supabase (SQL Editor) pour les activer.</div></section>`;
+    after.push(() => {
+      $('#ce-form').addEventListener('submit', e => { e.preventDefault(); const f = e.target; act('client_email_settings', {enabled: f.enabled.checked, team: f.team.value.trim()}, 'Réglages enregistrés').catch(() => {}); });
+      $('#ce-preview').addEventListener('click', () => {
+        const lang = $('#ce-lang').value, who = {lang, name: 'Claire', company: 'Alpha Trading Limited'}, last = A.previousMonth(Date.now());
+        mailPreview([...CE.STAGES.map(stage => ['Étape : ' + M.stageLabel(stage), CE.stageEmail({...who, stage, docs: []})]),
+          ['Document à renvoyer', CE.rejectEmail({...who, docs: [{type: 'address_proof', reason: 'cropped'}]})], ['Document officiel disponible', CE.officialEmail({...who, docs: ['certificate', 'br_certificate']})],
+          ...['d1', 'd3', 'd7'].map(step => ['Après paiement, espace pas activé, J+' + step.slice(1), CE.paidEmail({...who, step, missing: null, address: 'claire@exemple.com'})]),
+          ['Après paiement, éléments manquants', CE.paidEmail({...who, step: 'd3', missing: ['selfie', 'address_proof'], address: 'claire@exemple.com'})], ['Relevé bancaire manquant', CE.accountingEmail({...who, month: last})]]);
+      });
+    });
+    return `<section class="card"><div class="hd"><h2>E-mails aux clients</h2>${cs.since ? '<span class="badge green">Actifs</span>' : '<span class="badge">Désactivés</span>'}</div><div class="bd">
+      <p class="small muted" style="margin-top:0">Le client est prévenu dans sa langue quand son dossier avance, quand un document est refusé ou quand un document officiel arrive. S'il a payé sans envoyer son dossier, il est relancé à J+1, J+3 et J+7. Si son relevé bancaire manque, il est relancé le 5 et le 12 du mois.</p>
+      <form id="ce-form" class="grid" style="gap:10px"><label class="row" style="gap:8px"><input type="checkbox" name="enabled" ${cs.since ? 'checked' : ''}> E-mails automatiques activés</label>
+        <label class="field">Alertes de l'équipe : adresse e-mail<input class="input" name="team" type="email" value="${esc(cs.team)}" placeholder="equipe@exemple.com"></label>
+        <p class="small muted" style="margin:0">Elle reçoit chaque paiement, chaque dossier envoyé, chaque demande Chine ou visa, et le résumé du matin (8 h à Hong Kong). Vide : aucune alerte.</p>
+        <div class="row" style="justify-content:space-between"><div class="row"><select class="input" id="ce-lang" style="width:auto" aria-label="Langue de l'aperçu" data-no-i18n><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="zh">中文</option></select><button class="btn" type="button" id="ce-preview">Voir les e-mails</button></div><button class="btn primary">Enregistrer</button></div></form></div></section>`;
+  }
   function followupCard() {
     const fs = S.raw.followupSettings;
     if (!fs) return `<section class="card"><div class="hd"><h2>Relances automatiques</h2><span class="badge">Pas encore installées</span></div><div class="bd small muted">Lance le script SUPABASE-LEAD-FOLLOWUPS.sql dans Supabase (SQL Editor) pour activer les relances.</div></section>`;
@@ -697,6 +861,8 @@
       <p class="small muted" style="margin-top:0">Chaque nouveau prospect reçoit un email à J+1, J+3 et J+7 (dans sa langue), sauf s'il paie, change d'étape, se désabonne ou si tu arrêtes ses relances. Les relances WhatsApp apparaissent dans « À faire » avec le message déjà écrit. Quand un dossier passe à « Terminé », le client reçoit une demande d'avis.</p>${fs.since ? '<p class="small muted">' + esc('Actives depuis le ' + fmtDate(M.time(fs.since)) + ' : seuls les prospects arrivés depuis sont relancés.') + '</p>' : ''}
       <p class="small" style="margin:0 0 10px">${esc('30 derniers jours : ' + emails + ' emails envoyés · ' + was + ' WhatsApp envoyés')}</p>
       <form id="fu-form" class="grid" style="gap:8px"><label class="row" style="gap:8px"><input type="checkbox" name="enabled" ${fs.since ? 'checked' : ''} ${admin ? '' : 'disabled'}> Relances activées</label>
+        <label class="row" style="gap:8px"><input type="checkbox" name="old" ${fs.old ? 'checked' : ''} ${admin ? '' : 'disabled'}> Écrire aussi aux anciens prospects</label>
+        <p class="small muted" style="margin:0">Seulement ceux arrivés depuis le 1er novembre 2026. Un seul email chacun, 40 par jour au maximum.</p>
         <label class="field">Lien pour laisser un avis (Google, Trustpilot…)<input class="input" name="review" type="url" placeholder="https://g.page/r/…" value="${esc(fs.reviewUrl || '')}" ${admin ? '' : 'disabled'}></label>
         <p class="small muted" style="margin:0">Sans lien, aucune demande d'avis n'est envoyée.</p>
         ${admin ? '<div class="row" style="justify-content:flex-end"><button class="btn primary">Enregistrer</button></div>' : '<p class="small faint" style="margin:0">Réservé à l\'admin</p>'}</form></div></section>`;
@@ -741,49 +907,128 @@
   const ACC_ERR = {photo: 'Photo pas assez lisible', scan: 'PDF scanné illisible', balance: 'Les montants ne correspondent pas au solde', format: 'Présentation non reconnue', empty: 'Aucune opération trouvée', currency: 'Devise à préciser', password: 'PDF protégé par mot de passe', too_long: 'Document trop long', invoice: 'Facture incomplète', locked: 'Période déjà déposée', server: 'Erreur de lecture'};
   const pick = (map, value, attrs) => `<select class="input" style="width:auto" ${attrs}>${Object.entries(map).map(([k, l]) => `<option value="${k}" ${k === value ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
   const accClient = id => S.clients.find(c => c.profile?.id === id);
-  const accYear = {}; let accOnly = false;
+  const accYear = {}, accMonth = {}; let accOnly = false;
 
   function viewAccounting(id) {
     after.push(async () => {
       const box = $('#acc');
-      try { const data = await getJSON('/api/admin?r=accounting' + (id ? '&user=' + enc(id) : '')); if (box.isConnected) id ? accSheet(box, id, data) : accList(box, data.clients); }
+      try { const data = await getJSON('/api/admin?r=accounting' + (id ? '&user=' + enc(id) : '')); if (box.isConnected) id ? accSheet(box, id, data) : (S.acc = data, accList(box, data)); }
       catch (e) { if (e.message !== 'session') box.innerHTML = '<div class="card empty">Comptabilité indisponible. Le script <code>SUPABASE-ACCOUNTING.sql</code> doit être lancé une fois dans Supabase (SQL Editor).</div>'; }
     });
     return '<div id="acc"><div class="loading">Chargement…</div></div>';
   }
 
-  function accList(box, clients) {
-    clients.sort((a, b) => (b.failed + b.unsure > 0) - (a.failed + a.unsure > 0) || M.time(b.last) - M.time(a.last) || 0);
-    box.innerHTML = `<div class="ph"><div><h1>Comptabilité</h1><p>Le client dépose ses relevés et ses factures, ses chiffres s'affichent aussitôt dans son espace.</p></div><button class="btn primary" type="button" id="acc-on">Activer un client</button></div>
-      <section class="card">${clients.length ? `<div class="tablewrap"><table class="t"><thead><tr><th>Client</th><th>Accès</th><th>Offshore</th><th>Dépôt des comptes</th><th class="num">Documents</th><th class="num">Catégories à vérifier</th></tr></thead><tbody>${clients.map(a => { const c = accClient(a.user_id);
-        return `<tr class="click" data-go="#/comptabilite/${esc(a.user_id)}"><td><b>${esc(c?.name || c?.email || 'Compte supprimé')}</b><div class="small muted">${esc(c?.company || c?.email || '')}</div></td><td>${a.subscribed ? '<span class="badge green">Abonné</span>' : a.enabled ? '<span class="badge green">Activé</span>' : '<span class="badge">Inactif</span>'}</td><td>${esc(ACC_TAX[a.tax_status])}</td><td>${esc(ACC_FILING[a.filing_status])}${a.filing_year ? ` <span class="muted">${a.filing_year}</span>` : ''}</td><td class="num">${a.files}${a.failed ? ` <span class="badge red">${a.failed} non lu${a.failed > 1 ? 's' : ''}</span>` : ''}</td><td class="num">${a.unsure || ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="empty">Aucun client n\'a encore la comptabilité.</div>'}</section>`;
+  // ----- Month by month
+  const ACC_MONTH = {missing: ['red', 'Relevé manquant'], check: ['amber', 'À vérifier'], ready: ['blue', 'À clôturer'], closed: ['green', 'Clôturé'], current: ['', 'En cours'], none: ['off', 'Pas suivi']};
+  const ACC_MARK = {missing: '!', check: '?', ready: '•', closed: '✓', current: '…', none: ''};
+  const accFollowed = a => a.enabled || a.subscribed;
+  const accStatus = (a, m) => accFollowed(a) || a.months[m] ? A.monthStatus(a.months[m], m, a.since, Date.now()) : 'none';
+  const accMissing = clients => { const m = A.previousMonth(Date.now()); return clients.filter(a => accFollowed(a) && accStatus(a, m) === 'missing'); };
+  const monthName = (m, o = {month: 'long', year: 'numeric'}) => new Date(m + 'T00:00:00Z').toLocaleDateString(LOC, {...o, timeZone: 'UTC'});
+  const monthPill = (st, m, attrs = '') => `<span class="mp ${ACC_MONTH[st][0]}" title="${esc(monthName(m) + ' : ' + T(ACC_MONTH[st][1]))}" ${attrs} data-no-i18n>${esc(monthName(m, {month: 'short'}).replace('.', ''))}<i>${ACC_MARK[st]}</i></span>`;
+  // Ask for a statement, by email (our template) or on WhatsApp. Both are kept in the history.
+  function askButtons(c, m) {
+    if (!c) return '';
+    const n = String(c.phone || '').replace(/[^\d]/g, '');
+    return `<button class="btn sm" type="button" data-ask="${esc(c.key)}" data-month="${m}">Relancer</button>${n.length >= 8 ? `<button class="btn sm ghost" type="button" data-askwa="${esc(c.key)}" data-month="${m}">WhatsApp</button>` : ''}`;
+  }
+  function bindAsk(box) {
+    $$('[data-ask]', box).forEach(b => b.onclick = () => {
+      const c = S.byKey.get(b.dataset.ask), month = b.dataset.month, mail = {lang: M.clientLang(c), name: c.name, month};
+      const d = dialog({title: 'Demander le relevé', ok: 'Envoyer l\'e-mail', body: `<p style="margin:0"><b data-no-i18n>${esc(c.name || c.email)}</b> · <span data-no-i18n>${esc(monthName(month))}</span></p><p class="small muted" style="margin:0">E-mail envoyé tout de suite, dans la langue du client.</p><button class="btn sm" type="button" data-preview style="justify-self:start">Aperçu</button>`,
+        onOk: () => act('ask_statement', {...mail, email: c.email, user_id: c.profile.id}, 'E-mail envoyé')});
+      $('[data-preview]', d.el).onclick = () => mailPreview([['Aperçu', CE.accountingEmail(mail)]]);
+    });
+    $$('[data-askwa]', box).forEach(b => b.onclick = () => {
+      const c = S.byKey.get(b.dataset.askwa), month = b.dataset.month;
+      window.open('https://wa.me/' + String(c.phone).replace(/[^\d]/g, '') + '?text=' + enc(CE.statementText({lang: M.clientLang(c), name: c.name, month})), '_blank', 'noopener,noreferrer');
+      act('add_note', {email: c.email, kind: 'whatsapp', body: 'Relevé bancaire de ' + monthName(month) + ' demandé sur WhatsApp'}, 'Relance notée dans l\'historique').catch(() => {});
+    });
+  }
+
+  function accList(box, data) {
+    const {clients, price} = data, last = A.previousMonth(Date.now()), months = A.lastMonths(Date.now(), 6), followed = clients.filter(accFollowed);
+    const has = (a, st) => months.some(m => accStatus(a, m) === st), toCheck = a => a.failed || a.unsure;
+    const FILTERS = [['all', 'Tous', () => true], ['missing', 'Relevé manquant', a => accFollowed(a) && accStatus(a, last) === 'missing'], ['check', 'À vérifier', toCheck], ['ready', 'À clôturer', a => has(a, 'ready')], ['off', 'Inactifs', a => !accFollowed(a)]];
+    const base = a => S.accFilter === 'off' || accFollowed(a), fn = FILTERS.find(f => f[0] === S.accFilter)[2];
+    const rank = a => (accStatus(a, last) === 'missing' ? 4 : 0) + (toCheck(a) ? 2 : 0) + (has(a, 'ready') ? 1 : 0);
+    const list = clients.filter(a => base(a) && fn(a)).sort((a, b) => rank(b) - rank(a) || (M.time(b.last) || 0) - (M.time(a.last) || 0));
+    const subs = clients.filter(a => a.subscribed).length, kpi = (l, v, sub) => `<div class="kpi still"><span class="l">${l}</span><div class="v">${v}</div><div class="small muted">${sub}</div></div>`;
+    box.innerHTML = `<div class="ph"><div><h1>Comptabilité</h1><p>Le client dépose ses relevés, ses chiffres s'affichent aussitôt. Ici, tu suis chaque mois : reçu, vérifié, clôturé.</p></div><button class="btn primary" type="button" id="acc-on">Activer un client</button></div>
+      <div class="kpis k4">${kpi('Clients suivis', num(followed.length), '<span>' + num(subs) + ' abonnés</span>')}${kpi('Revenu par mois', money(subs * price), '<span>abonnements en cours</span>')}${kpi('Relevés manquants', num(accMissing(clients).length), `<span data-no-i18n>${esc(monthName(last))}</span>`)}${kpi('À vérifier', num(clients.reduce((n, a) => n + a.unsure + a.failed, 0)), '<span>opérations et documents</span>')}</div>
+      <div class="chips" style="margin-bottom:12px">${FILTERS.map(([k, l, f]) => `<button class="chip" type="button" data-accf="${k}" aria-pressed="${S.accFilter === k}">${l}<span class="n">${clients.filter(a => (k === 'off' || accFollowed(a)) && f(a)).length}</span></button>`).join('')}</div>
+      <section class="card">${list.length ? `<div class="tablewrap"><table class="t"><thead><tr><th>Client</th><th>Six derniers mois</th><th>À vérifier</th><th class="hide-sm">Dépôt des comptes</th><th></th></tr></thead><tbody>${list.map(a => { const c = accClient(a.user_id);
+        return `<tr class="click" data-go="#/comptabilite/${esc(a.user_id)}"><td><b data-no-i18n>${esc(c?.name || c?.email || T('Compte supprimé'))}</b> ${a.subscribed ? '<span class="badge green">Abonné</span>' : a.enabled ? '<span class="badge">Offert</span>' : '<span class="badge">Inactif</span>'}<div class="small muted">${esc(c?.company || c?.email || '')}</div></td><td><div class="mps">${months.map(m => monthPill(accStatus(a, m), m)).join('')}</div></td><td>${a.failed ? `<span class="badge red">${a.failed} non lu${a.failed > 1 ? 's' : ''}</span> ` : ''}${a.unsure ? `<span class="badge amber">${a.unsure} à classer</span>` : ''}${toCheck(a) ? '' : '<span class="faint">—</span>'}</td><td class="hide-sm small">${esc(ACC_FILING[a.filing_status])}${a.filing_year ? ` <span class="muted">${a.filing_year}</span>` : ''}</td><td class="num">${accFollowed(a) && accStatus(a, last) === 'missing' ? askButtons(c, last) : ''}</td></tr>`; }).join('')}</tbody></table></div>` : `<div class="empty">${clients.length ? 'Aucun client dans cette vue.' : 'Aucun client n\'a encore la comptabilité.'}</div>`}</section>
+      <div class="legend" style="margin-top:10px">${['missing', 'check', 'ready', 'closed', 'current'].map(k => `<span><span class="mp ${ACC_MONTH[k][0]}"><i>${ACC_MARK[k]}</i></span> <span>${ACC_MONTH[k][1]}</span></span>`).join('')}</div>`;
+    $$('[data-accf]', box).forEach(b => b.onclick = () => { S.accFilter = b.dataset.accf; accList(box, data); });
+    bindAsk(box);
     $('#acc-on').onclick = () => dialog({title: 'Activer la comptabilité', ok: 'Activer', body: `<label class="field">Client<select class="input" name="user" required><option value="">Choisir…</option>${S.clients.filter(c => c.profile && !clients.some(a => a.user_id === c.profile.id && (a.enabled || a.subscribed))).sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email)).map(c => `<option value="${esc(c.profile.id)}">${esc((c.name ? c.name + ' · ' : '') + c.email)}</option>`).join('')}</select></label><p class="small muted" style="margin:0">Les abonnés à 99 USD par mois ont déjà l'accès.</p>`,
       onOk: async f => { await accPost({user_id: f.user.value, enabled: true}); location.hash = '#/comptabilite/' + f.user.value; }});
   }
-  async function accPost(settings) { try { await post('accounting_settings', settings); toast('Enregistré'); } catch (e) { toast(e.message, true); throw e; } }
+  // Money in and out, twelve months side by side.
+  function yearChart(f, month) {
+    const W = 760, H = 190, B = 22, max = niceMax(Math.max(...f.months.flatMap(m => [m.income, m.expense]), 0)), w = W / 12, bar = (v, x, color, on) => { const h = (H - B - 8) * Math.max(v, 0) / max; return `<rect x="${x}" y="${H - B - h}" width="${w * .3}" height="${h}" rx="2" fill="${color}" opacity="${on ? 1 : .35}"/>`; };
+    if (!f.months.some(m => m.income > 0 || m.expense > 0)) return '';
+    return `<div class="chart" style="margin-top:14px"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Entrées et sorties par mois"><line x1="0" x2="${W}" y1="${H - B}" y2="${H - B}" stroke="#e3e6eb"/>${f.months.map((m, i) => { const on = !month || m.month === month; return `<g><title>${esc(monthName(m.month) + ' : + ' + money(m.income) + ' / - ' + money(m.expense))}</title>${bar(m.income, i * w + w * .18, '#1f8a4c', on)}${bar(m.expense, i * w + w * .52, '#cd1238', on)}<text x="${i * w + w / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#6b7485">${esc(monthName(m.month, {month: 'short'}))}</text></g>`; }).join('')}</svg></div><div class="legend"><span><i style="background:#1f8a4c"></i><span>Ce qui rentre</span></span><span><i style="background:#cd1238"></i><span>Ce qui sort</span></span></div>`;
+  }
+  async function accPost(settings) { try { await post('accounting_settings', settings); S.acc = null; toast('Enregistré'); } catch (e) { toast(e.message, true); throw e; } }
+
+  // Accounting in the client's file: where the months stand, and the way in.
+  async function clientAccounting(c) {
+    try { S.acc ||= await getJSON('/api/admin?r=accounting'); } catch { $('#client-acc .bd').textContent = T('Comptabilité indisponible.'); return; }
+    const box = $('#client-acc .bd'), a = S.acc.clients.find(x => x.user_id === c.profile.id); if (!box) return;
+    const last = A.previousMonth(Date.now());
+    box.className = 'bd';
+    box.innerHTML = a ? `<div class="mps">${A.lastMonths(Date.now(), 6).map(m => monthPill(accStatus(a, m), m)).join('')}</div><div class="row" style="margin-top:12px"><a class="btn sm" href="#/comptabilite/${esc(a.user_id)}">Ouvrir sa comptabilité</a>${accFollowed(a) && accStatus(a, last) === 'missing' ? askButtons(c, last) : ''}</div>` : '<p class="small muted" style="margin:0">Ce client n\'a pas la comptabilité.</p>';
+    bindAsk(box);
+  }
 
   function accSheet(box, id, d) {
     const c = accClient(id), years = [...new Set([...d.lines.map(l => +l.line_date.slice(0, 4)), new Date().getFullYear()])].sort((a, b) => b - a);
     const y = years.includes(accYear[id]) ? accYear[id] : d.lines.length ? +d.lines[0].line_date.slice(0, 4) : years[0], f = A.year(d.lines, y, d.rates, d.tax_status);
     const sum = (n, cur) => new Intl.NumberFormat(LOC, {style: 'currency', currency: cur}).format(n);
-    const lines = d.lines.filter(l => +l.line_date.slice(0, 4) === y && (!accOnly || l.flag));
+    if (!accMonth[id]?.startsWith(y + '-')) accMonth[id] = '';
+    const month = accMonth[id], stats = A.monthsOf(d.lines, d.closed), since = A.firstMonth(d.files, d.lines, Date.now());
+    const status = m => d.access || stats[m] ? A.monthStatus(stats[m], m, since, Date.now()) : 'none', st = month && status(month);
+    const lines = d.lines.filter(l => (month ? A.monthOf(l.line_date) === month : +l.line_date.slice(0, 4) === y) && (!accOnly || l.flag));
+    const invoices = d.files.filter(x => x.kind === 'sales_invoice' && x.status !== 'failed'), {unpaid} = A.matchInvoices(invoices, d.lines), owed = invoices.filter(x => unpaid.includes(x.id));
+    const view = month ? f.months.find(x => x.month === month) : f, spend = A.EXPENSE.map(k => [k, -(view.byCategory[k] || 0)]).filter(x => x[1] > 0).sort((p, q) => q[1] - p[1]), top = spend[0]?.[1] || 1;
     box.innerHTML = `<div class="client-hd"><a class="btn ghost sm" href="#/comptabilite">← Comptabilité</a></div>
       <div class="ph"><div><h1>${esc(c?.name || c?.email || 'Compte supprimé')}</h1><p>${esc(c?.company || c?.email || '')}</p></div><div class="row"><select class="input" style="width:auto" id="acc-year" aria-label="Année">${years.map(v => `<option ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select>${c ? `<a class="btn" href="#/client/${enc(c.key)}">Fiche client</a>` : ''}</div></div>
-      <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">${[['Ce qui rentre', f.income], ['Ce qui sort', f.expense], ['Impôt estimé', f.tax], ['Ce qui reste', f.left]].map(([l, v]) => `<div class="kpi" style="cursor:default"><span class="l" style="border:0">${l}</span><div class="v">${esc(sum(v, 'USD'))}</div></div>`).join('')}</div>
+      <section class="card" style="margin-bottom:16px"><div class="hd"><h2>Mois par mois</h2>${month ? '<button class="linkbtn" type="button" id="acc-all">Voir toute l\'année</button>' : '<span class="small muted">Clique sur un mois pour le vérifier</span>'}</div><div class="bd">
+        <div class="mps big">${f.months.map(x => `<button type="button" data-acc-month="${x.month}" aria-pressed="${x.month === month}">${monthPill(status(x.month), x.month)}</button>`).join('')}</div>
+        ${month ? `<div class="row monthbar"><div><b data-no-i18n>${esc(monthName(month))}</b> <span class="badge ${ACC_MONTH[st][0]}">${ACC_MONTH[st][1]}</span><div class="small muted">${{missing: 'Aucun relevé reçu pour ce mois.', check: 'Des opérations sont à classer avant de clôturer.', ready: 'Relevé reçu et classé. Vérifie, puis clôture.', closed: 'Vérifié par l\'équipe. Un nouveau relevé le rouvre.', current: 'Le mois n\'est pas terminé.', none: 'Avant le début du suivi.'}[st]}</div></div>
+          <div class="row">${st === 'missing' ? askButtons(c, month) + '<button class="btn sm" type="button" data-acc-close="1">Aucune opération ce mois : clôturer</button>' : st === 'closed' ? '<button class="btn sm" type="button" data-acc-close="0">Rouvrir</button>' : st === 'ready' ? '<button class="btn sm primary" type="button" data-acc-close="1">Clôturer ce mois</button>' : ''}</div></div>` : ''}
+        ${yearChart(f, month)}</div></section>
+      <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">${(month ? [['Ce qui rentre', view.income], ['Ce qui sort', view.expense], ['Résultat', view.result]] : [['Ce qui rentre', f.income], ['Ce qui sort', f.expense], ['Impôt estimé', f.tax], ['Ce qui reste', f.left]]).map(([l, v]) => `<div class="kpi still"><span class="l">${l}</span><div class="v">${esc(sum(v, 'USD'))}</div></div>`).join('')}</div>
       ${f.missing.length ? `<div class="banner"><b>Taux de change manquant :</b> ${esc(f.missing.join(', '))}</div>` : ''}
+      <div class="grid g2" style="margin-bottom:16px"><section class="card"><div class="hd"><h2>Où part l'argent</h2></div><div class="bd bars wide">${spend.length ? spend.slice(0, 8).map(([k, v]) => `<div class="b"><span>${esc(ACC_CAT[k])}</span><div class="track"><div class="fill" style="width:${v / top * 100}%"></div></div><span class="num">${esc(sum(v, 'USD'))}</span></div>`).join('') : '<div class="muted small">Aucune dépense sur la période.</div>'}</div></section>
+        <section class="card"><div class="hd"><h2>Factures pas encore payées <span class="faint">${owed.length}</span></h2></div><div class="bd">${owed.map(x => `<div class="doc"><div class="tx"><b data-no-i18n>${esc(x.details.number || x.file_name)}</b><div class="s">${esc(fmtDate(M.time(x.details.date)))}</div></div><b>${esc(sum(x.details.total, x.details.currency))}</b></div>`).join('') || '<div class="muted small">Aucune facture en attente.</div>'}</div></section></div>
       <section class="card" style="margin-bottom:16px"><div class="hd"><h2>Ce que le client voit</h2>${d.access ? `<span class="badge green">${d.enabled ? 'Accès ouvert' : 'Abonné'}</span>` : '<span class="badge">Inactif</span>'}</div><div class="bd row" style="align-items:end">
         <label class="field">Offshore${pick(ACC_TAX, d.tax_status, 'id="acc-tax"')}</label><label class="field">Dépôt des comptes ${y}${pick(ACC_FILING, d.filing_year === y ? d.filing_status : 'none', 'id="acc-filing"')}</label>
         ${d.access && !d.enabled ? '' : `<button class="btn" type="button" id="acc-access">${d.access ? 'Fermer l\'accès offert' : 'Ouvrir l\'accès'}</button>`}</div>
         <p class="small muted" style="margin:0;padding:0 16px 16px">À partir de l'audit, le client ne peut plus modifier cette année.</p></section>
       <section class="card" style="margin-bottom:16px"><div class="hd"><h2>Documents <span class="faint">${d.files.length}</span></h2></div><div class="bd">${d.files.map(x => `<div class="doc"><div class="tx"><b>${esc(x.file_name)}</b><div class="s">${esc(fmtDT(M.time(x.uploaded_at)))} · ${x.status === 'failed' ? `<span style="color:var(--red)">${esc(ACC_ERR[x.error] || ACC_ERR.server)}</span>` : `<span>${x.kind === 'sales_invoice' ? 'Facture' : 'Relevé'}</span>`}</div></div><div class="row"><button class="btn sm" type="button" data-acc-open="${esc(x.id)}">Ouvrir</button>${x.status === 'failed' ? `<button class="btn sm" type="button" data-acc-read="${esc(x.id)}">Relire</button>` : ''}<button class="btn sm ghost" type="button" data-acc-del="${esc(x.id)}">Retirer</button></div></div>`).join('') || '<div class="muted small">Aucun document.</div>'}</div></section>
-      <section class="card"><div class="hd"><h2>Opérations <span class="faint">${lines.length}</span></h2><div class="row"><button class="chip" type="button" id="acc-only" aria-pressed="${accOnly}">À vérifier</button><button class="btn sm" type="button" id="acc-add">Ajouter une opération</button></div></div>
+      <section class="card"><div class="hd"><h2>Opérations <span class="faint">${lines.length}</span></h2><div class="row"><button class="chip" type="button" id="acc-only" aria-pressed="${accOnly}">À vérifier</button><button class="btn sm" type="button" id="acc-add">Ajouter une opération</button>${isAdmin() ? '<button class="btn sm" type="button" id="acc-csv">Exporter (CSV)</button>' : ''}</div></div>
         <div class="tablewrap"><table class="t" style="margin-top:8px"><thead><tr><th>Date</th><th>Libellé</th><th>Catégorie</th><th class="num">Montant</th><th></th></tr></thead><tbody>${lines.map(l => `<tr ${l.excluded ? 'style="opacity:.55"' : ''}><td style="white-space:nowrap">${esc(fmtDate(l.line_date))}</td><td data-no-i18n>${esc(l.description)}</td><td>${pick(ACC_CAT, l.category, `data-acc-cat="${esc(l.id)}" aria-label="Catégorie"`)} ${l.flag === 'unsure' ? '<span class="badge amber">à vérifier</span>' : l.flag === 'duplicate' ? '<span class="badge">déjà compté</span>' : ''}</td><td class="num">${esc(sum(l.amount, l.currency))}</td><td class="num"><button class="btn sm ghost" type="button" data-acc-edit="${esc(l.id)}">Corriger</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty">Aucune opération.</td></tr>'}</tbody></table></div></section>`;
 
     const run = async (body, ok) => {
-      try { const next = await post('accounting', {user_id: id, ...body}); if (ok) toast(ok); if (box.isConnected) accSheet(box, id, next); }
+      try { const next = await post('accounting', {user_id: id, ...body}); S.acc = null; if (ok) toast(ok); if (box.isConnected) accSheet(box, id, next); }
       catch (e) { toast('Modification impossible', true); throw e; }
     };
     const save = async v => { await accPost({user_id: id, ...v}); const next = await getJSON('/api/admin?r=accounting&user=' + enc(id)); if (box.isConnected) accSheet(box, id, next); };
+    bindAsk(box);
+    $$('[data-acc-month]', box).forEach(b => b.onclick = () => { accMonth[id] = b.dataset.accMonth === month ? '' : b.dataset.accMonth; accSheet(box, id, d); });
+    $('#acc-all')?.addEventListener('click', () => { accMonth[id] = ''; accSheet(box, id, d); });
+    $$('[data-acc-close]', box).forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try { const next = await post('accounting_close', {user_id: id, month, closed: b.dataset.accClose === '1'}); toast(b.dataset.accClose === '1' ? 'Mois clôturé' : 'Mois rouvert'); S.acc = null; if (box.isConnected) accSheet(box, id, next); }
+      catch { b.disabled = false; toast('Modification impossible', true); }
+    });
+    $('#acc-csv')?.addEventListener('click', () => {
+      const rate = l => l.currency === 'USD' ? 1 : Number(d.rates?.[A.monthOf(l.line_date)]?.[l.currency]) || A.PEGGED[l.currency];
+      csvFile('comptabilite-' + (c?.company || c?.name || 'client').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + (month ? month.slice(0, 7) : y), [['Date', l => l.line_date], ['Libellé', l => l.description], ['Catégorie', l => T(ACC_CAT[l.category] || '')], ['Montant', l => l.amount], ['Devise', l => l.currency], ['Montant (USD)', l => rate(l) ? A.round(l.amount * rate(l)) : ''], ['Compté', l => T(l.excluded ? 'Non' : 'Oui')]], lines);
+    });
     $('#acc-year').onchange = e => { accYear[id] = +e.target.value; accSheet(box, id, d); };
     $('#acc-only').onclick = () => { accOnly = !accOnly; accSheet(box, id, d); };
     $('#acc-tax').onchange = e => save({tax_status: e.target.value}).catch(() => {});
@@ -824,8 +1069,7 @@
       body = `<table class="t"><thead><tr><th>Affilié</th><th>Demandé le</th><th class="num">Montant</th><th>Stripe</th><th>Statut</th><th></th></tr></thead><tbody>${reqs.map(r => { const a = affById.get(r.affiliate_id), i = info.get(r.user_id); return `<tr><td><b>${esc(who(a) || profiles.get(r.user_id)?.email)}</b><div class="small muted">${esc(a?.referral_code || '')}</div></td><td>${esc(fmtDate(M.time(r.created_at)))}</td><td class="num"><b>${money(r.amount)}</b></td><td>${i?.stripe_onboarded ? '<span class="badge green">Connecté</span>' : i?.stripe_account_id ? '<span class="badge amber">Incomplet</span>' : '<span class="badge red">Non connecté</span>'}</td><td>${r.status === 'paid' ? '<span class="badge green">Payé ' + esc(fmtDate(M.time(r.processed_at))) + '</span>' : r.status === 'rejected' ? '<span class="badge">Refusé</span>' : '<span class="badge amber">En attente</span>'}</td><td class="num">${r.status === 'pending' ? (isAdmin() ? `<button class="btn sm red" data-pay="${r.id}">Payer via Stripe</button> <button class="btn sm ghost" data-reject-payout="${r.id}">Refuser</button>` : '<span class="small faint">Réservé à l\'admin</span>') : r.stripe_transfer_id ? `<span class="small faint">${esc(r.stripe_transfer_id)}</span>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">Aucune demande de paiement.</td></tr>'}</tbody></table>`;
     } else if (tab === 'commissions') {
       const refs = raw.referrals.slice().sort((a, b) => M.time(b.created_at) - M.time(a.created_at));
-      const label = {registered: ['Inscrit', ''], pending: ['Commande payée, à valider', 'amber'], approved: ['Validée', 'green'], paid: ['Payée', 'green'], rejected: ['Refusée', '']};
-      body = `<table class="t"><thead><tr><th>Client parrainé</th><th>Affilié</th><th>Date</th><th class="num">Commission</th><th>Statut</th><th></th></tr></thead><tbody>${refs.map(r => { const [l, cls] = label[r.status] || [r.status, '']; return `<tr><td><b>${esc(r.referred_email || '—')}</b>${r.amount_paid ? `<div class="small muted">Commande ${money(r.amount_paid / 100)}</div>` : ''}</td><td>${esc(who(affById.get(r.affiliate_id)))}</td><td>${esc(fmtDate(M.time(r.created_at)))}</td><td class="num">${money(r.commission)}</td><td><span class="badge ${cls}">${esc(l)}</span></td><td class="num">${['pending', 'registered'].includes(r.status) && isAdmin() ? `<button class="btn sm" data-ref="${r.id}" data-status="approved">Valider</button> <button class="btn sm ghost" data-ref="${r.id}" data-status="rejected">Refuser</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">Aucun parrainage.</td></tr>'}</tbody></table>`;
+      body = `<table class="t"><thead><tr><th>Client parrainé</th><th>Affilié</th><th>Date</th><th class="num">Commission</th><th>Statut</th><th></th></tr></thead><tbody>${refs.map(r => { const [l, cls] = REFERRAL_STATUS[r.status] || [r.status, '']; return `<tr><td><b>${esc(r.referred_email || '—')}</b>${(s => s ? `<div class="small muted"><span>${esc(s)}</span>${r.amount_paid ? ' · ' + money(r.amount_paid / 100) : ''}</div>` : r.amount_paid ? `<div class="small muted">Commande ${money(r.amount_paid / 100)}</div>` : '')(M.referralService(r, S.payments || raw.payments))}</td><td>${esc(who(affById.get(r.affiliate_id)))}</td><td>${esc(fmtDate(M.time(r.created_at)))}</td><td class="num">${money(r.commission)}</td><td><span class="badge ${cls}">${esc(l)}</span></td><td class="num">${['pending', 'registered'].includes(r.status) && isAdmin() ? `<button class="btn sm" data-ref="${r.id}" data-status="approved">Valider</button> <button class="btn sm ghost" data-ref="${r.id}" data-status="rejected">Refuser</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">Aucun parrainage.</td></tr>'}</tbody></table>`;
     } else {
       body = `<table class="t"><thead><tr><th>Affilié</th><th>Code</th><th class="num">Clics</th><th class="num">Parrainages</th><th class="num">Gagné</th><th class="num">À payer</th><th class="num">Payé</th><th>Stripe</th></tr></thead><tbody>${joined.sort((a, b) => (b.total_earned || 0) - (a.total_earned || 0) || (b.clicks || 0) - (a.clicks || 0)).map(a => { const i = info.get(a.user_id), p = profiles.get(a.user_id); return `<tr ${p ? `class="click" data-go="#/client/${enc(M.norm(p.email))}"` : ''}><td><b>${esc(who(a))}</b><div class="small muted">${esc(p?.email || '')} · depuis ${esc(fmtDate(M.time(a.joined_at || a.created_at)))}</div></td><td><code>${esc(a.referral_code)}</code></td><td class="num">${num(a.clicks || 0)}</td><td class="num">${raw.referrals.filter(r => r.affiliate_id === a.id).length}</td><td class="num">${money(a.total_earned)}</td><td class="num"><b>${money(a.pending_payout)}</b></td><td class="num">${money(a.paid_out)}</td><td>${i?.stripe_onboarded ? '<span class="badge green">OK</span>' : i?.stripe_account_id ? '<span class="badge amber">Incomplet</span>' : '<span class="badge">—</span>'}</td></tr>`; }).join('') || '<tr><td colspan="8" class="empty">Aucun affilié actif pour le moment.</td></tr>'}</tbody></table>`;
     }
@@ -900,6 +1144,13 @@
         ${c ? '' : `<label class="field">Client (email, facultatif)<input class="input" name="email" type="email" list="emails"><datalist id="emails">${S.clients.slice(0, 400).map(x => `<option value="${esc(x.email)}">${esc(x.name)}</option>`).join('')}</datalist></label>`}`,
       onOk: f => act('add_task', {email: c ? c.email : (f.email.value.trim() || null), title: f.title.value, due_date: f.due_date.value || null, assigned_to: f.assigned_to.value}, 'Tâche ajoutée')});
   }
+  async function approve(ids) {
+    try {
+      const res = await post('doc_status', {ids, status: 'verified'});
+      toast(res.moved ? 'Documents validés : le dossier avance tout seul' : ids.length > 1 ? 'Documents validés' : 'Document validé');
+      await reload(); return true;
+    } catch (e) { toast(e.message, true); return false; }
+  }
   async function viewDoc(table, id) {
     const d = dialog({title: 'Document', wide: true, body: '<div class="loading">Chargement…</div>'});
     try {
@@ -910,6 +1161,14 @@
       const blob = await (await fetch(data)).blob();
       const url = URL.createObjectURL(blob);
       $('.db', d.el).innerHTML = (m[1].startsWith('image/') ? `<img src="${url}" alt="">` : m[1] === 'application/pdf' ? `<iframe src="${url}" title="Document"></iframe>` : '<p>Aperçu indisponible pour ce format.</p>') + `<a class="btn" href="${url}" download="${esc(file.file_name || 'document')}">Télécharger ${esc(file.file_name || '')}</a>`;
+      const c = table === 'documents' && S.clients.find(x => x.documents.some(y => y.id === id)), doc = c && c.documents.find(y => y.id === id);
+      if (doc && !doc.superseded) {
+        const bar = document.createElement('div'); bar.className = 'df';
+        bar.innerHTML = `<button class="btn" type="button" data-no>Refuser</button>${doc.status === 'verified' ? '<span class="badge green">Validé</span>' : '<button class="btn primary" type="button" data-yes>Valider</button>'}`;
+        $('.dialog', d.el).append(bar);
+        $('[data-no]', bar).onclick = () => refuseForm(id, c.email).then(() => d.close());
+        $('[data-yes]', bar)?.addEventListener('click', async e => { e.target.disabled = true; if (await approve([id])) d.close(); else e.target.disabled = false; });
+      }
     } catch { $('.db', d.el).innerHTML = '<div class="empty">Impossible d\'ouvrir ce document.</div>'; }
   }
   function upload({type, label, user, email, dossier}) {
@@ -957,14 +1216,15 @@
 
   // ---------- Delegated actions ----------
   document.addEventListener('click', async e => {
-    const t = e.target.closest('[data-go],[data-docs-all],[data-doc],[data-view-doc],[data-ref],[data-pay],[data-reject-payout],[data-task-done],[data-del-task],[data-del-note],[data-upload],[data-del-official],[data-new-task],[data-fu-send],[data-fu-stop]');
+    const t = e.target.closest('[data-go],[data-docs-all],[data-doc],[data-view-doc],[data-ref],[data-pay],[data-reject-payout],[data-task-done],[data-del-task],[data-del-note],[data-upload],[data-del-official],[data-new-task],[data-fu-send],[data-fu-stop],[data-cancel-email]');
     if (!t || t.closest('.overlay') && !t.closest('.dialog')) return;
     const d = t.dataset;
     if (d.go !== undefined) { if (e.target.closest('a,button,input,select')) return; location.hash = d.go; return; }
     e.preventDefault();
     if (d.viewDoc) return viewDoc(d.table, d.viewDoc);
-    if (d.docsAll) return act('doc_status_bulk', {ids: d.docsAll.split(','), status: 'verified', email: d.email}, 'Documents validés').catch(() => {});
-    if (d.doc) return act('doc_status', {id: d.doc, status: d.status, email: d.email}, d.status === 'verified' ? 'Document validé' : 'Document refusé').catch(() => {});
+    if (d.docsAll) return approve(d.docsAll.split(','));
+    if (d.doc) return d.status === 'rejected' ? refuseForm(d.doc, d.email) : approve([d.doc]);
+    if (d.cancelEmail) return act('cancel_email', {id: d.cancelEmail}, 'E-mail annulé').catch(() => {});
     if (d.ref) return act('referral_status', {id: d.ref, status: d.status}, d.status === 'approved' ? 'Commission validée et ajoutée au solde' : 'Commission refusée').catch(() => {});
     if (d.pay) {
       const r = S.raw.payoutRequests.find(x => x.id === d.pay);
@@ -983,6 +1243,8 @@
   });
   document.addEventListener('change', e => {
     const box = e.target.closest('[data-task-toggle]');
+    const sale = e.target.closest('[data-sales]');
+    if (sale) { const c = S.byKey.get(sale.dataset.sales), v = sale.value; if (v === 'lost') sale.value = M.salesStage(c); moveSales(c, v); }
     if (box) act('toggle_task', {id: box.dataset.taskToggle, done: box.checked}).catch(() => {});
   });
 

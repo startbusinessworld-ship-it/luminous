@@ -57,4 +57,12 @@
     f.src = '/whatsapp-form.js?v=2';
     (document.head || document.documentElement).appendChild(f);
   }
+
+  // "Start" and WhatsApp buttons at the bottom of every public page (floating-actions.js decides where).
+  if (!document.querySelector('script[src^="/floating-actions.js"]')) {
+    var b = document.createElement('script');
+    b.defer = true;
+    b.src = '/floating-actions.js?v=1';
+    (document.head || document.documentElement).appendChild(b);
+  }
 })();

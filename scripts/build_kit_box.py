@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-V = '9'
+V = '10'
 # file: (skip button, box description, certificate description, three titles and texts)
 COPY = {
 'hong-kong.html': ('Skip', 'The green Luminos box opens on the certificate of incorporation', 'Certificate of incorporation of a Hong Kong company', [
@@ -67,10 +67,10 @@ PLANS = {
 # The page starts with the box: its main title and the label of the arrow. Visitors from a Google ad also get the start button there
 # (class "from-ad", set in the page head)
 TOP = {
-'hong-kong.html': ('Set up your company in Hong Kong without travelling.', 'Scroll to open the box'),
-'fr/hong-kong.html': ('Créez votre société à Hong Kong sans vous déplacer.', 'Faire défiler pour ouvrir la boîte'),
-'es/hong-kong.html': ('Cree su empresa en Hong Kong sin viajar.', 'Desplazarse para abrir la caja'),
-'zh/hong-kong.html': ('无需亲赴香港，即可注册您的香港公司。', '向下滚动，打开盒子'),
+'hong-kong.html': ('Set up your company <b>in Hong Kong</b> <span>without travelling.</span>', 'Scroll to open the box'),
+'fr/hong-kong.html': ('Créez votre société <b>à Hong Kong</b> <span>sans vous déplacer.</span>', 'Faire défiler pour ouvrir la boîte'),
+'es/hong-kong.html': ('Cree su empresa <b>en Hong Kong</b> <span>sin viajar.</span>', 'Desplazarse para abrir la caja'),
+'zh/hong-kong.html': ('注册您的<b>香港公司</b><span>无需亲赴香港。</span>', '向下滚动，打开盒子'),
 }
 # Under the questions: the start button of ASK, then "more information", which goes down to the page, and the guarantee
 NEXT = {
@@ -91,7 +91,7 @@ for file, (skip, box, cert, caps) in COPY.items():
     title, read, close, start, lang, questions = ASK[file]
     h1, arrow = TOP[file]
     link = f'/start?service=formation&amp;lang={lang}'
-    first = (f'<div class="kb-cap" id="kb-c0"><h1>{h1}</h1><p class="kb-open">{caps[0][0]}</p><a class="kb-start kb-ad" href="{link}">{start}</a>'
+    first = (f'<div class="kb-cap" id="kb-c0"><h1 class="kb-title">{h1}</h1><p class="kb-open">{caps[0][0]}</p><a class="kb-start kb-ad" href="{link}">{start}</a>'
       f'<button class="kb-arrow" type="button" aria-label="{arrow}"></button></div>')
     texts = first + ''.join(f'<div class="kb-cap" id="kb-c{i}"><h2>{t}</h2>{f"<p>{p}</p>" if p else ""}</div>' for i, (t, p) in enumerate(caps) if i)
     down, sure, terms = NEXT[file]

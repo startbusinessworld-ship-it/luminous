@@ -97,7 +97,8 @@
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-annual-return-nar1\">Hong Kong annual return (NAR1)</a> (deadline, 2027 dates, late filing fees, how to submit).</p>"
  ],
  "bank-account-guide": [
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/airwallex-business-account-hong-kong-guide\">Airwallex Business Account in Hong Kong</a> (eligibility, documents, approval time, plans and fees).</p>"
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/airwallex-business-account-hong-kong-guide\">Airwallex Business Account in Hong Kong</a> (eligibility, documents, approval time, plans and fees).</p>",
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hsbc-business-account-hong-kong\">HSBC business account in Hong Kong</a> (conditions, accepted passports, fees, documents).</p>"
  ],
  "before-hong-kong-company-setup-readiness-check": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a> (requirements, steps, documents, fees, bank account and tax).</p>"
@@ -385,5 +386,17 @@
  ],
  "what-happens-every-year-hong-kong-company": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-annual-return-nar1\">Hong Kong annual return (NAR1)</a> (deadline, 2027 dates, late filing fees, how to submit).</p>"
+ ],
+ "business-account-documents-beyond-passport": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hsbc-business-account-hong-kong\">HSBC business account in Hong Kong</a> (conditions, accepted passports, fees, documents).</p>"
+ ],
+ "first-business-bank-review-after-incorporation": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hsbc-business-account-hong-kong\">HSBC business account in Hong Kong</a> (conditions, accepted passports, fees, documents).</p>"
+ ],
+ "incorporation-does-not-guarantee-bank-account": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hsbc-business-account-hong-kong\">HSBC business account in Hong Kong</a> (conditions, accepted passports, fees, documents).</p>"
+ ],
+ "ownership-activity-expected-payments-bank-file": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hsbc-business-account-hong-kong\">HSBC business account in Hong Kong</a> (conditions, accepted passports, fees, documents).</p>"
  ]
 }
