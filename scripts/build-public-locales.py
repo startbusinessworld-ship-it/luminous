@@ -27,6 +27,9 @@ LANG_MENU = re.compile(r'<details class="public-locales"[\s\S]*?</details>')
 OLD_MENU = re.compile(r'<span class="locale-picker">\s*<select[^>]*>\s*</select>\s*</span>')
 ALTERNATE = re.compile(r'<link\b(?=[^>]*\bhreflang=)[^>]*>\s*', re.I)
 SCRIPTS = '<link rel="stylesheet" href="/public-locales.css"><script src="/public-locales.js" defer></script>'
+# 28 Dec 2026, owner's request: the French footer links to the sister site societe-hongkong.com.
+SISTER_AFTER = '<a href="/fr/partenaires">Devenir partenaire</a>'
+SISTER_FR = '<a href="https://societe-hongkong.com/" target="_blank" rel="noopener">Société Hong Kong, nos guides</a>'
 ASSET_SVG = re.compile(r'<svg\b[\s\S]*?</svg>', re.I)
 
 def disk(url):
@@ -220,7 +223,9 @@ def write_page(path,lang,source):
     if path=='/blog': catalog(doc,lang)
     translate_body(doc,path,lang)
     target=disk(localized(path,lang));target.parent.mkdir(parents=True,exist_ok=True)
-    target.write_text(serialize(doc,vectors))
+    out=serialize(doc,vectors)
+    if lang=='fr' and SISTER_FR not in out: out=out.replace(SISTER_AFTER,SISTER_AFTER+SISTER_FR,1)
+    target.write_text(out)
 
 def existing_french(path):
     p=disk(localized(path,'fr'));s=ALTERNATE.sub('',p.read_text())
