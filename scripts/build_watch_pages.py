@@ -77,9 +77,13 @@ def footer(t):
             '<script defer src="/visit.js"></script>')
 
 
-def head(lang, title, desc, url, image, extra=""):
+# Word added to the <title> of each watch page, so that it never repeats the title of the article on the same subject.
+VIDEO_WORD = {"en": "video", "fr": "vidéo", "es": "vídeo", "zh": "视频"}
+
+
+def head(lang, title, desc, url, image, extra="", tag=""):
     return (f'<!doctype html>\n<html lang="{lang}"><head><script async src="/google-ads.js"></script><meta charset="utf-8">'
-            f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} | Luminos</title>'
+            f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}{tag} | Luminos</title>'
             f'<meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><link rel="icon" href="/favicon.svg">'
             f'<meta property="og:type" content="video.other"><meta property="og:site_name" content="Luminos">'
             f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">'
@@ -120,7 +124,7 @@ def page(v, others):
     tr = (f'<section class="watch-transcript"><h2>{t["transcript"]}</h2><p>{e(v["transcript"])}</p></section>'
           if v["transcript"] else "")
     more = "".join(card(o) for o in others)
-    return (head(lang, v["title"], v["description"], url, v["poster"], extra)
+    return (head(lang, v["title"], v["description"], url, v["poster"], extra, f" ({VIDEO_WORD[lang]})")
             + f'<body class="watch-page">{header(t, lang)}<main class="watch">'
             f'<nav class="watch-crumbs" aria-label="Breadcrumb"><a href="{t["home"]}">Luminos</a> › <a href="/videos">{t["videos"]}</a></nav>'
             f'<h1>{e(v["title"])}</h1>'
