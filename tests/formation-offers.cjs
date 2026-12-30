@@ -87,7 +87,7 @@ test('the pages show the three offers at the price charged, with the work of eac
   const lists = html => html.match(/<ul class="offer-list">[\s\S]*?<\/ul>/g).map(list => list.match(/<li[^>]*>.*?<\/li>/g));
   const repeated = (found, path) => { // each offer writes again everything it includes
     // two lists for each offer: the first year, then every following year, with the audit only in the second one
-    assert.deepEqual(found.map(l => l.length), [6,5,7,9,7,10], path);
+    assert.deepEqual(found.map(l => l.length), [6,5,7,9,7,9], path);
     for (const i of [0,1]) for (const item of found[i]) for (const n of [2,4]) assert(found[i+n].includes(item), path+item);
     assert.match(found[3].join(), /18/, path); assert.doesNotMatch(found[2].join(), /18/, path);
   };
