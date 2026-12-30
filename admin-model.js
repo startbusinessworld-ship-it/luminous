@@ -295,7 +295,7 @@
   const money = (n, currency = 'USD') => new Intl.NumberFormat(api.locale || 'fr-FR', {style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0}).format(n || 0);
   // What a referral line was paid for: the plan of the order. A Stripe invoice (in_…) without one is a month of accounting.
   const referralService = (r, payments) => { const plan = (payments || []).find(p => p.stripe_session_id && p.stripe_session_id === r.stripe_session_id)?.plan; return plan ? planLabel(plan) : /^in_/.test(r.stripe_session_id || '') ? 'Comptabilité' : ''; };
-  const planLabel = plan => ({'formation-1': 'Création HK 1 an', 'formation-2': 'Création HK 2 ans', 'formation-complete': 'Création HK, offre Complète', 'formation-growth': 'Création HK, offre Croissance', renewal: 'Renouvellement'})[plan] || plan;
+  const planLabel = plan => ({'formation-1': 'Création HK 1 an', 'formation-2': 'Création HK 2 ans', 'formation-complete': 'Création HK, compta et audit', 'formation-growth': 'Création HK, compta et audit, forte activité', renewal: 'Renouvellement'})[plan] || plan;
 
   // Every renewal email due now, with its company and what was already sent.
   function renewalEmails(clients, rows, now = Date.now()) {

@@ -84,26 +84,31 @@ test('the homepage introduces formation without a price in the hero or page desc
 
 test('the pages show the three offers at the price charged, with the work of each one',()=>{
   const amounts = html => html.replace(/<[^>]*>/g,' ').replace(/(\d)[,.\s\u00a0\u202f](?=\d{3})/g,'$1').match(/\d{3,}/g).map(Number);
-  for (const path of ['hong-kong.html','fr/hong-kong.html','es/hong-kong.html','zh/hong-kong.html','pricing.html','fr/pricing.html','es/pricing.html','zh/pricing.html','formation.html']) {
-    const html = read(path), funnel = path==='formation.html', lang=html.match(/<html lang="([^"]+)"/)[1];
-    const plans = html.match(/<fieldset class="plan-bundle">[\s\S]*?<\/fieldset>/)[0];
-    const radios=plans.match(/<input [^>]+type="radio"[^>]+>/g), options=plans.match(/<label\b[\s\S]*?<\/label>/g);
-    assert.deepEqual([radios.length,options.length],[3,3],path);
+  const lists = html => html.match(/<ul class="offer-list">[\s\S]*?<\/ul>/g).map(list => list.match(/<li[^>]*>.*?<\/li>/g));
+  const repeated = (found, path) => { // each offer writes again everything it includes
+    assert.deepEqual(found.map(l => l.length), [9,13,14], path);
+    for (const item of found[0]) for (const list of found.slice(1)) assert(list.includes(item), path+item);
+  };
+  for (const path of ['hong-kong.html','fr/hong-kong.html','es/hong-kong.html','zh/hong-kong.html','pricing.html','fr/pricing.html','es/pricing.html','zh/pricing.html']) {
+    const html = read(path), lang = html.match(/<html lang="([^"]+)"/)[1];
+    const block = html.match(/<!-- cards -->[\s\S]*?<!-- \/cards -->/)[0], cards = block.match(/<article class="offer[\s\S]*?<\/article>/g);
+    assert.equal(cards.length,3,path);
     for (const [i,[plan]] of OFFERS.entries()) {
-      assert(radios[i].includes('value="'+plan+'" data-price="'+PRICES[i]+'"'),path);
-      assert.equal(radios[i].includes(' checked'),i===(funnel?0:1),path);
-      assert.deepEqual(amounts(options[i].match(/<strong class="bundle-price">.*?<\/strong>/)[0]),[PRICES[i]],path);
-      assert.equal(options[i].includes('best-choice'),i===1,path);
-      if (funnel) continue;
-      const panel=plans.split('data-years="'+(i+1)+'"')[1].split('data-years=')[0];
-      assert(panel.includes('href="/start?service=formation&amp;plan='+plan+'&amp;lang='+lang+'"'),path);
-      assert((panel.match(/<li/g)||[]).length>=5,path+' '+plan);
-      assert(amounts(panel).includes(PRICES[i]),path); // the guarantee refunds what was paid
+      assert.deepEqual(amounts(cards[i].match(/<p class="offer-price">.*?<\/p>/)[0]),[PRICES[i]],path);
+      assert(cards[i].includes('href="/start?service=formation&amp;plan='+plan+'&amp;lang='+lang+'"'),path);
+      assert.deepEqual(amounts(cards[i].match(/<p class="gar-sum">.*?<\/p>/)[0]),[PRICES[i]],path); // the guarantee refunds what was paid
+      assert.equal(cards[i].includes('best-choice'),i===1,path);
     }
-    assert.match(plans.match(/<span class="comparison-note">([^<]+)<\/span>/)[1],/automatically|automatiquement|automáticamente|自动/,path);
-    // Neither the monthly subscription, nor the two-year plan, nor official fees.
-    assert.doesNotMatch(plans,/formation-2|HKD|HK\$|\b99\s*(?:USD|\$|美元)|USD\s*99\b/,path);
+    repeated(lists(block),path);
+    assert.match(block.match(/<p class="offers-note">([^<]+)</)[1],/automatically|automatiquement|automáticamente|自动/,path);
+    // No price by the month, no monthly subscription, no two-year plan, no official fees.
+    assert.doesNotMatch(html,/bundle-month|value="formation-2"|\b99\s*(?:USD|美元)|USD\s*99\b|soit \d+ USD par mois/,path);
+    assert.doesNotMatch(block,/HKD|HK\$/,path);
   }
+  const purchase = read('formation.html').match(/<fieldset class="plan-bundle">[\s\S]*?<\/fieldset>/)[0];
+  const radios = purchase.match(/<input [^>]+type="radio"[^>]+>/g);
+  OFFERS.forEach(([plan],i) => assert(radios[i].includes('value="'+plan+'" data-price="'+PRICES[i]+'"')));
+  repeated(lists(purchase),'formation.html');
 });
 
 test('renewal requests use localized WhatsApp messages without an advertised price',()=>{

@@ -115,56 +115,36 @@ Prepare your ID, proof of address and a short description of your business. We r
   // offers: written by scripts/build_offers.py
   for (const line of `Choose your offer|Choisissez votre offre|Elija su oferta|选择您的方案
 Recommended|Recommandée|Recomendada|推荐
-See all the work we do|Voir tout le travail que nous faisons|Ver todo el trabajo que hacemos|查看我们的全部工作
 One payment a year. Your offer renews automatically every year at the same price, and you can stop the renewal at any time.|Un seul paiement par an. Votre offre se renouvelle automatiquement chaque année, au même prix, et vous pouvez arrêter le renouvellement à tout moment.|Un solo pago al año. Su oferta se renueva automáticamente cada año, al mismo precio, y puede detener la renovación cuando quiera.|每年只付款一次。方案每年按相同价格自动续期，您可随时停止续期。
 Fixed prices. Not included: the company’s taxes, any additional government fees or penalties, licences and bank fees.|Prix fixes. Non inclus : les impôts de la société, les frais ou pénalités supplémentaires du gouvernement, les licences et les frais bancaires.|Precios fijos. No incluido: los impuestos de la empresa, las tasas o sanciones adicionales del gobierno, las licencias y las comisiones bancarias.|价格固定。不包含：公司税款、政府额外收费或罚款、牌照费用和银行费用。
 USD|USD|USD|美元
 a year|par an|al año|每年
-Essential|Essentielle|Esencial|基础方案
-Complete|Complète|Completa|全包方案
-Growth|Croissance|Crecimiento|成长方案
-Company and bank account|Société et compte bancaire|Empresa y cuenta bancaria|公司与银行账户
-With accounting, audit and tax|Avec comptabilité, audit et impôts|Con contabilidad, auditoría e impuestos|含记账、审计和报税
+Everything included|Tout ce qui est inclus|Todo lo que está incluido|全部包含
+Not included: accounting, audit and tax return.|Non inclus : comptabilité, audit et déclaration d’impôt.|No incluido: contabilidad, auditoría y declaración de impuestos.|不包含：记账、审计和报税。
+Company|Société|Empresa|公司
+Company + accounting and audit|Société + comptabilité et audit|Empresa + contabilidad y auditoría|公司 + 记账和审计
+Company + accounting and audit, high volume|Société + comptabilité et audit, forte activité|Empresa + contabilidad y auditoría, mucha actividad|公司 + 记账和审计（业务量大）
+The company and the bank account application|La société et la demande de compte bancaire|La empresa y la solicitud de cuenta bancaria|公司与银行账户申请
+Up to 30 transactions a month|Jusqu’à 30 opérations par mois|Hasta 30 movimientos al mes|每月最多 30 笔交易
 Up to 100 transactions a month|Jusqu’à 100 opérations par mois|Hasta 100 movimientos al mes|每月最多 100 笔交易
 1,490|1 490|1 490|1,490
-that is USD 124 a month|soit 124 USD par mois|124 USD al mes|合每月 124 美元
+Company creation and official fees|Création de la société et frais officiels|Constitución de la empresa y tasas oficiales|公司注册及政府费用
+Certificate of Incorporation and Articles of Association|Certificat d’immatriculation et statuts|Certificado de constitución y estatutos|公司注册证明书及章程
+Business Registration, every year|Business Registration, chaque année|Business Registration, cada año|商业登记，每年办理
+Registered address in Hong Kong|Adresse de la société à Hong Kong|Domicilio de la empresa en Hong Kong|香港注册地址
+Company secretary|Secrétaire de société|Secretaría societaria|公司秘书
+Annual return and official renewal fees|Déclaration annuelle et frais officiels de renouvellement|Declaración anual y tasas oficiales de renovación|周年申报及政府续期费用
+Online bank account application|Demande de compte bancaire en ligne|Solicitud de cuenta bancaria en línea|线上银行账户申请
+Dashboard and documents|Espace client et documents|Espacio de cliente y documentos|客户空间与文件
+Dedicated WhatsApp support|Assistance WhatsApp dédiée|Asistencia dedicada por WhatsApp|WhatsApp 专人协助
 2,490|2 490|2 490|2,490
-that is USD 208 a month|soit 208 USD par mois|208 USD al mes|合每月 208 美元
+Accounting, up to 30 transactions a month|Comptabilité, jusqu’à 30 opérations par mois|Contabilidad, hasta 30 movimientos al mes|记账，每月最多 30 笔交易
+Annual accounts and independent audit|Comptes annuels et audit indépendant|Cuentas anuales y auditoría independiente|年度账目及独立审计
+Profits tax return|Déclaration d’impôt de la société|Declaración de impuestos de la empresa|利得税报税表
+0% offshore tax claim (the tax office must accept it)|Demande du 0 % d’impôt offshore (l’administration fiscale doit l’accepter)|Solicitud del 0 % de impuesto offshore (la administración fiscal debe aceptarlo)|0% 离岸税务豁免申请（须经税务局批准）
 4,990|4 990|4 990|4,990
-that is USD 416 a month|soit 416 USD par mois|416 USD al mes|合每月 416 美元
-We create your company|Nous créons votre société|Creamos su empresa|我们为您注册公司
-We check that your company name is available.|Nous vérifions que le nom de votre société est disponible.|Comprobamos que el nombre de su empresa está disponible.|我们核查公司名称是否可用。
-We prepare the articles of association and all the forms.|Nous préparons les statuts et tous les formulaires.|Preparamos los estatutos y todos los formularios.|我们准备公司章程和全部表格。
-We file your application and pay the official creation fees.|Nous déposons votre dossier et nous payons les frais officiels de création.|Presentamos su expediente y pagamos las tasas oficiales de constitución.|我们递交申请并支付政府注册费用。
-You receive your Certificate of Incorporation, your Business Registration and your company documents.|Vous recevez votre certificat d’immatriculation, votre Business Registration et les documents de la société.|Usted recibe su certificado de constitución, su Business Registration y los documentos de la empresa.|您将收到公司注册证明书、商业登记证和公司文件。
-We provide the company secretary required by law.|Nous fournissons le secrétaire de société exigé par la loi.|Le damos el secretario societario que exige la ley.|我们提供法律要求的公司秘书。
-We provide your registered address in Hong Kong.|Nous fournissons l’adresse de votre société à Hong Kong.|Le damos el domicilio de su empresa en Hong Kong.|我们提供香港注册地址。
-We help you open your bank account|Nous vous aidons à ouvrir votre compte bancaire|Le ayudamos a abrir su cuenta bancaria|我们协助您开立银行账户
-We choose with you the online account that fits your business.|Nous choisissons avec vous le compte en ligne adapté à votre activité.|Elegimos con usted la cuenta en línea adecuada para su actividad.|我们与您一起选择适合业务的线上账户。
-We prepare your application and the documents requested.|Nous préparons votre demande et les documents demandés.|Preparamos su solicitud y los documentos que se piden.|我们准备申请和所需文件。
-We stay with you on WhatsApp until you have an answer. The institution makes the decision.|Nous vous accompagnons sur WhatsApp jusqu’à la réponse. C’est l’établissement qui décide.|Le acompañamos por WhatsApp hasta la respuesta. La entidad es quien decide.|我们通过 WhatsApp 全程跟进，直到有结果。是否批准由相关机构决定。
-We renew your company every year|Nous renouvelons votre société chaque année|Renovamos su empresa cada año|我们每年为公司续期
-We prepare and file the annual return.|Nous préparons et déposons la déclaration annuelle.|Preparamos y presentamos la declaración anual.|我们准备并提交周年申报表。
-We renew your Business Registration, official renewal fees included.|Nous renouvelons votre Business Registration, frais officiels de renouvellement compris.|Renovamos su Business Registration, con las tasas oficiales de renovación incluidas.|我们续办商业登记，已含政府续期费用。
-We keep your company secretary.|Nous gardons votre secrétaire de société.|Mantenemos su secretario societario.|我们持续提供公司秘书。
-We keep your registered address in Hong Kong.|Nous gardons votre adresse à Hong Kong.|Mantenemos su domicilio en Hong Kong.|我们持续提供香港注册地址。
-We watch the deadlines for you.|Nous surveillons les dates limites pour vous.|Vigilamos las fechas límite por usted.|我们为您留意所有截止日期。
-We do your accounting|Nous tenons votre comptabilité|Llevamos su contabilidad|我们为您记账
-You drop your bank statements and invoices in your dashboard. That is all you have to do.|Vous déposez vos relevés bancaires et vos factures dans votre espace client. C’est tout ce que vous avez à faire.|Usted sube sus extractos bancarios y sus facturas a su espacio de cliente. Es todo lo que tiene que hacer.|您只需在客户空间上传银行对账单和发票，无需做其他事情。
-We record and sort every transaction, up to 30 a month.|Nous enregistrons et classons chaque opération, jusqu’à 30 par mois.|Registramos y clasificamos cada movimiento, hasta 30 al mes.|我们记录并分类每一笔交易，每月最多 30 笔。
-We record and sort every transaction, up to 100 a month.|Nous enregistrons et classons chaque opération, jusqu’à 100 par mois.|Registramos y clasificamos cada movimiento, hasta 100 al mes.|我们记录并分类每一笔交易，每月最多 100 笔。
-We match your invoices with your bank statements and ask you for anything missing.|Nous rapprochons vos factures de vos relevés et nous vous demandons ce qui manque.|Cotejamos sus facturas con sus extractos y le pedimos lo que falte.|我们将发票与对账单逐一核对，如有缺漏会向您索取。
-You see what comes in, what goes out and what you keep in your dashboard.|Vous voyez ce qui rentre, ce qui sort et ce qui vous reste dans votre espace client.|Usted ve lo que entra, lo que sale y lo que le queda en su espacio de cliente.|您可在客户空间查看收入、支出和结余。
-We take care of your annual audit|Nous nous occupons de votre audit annuel|Nos ocupamos de su auditoría anual|我们负责年度审计
-We prepare your annual accounts.|Nous préparons vos comptes annuels.|Preparamos sus cuentas anuales.|我们编制年度账目。
-An independent Hong Kong auditor checks them, and we answer the auditor’s questions.|Un auditeur indépendant de Hong Kong les contrôle, et nous répondons à ses questions.|Un auditor independiente de Hong Kong las revisa, y respondemos a sus preguntas.|由香港独立审计师审核，我们负责答复审计师的问题。
-You receive the signed audit report.|Vous recevez le rapport d’audit signé.|Usted recibe el informe de auditoría firmado.|您将收到已签署的审计报告。
-We file your tax return|Nous faisons votre déclaration d’impôt|Presentamos su declaración de impuestos|我们为您报税
-We prepare and file the company’s profits tax return.|Nous préparons et déposons la déclaration d’impôt de la société.|Preparamos y presentamos la declaración de impuestos de la empresa.|我们准备并提交公司的利得税报税表。
-If your business is done outside Hong Kong, we claim the 0% offshore tax. It is not automatic: the Hong Kong tax office must accept it.|Si votre activité se fait hors de Hong Kong, nous demandons le 0 % d’impôt offshore. Il n’est pas automatique : l’administration fiscale de Hong Kong doit l’accepter.|Si su actividad se realiza fuera de Hong Kong, solicitamos el 0 % de impuesto offshore. No es automático: la administración fiscal de Hong Kong debe aceptarlo.|如果您的业务在香港以外进行，我们为您申请 0% 离岸税务豁免。豁免并非自动获得，须经香港税务局批准。
-We answer the tax office|Nous répondons à l’administration fiscale|Respondemos a la administración fiscal|我们答复税务局
-We answer the letters and questions of the Hong Kong tax office about your return.|Nous répondons aux courriers et aux questions de l’administration fiscale de Hong Kong sur votre déclaration.|Respondemos a las cartas y preguntas de la administración fiscal de Hong Kong sobre su declaración.|我们答复香港税务局就报税表发出的信件和问题。
-We put together the evidence for your 0% offshore claim.|Nous réunissons les preuves pour votre demande de 0 % offshore.|Reunimos las pruebas para su solicitud del 0 % offshore.|我们整理 0% 离岸豁免申请所需的证明材料。`.split('\n')) dictionary.set(line.split('|')[0], line.split('|'));
+Accounting, up to 100 transactions a month|Comptabilité, jusqu’à 100 opérations par mois|Contabilidad, hasta 100 movimientos al mes|记账，每月最多 100 笔交易
+Answers to the tax office’s questions|Réponses aux questions de l’administration fiscale|Respuestas a las preguntas de la administración fiscal|答复税务局的问题`.split('\n')) dictionary.set(line.split('|')[0], line.split('|'));
   // /offers
   for (const row of window.luminosHomeTranslations || []) dictionary.set(row[0], row);
   // Links no longer show arrows (↗ → ↓ ←): also match the text without its arrow.

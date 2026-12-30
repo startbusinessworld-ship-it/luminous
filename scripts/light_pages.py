@@ -8,7 +8,7 @@ import html, json, re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-V = 4
+V = 5
 ASSETS = f'<link rel="stylesheet" href="/light-pages.css?v={V}"><script defer src="/light-pages.js?v={V}"></script>'
 LANGS = ('en', 'fr', 'es', 'zh')
 def P(lg, path): return path if lg == 'en' else f'/{lg}{path}'
@@ -133,7 +133,7 @@ FAQ = {
  (GUARANTEE, 'What if my company is not set up?', 'We refund 100% of what you paid, official fees included, for a company in Hong Kong or in mainland China. The guarantee does not cover visas, the opening of a bank account or the time it takes.'),
  ('bank', 'Can I open a business account and accept card payments?', 'You can apply in your company’s name with a bank or a solution such as Airwallex, Wise, PayPal or Stripe. We help you prepare the application. Each institution makes its own decision, based on your business and your documents.'),
  ('tax', 'How much tax does a Hong Kong company pay?', 'If your customers and your business are outside Hong Kong, your profits can be taxed at 0% there, under the offshore regime. You claim it, and the Hong Kong tax office must accept it: it is not automatic. For business done in Hong Kong, the rate is 8.25% on the first 2 million Hong Kong dollars of profit, then 16.5%. The country where you live keeps its own rules.'),
- ('books', 'Do you handle the accounting?', 'Yes. The Complete and Growth offers include the accounting of your Hong Kong company, its annual audit and its tax return. You drop your bank statements and invoices in your dashboard, and we do the rest.'),
+ ('books', 'Do you handle the accounting?', 'Yes. The two offers with accounting and audit include the accounting of your Hong Kong company, its annual audit and its tax return. You drop your bank statements and invoices in your dashboard, and we do the rest.'),
  (YEARLY, 'What do I have to do each year?', 'A Hong Kong company files its annual return, keeps its business registration up to date, has its accounts audited and sends its tax return. We remind you of the dates and can take care of these filings.'),
  (FOLLOW, 'How do I follow my file?', 'In your client area: you see each step and find your documents there. For any question, you write to your contact on WhatsApp.')],
 'fr': [
@@ -143,7 +143,7 @@ FAQ = {
  (GUARANTEE, 'Et si ma société n’est pas créée ?', 'Nous vous remboursons 100 % de ce que vous avez payé, frais officiels compris, pour une société à Hong Kong ou en Chine continentale. La garantie ne couvre pas les visas, l’ouverture d’un compte bancaire ni les délais.'),
  ('bank', 'Puis-je avoir un compte professionnel et encaisser par carte ?', 'Vous pouvez faire une demande au nom de votre société auprès d’une banque ou d’une solution comme Airwallex, Wise, PayPal ou Stripe. Nous vous aidons à préparer le dossier. Chaque établissement décide lui-même, selon votre activité et vos documents.'),
  ('tax', 'Combien d’impôts paie une société à Hong Kong ?', 'Si vos clients et votre activité sont hors de Hong Kong, vos bénéfices peuvent y être imposés à 0 %, avec le régime offshore. Vous en faites la demande et l’administration fiscale de Hong Kong doit l’accepter : ce n’est pas automatique. Pour une activité faite à Hong Kong, le taux est de 8,25 % sur les 2 premiers millions de dollars de Hong Kong de bénéfices, puis de 16,5 %. Le pays où vous vivez garde ses propres règles.'),
- ('books', 'Vous occupez-vous de la comptabilité ?', 'Oui. Les offres Complète et Croissance comprennent la comptabilité de votre société à Hong Kong, son audit annuel et sa déclaration d’impôt. Vous déposez vos relevés bancaires et vos factures dans votre espace client, et nous faisons le reste.'),
+ ('books', 'Vous occupez-vous de la comptabilité ?', 'Oui. Les deux offres avec comptabilité et audit comprennent la comptabilité de votre société à Hong Kong, son audit annuel et sa déclaration d’impôt. Vous déposez vos relevés bancaires et vos factures dans votre espace client, et nous faisons le reste.'),
  (YEARLY, 'Que faut-il faire chaque année ?', 'Une société à Hong Kong dépose sa déclaration annuelle, garde son enregistrement commercial à jour, fait auditer ses comptes et envoie sa déclaration fiscale. Nous vous rappelons les dates et pouvons nous charger de ces démarches.'),
  (FOLLOW, 'Comment suivre mon dossier ?', 'Dans votre espace client : vous y voyez chaque étape et vous y retrouvez vos documents. Pour une question, vous écrivez à votre interlocuteur sur WhatsApp.')],
 'es': [
@@ -153,7 +153,7 @@ FAQ = {
  (GUARANTEE, '¿Y si mi empresa no se crea?', 'Le devolvemos el 100 % de lo que ha pagado, tasas oficiales incluidas, para una empresa en Hong Kong o en China continental. La garantía no cubre los visados, la apertura de una cuenta bancaria ni los plazos.'),
  ('bank', '¿Puedo tener una cuenta de empresa y cobrar con tarjeta?', 'Puede solicitarla a nombre de su empresa en un banco o en una solución como Airwallex, Wise, PayPal o Stripe. Le ayudamos a preparar la solicitud. Cada entidad decide por su cuenta, según su actividad y sus documentos.'),
  ('tax', '¿Cuántos impuestos paga una empresa en Hong Kong?', 'Si sus clientes y su actividad están fuera de Hong Kong, sus beneficios pueden tributar allí al 0 %, con el régimen offshore. Usted lo solicita y la administración fiscal de Hong Kong debe aceptarlo: no es automático. Para la actividad realizada en Hong Kong, el tipo es del 8,25 % sobre los primeros 2 millones de dólares de Hong Kong de beneficios y del 16,5 % después. El país donde vive mantiene sus propias reglas.'),
- ('books', '¿Se ocupan de la contabilidad?', 'Sí. Las ofertas Completa y Crecimiento incluyen la contabilidad de su empresa en Hong Kong, su auditoría anual y su declaración de impuestos. Usted sube sus extractos bancarios y sus facturas a su espacio de cliente, y nosotros hacemos el resto.'),
+ ('books', '¿Se ocupan de la contabilidad?', 'Sí. Las dos ofertas con contabilidad y auditoría incluyen la contabilidad de su empresa en Hong Kong, su auditoría anual y su declaración de impuestos. Usted sube sus extractos bancarios y sus facturas a su espacio de cliente, y nosotros hacemos el resto.'),
  (YEARLY, '¿Qué hay que hacer cada año?', 'Una empresa de Hong Kong presenta su declaración anual, mantiene al día su registro comercial, hace auditar sus cuentas y envía su declaración fiscal. Le recordamos las fechas y podemos encargarnos de estos trámites.'),
  (FOLLOW, '¿Cómo sigo mi expediente?', 'En su área de cliente: allí ve cada paso y encuentra sus documentos. Si tiene una pregunta, escribe a su contacto por WhatsApp.')],
 'zh': [
@@ -163,7 +163,7 @@ FAQ = {
  (GUARANTEE, '如果公司没有成立怎么办？', '我们会退还您支付的 100% 款项，包括政府费用，香港公司和内地公司均适用。该保障不包括签证、银行开户和办理时间。'),
  ('bank', '可以开立商业账户并接受银行卡付款吗？', '您可以用公司名义向银行或 Airwallex、Wise、PayPal、Stripe 等机构申请。我们协助您准备申请材料。每家机构会根据您的业务和文件自行决定。'),
  ('tax', '香港公司要交多少税？', '如果您的客户和业务都在香港以外，利润可按离岸制度在香港享受 0% 税率。这需要提出申请并获得香港税务局接纳，并非自动适用。在香港开展的业务，首 200 万港元利润税率为 8.25%，其后为 16.5%。您居住的国家仍适用其自身规定。'),
- ('books', '你们提供会计服务吗？', '提供。全包方案和成长方案包含香港公司的记账、年度审计和报税。您只需在客户空间上传银行对账单和发票，其余由我们办理。'),
+ ('books', '你们提供会计服务吗？', '提供。两种含记账和审计的方案包含香港公司的记账、年度审计和报税。您只需在客户空间上传银行对账单和发票，其余由我们办理。'),
  (YEARLY, '每年需要做什么？', '香港公司每年需提交周年申报表、保持商业登记有效、完成账目审计并提交报税表。我们会提醒您相关日期，也可以代为办理。'),
  (FOLLOW, '如何跟进我的申请？', '在客户中心，您可以查看每个步骤并找到您的文件。如有疑问，可通过 WhatsApp 联系您的专属联系人。')],
 }

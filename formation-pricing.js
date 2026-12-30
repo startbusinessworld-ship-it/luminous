@@ -38,25 +38,10 @@
   form.hidden = false;
 })();
 
-// Keep links to a specific duration in sync with the native radio group.
+// The floating buttons step aside while the offers, which have their own, are on screen.
 (() => {
-  const group = document.querySelector('.plan-bundle');
-  if (!group) return;
-  function selectLinkedPlan() {
-    if (!/^#plan-[123]$/.test(location.hash)) return;
-    const input = group.querySelector(location.hash);
-    if (input) input.checked = true;
-  }
-  selectLinkedPlan();
-  window.addEventListener('hashchange', selectLinkedPlan);
-  group.addEventListener('change', event => {
-    if (event.target.name === 'duration') {
-      history.replaceState(history.state, '', '#' + event.target.id);
-    }
-  });
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      document.body.classList.toggle('viewing-plans', entry.isIntersecting);
-    }).observe(group);
-  }
+  const offers = document.querySelector('.offers');
+  if (offers && 'IntersectionObserver' in window) new IntersectionObserver(([entry]) => {
+    document.body.classList.toggle('viewing-plans', entry.isIntersecting);
+  }).observe(offers);
 })();

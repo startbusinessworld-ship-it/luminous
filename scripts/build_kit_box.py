@@ -30,13 +30,13 @@ COPY = {
 N = '\u00a0'
 ASK = {
 'hong-kong.html': ('What else would you like to know?', 'Read the article', 'Close the answer', 'Start', 'en', [
-  ('How much does it cost?', ['Company formation, official fees, Hong Kong address and company secretary: <mark>EVERYTHING IS INCLUDED.</mark>', 'Accounting, audit and tax return: included from the Complete offer.'], '/articles/hong-kong-company-cost'),
+  ('How much does it cost?', ['Company formation, official fees, Hong Kong address and company secretary: <mark>EVERYTHING IS INCLUDED.</mark>', 'Accounting, audit and tax return: included in the last two offers.'], '/articles/hong-kong-company-cost'),
   ('How long does it take?', ['Allow <mark>3 to 5 days.</mark>', '<mark>Everything happens online, from your own country.</mark> One dedicated person checks your documents and files them with the registry. The bank account application follows its own timeline.'], '/articles/hong-kong-company-formation#timing'),
   ('Do I have to travel?', ['No, not to set up the company.', '<mark>You sign remotely</mark> and <mark>run it from abroad.</mark> For the bank account, some institutions may ask for an interview or a visit.'], '/articles/remote-hong-kong-incorporation-no-travel'),
   ('How do I open my bank account?', ['<mark>We prepare the application with you.</mark>', 'Tell us which countries your customers are in and which currencies they pay in. We help you choose a solution. The institution checks the file and decides whether to open the account. Once it is open, <mark>you manage it online, from abroad.</mark>'], '/articles/bank-account-guide'),
   ('What taxes will I pay?', ['You live abroad, and so do your business and your customers? That is offshore: <mark>0% tax on profits in Hong Kong.</mark>', 'If you do your business in Hong Kong: 8.25% up to HKD 2 million of profit, then 16.5%.', 'The 0% is not automatic: you claim it from the Hong Kong tax office, which has to accept it. The rules of your own country apply too.'], '/articles/hong-kong-offshore-tax')]),
 'fr/hong-kong.html': (f'Que voulez-vous savoir de plus{N}?', 'Lire l’article', 'Fermer la réponse', 'Commencer', 'fr', [
-  (f'Combien ça coûte{N}?', [f'Création, frais officiels, adresse à Hong Kong et secrétaire de société{N}: <mark>TOUT EST INCLUS.</mark>', 'Comptabilité, audit et déclaration d’impôt : inclus dès l’offre Complète.'], '/articles/prix-societe-hong-kong'),
+  (f'Combien ça coûte{N}?', [f'Création, frais officiels, adresse à Hong Kong et secrétaire de société{N}: <mark>TOUT EST INCLUS.</mark>', 'Comptabilité, audit et déclaration d’impôt : inclus dans les deux dernières offres.'], '/articles/prix-societe-hong-kong'),
   (f'Combien de temps ça prend{N}?', ['Comptez <mark>3 à 5 jours.</mark>', '<mark>Tout se fait en ligne, depuis votre pays.</mark> Une personne dédiée vérifie vos documents et les dépose au registre. La demande de compte bancaire suit son propre délai.'], '/articles/creer-societe-hong-kong#les-delais'),
   (f'Est-ce que je dois me déplacer{N}?', ['Non, pas pour créer la société.', '<mark>Vous signez à distance</mark> et <mark>vous la dirigez depuis l’étranger.</mark> Pour le compte bancaire, certains établissements peuvent demander un entretien ou une visite.'], '/fr/guides/creer-societe-a-distance'),
   (f'Comment j’ouvre mon compte bancaire{N}?', ['<mark>Nous préparons la demande avec vous.</mark>', 'Dites-nous dans quels pays sont vos clients et dans quelles devises ils vous paient. Nous vous aidons à choisir une solution. L’établissement vérifie le dossier et décide de l’ouverture. Une fois le compte ouvert, <mark>vous le gérez en ligne, depuis l’étranger.</mark>'], '/articles/compte-bancaire-hong-kong'),
@@ -44,13 +44,13 @@ ASK = {
     f'Si vous faites vos affaires à Hong Kong{N}: 8,25{N}% jusqu’à 2 millions HKD de bénéfices, puis 16,5{N}%.',
     f'Le 0{N}% n’est pas automatique{N}: il se demande au fisc de Hong Kong, qui doit l’accepter. Les règles de votre pays s’appliquent aussi.'], '/fr/guides/impot-hong-kong-benefices-offshore')]),
 'es/hong-kong.html': ('¿Qué más quiere saber?', 'Leer el artículo', 'Cerrar la respuesta', 'Empezar', 'es', [
-  ('¿Cuánto cuesta?', ['Constitución, tasas oficiales, domicilio en Hong Kong y secretario de la empresa: <mark>TODO ESTÁ INCLUIDO.</mark>', 'Contabilidad, auditoría y declaración de impuestos: incluidas desde la oferta Completa.'], '/es/guides/coste-crear-empresa'),
+  ('¿Cuánto cuesta?', ['Constitución, tasas oficiales, domicilio en Hong Kong y secretario de la empresa: <mark>TODO ESTÁ INCLUIDO.</mark>', 'Contabilidad, auditoría y declaración de impuestos: incluidas en las dos últimas ofertas.'], '/es/guides/coste-crear-empresa'),
   ('¿Cuánto tarda?', ['Cuente <mark>de 3 a 5 días.</mark>', '<mark>Todo se hace en línea, desde su país.</mark> Una persona dedicada revisa sus documentos y los presenta en el registro. La solicitud de cuenta bancaria tiene su propio plazo.'], ''),
   ('¿Tengo que viajar?', ['No, para crear la empresa no.', '<mark>Firma a distancia</mark> y <mark>la dirige desde el extranjero.</mark> Para la cuenta bancaria, algunas entidades pueden pedir una entrevista o una visita.'], '/es/guides/crear-empresa-sin-viajar'),
   ('¿Cómo abro mi cuenta bancaria?', ['<mark>Preparamos la solicitud con usted.</mark>', 'Díganos en qué países están sus clientes y en qué divisas le pagan. Le ayudamos a elegir una solución. La entidad revisa el expediente y decide si abre la cuenta. Una vez abierta, <mark>la gestiona en línea, desde el extranjero.</mark>'], '/es/guides/abrir-cuenta-de-empresa'),
   ('¿Qué impuestos voy a pagar?', [f'¿Vive en el extranjero, y su actividad y sus clientes también están fuera? Eso es offshore: <mark>0{N}% de impuesto sobre los beneficios en Hong Kong.</mark>', f'Si hace sus negocios en Hong Kong: 8,25{N}% hasta 2 millones de HKD de beneficios y 16,5{N}% después.', f'El 0{N}% no es automático: se solicita a la administración fiscal de Hong Kong, que debe aceptarlo. También se aplican las normas de su país.'], '/es/guides/impuesto-beneficios-offshore')]),
 'zh/hong-kong.html': ('您还想了解什么？', '阅读文章', '关闭回答', '立即开始', 'zh', [
-  ('需要多少钱？', ['公司注册、政府费用、香港注册地址和公司秘书：<mark>全部包含。</mark>', '记账、审计和报税：全包方案起已包含。'], '/zh/guides/company-setup-cost'),
+  ('需要多少钱？', ['公司注册、政府费用、香港注册地址和公司秘书：<mark>全部包含。</mark>', '记账、审计和报税：后两种方案已包含。'], '/zh/guides/company-setup-cost'),
   ('需要多长时间？', ['预计 <mark>3 至 5 天。</mark>', '<mark>您在自己的国家即可全程在线办理。</mark>专人审核您的文件并提交至公司注册处。银行账户申请另有审核时间。'], ''),
   ('我需要亲自去香港吗？', ['注册公司不需要。', '<mark>您可以远程签署</mark>，并<mark>在海外管理公司。</mark>开立银行账户时，部分机构可能要求面谈或亲自到场。'], '/zh/guides/set-up-a-company-remotely'),
   ('如何开立银行账户？', ['<mark>我们与您一起准备申请。</mark>', '请告诉我们您的客户在哪些国家、用哪些货币付款。我们协助您选择合适的方案。是否开户由机构审核后决定。账户开立后，<mark>您可在海外在线管理。</mark>'], '/zh/guides/open-a-business-account'),
@@ -93,7 +93,7 @@ for file, (skip, box, cert, caps) in COPY.items():
     rows = ''.join(f'<li><button type="button" aria-expanded="false" aria-controls="kb-sheet">{q}</button></li>' for q, _, _ in questions)
     # The three offers, same names and prices as the prices section of the page
     offers = OFFERS.T[lang]
-    plans = ''.join(f'<a href="{link}&amp;plan={plan}"{" class=\"is-best\"" if n == OFFERS.BEST else ""}>{f"<em>{offers['best']}</em>" if n == OFFERS.BEST else ""}<span>{offers["names"][n - 1]}</span>'
+    plans = ''.join(f'<a href="{link}&amp;plan={plan}"{" class=\"is-best\"" if n == OFFERS.BEST else ""}>{f"<em>{offers['best']}</em>" if n == OFFERS.BEST else ""}<span>{offers["short"][n - 1]}</span>'
       f'<strong>{OFFERS.amount(lang, OFFERS.price(n))} <small>{offers["usd"]} {offers["year"]}</small></strong></a>' for n, plan in enumerate(OFFERS.PLANS, 1))
     # Each answer: its paragraphs, its article, and the three offers for the price question
     answers = json.dumps([[lines, article] + ([plans] if i == 0 else []) for i, (_, lines, article) in enumerate(questions)], ensure_ascii=False).replace('<', '\\u003c')
