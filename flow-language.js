@@ -119,7 +119,7 @@ One payment a year. Your offer renews automatically every year at the same price
 Fixed prices. Not included: the company’s taxes, any additional government fees or penalties, licences and bank fees.|Prix fixes. Non inclus : les impôts de la société, les frais ou pénalités supplémentaires du gouvernement, les licences et les frais bancaires.|Precios fijos. No incluido: los impuestos de la empresa, las tasas o sanciones adicionales del gobierno, las licencias y las comisiones bancarias.|价格固定。不包含：公司税款、政府额外收费或罚款、牌照费用和银行费用。
 USD|USD|USD|美元
 a year|par an|al año|每年
-Everything included|Tout ce qui est inclus|Todo lo que está incluido|全部包含
+See everything included|Voir tout ce qui est inclus|Ver todo lo que está incluido|查看全部包含内容
 Not included: accounting, audit and tax return.|Non inclus : comptabilité, audit et déclaration d’impôt.|No incluido: contabilidad, auditoría y declaración de impuestos.|不包含：记账、审计和报税。
 Company|Société|Empresa|公司
 Company + accounting and audit|Société + comptabilité et audit|Empresa + contabilidad y auditoría|公司 + 记账和审计
