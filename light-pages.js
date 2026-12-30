@@ -86,7 +86,18 @@ if (matchMedia('(max-width:650px)').matches) {
       list.push({ y, end: y }); if (end > y + 40) list.push({ y: end, end });
     }
     all('main>.section:not(.av-a),main>:is(.gb-wrap,.hub-services),.av-a :is(.av-top,.av-low)').forEach(el => {
-      const y = Math.round(topOf(el)), over = el.offsetHeight - innerHeight;
+      const y = Math.round(topOf(el)), over = el.offsetHeight - innerHeight, offers = [...el.querySelectorAll('.offer')];
+      // the offers: the title with the first one, then one swipe for each of the others
+      if (offers.length) {
+        const bottom = o => Math.round(topOf(o) + o.offsetHeight) + dock + 10 - innerHeight;
+        let stop = null; // offers already whole on the screen (their lists are folded) share one stop
+        offers.forEach((o, i) => {
+          const last = !offers[i + 1] && stop && topOf(o) - y - over >= 50; // whole at the end of the section
+          if (!stop || !last && bottom(o) > stop.y + 3) list.push(stop = { y: i ? Math.round(topOf(o)) - 90 : y, end: 0 });
+          stop.end = Math.max(stop.y, stop.end, offers[i + 1] ? bottom(o) : y + over);
+        });
+        return;
+      }
       // a scroll of its own only when some content is cut off, not just the empty space at the bottom
       list.push({ y, end: over - parseFloat(getComputedStyle(el.querySelector('.ways') || el).paddingBottom) + (el.matches('.gb-wrap') ? 0 : dock) > 26 ? y + over : y });
     });
@@ -194,3 +205,8 @@ if (matchMedia('(max-width:650px)').matches) {
     if (y != null) go(y); else if (leaving) used = 0;
   }, { passive: false });
 })();
+
+// Computers: the three offers are side by side, their lists unfold together so that they can be compared (same lines in light-pages.js and formation-pricing.js)
+document.querySelectorAll('.offers .offer-all').forEach((list, i, all) => list.addEventListener('toggle', () => {
+  if (matchMedia('(min-width:901px)').matches) all.forEach(other => { other.open = list.open; });
+}));

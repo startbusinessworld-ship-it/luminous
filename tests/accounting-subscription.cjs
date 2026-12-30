@@ -1,4 +1,4 @@
-// Accounting subscription taken in the client space. No network, no real payment. Run: node tests/accounting-subscription.cjs
+// Accounting access: former monthly subscriptions (no longer sold) and yearly offers. No network, no real payment. Run: node tests/accounting-subscription.cjs
 const assert = require('node:assert/strict'), Module = require('node:module');
 const tables = {accounting_clients: [], project_payments: [], accounting_files: [{id: 'f1', user_id: 'A', status: 'read', uploaded_at: '2026-12-01T00:00:00Z'}], accounting_lines: [], accounting_months: [], profiles: [{id: 'A', email: 'a@x.co'}]};
 class Query {
@@ -35,25 +35,20 @@ const call = (who, body) => new Promise(done => { const r = {code: 200, setHeade
 const pay = (id, sub, status = 'active') => { subs[sub] = {id: sub, status, cancel_at: null}; Object.assign(pages[id], {status: 'complete', subscription: sub, url: null}); };
 
 (async () => {
-  // Nobody pays twice: two clicks, then a third later, give the same page.
-  assert.deepEqual(await call('A'), {code: 200, access: false, pending: false, ended: false});
+  // The monthly subscription is no longer sold.
+  assert.deepEqual(await call('A'), {code: 200, access: false, pending: false, ended: false, unpaid: false});
   assert.equal((await call('zz', {do: 'subscribe'})).code, 401);
-  const [one, two] = await Promise.all([call('A', {do: 'subscribe', price: 1, user_id: 'B'}), call('A', {do: 'subscribe'})]);
-  assert.equal(one.url, two.url); assert.equal((await call('A', {do: 'subscribe'})).url, one.url); assert.equal(created.length, 1);
-  const {line_items: [item], mode, metadata, customer_email} = created[0];
-  assert.deepEqual([mode, item.price_data.unit_amount, item.price_data.currency, item.price_data.recurring.interval, customer_email, metadata.user_id], ['subscription', 9900, 'usd', 'month', 'a@x.co', 'A']);
-  assert.equal(metadata.plan, undefined, 'never a company formation');
-  assert.equal((await call('A')).access, false, 'page opened, not paid');
+  assert.deepEqual(await call('A', {do: 'subscribe'}), {code: 410, error: 'closed'}); assert.equal(created.length, 0);
 
-  // A bank that takes its time, then paid: access opens by itself.
+  // A page opened before that and paid since: a bank that takes its time, then access opens by itself.
+  pages.cs_live_1 = {id: 'cs_live_1', livemode: true, metadata: {user_id: 'A'}}; tables.accounting_clients.push({user_id: 'A', enabled: false, stripe_checkout_id: 'cs_live_1'});
   pay('cs_live_1', 'sub_1', 'incomplete');
-  assert.deepEqual(await call('A'), {code: 200, access: false, pending: true, ended: true});
+  assert.deepEqual(await call('A'), {code: 200, access: false, pending: true, ended: true, unpaid: false});
   assert.equal((await call('A', {do: 'subscribe'})).error, 'pending');
   subs.sub_1.status = 'active';
   let a = await call('A');
   assert.deepEqual([a.access, a.subscription, a.files.length], [true, {ends: null}, 1]); assert.ok(!('row' in a) && !('subs' in a));
   assert.equal((await call('A', {do: 'subscribe'})).error, 'subscribed');
-  assert.equal(tables.project_payments.length, 0, 'not recorded as a formation payment');
   assert.equal((await call('B')).access, false, 'only the payer');
 
   // Stopped, resumed, stopped for good: closed, documents kept, and a new page can be opened.
@@ -64,15 +59,21 @@ const pay = (id, sub, status = 'active') => { subs[sub] = {id: sub, status, canc
   subs.sub_1.status = 'canceled';
   a = await call('A'); assert.deepEqual([a.access, a.ended], [false, true]); assert.equal(tables.accounting_files.length, 1);
   assert.equal((await call('A', {do: 'upload'})).code, 403);
-  assert.notEqual((await call('A', {do: 'subscribe'})).url, one.url); assert.equal(created.length, 2);
-  // Paid but not back on the site: the team already sees it.
-  pay('cs_live_2', 'sub_2'); assert.equal((await X.admin.list()).clients.find(c => c.user_id === 'A').subscribed, true);
-  assert.equal((await call('A')).access, true);
+  assert.equal((await call('A', {do: 'subscribe'})).code, 410);
+  // A month left unpaid can still be settled, on Stripe's own invoice.
+  Object.assign(subs.sub_1, {status: 'unpaid', latest_invoice: {status: 'open', hosted_invoice_url: 'https://invoice'}});
+  assert.equal((await call('A')).unpaid, true); assert.equal((await call('A', {do: 'subscribe'})).url, 'https://invoice');
+  subs.sub_1.status = 'active'; assert.equal((await X.admin.list()).clients.find(c => c.user_id === 'A').subscribed, true);
 
   // Bought with a formation under the same address, before and after it is attached to the account.
   subs.sub_f = {id: 'sub_f', status: 'active'}; tables.project_payments.push({email: 'b_1@x.co', claimed_by: null, live_mode: true, accounting: 'monthly', stripe_subscription_id: 'sub_f'});
   assert.equal((await call('B', {do: 'subscribe'})).error, 'subscribed'); assert.equal((await call('C')).access, false);
   tables.project_payments[0].claimed_by = 'C'; assert.equal((await call('B')).access, false); assert.equal((await call('C')).access, true);
+
+  // The Complete and Growth offers open the accounting while they run, and close it when they end.
+  subs.sub_y = {id: 'sub_y', status: 'active', current_period_end: 1800000000}; tables.project_payments.push({claimed_by: 'B', live_mode: true, plan: 'formation-complete', accounting: 'yearly-30', stripe_subscription_id: 'sub_y'});
+  a = await call('B'); assert.deepEqual([a.access, a.subscription], [true, null]);
+  subs.sub_y.status = 'canceled'; assert.equal((await call('B')).access, false);
 
   // Invoice email: first and following months, but not the first month sold with a formation.
   const sent = []; global.fetch = async (_, o) => { sent.push(JSON.parse(o.body).to); return {ok: true}; };

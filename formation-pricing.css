@@ -108,3 +108,9 @@ footer .logo{color:white;align-self:start}.footer-main{display:grid;grid-templat
 }
 @media(max-width:390px){.actions .btn{display:none}.plan .btn span{display:none}.plan,.plan:last-child{padding-inline:9px}.badge{font-size:10px}.plan h2{font-size:16px}.choice{gap:6px}.choice .btn{font-size:12px;padding-inline:9px}form:not([hidden]){grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+/* Three offers (scripts/build_offers.py) */
+.matrix td,.matrix thead th:not(:first-child){width:19%}
+.matrix thead th small{display:block;margin-top:4px;font-size:14px;font-weight:600;letter-spacing:0;color:var(--quiet)}
+.matrix .choice{flex-wrap:wrap}
+@media(max-width:650px){.matrix td,.matrix thead th:not(:first-child){width:21%;padding-inline:2px}.matrix thead th{font-size:14px}.matrix thead th:not(:first-child){font-size:min(12px,3.05vw);letter-spacing:-.03em}.matrix thead th small{font-size:11px}.matrix th[scope=row]{font-size:14px}.matrix .choice{flex-direction:column;align-items:stretch}}

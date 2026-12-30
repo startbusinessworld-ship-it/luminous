@@ -83,34 +83,10 @@ Company set up, or 100% refunded|Société créée ou 100 % remboursé|Empresa 
 If your company is not created, we give you back everything, official fees included.|Si votre société n’est pas créée, nous vous rendons tout, frais officiels compris.|Si su empresa no se crea, le devolvemos todo, tasas oficiales incluidas.|如果公司未能成立，我们将全额退款，包括政府费用。
 See the conditions|Voir les conditions|Ver las condiciones|查看条件
 Choose your plan|Choisissez votre formule|Elija su plan|选择您的方案
-Choose a duration|Choisissez une durée|Elija una duración|选择期限
-1 year|1 an|1 año|1 年
-2 years|2 ans|2 años|2 年
-Standard price|Prix standard|Precio estándar|标准价
-1,490|1 490|1.490|1,490
-2,490|2 490|2.490|2,490
 USD|USD|USD|美元
-Best choice|Meilleur choix|Mejor opción|最佳选择
-US$2,980|2 980 USD|2.980 USD|2,980 美元
-Save US$490|490 USD économisés|Ahorra 490 USD|节省 490 美元
-Savings based on 2 × US$1,490.|Économie calculée sur la base de 2 × 1 490 USD.|Ahorro calculado sobre 2 × 1.490 USD.|优惠按 2 × 1,490 美元计算。
-What’s included?|Qu’est-ce qui est inclus ?|¿Qué incluye?|包含哪些服务？
-Luminos registered address for year one.|Siège social chez Luminos pour la première année.|Domicilio social en Luminos durante el primer año.|首年 Luminos 注册地址。
-Your Luminos registered address is renewed for year two.|Votre siège social chez Luminos est renouvelé pour la deuxième année.|Su domicilio social en Luminos se renueva para el segundo año.|第二年续用 Luminos 注册地址。
-Year 1 · Company formation|Année 1 · Création de la société|Año 1 · Constitución de la sociedad|第一年 · 公司成立
-Company registration, government incorporation fees, Business Registration, a company secretary and help applying for a business account.|Immatriculation, frais officiels de constitution, enregistrement commercial, secrétaire de société et aide à la demande de compte professionnel.|Inscripción de la sociedad, tasas oficiales de constitución, registro comercial, secretaría societaria y ayuda para solicitar una cuenta empresarial.|公司注册、政府注册费用、商业登记、公司秘书服务及商业账户申请协助。
-Year 2 · Annual services|Année 2 · Services inclus|Año 2 · Servicios incluidos|第二年 · 包含服务
-Annual return filing, government renewal fees, Business Registration renewal and a company secretary for the second year.|Dépôt de la déclaration annuelle, frais officiels de renouvellement, renouvellement de l’enregistrement commercial et secrétaire de société pour la deuxième année.|Presentación de la declaración anual, tasas oficiales de renovación, renovación del registro comercial y secretaría societaria durante el segundo año.|提交周年申报表、政府续期费用、续办商业登记及第二年公司秘书服务。
-Your company services, in one place|Vos services au même endroit|Los servicios de su empresa en un solo lugar|一站式公司服务
-Monthly accounting|Comptabilité mensuelle|Contabilidad mensual|月度会计服务
-Cancel anytime|Sans engagement|Cancele cuando quiera|可随时取消
-Add to plan|Ajouter à ma formule|Añadir al plan|添加到方案
 Registered address|Domiciliation|Domicilio social|注册地址
 Included|Inclus|Incluido|已包含
 Your own address|Votre propre adresse|Su propia dirección|您自己的地址
-Business account application|Demande de compte professionnel|Solicitud de cuenta de empresa|商业账户申请
-Free assistance|Accompagnement offert|Asistencia gratuita|免费协助
-Up to 30 bank or payment statement entries per month. Includes transaction recording, bank reconciliation and a monthly profit and loss report. Audit and tax filing are quoted separately.|Jusqu’à 30 opérations par mois. Saisie, rapprochement bancaire et compte de résultat mensuel inclus. Audit et déclaration fiscale sur devis.|Hasta 30 movimientos al mes. Incluye registro, conciliación bancaria y cuenta de resultados mensual. Auditoría y declaración fiscal bajo presupuesto.|每月最多 30 笔银行或支付流水，含记账、银行对账及月度损益表。审计与报税另行报价。
 Continue to checkout →|Continuer vers le paiement →|Continuar al pago →|继续付款 →
 Contact the team ↗|Contacter l’équipe ↗|Contactar al equipo ↗|联系团队 ↗
 Opening secure checkout…|Ouverture du paiement sécurisé…|Abriendo el pago seguro…|正在打开安全付款页面…
@@ -136,6 +112,43 @@ A registered office address and a company secretary for the first year.|Un sièg
 Help preparing your business account application. The bank reviews and approves it.|Aide à la préparation de votre demande de compte professionnel. La banque décide de son acceptation.|Ayuda para preparar la solicitud de cuenta empresarial. El banco decide su aprobación.|协助准备商业账户申请，由银行审核决定。
 From application to registration|De la demande à l’immatriculation|De la solicitud al registro|从申请到注册
 Prepare your ID, proof of address and a short description of your business. We review your file, prepare the forms and submit them. Once your company is registered, you receive its Certificate of Incorporation and Articles of Association.|Préparez votre pièce d’identité, un justificatif de domicile et une description de votre activité. Nous vérifions votre dossier, préparons et déposons les formulaires. Une fois la société immatriculée, vous recevez son certificat de constitution et ses statuts.|Prepare su identificación, justificante de domicilio y una descripción de su actividad. Revisamos su expediente, preparamos y presentamos los formularios. Tras el registro recibe el certificado de constitución y los estatutos.|请准备身份证明、地址证明及业务简介。我们审核资料、准备并递交表格。注册完成后，您将收到公司注册证书及组织章程。`.split('\n').map(row=>{const cells=row.split('|');return [cells[0],cells]}));
+  // offers: written by scripts/build_offers.py
+  for (const line of `Choose your offer|Choisissez votre offre|Elija su oferta|选择您的方案
+Recommended|Recommandée|Recomendada|推荐
+Accounting from the first year, audit and tax return from the second.|Comptabilité dès la première année, audit et déclaration d’impôt dès la deuxième.|Contabilidad desde el primer año; auditoría y declaración de impuestos desde el segundo.|第一年起记账，第二年起审计和报税。
+Start at USD 1,490 and add the accounting later?|Commencer à 1 490 USD et ajouter la comptabilité plus tard ?|¿Empezar con 1 490 USD y añadir la contabilidad más tarde?|先选 1,490 美元方案，以后再加记账？
+You can. But the first audit covers the whole period since the company was created, so we then have to catch up on the accounting: USD 1,000 for each year. With the USD 2,490 offer from the start, it is already up to date.|C’est possible. Mais le premier audit porte sur toute la période depuis la création : nous devons alors rattraper la comptabilité, pour 1 000 USD par année à rattraper. Avec l’offre à 2 490 USD dès le début, elle est déjà à jour.|Es posible. Pero la primera auditoría abarca todo el período desde la constitución: entonces hay que poner al día la contabilidad, por 1 000 USD por cada año atrasado. Con la oferta de 2 490 USD desde el principio, ya está al día.|可以。但首次审计涵盖公司成立以来的整个期间，届时需要补做之前的账目，每补一年 1,000 美元。如果一开始就选择 2,490 美元方案，账目始终是最新的。
+One payment a year. Your offer renews automatically every year at the same price, and you can stop the renewal at any time.|Un seul paiement par an. Votre offre se renouvelle automatiquement chaque année, au même prix, et vous pouvez arrêter le renouvellement à tout moment.|Un solo pago al año. Su oferta se renueva automáticamente cada año, al mismo precio, y puede detener la renovación cuando quiera.|每年只付款一次。方案每年按相同价格自动续期，您可随时停止续期。
+Fixed prices. Not included: the company’s taxes, any additional government fees or penalties, licences and bank fees.|Prix fixes. Non inclus : les impôts de la société, les frais ou pénalités supplémentaires du gouvernement, les licences et les frais bancaires.|Precios fijos. No incluido: los impuestos de la empresa, las tasas o sanciones adicionales del gobierno, las licencias y las comisiones bancarias.|价格固定。不包含：公司税款、政府额外收费或罚款、牌照费用和银行费用。
+USD|USD|USD|美元
+a year|par an|al año|每年
+See everything included|Voir tout ce qui est inclus|Ver todo lo que está incluido|查看全部包含内容
+Not included: accounting, audit and tax return.|Non inclus : comptabilité, audit et déclaration d’impôt.|No incluido: contabilidad, auditoría y declaración de impuestos.|不包含：记账、审计和报税。
+Company|Société|Empresa|公司
+Company + accounting and audit|Société + comptabilité et audit|Empresa + contabilidad y auditoría|公司 + 记账和审计
+Company + accounting and audit, high volume|Société + comptabilité et audit, forte activité|Empresa + contabilidad y auditoría, mucha actividad|公司 + 记账和审计（业务量大）
+The company and the bank account application|La société et la demande de compte bancaire|La empresa y la solicitud de cuenta bancaria|公司与银行账户申请
+Up to 50 transactions a month|Jusqu’à 50 opérations par mois|Hasta 50 movimientos al mes|每月最多 50 笔交易
+Up to 200 transactions a month|Jusqu’à 200 opérations par mois|Hasta 200 movimientos al mes|每月最多 200 笔交易
+1,490|1 490|1 490|1,490
+First year|Première année|Primer año|第一年
+Company formation and government fees|Création de la société et frais officiels|Constitución de la empresa y tasas oficiales|公司注册及政府费用
+Certificate of Incorporation, Articles and Business Registration|Certificat d’immatriculation, statuts et Business Registration|Certificado de constitución, estatutos y Business Registration|公司注册证明书、章程及商业登记证
+Registered address in Hong Kong|Adresse de la société à Hong Kong|Domicilio de la empresa en Hong Kong|香港注册地址
+Company secretary|Secrétaire de société|Secretario societario|公司秘书
+Help with your online bank account application|Aide à la demande de compte bancaire en ligne|Ayuda con la solicitud de cuenta bancaria en línea|协助申请线上银行账户
+Client dashboard and WhatsApp support|Espace client et assistance WhatsApp|Espacio de cliente y asistencia por WhatsApp|客户空间与 WhatsApp 协助
+Every following year|Chaque année ensuite|Cada año siguiente|之后每年
+Company renewal and government fees|Renouvellement de la société et frais officiels|Renovación de la empresa y tasas oficiales|公司续期及政府费用
+Annual return|Déclaration annuelle de la société|Declaración anual de la empresa|周年申报表
+2,490|2 490|2 490|2,490
+Accounting, up to 50 transactions a month|Comptabilité, jusqu’à 50 opérations par mois|Contabilidad, hasta 50 movimientos al mes|记账，每月最多 50 笔交易
+Annual accounts and independent audit (the first one about 18 months after creation)|Comptes annuels et audit indépendant (le premier environ 18 mois après la création)|Cuentas anuales y auditoría independiente (la primera unos 18 meses después de la constitución)|年度账目及独立审计（首次约在公司成立 18 个月后）
+Profits tax return|Déclaration d’impôt de la société|Declaración de impuestos de la empresa|利得税报税表
+0% offshore tax claim (the tax office must accept it)|Demande du 0 % d’impôt offshore (l’administration fiscale doit l’accepter)|Solicitud del 0 % de impuesto offshore (la administración fiscal debe aceptarlo)|0% 离岸税务豁免申请（须经税务局批准）
+4,990|4 990|4 990|4,990
+Accounting, up to 200 transactions a month|Comptabilité, jusqu’à 200 opérations par mois|Contabilidad, hasta 200 movimientos al mes|记账，每月最多 200 笔交易`.split('\n')) dictionary.set(line.split('|')[0], line.split('|'));
+  // /offers
   for (const row of window.luminosHomeTranslations || []) dictionary.set(row[0], row);
   // Links no longer show arrows (↗ → ↓ ←): also match the text without its arrow.
   const noArrow = text => text.replace(/^[←↗→↓]\s*/, '').replace(/\s*[←↗→↓]$/, '');
@@ -159,9 +172,9 @@ Prepare your ID, proof of address and a short description of your business. We r
     if(dictionary.has(source))return dictionary.get(source)[index];
     const step=source.match(/^Step (\d+)$/);
     if(step)return [source,'Étape '+step[1],'Paso '+step[1],'第 '+step[1]+' 步'][index];
-    const due=source.match(/^Due today: USD ([\d,]+)(.*)$/);
+    const due=source.match(/^Due today: USD ([\d,]+)$/);
     if(due){const amount=Number(due[1].replaceAll(',','')).toLocaleString(lang);
-      return [source,'À payer aujourd’hui : '+amount+' USD'+(due[2]?' (premier mois inclus), puis 99 USD/mois jusqu’à résiliation.':''),'Total hoy: '+amount+' USD'+(due[2]?' (primer mes incluido), después 99 USD/mes hasta cancelar.':''),'今日应付：'+amount+' 美元'+(due[2]?'（含首月），之后每月 99 美元，直至取消。':'')][index]}
+      return [source,'À payer aujourd’hui : '+amount+' USD','Total hoy: '+amount+' USD','今日应付：'+amount+' 美元'][index];}
     const refund=source.match(/^No company created\? USD ([\d,]+) refunded\.$/);
     if(refund){const amount=Number(refund[1].replaceAll(',','')).toLocaleString(lang);
       return [source,'Société non créée\u00a0? '+amount+' USD remboursés.','¿Empresa no creada? Le devolvemos '+amount+' USD.','公司未能成立？退还 '+amount+' 美元。'][index];}

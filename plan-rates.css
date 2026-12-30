@@ -2,11 +2,11 @@
    services, the checkout link and the duration step in the application. */
 .pricing-grid, .plans {
   display: block;
-  max-width: 840px;
+  max-width: 1120px;
 }
 .pricing-grid { margin: 34px auto 20px }
 .pricing .section-intro { margin-top: 14px; max-width: none }
-.pricing .wrap { max-width: 840px }
+.pricing .wrap { max-width: 1120px }
 .plans { margin-block: 32px 38px; --red: var(--action) }
 .intro { border: 0; padding-bottom: 0 }
 .intro p:last-child { margin: 16px auto 0; max-width: 700px }
@@ -36,8 +36,7 @@ fieldset.plan-bundle {
 }
 .plan-bundle label.bundle-option {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   justify-items: end;
   position: relative;
@@ -57,6 +56,7 @@ fieldset.plan-bundle {
   margin-top: 24px;
   padding-top: 24px;
 }
+.plan-bundle label[for="plan-3"] { margin-top: 12px }
 .bundle-radio:checked + .bundle-option {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
@@ -66,21 +66,23 @@ fieldset.plan-bundle {
 .bundle-radio:focus-visible + .bundle-option { outline: 3px solid #4167cb; outline-offset: 3px }
 .bundle-option:hover { border-color: var(--accent) }
 .bundle-name {
-  grid-row: 1 / 3;
+  grid-row: 1;
   grid-column: 1;
   justify-self: start;
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 1.2;
+  text-align: left;
   letter-spacing: -.025em;
 }
 .bundle-name::before {
   content: "";
-  width: .82em;
-  height: .82em;
+  flex: none;
+  width: 20px;
+  height: 20px;
   box-sizing: border-box;
   border: 1.5px solid #9ca8ba;
   background: white;
@@ -115,31 +117,7 @@ fieldset.plan-bundle {
   background: #ffe098;
   clip-path: polygon(50% 0,64% 33%,100% 36%,73% 60%,81% 97%,50% 78%,19% 97%,27% 60%,0 36%,36% 33%);
 }
-.plan-discount {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  line-height: 1.25;
-}
-.plan-discount s, .base-rate {
-  color: #596376;
-  font-weight: 550;
-  font-size: 17px;
-  white-space: nowrap;
-  text-decoration-thickness: .1em;
-}
-.base-rate { font-size: 14px }
-.plan-discount b {
-  color: #10613e;
-  background: #dcf5e6;
-  font-size: 13px;
-  font-weight: 700;
-  border-radius: 6px;
-  padding: 5px 8px;
-  text-align: center;
-  text-wrap: balance;
-}
+.bundle-tag { grid-row: 2; grid-column: 1 / -1; justify-self: start; padding-left: 30px; font-size: 14px; line-height: 1.35; color: #515e72; text-align: left; text-wrap: balance }
 .bundle-option .bundle-price {
   font-weight: 700;
   font-size: 36px;
@@ -147,6 +125,8 @@ fieldset.plan-bundle {
   white-space: nowrap;
   line-height: 1.15;
   margin: 0;
+  grid-row: 1;
+  grid-column: 2;
 }
 .bundle-price small { font-size: .43em; letter-spacing: 0; font-weight: 650 }
 .plan-bundle .comparison-note {
@@ -158,10 +138,6 @@ fieldset.plan-bundle {
   margin: 14px 0 0;
   text-wrap: balance;
 }
-.bundle-details, .plan-bundle .compare { grid-column: 1 / -1 }
-.bundle-panel { display: none }
-#plan-1:checked ~ .bundle-details [data-years="1"],
-#plan-2:checked ~ .bundle-details [data-years="2"] { display: block }
 .bundle-cta {
   display: flex;
   align-items: center;
@@ -181,31 +157,21 @@ fieldset.plan-bundle {
 .bundle-cta span { font-size: 1.24em }
 .bundle-cta:hover { color: #fff; background: var(--red-hover,#a22c17) }
 .plans .bundle-cta { border-radius: 32px }
-.bundle-panel p {
-  margin: 16px auto 0;
-  font-size: 16px;
-  line-height: 1.45;
-  color: var(--ink);
-  text-align: center;
-  max-width: 640px;
-  text-wrap: balance;
-}
-.bundle-panel ul {
+.bundle-work {
   margin: 25px 0 0;
   padding: 22px 0 0;
   border-top: 1px solid var(--line);
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0,1fr));
-  gap: 12px 24px;
-  list-style: none;
+  columns: 2;
+  column-gap: 32px;
 }
-.bundle-panel li {
-  display: flex;
-  gap: 9px;
-  font-size: 14px;
-  line-height: 1.55;
-}
-.bundle-panel li::before { content: "✓"; color: var(--accent); font-weight: 700 }
+.bundle-work > div { break-inside: avoid; margin-bottom: 22px }
+.bundle-work h4 { margin: 0 0 8px; font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--ink) }
+.bundle-work ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none }
+.bundle-work li { display: flex; gap: 9px; font-size: 14px; line-height: 1.5 }
+.bundle-work li[hidden] { display: none }
+.bundle-work li::before { content: "✓"; color: var(--accent, var(--red)); font-weight: 700 }
+.included-details .bundle-work { columns: 1; margin-top: 14px; padding-top: 16px }
+.offer-extra { font-size: 13px; line-height: 1.5 }
 .plan-step fieldset.plan-bundle { padding: 0; box-shadow: none; border: none; margin-bottom: 20px }
 #plan-step .card-body { padding-inline: clamp(12px,4vw,26px) }
 
@@ -213,26 +179,17 @@ fieldset.plan-bundle {
   .plan-bundle label.bundle-option { padding: 13px 15px; gap: 4px 8px }
   .plan-bundle label[for="plan-2"] { padding-top: 20px; margin-top: 21px }
   .bundle-option .best-choice { right: 8px; font-size: 12px; padding: 6px 10px; gap: 5px }
-  .bundle-name { font-size: 21px; gap: 7px }
+  .bundle-name { font-size: 18px; gap: 8px }
   .bundle-option .bundle-price { font-size: clamp(25px, 8cqw, 32px) }
-  .base-rate { font-size: 13px }
-  .plan-discount { gap: 5px }
-  .plan-discount s { font-size: 14px }
-  .plan-discount b { font-size: 12px; padding: 4px 6px }
-  .bundle-panel ul { grid-template-columns: 1fr; gap: 10px }
-  .bundle-panel p { font-size: 14px }
-}
+  .bundle-tag { padding-left: 28px }
+  .bundle-tag { font-size: 13px }
+  .bundle-work { columns: 1 }
+  }
 @container (max-width: 405px) {
   .plan-bundle label.bundle-option { padding-inline: 12px }
-  .bundle-name { font-size: 19px }
-  .plan-discount s { font-size: 13px }
-  .plan-discount b { font-size: 11px; padding: 4px 6px }
+  .bundle-name { font-size: 16.5px }
   .bundle-price small { font-size: 12px }
   .plan-bundle .comparison-note { font-size: 12px }
-}
-@container (max-width: 325px) {
-  .plan-discount { grid-column: 1 / -1; grid-row: 1 }
-  .bundle-option[for="plan-2"] .bundle-name { grid-row: 2 }
 }
 @media(max-width: 650px) {
   .pricing .wrap { width: calc(100% - 28px) }
@@ -243,8 +200,8 @@ fieldset.plan-bundle {
   .intro { padding-top: 24px }
   fieldset.plan-bundle { padding: 14px 12px 16px; border-radius: 16px }
   .bundle-cta { margin-top: 14px; min-height: 49px }
-  .bundle-panel ul { margin-top: 18px; padding-top: 16px }
-  .plan-bundle .compare { min-height: 30px; font-size: 13px }
+  .bundle-work { margin-top: 18px; padding-top: 16px }
+  main .compare { min-height: 30px; font-size: 13px }
 }
 @media(max-width: 390px) {
   .site-header { padding-inline: 12px; gap: 6px; flex-wrap: nowrap }
@@ -267,3 +224,95 @@ fieldset.plan-bundle {
 @media (forced-colors: active) {
   .bundle-radio:checked + .bundle-option .bundle-name::before { border: 6px solid Highlight }
 }
+
+/* What an offer includes: small, complete, written again for each one (owner, 30 December) */
+.offer-all summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; margin: 0; padding: 9px 14px; border: 1px solid #cbd2dc; border-radius: 12px; background: #f7f8fb; color: var(--ink); font-size: 14px; font-weight: 700; line-height: 1.3; text-align: left; list-style: none; cursor: pointer }
+.offer-all summary::-webkit-details-marker { display: none }
+.offer-all summary::after { content: "" !important; position: static; flex: none; float: none; padding: 0; width: 9px; height: 9px; margin: -4px 3px 0 0; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg) }
+.offer-all[open] summary { color: var(--ink) }
+.offer-all[open] summary::after { margin-top: 5px; transform: rotate(-135deg) }
+@media (hover: hover) { .offer-all summary:hover { border-color: var(--accent) } }
+.offer-all summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+.offer-list { display: grid; align-content: start; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; text-align: left }
+.offer-list li { display: flex; gap: 8px; margin: 0; font-size: 13px; line-height: 1.4; color: #3a4557 }
+.offer-list b { font-weight: 700; color: var(--ink) }
+.offer-list li[hidden] { display: none }
+.offer-list li::before { content: "✓"; color: var(--accent); font-weight: 700 }
+.offer-no { display: block; margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.4; color: #515e72 }
+
+/* /formation: the same list, under each offer */
+.bundle-list { margin: 6px 0 4px }
+.bundle-list .offer-list, .bundle-list .offer-no { margin-inline: 14px }
+
+/* Hong Kong and pricing pages: three cards */
+.offers { --accent: var(--red); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; font-variant-numeric: tabular-nums }
+.offer { position: relative; display: grid; grid-template-rows: subgrid; grid-row: span 6; row-gap: 0; align-self: start; align-content: start; min-width: 0; padding: 28px 22px 24px; border: 1px solid #cbd2dc; border-radius: 18px; background: #fff; color: var(--ink); scroll-margin-top: 96px }
+.offer.is-best { border: 2px solid var(--accent); box-shadow: 0 18px 44px -20px #0c142540 }
+.offer .best-choice { position: absolute; top: 0; left: 20px; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 99px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; line-height: 1.2; white-space: nowrap }
+.offer h3 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.22; letter-spacing: -.02em; text-wrap: balance }
+.offer p { margin: 0; max-width: none; text-align: left }
+.offer .offer-tag { margin-top: 6px; font-size: 14px; line-height: 1.35; color: #515e72 }
+.offer .offer-price { margin-top: 14px; font-size: 38px; font-weight: 700; line-height: 1.1; letter-spacing: -.045em; color: var(--ink); white-space: nowrap }
+.offer-price small { font-size: 15px; font-weight: 650; letter-spacing: 0 }
+.offer .bundle-cta { margin-top: 14px; min-height: 50px }
+.offer .gar-sum { justify-content: flex-start; margin: 10px 0 0; font-size: 13px; text-align: left }
+.offer .offer-all { margin-top: 16px }
+.offers-note { margin: 18px auto 0; max-width: 720px; text-align: center; font-size: 14px; line-height: 1.45; color: #515e72; text-wrap: balance }
+.offers-how { margin: 12px 0 0 }
+.offers-how summary { display: table; margin: 0 auto; padding: 8px 4px; font-size: 14px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; list-style: none; cursor: pointer }
+.offers-how summary::-webkit-details-marker { display: none }
+.offers-how summary::after { content: none !important }
+.offers-how .bundle-work { --accent: var(--red); margin-top: 12px; text-align: left }
+.bundle-work h4 small { display: block; font-size: 12px; font-weight: 550; color: #515e72 }
+main .compare { display: block; margin: 8px auto 0 }
+@media (max-width: 900px) {
+  .offers { grid-template-columns: minmax(0, 1fr); gap: 22px }
+  .offer { display: block; padding: 22px 18px 20px }
+  .offers-how .bundle-work { columns: 1 }
+}
+@media (max-width: 650px) {
+  .offer h3 { font-size: 19px }
+  .offer .offer-price { margin-top: 10px; font-size: 34px }
+  .offer .bundle-cta { margin-top: 10px }
+  .offer .offer-all { margin-top: 12px }
+  .offer-list { gap: 5px; margin-top: 11px }
+  .offers-note { font-size: 13px }
+}
+
+/* The offer in the middle stands out: dark, larger, the only full button, one line that says why (owner, 30 December) */
+.offer:not(.is-best) .bundle-cta { border: 1.5px solid var(--accent); background: #fff; color: var(--accent); box-shadow: none }
+.offer:not(.is-best) .bundle-cta:hover { background: var(--accent); color: #fff }
+.offer.is-best, .plan-bundle label.bundle-option.is-best { --ink: #fff; border: 0; background: linear-gradient(165deg, #17233f, #0c1425 70%); color: #fff; box-shadow: 0 26px 54px -20px #0c1425a6 }
+@media (min-width: 901px) { .offers { margin-block: 44px 40px } }
+.offer.is-best { display: block; margin-block: -20px; padding: 38px 24px 26px; z-index: 1 }
+.offer.is-best .best-choice { left: 50%; transform: translate(-50%, -50%); padding: 9px 18px; font-size: 15px }
+.offer.is-best h3 { font-size: 23px }
+.offer.is-best .offer-price { font-size: 50px }
+.offer.is-best .bundle-cta { min-height: 56px; font-size: 17px; box-shadow: 0 10px 26px -8px var(--accent) }
+.offer .offer-pitch { margin-top: 8px; font-size: 15px; font-weight: 600; line-height: 1.4; color: #fff }
+.bundle-tag .offer-pitch { display: block; margin-bottom: 4px; font-weight: 600; line-height: 1.4; color: #fff }
+.is-best .offer-tag, .is-best .bundle-tag, .is-best .offer-list li { color: #cdd6e6 }
+.is-best .offer-list li::before { color: #7be0ae }
+.is-best .gar-sum { color: #8fe6bb }
+.is-best .offer-all summary { border-color: #ffffff3d; background: #ffffff14 }
+.is-best .offer-all summary::after { border-color: #fff }
+.plan-bundle .bundle-radio:checked + label.bundle-option.is-best { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--accent) }
+.bundle-radio:checked + .bundle-option.is-best + .bundle-list { margin-top: 12px }
+@media (max-width: 900px) {
+  .offer.is-best { margin-block: 6px; padding: 30px 20px 22px }
+}
+@media (max-width: 650px) {
+  .offer.is-best h3 { font-size: 21px }
+  .offer.is-best .offer-price { font-size: 42px }
+}
+.matrix tbody tr:not(:has([colspan])) td:nth-child(3), .matrix thead th:nth-child(3) { background: #0c14250d }
+
+/* What the client gets for each payment: the first year, then every year (owner, 30 December) */
+.offer-all .offer-year { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 16px 0 0; max-width: none; padding: 0 0 6px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 700; line-height: 1.3; color: var(--ink); text-align: left }
+.offer-year b { font-weight: 700; white-space: nowrap }
+.offer-all .offer-list { margin-top: 9px }
+.bundle-list .offer-year { margin-inline: 14px }
+.is-best .offer-year { border-color: #ffffff3d }
+.offers-late { box-sizing: border-box; margin: 22px auto 0; max-width: 760px; padding: 14px 18px; border-radius: 14px; background: #eef1f7; color: #3a4557; font-size: 14px; line-height: 1.5; text-align: left }
+.offers-late b { display: block; margin-bottom: 3px; color: var(--ink) }
+.plan-bundle .offers-late { margin-top: 14px; font-size: 13px }

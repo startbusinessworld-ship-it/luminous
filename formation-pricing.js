@@ -38,25 +38,15 @@
   form.hidden = false;
 })();
 
-// Keep links to a specific duration in sync with the native radio group.
+// The floating buttons step aside while the offers, which have their own, are on screen.
 (() => {
-  const group = document.querySelector('.plan-bundle');
-  if (!group) return;
-  function selectLinkedPlan() {
-    if (!/^#plan-[12]$/.test(location.hash)) return;
-    const input = group.querySelector(location.hash);
-    if (input) input.checked = true;
-  }
-  selectLinkedPlan();
-  window.addEventListener('hashchange', selectLinkedPlan);
-  group.addEventListener('change', event => {
-    if (event.target.name === 'duration') {
-      history.replaceState(history.state, '', '#' + event.target.id);
-    }
-  });
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      document.body.classList.toggle('viewing-plans', entry.isIntersecting);
-    }).observe(group);
-  }
+  const offers = document.querySelector('.offers');
+  if (offers && 'IntersectionObserver' in window) new IntersectionObserver(([entry]) => {
+    document.body.classList.toggle('viewing-plans', entry.isIntersecting);
+  }).observe(offers);
 })();
+
+// Computers: the three offers are side by side, their lists unfold together so that they can be compared (same lines in light-pages.js and formation-pricing.js)
+document.querySelectorAll('.offers .offer-all').forEach((list, i, all) => list.addEventListener('toggle', () => {
+  if (matchMedia('(min-width:901px)').matches) all.forEach(other => { other.open = list.open; });
+}));

@@ -75,13 +75,15 @@ const query = table => {
     insert: v => (q.insert = v, api), update: v => (q.update = v, api), maybeSingle: () => (q.one = true, api), then: (ok, no) => Promise.resolve(run()).then(ok, no)};
   return api;
 };
+const sub = {status: 'active', current_period_end: 1830000000, cancel_at_period_end: false};
 const users = {t1: {id: U1, email: 'a@x.io', email_confirmed_at: 'x'}, t2: {id: U2, email: 'b@x.io', email_confirmed_at: 'x'}, t3: {id: U2, email: 'b@x.io'}};
 const real = Module._load;
 Module._load = function (name, ...rest) {
   if (name === '@supabase/supabase-js') return {createClient: () => ({from: query, auth: {getUser: async t => users[t] ? {data: {user: users[t]}} : {data: {}, error: {}}}})};
   if (name === 'stripe') return () => ({checkout: {sessions: {
     create: async (params, options) => (sessions.push({params, options}), {url: 'https://checkout.stripe.com/x'}),
-    retrieve: async id => ({id, payment_status: 'paid', metadata: {user_id: U1, plan: 'renewal'}})}}});
+    retrieve: async id => ({id, payment_status: 'paid', metadata: {user_id: U1, plan: 'renewal'}})}},
+    subscriptions: {retrieve: async () => sub, update: async (id, change) => Object.assign(sub, change)}});
   if (/site-payments$/.test(name)) return async (_, who) => ({payments: (tables.payments || []).filter(p => p.email === who.email)});
   if (/\.\/project-payment$/.test(name)) return async s => recorded.push(s.id);
   if (/\.\/referral$/.test(name)) return {checkoutCode: async code => code || null};
@@ -141,6 +143,16 @@ async function call(token, body) {
   r = await call('t1');
   assert.equal(r.body.companies[0].renewal.phase, 'paid');
   assert.equal((await call('t1', {do: 'pay', company: A})).code, 409);
+  // An offer taken every year: nothing to pay by hand, and the client can stop it and take it up again.
+  tables.payments[0] = {...tables.payments[0], plan: 'formation-complete', accounting: 'yearly-30', stripe_subscription_id: 'sub_y'}; tables.payments.pop();
+  r = (await call('t1')).body.companies[0].renewal;
+  assert.deepEqual([r.price, r.bookkeeping, r.auto], [2490, 'yearly-30', {on: true, ends: null, charge: '2027-12-28', url: null}]);
+  assert.equal((await call('t1', {do: 'pay', company: A})).code, 409);
+  r = (await call('t1', {do: 'stop_renewal', company: A})).body.companies[0].renewal;
+  assert.deepEqual([r.auto.on, r.auto.ends], [false, '2027-12-28']);
+  assert.equal((await call('t2', {do: 'resume_renewal', company: A})).code, 400); // someone else's company
+  assert.equal((await call('t1', {do: 'resume_renewal', company: A})).body.companies[0].renewal.auto.on, true);
+  assert.equal((await call('t1', {do: 'stop_renewal', company: B})).code, 409); // no yearly payment
   // The four languages have the same texts.
   const {T} = require('../client-companies.js');
   const shape = o => JSON.stringify(Object.keys(o).sort().map(k => [k, Array.isArray(o[k]) ? o[k].length : o[k] && typeof o[k] === 'object' ? Object.keys(o[k]).sort() : typeof o[k]]));

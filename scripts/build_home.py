@@ -6,6 +6,7 @@ import re, json, html as H
 import link_arrows
 import hero_news
 import build_guarantee
+import build_free_guide
 import light_pages
 from pathlib import Path
 R = Path(__file__).resolve().parents[1]; HOST = 'https://www.luminoscorp.com'
@@ -323,6 +324,7 @@ def build(lg):
     tail = tail.replace('</body>', chooser + '</body>', 1)
     page = head + body_start + header + '\n<main id="main">\n' + '\n'.join([hero, build_guarantee.big(lg, 'both'), services, process, light_pages.reviews(lg), light_pages.who(lg), faq, compare, contact, resources]) + '\n</main>' + tail
     page = build_guarantee.footer(page.replace('</head>', build_guarantee.ASSETS + light_pages.ASSETS + '</head>', 1), lg)
+    page = build_free_guide.add(page, lg)
     (R / OUT[lg]).write_text(link_arrows.clean(page))
     print(OUT[lg], len(page))
 

@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urljoin
 from xml.sax.saxutils import escape
 
+import build_llms_txt
 from lxml import html
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,6 +64,7 @@ def main():
     out.append('</urlset>')
     (ROOT / 'image-sitemap.xml').write_text('\n'.join(out) + '\n', encoding='utf-8')
     print(f'image-sitemap.xml: {pages} pages, {total} images')
+    build_llms_txt.main()
 
 
 if __name__ == '__main__':

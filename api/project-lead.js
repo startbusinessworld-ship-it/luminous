@@ -11,6 +11,10 @@ module.exports = async function saveProjectLead(req, res) {
     try { return await require('../lib/newsletter').unsubscribe(req,res); }
     catch { return res.status(503).end(); }
   }
+  if (req.query?.action === 'indexnow' && req.method === 'GET') {
+    try { return await require('../lib/indexnow').status(req,res); }
+    catch { return res.status(503).end(); }
+  }
   if (req.method !== 'POST') return res.status(405).end();
   if (req.query?.action === 'followups') {
     try { return await require('../lib/lead-followups').handle(req,res); }
@@ -22,6 +26,10 @@ module.exports = async function saveProjectLead(req, res) {
   }
   if (req.body?.kind === 'newsletter') {
     try { return await require('../lib/newsletter').subscribe(req,res); }
+    catch { return res.status(503).json({saved:false}); }
+  }
+  if (req.body?.kind === 'guide') {
+    try { return await require('../lib/newsletter').guide(req,res); }
     catch { return res.status(503).json({saved:false}); }
   }
   if (req.body?.kind === 'enquiry') return saveEnquiry(req, res);
