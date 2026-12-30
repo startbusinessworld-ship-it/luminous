@@ -23,7 +23,7 @@ module.exports = async function handler(req,res) {
   try {
     const stripe=require('stripe')(secret);
     const session=await stripe.checkout.sessions.create({
-      ...checkout(plan,lang,'Hong Kong company · '+offer.name,{...(referral?{referral_code:referral}:{}),acquisition_source:require("../lib/marketing-channels").channel(req.body.source),product_type:'creation',plan,activity:activity.trim(),registered_office:office}),
+      ...checkout(plan,lang,offer.name,{...(referral?{referral_code:referral}:{}),acquisition_source:require("../lib/marketing-channels").channel(req.body.source),product_type:'creation',plan,activity:activity.trim(),registered_office:office}),
       customer_email:email, billing_address_collection:'required',
       locale:lang||'auto',
       adaptive_pricing:{enabled:false},

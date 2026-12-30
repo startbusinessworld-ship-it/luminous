@@ -165,7 +165,7 @@ def main():
         # Pricing page
         f = file(lg, 'pricing'); s = clean(f.read_text())
         s = once(s, '</head>', ASSETS + '</head>')
-        s = once(s, '<fieldset class="plan-bundle">', mark(small(lg)) + '<fieldset class="plan-bundle">')
+        s = once(s, '<!-- cards -->', mark(small(lg)) + '<!-- cards -->')
         f.write_text(footer(unders(s, lg), lg))
     # The purchase: one page in English, translated by flow-language.js
     f = R / 'formation.html'; s = clean(f.read_text())

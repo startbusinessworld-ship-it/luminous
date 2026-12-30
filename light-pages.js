@@ -86,7 +86,13 @@ if (matchMedia('(max-width:650px)').matches) {
       list.push({ y, end: y }); if (end > y + 40) list.push({ y: end, end });
     }
     all('main>.section:not(.av-a),main>:is(.gb-wrap,.hub-services),.av-a :is(.av-top,.av-low)').forEach(el => {
-      const y = Math.round(topOf(el)), over = el.offsetHeight - innerHeight;
+      const y = Math.round(topOf(el)), over = el.offsetHeight - innerHeight, offers = [...el.querySelectorAll('.offer')];
+      // the offers: the title with the first one, then one swipe for each of the others
+      if (offers.length) {
+        const bottom = o => Math.round(topOf(o) + o.offsetHeight) + dock + 10 - innerHeight;
+        offers.forEach((o, i) => { const at = i ? Math.round(topOf(o)) - 90 : y; list.push({ y: at, end: Math.max(at, offers[i + 1] ? bottom(o) : y + over) }); });
+        return;
+      }
       // a scroll of its own only when some content is cut off, not just the empty space at the bottom
       list.push({ y, end: over - parseFloat(getComputedStyle(el.querySelector('.ways') || el).paddingBottom) + (el.matches('.gb-wrap') ? 0 : dock) > 26 ? y + over : y });
     });

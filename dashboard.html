@@ -214,7 +214,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-design.css?v=1"><script src="/site-design.js?v=1" defer></script>
 <script src="/invoice-list.js" defer></script>
-<link rel="stylesheet" href="/accounting-client.css?v=6"><link rel="stylesheet" href="/client-companies.css?v=5"><script src="/client-companies.js?v=6" defer></script><script src="/client-info.js?v=1" defer></script><script src="/accounting-model.js?v=4" defer></script><script src="/accounting-zip.js" defer></script><script src="/accounting-client.js?v=6" defer></script></head>
+<link rel="stylesheet" href="/accounting-client.css?v=6"><link rel="stylesheet" href="/client-companies.css?v=5"><script src="/client-companies.js?v=7" defer></script><script src="/client-info.js?v=1" defer></script><script src="/accounting-model.js?v=4" defer></script><script src="/accounting-zip.js" defer></script><script src="/accounting-client.js?v=7" defer></script></head>
 <body data-page="dashboard">
 
 <div class="topbar">
@@ -446,11 +446,11 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;" id="tier-cards">
             <div id="tier-1" style="background:var(--d3);border:1px solid var(--gr);border-radius:4px;padding:14px;text-align:center;">
               <div style="font-size:1.4rem;font-weight:600;color:var(--wh);">$150</div>
-              <div style="font-size:.62rem;color:var(--sv);letter-spacing:.08em;text-transform:uppercase;margin-top:4px;"><span data-t="dash.aff.tier1">HK company · Essential offer</span></div>
+              <div style="font-size:.62rem;color:var(--sv);letter-spacing:.08em;text-transform:uppercase;margin-top:4px;"><span data-t="dash.aff.tier1">HK company</span></div>
             </div>
             <div id="tier-2" style="background:var(--d3);border:1px solid var(--gr);border-radius:4px;padding:14px;text-align:center;">
               <div style="font-size:1.4rem;font-weight:600;color:var(--wh);">$250</div>
-              <div style="font-size:.62rem;color:var(--sv);letter-spacing:.08em;text-transform:uppercase;margin-top:4px;"><span data-t="dash.aff.tier2">HK company · Complete or Growth offer</span></div>
+              <div style="font-size:.62rem;color:var(--sv);letter-spacing:.08em;text-transform:uppercase;margin-top:4px;"><span data-t="dash.aff.tier2">HK company + accounting and audit</span></div>
             </div>
             <div id="tier-3" style="background:var(--d3);border:1px solid var(--gr);border-radius:4px;padding:14px;text-align:center;">
               <div style="font-size:1.4rem;font-weight:600;color:var(--wh);">$80</div>
@@ -739,16 +739,16 @@ en: {
   "dash.aff.earned": "Total earned",
   "dash.aff.pending": "Pending payout",
   "dash.aff.commission": "Commission structure",
-  "dash.aff.tier1": "HK company · Essential offer",
-  "dash.aff.tier2": "HK company · Complete or Growth offer",
+  "dash.aff.tier1": "HK company",
+  "dash.aff.tier2": "HK company + accounting and audit",
   "dash.aff.tier3": "Annual renewal",
   "dash.aff.renewal.note": "Per paid order, once approved by Luminos · Paid to your Stripe account",
   "dash.aff.my.referrals": "My referrals",
   "dash.aff.services.col": "Paid for",
   "dash.aff.svc.formation-1": "HK company",
   "dash.aff.svc.formation-2": "HK company · 2 years",
-  "dash.aff.svc.formation-complete": "HK company · Complete offer",
-  "dash.aff.svc.formation-growth": "HK company · Growth offer",
+  "dash.aff.svc.formation-complete": "HK company + accounting and audit",
+  "dash.aff.svc.formation-growth": "HK company + accounting and audit, high volume",
   "dash.aff.svc.renewal": "Annual renewal",
   "dash.aff.svc.accounting": "Monthly accounting",
   "dash.aff.svc.order": "Order",
@@ -959,16 +959,16 @@ fr: {
   "dash.aff.earned": "Total gagné",
   "dash.aff.pending": "En attente de versement",
   "dash.aff.commission": "Structure des commissions",
-  "dash.aff.tier1": "Société HK · offre Essentielle",
-  "dash.aff.tier2": "Société HK · offre Complète ou Croissance",
+  "dash.aff.tier1": "Société HK",
+  "dash.aff.tier2": "Société HK + comptabilité et audit",
   "dash.aff.tier3": "Renouvellement annuel",
   "dash.aff.renewal.note": "Par commande payée, après validation par Luminos · Versé sur votre compte Stripe",
   "dash.aff.my.referrals": "Mes parrainages",
   "dash.aff.services.col": "Ce qu'il a payé",
   "dash.aff.svc.formation-1": "Société HK",
   "dash.aff.svc.formation-2": "Société HK · 2 ans",
-  "dash.aff.svc.formation-complete": "Société HK · offre Complète",
-  "dash.aff.svc.formation-growth": "Société HK · offre Croissance",
+  "dash.aff.svc.formation-complete": "Société HK + comptabilité et audit",
+  "dash.aff.svc.formation-growth": "Société HK + comptabilité et audit, forte activité",
   "dash.aff.svc.renewal": "Renouvellement annuel",
   "dash.aff.svc.accounting": "Comptabilité mensuelle",
   "dash.aff.svc.order": "Commande",
@@ -1179,16 +1179,16 @@ es: {
   "dash.aff.earned": "Total ganado",
   "dash.aff.pending": "Pendiente de cobro",
   "dash.aff.commission": "Estructura de comisiones",
-  "dash.aff.tier1": "Empresa HK · oferta Esencial",
-  "dash.aff.tier2": "Empresa HK · oferta Completa o Crecimiento",
+  "dash.aff.tier1": "Empresa HK",
+  "dash.aff.tier2": "Empresa HK + contabilidad y auditoría",
   "dash.aff.tier3": "Renovación anual",
   "dash.aff.renewal.note": "Por pedido pagado, tras la validación de Luminos · Pagado en tu cuenta Stripe",
   "dash.aff.my.referrals": "Mis referidos",
   "dash.aff.services.col": "Qué ha pagado",
   "dash.aff.svc.formation-1": "Empresa HK",
   "dash.aff.svc.formation-2": "Empresa HK · 2 años",
-  "dash.aff.svc.formation-complete": "Empresa HK · oferta Completa",
-  "dash.aff.svc.formation-growth": "Empresa HK · oferta Crecimiento",
+  "dash.aff.svc.formation-complete": "Empresa HK + contabilidad y auditoría",
+  "dash.aff.svc.formation-growth": "Empresa HK + contabilidad y auditoría, mucha actividad",
   "dash.aff.svc.renewal": "Renovación anual",
   "dash.aff.svc.accounting": "Contabilidad mensual",
   "dash.aff.svc.order": "Pedido",
@@ -1399,16 +1399,16 @@ zh: {
   "dash.aff.earned": "累计收益",
   "dash.aff.pending": "待支付",
   "dash.aff.commission": "佣金结构",
-  "dash.aff.tier1": "香港公司 · 基础方案",
-  "dash.aff.tier2": "香港公司 · 全包或成长方案",
+  "dash.aff.tier1": "香港公司",
+  "dash.aff.tier2": "香港公司 + 记账和审计",
   "dash.aff.tier3": "年度续期",
   "dash.aff.renewal.note": "每笔已付款订单，经 Luminos 审核后 · 打入您的 Stripe 账户",
   "dash.aff.my.referrals": "我的推荐记录",
   "dash.aff.services.col": "已付款项目",
   "dash.aff.svc.formation-1": "香港公司",
   "dash.aff.svc.formation-2": "香港公司 · 2年",
-  "dash.aff.svc.formation-complete": "香港公司 · 全包方案",
-  "dash.aff.svc.formation-growth": "香港公司 · 成长方案",
+  "dash.aff.svc.formation-complete": "香港公司 + 记账和审计",
+  "dash.aff.svc.formation-growth": "香港公司 + 记账和审计（业务量大）",
   "dash.aff.svc.renewal": "年度续期",
   "dash.aff.svc.accounting": "每月会计服务",
   "dash.aff.svc.order": "订单",

@@ -111,7 +111,6 @@
     document.getElementById('change-address').onclick = () => setStep(false);
     const syncPlan = () => {
       const choice = duration.querySelector(':checked'), plan = choice.value, price = Number(choice.dataset.price).toLocaleString('en-US');
-      box.querySelectorAll('[data-offer]').forEach(work => { work.hidden = work.dataset.offer !== plan; });
       box.querySelector('.next-plan').dataset.plan = plan;
       if (!box.hidden) {
         draft.plan = plan;
