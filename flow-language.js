@@ -147,8 +147,7 @@ Annual accounts and independent audit (the first one about 18 months after creat
 Profits tax return|Déclaration d’impôt de la société|Declaración de impuestos de la empresa|利得税报税表
 0% offshore tax claim (the tax office must accept it)|Demande du 0 % d’impôt offshore (l’administration fiscale doit l’accepter)|Solicitud del 0 % de impuesto offshore (la administración fiscal debe aceptarlo)|0% 离岸税务豁免申请（须经税务局批准）
 4,990|4 990|4 990|4,990
-Accounting, up to 100 transactions a month|Comptabilité, jusqu’à 100 opérations par mois|Contabilidad, hasta 100 movimientos al mes|记账，每月最多 100 笔交易
-Answers to the tax office’s questions|Réponses aux questions de l’administration fiscale|Respuestas a las preguntas de la administración fiscal|答复税务局的问题`.split('\n')) dictionary.set(line.split('|')[0], line.split('|'));
+Accounting, up to 100 transactions a month|Comptabilité, jusqu’à 100 opérations par mois|Contabilidad, hasta 100 movimientos al mes|记账，每月最多 100 笔交易`.split('\n')) dictionary.set(line.split('|')[0], line.split('|'));
   // /offers
   for (const row of window.luminosHomeTranslations || []) dictionary.set(row[0], row);
   // Links no longer show arrows (↗ → ↓ ←): also match the text without its arrow.

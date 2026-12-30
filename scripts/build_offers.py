@@ -1,7 +1,7 @@
 """The three yearly Hong Kong offers (owner's decision, 30 December 2026).
 
 1 = the company and help with the bank account. 2 = the same, plus accounting, audit and tax return.
-3 = the same for more transactions, plus the questions of the tax office. The names say what is bought, each offer repeats
+3 = the same for more transactions. The names say what is bought, each offer repeats
 everything it includes, and no price is given by the month (owner, 30 December 2026). One payment a year, renewed automatically
 at the same price. The client must understand everything Luminos does, without the prices of the government.
 
@@ -25,7 +25,7 @@ T = {
     acct='Accounting, up to {} transactions a month', zero='0% offshore tax claim (the tax office must accept it)',
     pitch='Accounting from the first year, audit and tax return from the second.',
     first='First year', then='Every following year', y1=['Company formation and government fees', 'Certificate of Incorporation, Articles and Business Registration', '@Registered address in Hong Kong', 'Company secretary', 'Help with your online bank account application', 'Client dashboard and WhatsApp support'],
-    y2=['Company renewal and government fees', 'Annual return', '@Registered address in Hong Kong', 'Company secretary', 'Client dashboard and WhatsApp support'], audit1='Annual accounts and independent audit (the first one about 18 months after creation)', included='See everything included', no='Not included: accounting, audit and tax return.', how='See how we do it, step by step', scope=['In all three offers', 'With accounting and audit', 'High volume only'],
+    y2=['Company renewal and government fees', 'Annual return', '@Registered address in Hong Kong', 'Company secretary', 'Client dashboard and WhatsApp support'], audit1='Annual accounts and independent audit (the first one about 18 months after creation)', included='See everything included', no='Not included: accounting, audit and tax return.', how='See how we do it, step by step', scope=['In all three offers', 'With accounting and audit'],
     title='Choose your offer', intro='One payment a year, everything handled by our team.',
     yearly='One payment a year. Your offer renews automatically every year at the same price, and you can stop the renewal at any time.',
     compare='Compare the offers', free='Not included',
@@ -35,14 +35,13 @@ T = {
         renew=('We renew your company every year', ['We prepare and file the annual return.', 'We renew your Business Registration, official renewal fees included.', 'We keep your company secretary.', '@We keep your registered address in Hong Kong.', 'We watch the deadlines for you.']),
         books=('We do your accounting', ['You drop your bank statements and invoices in your dashboard. That is all you have to do.', 'We record and sort every transaction, up to {} a month.', 'We match your invoices with your bank statements and ask you for anything missing.', 'You see what comes in, what goes out and what you keep in your dashboard.']),
         audit=('We take care of your annual audit', ['We prepare your annual accounts.', 'An independent Hong Kong auditor checks them, and we answer the auditor’s questions.', 'You receive the signed audit report.']),
-        tax=('We file your tax return', ['We prepare and file the company’s profits tax return.', 'If your business is done outside Hong Kong, we claim the 0% offshore tax. It is not automatic: the Hong Kong tax office must accept it.']),
-        office=('We answer the tax office', ['We answer the letters and questions of the Hong Kong tax office about your return.', 'We put together the evidence for your 0% offshore claim.'])),
+        tax=('We file your tax return', ['We prepare and file the company’s profits tax return.', 'If your business is done outside Hong Kong, we claim the 0% offshore tax. It is not automatic: the Hong Kong tax office must accept it.'])),
     extra='Fixed prices. Not included: the company’s taxes, any additional government fees or penalties, licences and bank fees.',
     count='One transaction is one line of your bank statement.', ask='Ask the Luminos team',
     m=dict(groups=['Your company', 'Bank account and support', 'Accounting, audit and tax'], inc='Included', na='Not included',
         rows=[('Company creation and official fees', ''), ('Certificate of Incorporation and Articles of Association', ''), ('Business Registration, every year', ''), ('Registered address in Hong Kong', 'Use the Luminos address or provide your own eligible Hong Kong address during the application.'), ('Company secretary', ''), ('Annual return and official renewal fees', 'This filing updates the company record every year.')],
         rows2=[('Online bank account application', 'We help prepare your application. Each provider makes its own decision and may charge its own fees.'), ('Dashboard and documents', ''), ('Dedicated WhatsApp support', '')],
-        rows3=[('Transactions a month', 'One transaction is one line of your bank statement.'), ('Accounting from your statements and invoices', ''), ('Annual accounts and independent audit', ''), ('Profits tax return', ''), ('0% offshore tax claim', 'For business done outside Hong Kong. It is not automatic: it is claimed, and the Hong Kong tax office must accept it.'), ('Answers to the tax office’s questions', '')]),
+        rows3=[('Transactions a month', 'One transaction is one line of your bank statement.'), ('Accounting from your statements and invoices', ''), ('Annual accounts and independent audit', ''), ('Profits tax return', ''), ('0% offshore tax claim', 'For business done outside Hong Kong. It is not automatic: it is claimed, and the Hong Kong tax office must accept it.')]),
     page=dict(h='Create your company in Hong Kong', p='Three offers, one payment a year. The official creation fees are included.', step='Choose an offer', stepp='Choose your offer, describe your activity and enter your email.',
         desc='Set up your Hong Kong company remotely. Compare three yearly offers: company and bank account, or everything with accounting, audit and tax return, from USD {}.', ld='{} offer · 1 year'),
     faq=[(('How much does it cost to set up a company?',), None, 'The “Company” offer costs USD {0} a year: we create your company, help you open your bank account and renew the company every year. The offer with accounting and audit costs USD {1} a year: it adds the accounting, the annual audit and the tax return, up to 30 transactions a month. The high volume offer costs USD {2} a year, for up to 100 transactions a month. Taxes and any additional government fees are extra.'),
@@ -54,7 +53,7 @@ T = {
     acct='Comptabilité, jusqu’à {} opérations par mois', zero='Demande du 0 % d’impôt offshore (l’administration fiscale doit l’accepter)',
     pitch='Comptabilité dès la première année, audit et déclaration d’impôt dès la deuxième.',
     first='Première année', then='Chaque année ensuite', y1=['Création de la société et frais officiels', 'Certificat d’immatriculation, statuts et Business Registration', '@Adresse de la société à Hong Kong', 'Secrétaire de société', 'Aide à la demande de compte bancaire en ligne', 'Espace client et assistance WhatsApp'],
-    y2=['Renouvellement de la société et frais officiels', 'Déclaration annuelle de la société', '@Adresse de la société à Hong Kong', 'Secrétaire de société', 'Espace client et assistance WhatsApp'], audit1='Comptes annuels et audit indépendant (le premier environ 18 mois après la création)', included='Voir tout ce qui est inclus', no='Non inclus : comptabilité, audit et déclaration d’impôt.', how='Voir comment nous faisons, étape par étape', scope=['Dans les trois offres', 'Avec comptabilité et audit', 'Forte activité seulement'],
+    y2=['Renouvellement de la société et frais officiels', 'Déclaration annuelle de la société', '@Adresse de la société à Hong Kong', 'Secrétaire de société', 'Espace client et assistance WhatsApp'], audit1='Comptes annuels et audit indépendant (le premier environ 18 mois après la création)', included='Voir tout ce qui est inclus', no='Non inclus : comptabilité, audit et déclaration d’impôt.', how='Voir comment nous faisons, étape par étape', scope=['Dans les trois offres', 'Avec comptabilité et audit'],
     title='Choisissez votre offre', intro='Un seul paiement par an, notre équipe s’occupe de tout.',
     yearly='Un seul paiement par an. Votre offre se renouvelle automatiquement chaque année, au même prix, et vous pouvez arrêter le renouvellement à tout moment.',
     compare='Comparer les offres', free='Non inclus',
@@ -64,14 +63,13 @@ T = {
         renew=('Nous renouvelons votre société chaque année', ['Nous préparons et déposons la déclaration annuelle.', 'Nous renouvelons votre Business Registration, frais officiels de renouvellement compris.', 'Nous gardons votre secrétaire de société.', '@Nous gardons votre adresse à Hong Kong.', 'Nous surveillons les dates limites pour vous.']),
         books=('Nous tenons votre comptabilité', ['Vous déposez vos relevés bancaires et vos factures dans votre espace client. C’est tout ce que vous avez à faire.', 'Nous enregistrons et classons chaque opération, jusqu’à {} par mois.', 'Nous rapprochons vos factures de vos relevés et nous vous demandons ce qui manque.', 'Vous voyez ce qui rentre, ce qui sort et ce qui vous reste dans votre espace client.']),
         audit=('Nous nous occupons de votre audit annuel', ['Nous préparons vos comptes annuels.', 'Un auditeur indépendant de Hong Kong les contrôle, et nous répondons à ses questions.', 'Vous recevez le rapport d’audit signé.']),
-        tax=('Nous faisons votre déclaration d’impôt', ['Nous préparons et déposons la déclaration d’impôt de la société.', 'Si votre activité se fait hors de Hong Kong, nous demandons le 0 % d’impôt offshore. Il n’est pas automatique : l’administration fiscale de Hong Kong doit l’accepter.']),
-        office=('Nous répondons à l’administration fiscale', ['Nous répondons aux courriers et aux questions de l’administration fiscale de Hong Kong sur votre déclaration.', 'Nous réunissons les preuves pour votre demande de 0 % offshore.'])),
+        tax=('Nous faisons votre déclaration d’impôt', ['Nous préparons et déposons la déclaration d’impôt de la société.', 'Si votre activité se fait hors de Hong Kong, nous demandons le 0 % d’impôt offshore. Il n’est pas automatique : l’administration fiscale de Hong Kong doit l’accepter.'])),
     extra='Prix fixes. Non inclus : les impôts de la société, les frais ou pénalités supplémentaires du gouvernement, les licences et les frais bancaires.',
     count='Une opération est une ligne de votre relevé bancaire.', ask='Parler à l’équipe Luminos',
     m=dict(groups=['Votre société', 'Compte bancaire et accompagnement', 'Comptabilité, audit et impôts'], inc='Inclus', na='Non inclus',
         rows=[('Création de la société et frais officiels', ''), ('Certificat d’immatriculation et statuts', ''), ('Business Registration, chaque année', ''), ('Adresse de la société à Hong Kong', 'Pendant votre demande, choisissez l’adresse de Luminos ou indiquez votre propre siège à Hong Kong.'), ('Secrétaire de société', ''), ('Déclaration annuelle et frais officiels de renouvellement', 'Cette déclaration met à jour les données de la société chaque année.')],
         rows2=[('Demande de compte bancaire en ligne', 'Nous vous aidons à préparer la demande. Chaque établissement décide de l’ouverture du compte et applique ses propres tarifs.'), ('Espace client et documents', ''), ('Assistance WhatsApp dédiée', '')],
-        rows3=[('Opérations par mois', 'Une opération est une ligne de votre relevé bancaire.'), ('Comptabilité à partir de vos relevés et factures', ''), ('Comptes annuels et audit indépendant', ''), ('Déclaration d’impôt de la société', ''), ('Demande du 0 % d’impôt offshore', 'Pour une activité faite hors de Hong Kong. Ce n’est pas automatique : il se demande, et l’administration fiscale de Hong Kong doit l’accepter.'), ('Réponses aux questions de l’administration fiscale', '')]),
+        rows3=[('Opérations par mois', 'Une opération est une ligne de votre relevé bancaire.'), ('Comptabilité à partir de vos relevés et factures', ''), ('Comptes annuels et audit indépendant', ''), ('Déclaration d’impôt de la société', ''), ('Demande du 0 % d’impôt offshore', 'Pour une activité faite hors de Hong Kong. Ce n’est pas automatique : il se demande, et l’administration fiscale de Hong Kong doit l’accepter.')]),
     page=dict(h='Création de société à Hong Kong', p='Trois offres, un seul paiement par an. Les frais officiels de création sont inclus.', step='Choisissez votre offre', stepp='Choisissez votre offre, décrivez votre activité et renseignez votre e-mail.',
         desc='Créez votre société à Hong Kong à distance. Comparez trois offres annuelles : société et compte bancaire, ou tout compris avec comptabilité, audit et impôts, dès {} USD.', ld='Offre {} · 1 an'),
     faq=[(('Combien coûte la création d’une société ?',), None, 'L’offre « Société » coûte {0} USD par an : nous créons votre société, nous vous aidons à ouvrir votre compte bancaire et nous renouvelons la société chaque année. L’offre avec comptabilité et audit coûte {1} USD par an : elle ajoute la comptabilité, l’audit annuel et la déclaration d’impôt, jusqu’à 30 opérations par mois. L’offre forte activité coûte {2} USD par an, jusqu’à 100 opérations par mois. Les impôts et les frais supplémentaires du gouvernement sont en plus.'),
@@ -83,7 +81,7 @@ T = {
     acct='Contabilidad, hasta {} movimientos al mes', zero='Solicitud del 0 % de impuesto offshore (la administración fiscal debe aceptarlo)',
     pitch='Contabilidad desde el primer año; auditoría y declaración de impuestos desde el segundo.',
     first='Primer año', then='Cada año siguiente', y1=['Constitución de la empresa y tasas oficiales', 'Certificado de constitución, estatutos y Business Registration', '@Domicilio de la empresa en Hong Kong', 'Secretario societario', 'Ayuda con la solicitud de cuenta bancaria en línea', 'Espacio de cliente y asistencia por WhatsApp'],
-    y2=['Renovación de la empresa y tasas oficiales', 'Declaración anual de la empresa', '@Domicilio de la empresa en Hong Kong', 'Secretario societario', 'Espacio de cliente y asistencia por WhatsApp'], audit1='Cuentas anuales y auditoría independiente (la primera unos 18 meses después de la constitución)', included='Ver todo lo que está incluido', no='No incluido: contabilidad, auditoría y declaración de impuestos.', how='Ver cómo lo hacemos, paso a paso', scope=['En las tres ofertas', 'Con contabilidad y auditoría', 'Solo mucha actividad'],
+    y2=['Renovación de la empresa y tasas oficiales', 'Declaración anual de la empresa', '@Domicilio de la empresa en Hong Kong', 'Secretario societario', 'Espacio de cliente y asistencia por WhatsApp'], audit1='Cuentas anuales y auditoría independiente (la primera unos 18 meses después de la constitución)', included='Ver todo lo que está incluido', no='No incluido: contabilidad, auditoría y declaración de impuestos.', how='Ver cómo lo hacemos, paso a paso', scope=['En las tres ofertas', 'Con contabilidad y auditoría'],
     title='Elija su oferta', intro='Un solo pago al año, nuestro equipo se ocupa de todo.',
     yearly='Un solo pago al año. Su oferta se renueva automáticamente cada año, al mismo precio, y puede detener la renovación cuando quiera.',
     compare='Comparar las ofertas', free='No incluido',
@@ -93,14 +91,13 @@ T = {
         renew=('Renovamos su empresa cada año', ['Preparamos y presentamos la declaración anual.', 'Renovamos su Business Registration, con las tasas oficiales de renovación incluidas.', 'Mantenemos su secretario societario.', '@Mantenemos su domicilio en Hong Kong.', 'Vigilamos las fechas límite por usted.']),
         books=('Llevamos su contabilidad', ['Usted sube sus extractos bancarios y sus facturas a su espacio de cliente. Es todo lo que tiene que hacer.', 'Registramos y clasificamos cada movimiento, hasta {} al mes.', 'Cotejamos sus facturas con sus extractos y le pedimos lo que falte.', 'Usted ve lo que entra, lo que sale y lo que le queda en su espacio de cliente.']),
         audit=('Nos ocupamos de su auditoría anual', ['Preparamos sus cuentas anuales.', 'Un auditor independiente de Hong Kong las revisa, y respondemos a sus preguntas.', 'Usted recibe el informe de auditoría firmado.']),
-        tax=('Presentamos su declaración de impuestos', ['Preparamos y presentamos la declaración de impuestos de la empresa.', 'Si su actividad se realiza fuera de Hong Kong, solicitamos el 0 % de impuesto offshore. No es automático: la administración fiscal de Hong Kong debe aceptarlo.']),
-        office=('Respondemos a la administración fiscal', ['Respondemos a las cartas y preguntas de la administración fiscal de Hong Kong sobre su declaración.', 'Reunimos las pruebas para su solicitud del 0 % offshore.'])),
+        tax=('Presentamos su declaración de impuestos', ['Preparamos y presentamos la declaración de impuestos de la empresa.', 'Si su actividad se realiza fuera de Hong Kong, solicitamos el 0 % de impuesto offshore. No es automático: la administración fiscal de Hong Kong debe aceptarlo.'])),
     extra='Precios fijos. No incluido: los impuestos de la empresa, las tasas o sanciones adicionales del gobierno, las licencias y las comisiones bancarias.',
     count='Un movimiento es una línea de su extracto bancario.', ask='Hablar con Luminos',
     m=dict(groups=['Su empresa', 'Cuenta bancaria y asistencia', 'Contabilidad, auditoría e impuestos'], inc='Incluido', na='No incluido',
         rows=[('Constitución de la empresa y tasas oficiales', ''), ('Certificado de constitución y estatutos', ''), ('Business Registration, cada año', ''), ('Domicilio de la empresa en Hong Kong', 'Durante la solicitud puede elegir la dirección de Luminos o indicar su propio domicilio en Hong Kong.'), ('Secretaría societaria', ''), ('Declaración anual y tasas oficiales de renovación', 'Este trámite actualiza los datos de la empresa cada año.')],
         rows2=[('Solicitud de cuenta bancaria en línea', 'Le ayudamos a preparar la solicitud. Cada entidad decide si abre la cuenta y aplica sus propias tarifas.'), ('Espacio de cliente y documentos', ''), ('Asistencia dedicada por WhatsApp', '')],
-        rows3=[('Movimientos al mes', 'Un movimiento es una línea de su extracto bancario.'), ('Contabilidad a partir de sus extractos y facturas', ''), ('Cuentas anuales y auditoría independiente', ''), ('Declaración de impuestos de la empresa', ''), ('Solicitud del 0 % de impuesto offshore', 'Para una actividad realizada fuera de Hong Kong. No es automático: se solicita, y la administración fiscal de Hong Kong debe aceptarlo.'), ('Respuestas a las preguntas de la administración fiscal', '')]),
+        rows3=[('Movimientos al mes', 'Un movimiento es una línea de su extracto bancario.'), ('Contabilidad a partir de sus extractos y facturas', ''), ('Cuentas anuales y auditoría independiente', ''), ('Declaración de impuestos de la empresa', ''), ('Solicitud del 0 % de impuesto offshore', 'Para una actividad realizada fuera de Hong Kong. No es automático: se solicita, y la administración fiscal de Hong Kong debe aceptarlo.')]),
     page=dict(h='Constitución de empresas en Hong Kong', p='Tres ofertas, un solo pago al año. Las tasas oficiales de constitución están incluidas.', step='Elija su oferta', stepp='Elija su oferta, describa su actividad e indique su correo electrónico.',
         desc='Constituya su empresa en Hong Kong a distancia. Compare tres ofertas anuales: empresa y cuenta bancaria, o todo incluido con contabilidad, auditoría e impuestos, desde {} USD.', ld='Oferta {} · 1 año'),
     faq=[(('¿Cuánto cuesta constituir una empresa?',), None, 'La oferta «Empresa» cuesta {0} USD al año: creamos su empresa, le ayudamos a abrir su cuenta bancaria y renovamos la empresa cada año. La oferta con contabilidad y auditoría cuesta {1} USD al año: añade la contabilidad, la auditoría anual y la declaración de impuestos, hasta 30 movimientos al mes. La oferta para mucha actividad cuesta {2} USD al año, hasta 100 movimientos al mes. Los impuestos y las tasas adicionales del gobierno van aparte.'),
@@ -112,7 +109,7 @@ T = {
     acct='记账，每月最多 {} 笔交易', zero='0% 离岸税务豁免申请（须经税务局批准）',
     pitch='第一年起记账，第二年起审计和报税。',
     first='第一年', then='之后每年', y1=['公司注册及政府费用', '公司注册证明书、章程及商业登记证', '@香港注册地址', '公司秘书', '协助申请线上银行账户', '客户空间与 WhatsApp 协助'],
-    y2=['公司续期及政府费用', '周年申报表', '@香港注册地址', '公司秘书', '客户空间与 WhatsApp 协助'], audit1='年度账目及独立审计（首次约在公司成立 18 个月后）', included='查看全部包含内容', no='不包含：记账、审计和报税。', how='查看我们的具体工作步骤', scope=['三种方案均包含', '含记账和审计的方案', '仅限业务量大的方案'],
+    y2=['公司续期及政府费用', '周年申报表', '@香港注册地址', '公司秘书', '客户空间与 WhatsApp 协助'], audit1='年度账目及独立审计（首次约在公司成立 18 个月后）', included='查看全部包含内容', no='不包含：记账、审计和报税。', how='查看我们的具体工作步骤', scope=['三种方案均包含', '含记账和审计的方案'],
     title='选择您的方案', intro='每年只付款一次，其余由我们的团队办理。',
     yearly='每年只付款一次。方案每年按相同价格自动续期，您可随时停止续期。',
     compare='比较方案', free='不包含',
@@ -122,14 +119,13 @@ T = {
         renew=('我们每年为公司续期', ['我们准备并提交周年申报表。', '我们续办商业登记，已含政府续期费用。', '我们持续提供公司秘书。', '@我们持续提供香港注册地址。', '我们为您留意所有截止日期。']),
         books=('我们为您记账', ['您只需在客户空间上传银行对账单和发票，无需做其他事情。', '我们记录并分类每一笔交易，每月最多 {} 笔。', '我们将发票与对账单逐一核对，如有缺漏会向您索取。', '您可在客户空间查看收入、支出和结余。']),
         audit=('我们负责年度审计', ['我们编制年度账目。', '由香港独立审计师审核，我们负责答复审计师的问题。', '您将收到已签署的审计报告。']),
-        tax=('我们为您报税', ['我们准备并提交公司的利得税报税表。', '如果您的业务在香港以外进行，我们为您申请 0% 离岸税务豁免。豁免并非自动获得，须经香港税务局批准。']),
-        office=('我们答复税务局', ['我们答复香港税务局就报税表发出的信件和问题。', '我们整理 0% 离岸豁免申请所需的证明材料。'])),
+        tax=('我们为您报税', ['我们准备并提交公司的利得税报税表。', '如果您的业务在香港以外进行，我们为您申请 0% 离岸税务豁免。豁免并非自动获得，须经香港税务局批准。'])),
     extra='价格固定。不包含：公司税款、政府额外收费或罚款、牌照费用和银行费用。',
     count='一笔交易即银行对账单上的一行记录。', ask='咨询 Luminos 团队',
     m=dict(groups=['您的公司', '银行账户及客户支持', '记账、审计和报税'], inc='已包含', na='不包含',
         rows=[('公司注册及政府费用', ''), ('公司注册证明书及章程', ''), ('商业登记，每年办理', ''), ('香港注册地址', '申请时可选择 Luminos 提供的地址，或填写您在香港的合规注册地址。'), ('公司秘书', ''), ('周年申报及政府续期费用', '该申报每年更新公司资料。')],
         rows2=[('线上银行账户申请', '我们协助准备申请材料。各机构独立审批并按其标准收费。'), ('客户空间与文件', ''), ('WhatsApp 专人协助', '')],
-        rows3=[('每月交易笔数', '一笔交易即银行对账单上的一行记录。'), ('根据对账单和发票记账', ''), ('年度账目及独立审计', ''), ('利得税报税表', ''), ('0% 离岸税务豁免申请', '适用于在香港以外进行的业务。豁免并非自动获得，须提出申请并经香港税务局批准。'), ('答复税务局的问题', '')]),
+        rows3=[('每月交易笔数', '一笔交易即银行对账单上的一行记录。'), ('根据对账单和发票记账', ''), ('年度账目及独立审计', ''), ('利得税报税表', ''), ('0% 离岸税务豁免申请', '适用于在香港以外进行的业务。豁免并非自动获得，须提出申请并经香港税务局批准。')]),
     page=dict(h='香港有限公司注册', p='三种方案，每年只付款一次，已含政府注册费用。', step='选择方案', stepp='选择方案，填写业务说明和电子邮箱。',
         desc='远程注册香港公司。比较三种年度方案：公司与银行账户，或包含记账、审计和报税的方案，每年 {} 美元起。', ld='{} · 一年'),
     faq=[(('注册公司需要多少钱？',), None, '“公司”方案每年 {0} 美元：我们为您注册公司、协助开立银行账户，并每年办理续期。含记账和审计的方案每年 {1} 美元，另含记账、年度审计和报税，每月最多 30 笔交易。业务量大的方案每年 {2} 美元，每月最多 100 笔交易。税款和政府额外收费另计。'),
@@ -153,7 +149,7 @@ li = lambda x: f'<li class="luminos-office-benefit">{x[1:]}</li>' if x[0] == '@'
 def includes(lg, n):
     """The complete list of an offer, written again each time: what the client gets the first year, then every year they pay again (owner)."""
     t = T[lg]; books = [t['acct'].format(LIMIT[n])] if n > 1 else []; tax = [t['audit1'], t['m']['rows3'][3][0], t['zero']] if n > 1 else []
-    return [(t['first'], t['y1'], books), (t['then'], t['y2'], books + tax + ([t['m']['rows3'][5][0]] if n > 2 else []))]
+    return [(t['first'], t['y1'], books), (t['then'], t['y2'], books + tax)]
 
 def listing(lg, n):
     """Closed: the client clicks to unfold everything the offer includes (owner, 30 December)."""
@@ -164,7 +160,7 @@ def listing(lg, n):
 
 def work(lg):
     """How Luminos does it, by theme, once for the three offers."""
-    t = T[lg]['work']; scope = dict(create=0, bank=0, renew=0, books=1, audit=1, tax=1, office=2)
+    t = T[lg]['work']; scope = dict(create=0, bank=0, renew=0, books=1, audit=1, tax=1)
     return ''.join(f'<div><h4>{t[k][0]} <small>{T[lg]["scope"][scope[k]]}</small></h4><ul>' + ''.join(li(x.format(f'{LIMIT[2]} {OR[lg]} {LIMIT[3]}')) for x in t[k][1]) + '</ul></div>' for k in t)
 
 def rows(lg, checked):
@@ -204,7 +200,7 @@ def matrix(lg):
         head = f'<details><summary>{label} <span aria-hidden="true">i</span></summary><p>{help}</p></details>' if help else label
         return f'<tr><th scope="row">{head}</th>' + ''.join(f'<td>{c}</td>' for c in cells) + '</tr>'
     group = lambda title, body: f'<tbody><tr><th colspan="4" scope="rowgroup"><span>{title}</span></th></tr>{body}</tbody>'
-    cells3 = [[no, str(LIMIT[2]), str(LIMIT[3])]] + [[no, yes, yes]] * 4 + [[no, no, yes]]
+    cells3 = [[no, str(LIMIT[2]), str(LIMIT[3])]] + [[no, yes, yes]] * 4
     body = group(m['groups'][0], ''.join(row(*r, [yes] * 3) for r in m['rows'])) + group(m['groups'][1], ''.join(row(*r, [yes] * 3) for r in m['rows2'])) \
         + group(m['groups'][2], ''.join(row(*r, c) for r, c in zip(m['rows3'], cells3)))
     heads = ''.join(f'<th scope="col">{x}<small>{amount(lg, price(n))} {t["usd"]}</small></th>' for n, x in enumerate(t['short'], 1))
@@ -277,7 +273,7 @@ def purchase():
     s = swap(s, '<fieldset class="plan-bundle">', '</fieldset>', f'<fieldset class="plan-bundle">{rows("en", 1)}</fieldset>')
     if '<!-- offers -->' not in s: s = swap(s, '<details class="included-details">', '<p id="plan-total"', '<!-- offers --><!-- /offers -->\n<p id="plan-total"')
     s = swap(s, '<!-- offers -->', '<!-- /offers -->', f'<!-- offers --><p class="offer-extra">{T["en"]["extra"]}</p><!-- /offers -->')
-    s = re.sub(r'(plan-rates\.css|flow-language\.js)\?v=offers-3', r'\1?v=offers-4', s)
+    s = re.sub(r'(plan-rates\.css|flow-language\.js)\?v=offers-[34]', r'\1?v=offers-5', s)
     f.write_text(s)
     # The words of the page, in the order of the languages
     def words(lg):
