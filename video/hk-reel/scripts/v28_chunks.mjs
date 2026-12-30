@@ -1,0 +1,22 @@
+// Usage: node scripts/v28_chunks.mjs <YT10|YT11> <out.mp4> [workers=4]   Resumable: finished chunks in /tmp/ck_<id> are kept (delete a chunk to redo it).
+import { bundle } from "@remotion/bundler";
+import { openBrowser, renderMedia, renderStill, selectComposition } from "@remotion/renderer";
+import { execFileSync } from "child_process";
+import fs from "fs"; import path from "path";
+const [k, out, w = "4"] = process.argv.slice(2), id = k + "-full", exe = "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", D = `/tmp/ck_${k}`, S = 450;
+fs.mkdirSync(D, { recursive: true });
+const serveUrl = await bundle({ entryPoint: path.resolve("src/v28/index.tsx") });
+const composition = await selectComposition({ serveUrl, id, browserExecutable: exe }), N = composition.durationInFrames;
+const all = Array.from({ length: Math.ceil(N / S) }, (_, i) => i), todo = all.filter((i) => !fs.existsSync(`${D}/${i}.mp4`));
+if (!fs.existsSync(`${D}/thumb.jpg`)) await renderStill({ serveUrl, composition: await selectComposition({ serveUrl, id: k + "-thumb", browserExecutable: exe }), browserExecutable: exe, output: `${D}/thumb.jpg`, imageFormat: "jpeg", jpegQuality: 90 });
+const t0 = Date.now(); let done = 0;
+const audio = async () => { if (fs.existsSync(`${D}/a.wav`)) return; await renderMedia({ serveUrl, composition, browserExecutable: exe, codec: "wav", concurrency: 1, outputLocation: `${D}/t.wav` }); fs.renameSync(`${D}/t.wav`, `${D}/a.wav`); console.log("audio", (Date.now() - t0) / 1000 | 0); };
+const worker = async () => { const b = await openBrowser("chrome", { browserExecutable: exe }); for (let i; (i = todo.shift()) !== undefined;) { const f = `${D}/tmp${i}.mp4`;
+  await renderMedia({ serveUrl, composition, puppeteerInstance: b, codec: "h264", crf: 17, pixelFormat: "yuv420p", colorSpace: "bt709", concurrency: 1, muted: true, frameRange: [i * S, Math.min(N, (i + 1) * S) - 1], outputLocation: f });
+  fs.renameSync(f, `${D}/${i}.mp4`); console.log(k, "chunk", i, "/", all.length - 1, ++done, (Date.now() - t0) / 1000 | 0); } await b.close({ silent: true }); };
+await Promise.all([...Array.from({ length: +w }, worker)]); await audio();
+fs.writeFileSync(`${D}/l.txt`, all.map((i) => `file '${D}/${i}.mp4'`).join("\n"));
+import { spawnSync } from "child_process";
+const I = +[...spawnSync("ffmpeg", ["-i", `${D}/a.wav`, "-af", "ebur128", "-f", "null", "-"], { maxBuffer: 1e9 }).stderr.toString().matchAll(/I:\s+(-[\d.]+) LUFS/g)].pop()[1]; console.log("LUFS", I);
+execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", `${D}/l.txt`, "-i", `${D}/a.wav`, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", `volume=${(-14.5 - I).toFixed(2)}dB,aresample=48000,alimiter=limit=0.84:level=0:attack=3:release=60`, "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", out]);
+console.log("ok", k, N);
