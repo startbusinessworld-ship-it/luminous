@@ -1,28 +1,25 @@
-// node tests/indexnow.cjs : which pages are announced to Bing after a deployment.
-const assert = require('assert');
+// node tests/indexnow.cjs : which pages are announced to Bing when a new version of the site is online.
+const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const {KEY, KEY_FILE, addresses, content, changed, now} = require('../scripts/indexnow.cjs');
+const {KEY, SITE, addresses, fingerprint, compare} = require('../lib/indexnow.js');
 
-const S = 'https://www.luminoscorp.com';
-const site = (pages, extra = {}) => {
-  const files = {[KEY_FILE]: KEY, 'sitemap.xml': Object.keys(pages).map(r => `<loc>${S}${r}</loc>`).join(''), ...extra};
-  for (const [r, main] of Object.entries(pages)) files[(r.slice(1) || 'index') + '.html'] = `<title>T</title><body><nav>${extra.menu || 'menu'}</nav><main>${main}</main></body>`;
-  return file => files[file] ?? null;
-};
-const before = site({'/': 'home', '/a': 'one', '/gone': 'x'});
-assert.deepStrictEqual(changed(before, before), []);
-assert.deepStrictEqual(changed(before, site({'/': 'home', '/a': 'two', '/new': 'n'})), [`${S}/a`, `${S}/new`, `${S}/gone`]);
-assert.deepStrictEqual(changed(before, site({'/': 'home', '/a': 'one', '/gone': 'x'}, {menu: 'new menu'})), [], 'a menu change is not a page change');
-assert.deepStrictEqual(changed(site({'/a': 'one'}, {[KEY_FILE]: null}), site({'/a': 'one'})), [`${S}/a`], 'first time: everything');
+const page = (main, menu = 'menu', title = 'T') => `<title>${title}</title><body><nav>${menu}</nav><main>${main}</main></body>`;
+assert.equal(fingerprint(page('one')), fingerprint(page('<p class="new"> one </p>', 'new menu')), 'menu and styles do not count');
+assert.notEqual(fingerprint(page('one')), fingerprint(page('two')));
+assert.notEqual(fingerprint(page('one')), fingerprint(page('one', 'menu', 'New title')));
+assert.deepEqual(compare({'/': 'a', '/x': 'b', '/gone': 'c'}, {'/': 'a', '/x': 'B', '/new': 'd'}), ['/x', '/new', '/gone']);
+assert.equal(compare({}, {'/': 'a', '/x': 'b'}).length, 2, 'first time: everything');
 
-assert.strictEqual(fs.readFileSync(path.join(__dirname, '..', KEY_FILE), 'utf8').trim(), KEY);
-const urls = [...addresses(now)];
+const root = path.join(__dirname, '..'), read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const file = url => { const r = decodeURI(new URL(url).pathname).replace(/^\/|\/$/g, '') || 'index'; return [r + '.html', r + '/index.html'].some(f => fs.existsSync(path.join(root, f))); };
+assert.equal(read(KEY + '.txt').trim(), KEY);
+const urls = addresses(read('sitemap.xml') + read('video-sitemap.xml'));
 assert(urls.length > 500);
-assert.deepStrictEqual(urls.filter(u => content(now, u) === null), [], 'every page of the sitemaps has a file');
+assert.deepEqual(urls.filter(url => !file(url)), [], 'every page of the sitemaps has a file');
 
-const llms = now('llms.txt');
+const llms = read('llms.txt');
 assert(llms.startsWith('# Luminos\n\n> '));
-for (const [, url] of llms.matchAll(/\]\((https:[^)]+)\)/g)) assert(content(now, url) !== null, url);
+for (const [, url] of llms.matchAll(/\]\((https:[^)]+)\)/g)) assert(url.startsWith(SITE) && file(url), url);
 assert(!/licen[cs]ed|TCSP provider/i.test(llms.split('## ')[0]), 'Luminos is never presented as licensed');
 console.log(`indexnow: ok (${urls.length} pages)`);
