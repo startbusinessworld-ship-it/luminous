@@ -21,7 +21,7 @@ OR = dict(en='or', fr='ou', es='o', zh='或')
 T = {
 'en': dict(
     names=['Company', 'Company + accounting and audit', 'Company + accounting and audit, high volume'], short=['Company', 'With accounting and audit', 'High volume'], choose='Choose this offer', legend='Choose your offer', best='Recommended', usd='USD', year='a year',
-    tags=['The company and the bank account', 'Up to 30 transactions a month', 'Up to 100 transactions a month'],
+    tags=['The company and the bank account application', 'Up to 30 transactions a month', 'Up to 100 transactions a month'],
     acct='Accounting, up to {} transactions a month', zero='0% offshore tax claim (the tax office must accept it)',
     included='Everything included', no='Not included: accounting, audit and tax return.', how='See how we do it, step by step', scope=['In all three offers', 'With accounting and audit', 'High volume only'],
     title='Choose your offer', intro='One payment a year, everything handled by our team.',
@@ -48,7 +48,7 @@ T = {
          (('Is accounting included?',), None, 'Yes, in the offer “Company + accounting and audit” (up to 30 transactions a month) and in the high volume offer (up to 100). You drop your bank statements and invoices in your dashboard, and we do the accounting, the annual audit and the tax return. The first audit usually comes about 18 months after the company is created: it is included if your offer is active at that time. The “Company” offer has no accounting.')]),
 'fr': dict(
     names=['Société', 'Société + comptabilité et audit', 'Société + comptabilité et audit, forte activité'], short=['Société', 'Avec comptabilité et audit', 'Forte activité'], choose='Choisir cette offre', legend='Choisissez votre offre', best='Recommandée', usd='USD', year='par an',
-    tags=['La société et le compte bancaire', 'Jusqu’à 30 opérations par mois', 'Jusqu’à 100 opérations par mois'],
+    tags=['La société et la demande de compte bancaire', 'Jusqu’à 30 opérations par mois', 'Jusqu’à 100 opérations par mois'],
     acct='Comptabilité, jusqu’à {} opérations par mois', zero='Demande du 0 % d’impôt offshore (l’administration fiscale doit l’accepter)',
     included='Tout ce qui est inclus', no='Non inclus : comptabilité, audit et déclaration d’impôt.', how='Voir comment nous faisons, étape par étape', scope=['Dans les trois offres', 'Avec comptabilité et audit', 'Forte activité seulement'],
     title='Choisissez votre offre', intro='Un seul paiement par an, notre équipe s’occupe de tout.',
@@ -75,7 +75,7 @@ T = {
          (('La comptabilité est-elle incluse ?',), None, 'Oui, dans l’offre « Société + comptabilité et audit » (jusqu’à 30 opérations par mois) et dans l’offre forte activité (jusqu’à 100). Vous déposez vos relevés bancaires et vos factures dans votre espace client, et nous faisons la comptabilité, l’audit annuel et la déclaration d’impôt. Le premier audit arrive en général environ 18 mois après la création : il est inclus si votre offre est active à ce moment-là. L’offre « Société » ne comprend pas la comptabilité.')]),
 'es': dict(
     names=['Empresa', 'Empresa + contabilidad y auditoría', 'Empresa + contabilidad y auditoría, mucha actividad'], short=['Empresa', 'Con contabilidad y auditoría', 'Mucha actividad'], choose='Elegir esta oferta', legend='Elija su oferta', best='Recomendada', usd='USD', year='al año',
-    tags=['La empresa y la cuenta bancaria', 'Hasta 30 movimientos al mes', 'Hasta 100 movimientos al mes'],
+    tags=['La empresa y la solicitud de cuenta bancaria', 'Hasta 30 movimientos al mes', 'Hasta 100 movimientos al mes'],
     acct='Contabilidad, hasta {} movimientos al mes', zero='Solicitud del 0 % de impuesto offshore (la administración fiscal debe aceptarlo)',
     included='Todo lo que está incluido', no='No incluido: contabilidad, auditoría y declaración de impuestos.', how='Ver cómo lo hacemos, paso a paso', scope=['En las tres ofertas', 'Con contabilidad y auditoría', 'Solo mucha actividad'],
     title='Elija su oferta', intro='Un solo pago al año, nuestro equipo se ocupa de todo.',
@@ -102,7 +102,7 @@ T = {
          (('¿Está incluida la contabilidad?',), None, 'Sí, en la oferta «Empresa + contabilidad y auditoría» (hasta 30 movimientos al mes) y en la oferta para mucha actividad (hasta 100). Usted sube sus extractos bancarios y sus facturas a su espacio de cliente, y nosotros hacemos la contabilidad, la auditoría anual y la declaración de impuestos. La primera auditoría suele llegar unos 18 meses después de la constitución: está incluida si su oferta está activa en ese momento. La oferta «Empresa» no incluye contabilidad.')]),
 'zh': dict(
     names=['公司', '公司 + 记账和审计', '公司 + 记账和审计（业务量大）'], short=['公司', '含记账和审计', '业务量大'], choose='选择此方案', legend='选择您的方案', best='推荐', usd='美元', year='每年',
-    tags=['公司与银行账户', '每月最多 30 笔交易', '每月最多 100 笔交易'],
+    tags=['公司与银行账户申请', '每月最多 30 笔交易', '每月最多 100 笔交易'],
     acct='记账，每月最多 {} 笔交易', zero='0% 离岸税务豁免申请（须经税务局批准）',
     included='全部包含', no='不包含：记账、审计和报税。', how='查看我们的具体工作步骤', scope=['三种方案均包含', '含记账和审计的方案', '仅限业务量大的方案'],
     title='选择您的方案', intro='每年只付款一次，其余由我们的团队办理。',

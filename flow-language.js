@@ -124,7 +124,7 @@ Not included: accounting, audit and tax return.|Non inclus : comptabilité, audi
 Company|Société|Empresa|公司
 Company + accounting and audit|Société + comptabilité et audit|Empresa + contabilidad y auditoría|公司 + 记账和审计
 Company + accounting and audit, high volume|Société + comptabilité et audit, forte activité|Empresa + contabilidad y auditoría, mucha actividad|公司 + 记账和审计（业务量大）
-The company and the bank account|La société et le compte bancaire|La empresa y la cuenta bancaria|公司与银行账户
+The company and the bank account application|La société et la demande de compte bancaire|La empresa y la solicitud de cuenta bancaria|公司与银行账户申请
 Up to 30 transactions a month|Jusqu’à 30 opérations par mois|Hasta 30 movimientos al mes|每月最多 30 笔交易
 Up to 100 transactions a month|Jusqu’à 100 opérations par mois|Hasta 100 movimientos al mes|每月最多 100 笔交易
 1,490|1 490|1 490|1,490
