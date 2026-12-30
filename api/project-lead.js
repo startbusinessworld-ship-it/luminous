@@ -24,6 +24,10 @@ module.exports = async function saveProjectLead(req, res) {
     try { return await require('../lib/newsletter').subscribe(req,res); }
     catch { return res.status(503).json({saved:false}); }
   }
+  if (req.body?.kind === 'guide') {
+    try { return await require('../lib/newsletter').guide(req,res); }
+    catch { return res.status(503).json({saved:false}); }
+  }
   if (req.body?.kind === 'enquiry') return saveEnquiry(req, res);
   const input = req.body?.email;
   const email = typeof input === 'string' ? input.trim().toLowerCase() : '';

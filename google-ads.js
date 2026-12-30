@@ -62,7 +62,7 @@
   if (!document.querySelector('script[src^="/floating-actions.js"]')) {
     var b = document.createElement('script');
     b.defer = true;
-    b.src = '/floating-actions.js?v=1';
+    b.src = '/floating-actions.js?v=2';
     (document.head || document.documentElement).appendChild(b);
   }
 })();
