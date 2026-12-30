@@ -165,5 +165,8 @@
       "destination": "/fr/blog",
       "permanent": true
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": false
+  }
 }
