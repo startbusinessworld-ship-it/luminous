@@ -23,7 +23,7 @@ T = {
     names=['Company', 'Company + accounting and audit', 'Company + accounting and audit, high volume'], short=['Company', 'With accounting and audit', 'High volume'], choose='Choose this offer', legend='Choose your offer', best='Recommended', usd='USD', year='a year',
     tags=['The company and the bank account application', 'Up to 30 transactions a month', 'Up to 100 transactions a month'],
     acct='Accounting, up to {} transactions a month', zero='0% offshore tax claim (the tax office must accept it)',
-    included='Everything included', no='Not included: accounting, audit and tax return.', how='See how we do it, step by step', scope=['In all three offers', 'With accounting and audit', 'High volume only'],
+    included='See everything included', no='Not included: accounting, audit and tax return.', how='See how we do it, step by step', scope=['In all three offers', 'With accounting and audit', 'High volume only'],
     title='Choose your offer', intro='One payment a year, everything handled by our team.',
     yearly='One payment a year. Your offer renews automatically every year at the same price, and you can stop the renewal at any time.',
     compare='Compare the offers', free='Not included',
@@ -50,7 +50,7 @@ T = {
     names=['Société', 'Société + comptabilité et audit', 'Société + comptabilité et audit, forte activité'], short=['Société', 'Avec comptabilité et audit', 'Forte activité'], choose='Choisir cette offre', legend='Choisissez votre offre', best='Recommandée', usd='USD', year='par an',
     tags=['La société et la demande de compte bancaire', 'Jusqu’à 30 opérations par mois', 'Jusqu’à 100 opérations par mois'],
     acct='Comptabilité, jusqu’à {} opérations par mois', zero='Demande du 0 % d’impôt offshore (l’administration fiscale doit l’accepter)',
-    included='Tout ce qui est inclus', no='Non inclus : comptabilité, audit et déclaration d’impôt.', how='Voir comment nous faisons, étape par étape', scope=['Dans les trois offres', 'Avec comptabilité et audit', 'Forte activité seulement'],
+    included='Voir tout ce qui est inclus', no='Non inclus : comptabilité, audit et déclaration d’impôt.', how='Voir comment nous faisons, étape par étape', scope=['Dans les trois offres', 'Avec comptabilité et audit', 'Forte activité seulement'],
     title='Choisissez votre offre', intro='Un seul paiement par an, notre équipe s’occupe de tout.',
     yearly='Un seul paiement par an. Votre offre se renouvelle automatiquement chaque année, au même prix, et vous pouvez arrêter le renouvellement à tout moment.',
     compare='Comparer les offres', free='Non inclus',
@@ -77,7 +77,7 @@ T = {
     names=['Empresa', 'Empresa + contabilidad y auditoría', 'Empresa + contabilidad y auditoría, mucha actividad'], short=['Empresa', 'Con contabilidad y auditoría', 'Mucha actividad'], choose='Elegir esta oferta', legend='Elija su oferta', best='Recomendada', usd='USD', year='al año',
     tags=['La empresa y la solicitud de cuenta bancaria', 'Hasta 30 movimientos al mes', 'Hasta 100 movimientos al mes'],
     acct='Contabilidad, hasta {} movimientos al mes', zero='Solicitud del 0 % de impuesto offshore (la administración fiscal debe aceptarlo)',
-    included='Todo lo que está incluido', no='No incluido: contabilidad, auditoría y declaración de impuestos.', how='Ver cómo lo hacemos, paso a paso', scope=['En las tres ofertas', 'Con contabilidad y auditoría', 'Solo mucha actividad'],
+    included='Ver todo lo que está incluido', no='No incluido: contabilidad, auditoría y declaración de impuestos.', how='Ver cómo lo hacemos, paso a paso', scope=['En las tres ofertas', 'Con contabilidad y auditoría', 'Solo mucha actividad'],
     title='Elija su oferta', intro='Un solo pago al año, nuestro equipo se ocupa de todo.',
     yearly='Un solo pago al año. Su oferta se renueva automáticamente cada año, al mismo precio, y puede detener la renovación cuando quiera.',
     compare='Comparar las ofertas', free='No incluido',
@@ -104,7 +104,7 @@ T = {
     names=['公司', '公司 + 记账和审计', '公司 + 记账和审计（业务量大）'], short=['公司', '含记账和审计', '业务量大'], choose='选择此方案', legend='选择您的方案', best='推荐', usd='美元', year='每年',
     tags=['公司与银行账户申请', '每月最多 30 笔交易', '每月最多 100 笔交易'],
     acct='记账，每月最多 {} 笔交易', zero='0% 离岸税务豁免申请（须经税务局批准）',
-    included='全部包含', no='不包含：记账、审计和报税。', how='查看我们的具体工作步骤', scope=['三种方案均包含', '含记账和审计的方案', '仅限业务量大的方案'],
+    included='查看全部包含内容', no='不包含：记账、审计和报税。', how='查看我们的具体工作步骤', scope=['三种方案均包含', '含记账和审计的方案', '仅限业务量大的方案'],
     title='选择您的方案', intro='每年只付款一次，其余由我们的团队办理。',
     yearly='每年只付款一次。方案每年按相同价格自动续期，您可随时停止续期。',
     compare='比较方案', free='不包含',
@@ -144,8 +144,9 @@ def includes(lg, n):
     return out
 
 def listing(lg, n):
+    """Closed: the client clicks to unfold everything the offer includes (owner, 30 December)."""
     t = T[lg]
-    return f'<span class="offer-in">{t["included"]}</span><ul class="offer-list">' + ''.join(li(x) if i < 9 else f'<li><b>{x}</b></li>' for i, x in enumerate(includes(lg, n))) + '</ul>' + (f'<span class="offer-no">{t["no"]}</span>' if n == 1 else '')
+    return f'<details class="offer-all"><summary>{t["included"]}</summary><ul class="offer-list">' + ''.join(li(x) if i < 9 else f'<li><b>{x}</b></li>' for i, x in enumerate(includes(lg, n))) + '</ul>' + (f'<span class="offer-no">{t["no"]}</span>' if n == 1 else '') + '</details>'
 
 def work(lg):
     """How Luminos does it, by theme, once for the three offers."""
@@ -153,7 +154,7 @@ def work(lg):
     return ''.join(f'<div><h4>{t[k][0]} <small>{T[lg]["scope"][scope[k]]}</small></h4><ul>' + ''.join(li(x.format(f'{LIMIT[2]} {OR[lg]} {LIMIT[3]}')) for x in t[k][1]) + '</ul></div>' for k in t)
 
 def rows(lg, checked):
-    """The purchase: the three offers to choose from. The list of the chosen one is open (plan-rates.css)."""
+    """The purchase: the three offers to choose from. A click unfolds the list of each one."""
     t = T[lg]; out = f'<legend>{t["legend"]}</legend>\n'
     for n in (1, 2, 3):
         out += f'''  <input class="bundle-radio" type="radio" name="duration" id="plan-{n}" value="{PLANS[n - 1]}" data-price="{price(n)}"{' checked' if n == checked else ''}>
@@ -244,7 +245,7 @@ def hong_kong(lg):
     p = offers(p, cards(lg))
     p = re.sub(r'(<p class="pricing-note">)[^<]*(<a [^>]*>)[^<]*', lambda m: f'{m[1]}{t["extra"]} {m[2]}{t["ask"]}', p)
     p = re.sub(r'(<a class="text-link" href="[^"]*pricing"[^>]*>)[^<]*', lambda m: m[1] + t['compare'], p)
-    f.write_text(questions(s[:a] + p + s[b:], lg).replace('plan-rates.css?v=offers-1', 'plan-rates.css?v=offers-2'))
+    f.write_text(questions(s[:a] + p + s[b:], lg).replace('plan-rates.css?v=offers-2', 'plan-rates.css?v=offers-3'))
 
 def pricing(lg):
     t, g = T[lg], T[lg]['page']; f = G.file(lg, 'pricing'); s = f.read_text(); desc = g['desc'].format(amount(lg, price(1)))
@@ -253,7 +254,7 @@ def pricing(lg):
     s = offers(s, cards(lg, f'<a class="compare" href="#comparison">{t["compare"]}</a>\n'))
     s = swap(s, '<section class="matrix"', '</section>', matrix(lg))
     a = s.index('class="steps"'); s = s[:a] + re.sub(r'<h3>[^<]*</h3><p>[^<]*</p>', lambda m: f'<h3>{g["step"]}</h3><p>{g["stepp"]}</p>', s[a:], count=1)
-    s = s.replace('plan-rates.css?v=offers-1', 'plan-rates.css?v=offers-2').replace('formation-pricing.js?v=offers-1', 'formation-pricing.js?v=offers-2')
+    s = s.replace('plan-rates.css?v=offers-2', 'plan-rates.css?v=offers-3').replace('formation-pricing.js?v=offers-2', 'formation-pricing.js?v=offers-3')
     f.write_text(questions(s, lg))
 
 def purchase():
@@ -262,7 +263,7 @@ def purchase():
     s = swap(s, '<fieldset class="plan-bundle">', '</fieldset>', f'<fieldset class="plan-bundle">{rows("en", 1)}</fieldset>')
     if '<!-- offers -->' not in s: s = swap(s, '<details class="included-details">', '<p id="plan-total"', '<!-- offers --><!-- /offers -->\n<p id="plan-total"')
     s = swap(s, '<!-- offers -->', '<!-- /offers -->', f'<!-- offers --><p class="offer-extra">{T["en"]["extra"]}</p><!-- /offers -->')
-    s = re.sub(r'(plan-rates\.css|intake\.js|flow-language\.js)\?v=offers-1', r'\1?v=offers-2', s)
+    s = re.sub(r'(plan-rates\.css|flow-language\.js)\?v=offers-2', r'\1?v=offers-3', s)
     f.write_text(s)
     # The words of the page, in the order of the languages
     def words(lg):

@@ -45,3 +45,8 @@
     document.body.classList.toggle('viewing-plans', entry.isIntersecting);
   }).observe(offers);
 })();
+
+// Computers: the three offers are side by side, their lists unfold together so that they can be compared (same lines in light-pages.js and formation-pricing.js)
+document.querySelectorAll('.offers .offer-all').forEach((list, i, all) => list.addEventListener('toggle', () => {
+  if (matchMedia('(min-width:901px)').matches) all.forEach(other => { other.open = list.open; });
+}));
