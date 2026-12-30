@@ -128,8 +128,8 @@ Company|Société|Empresa|公司
 Company + accounting and audit|Société + comptabilité et audit|Empresa + contabilidad y auditoría|公司 + 记账和审计
 Company + accounting and audit, high volume|Société + comptabilité et audit, forte activité|Empresa + contabilidad y auditoría, mucha actividad|公司 + 记账和审计（业务量大）
 The company and the bank account application|La société et la demande de compte bancaire|La empresa y la solicitud de cuenta bancaria|公司与银行账户申请
-Up to 30 transactions a month|Jusqu’à 30 opérations par mois|Hasta 30 movimientos al mes|每月最多 30 笔交易
-Up to 100 transactions a month|Jusqu’à 100 opérations par mois|Hasta 100 movimientos al mes|每月最多 100 笔交易
+Up to 50 transactions a month|Jusqu’à 50 opérations par mois|Hasta 50 movimientos al mes|每月最多 50 笔交易
+Up to 200 transactions a month|Jusqu’à 200 opérations par mois|Hasta 200 movimientos al mes|每月最多 200 笔交易
 1,490|1 490|1 490|1,490
 First year|Première année|Primer año|第一年
 Company formation and government fees|Création de la société et frais officiels|Constitución de la empresa y tasas oficiales|公司注册及政府费用
@@ -142,12 +142,12 @@ Every following year|Chaque année ensuite|Cada año siguiente|之后每年
 Company renewal and government fees|Renouvellement de la société et frais officiels|Renovación de la empresa y tasas oficiales|公司续期及政府费用
 Annual return|Déclaration annuelle de la société|Declaración anual de la empresa|周年申报表
 2,490|2 490|2 490|2,490
-Accounting, up to 30 transactions a month|Comptabilité, jusqu’à 30 opérations par mois|Contabilidad, hasta 30 movimientos al mes|记账，每月最多 30 笔交易
+Accounting, up to 50 transactions a month|Comptabilité, jusqu’à 50 opérations par mois|Contabilidad, hasta 50 movimientos al mes|记账，每月最多 50 笔交易
 Annual accounts and independent audit (the first one about 18 months after creation)|Comptes annuels et audit indépendant (le premier environ 18 mois après la création)|Cuentas anuales y auditoría independiente (la primera unos 18 meses después de la constitución)|年度账目及独立审计（首次约在公司成立 18 个月后）
 Profits tax return|Déclaration d’impôt de la société|Declaración de impuestos de la empresa|利得税报税表
 0% offshore tax claim (the tax office must accept it)|Demande du 0 % d’impôt offshore (l’administration fiscale doit l’accepter)|Solicitud del 0 % de impuesto offshore (la administración fiscal debe aceptarlo)|0% 离岸税务豁免申请（须经税务局批准）
 4,990|4 990|4 990|4,990
-Accounting, up to 100 transactions a month|Comptabilité, jusqu’à 100 opérations par mois|Contabilidad, hasta 100 movimientos al mes|记账，每月最多 100 笔交易`.split('\n')) dictionary.set(line.split('|')[0], line.split('|'));
+Accounting, up to 200 transactions a month|Comptabilité, jusqu’à 200 opérations par mois|Contabilidad, hasta 200 movimientos al mes|记账，每月最多 200 笔交易`.split('\n')) dictionary.set(line.split('|')[0], line.split('|'));
   // /offers
   for (const row of window.luminosHomeTranslations || []) dictionary.set(row[0], row);
   // Links no longer show arrows (↗ → ↓ ←): also match the text without its arrow.
