@@ -278,3 +278,41 @@ main .compare { display: block; margin: 8px auto 0 }
   .offer-list { gap: 5px; margin-top: 11px }
   .offers-note { font-size: 13px }
 }
+
+/* The offer in the middle stands out: dark, larger, the only full button, one line that says why (owner, 30 December) */
+.offer:not(.is-best) .bundle-cta { border: 1.5px solid var(--accent); background: #fff; color: var(--accent); box-shadow: none }
+.offer:not(.is-best) .bundle-cta:hover { background: var(--accent); color: #fff }
+.offer.is-best, .plan-bundle label.bundle-option.is-best { --ink: #fff; border: 0; background: linear-gradient(165deg, #17233f, #0c1425 70%); color: #fff; box-shadow: 0 26px 54px -20px #0c1425a6 }
+@media (min-width: 901px) { .offers { margin-block: 44px 40px } }
+.offer.is-best { display: block; margin-block: -20px; padding: 38px 24px 26px; z-index: 1 }
+.offer.is-best .best-choice { left: 50%; transform: translate(-50%, -50%); padding: 9px 18px; font-size: 15px }
+.offer.is-best h3 { font-size: 23px }
+.offer.is-best .offer-price { font-size: 50px }
+.offer.is-best .bundle-cta { min-height: 56px; font-size: 17px; box-shadow: 0 10px 26px -8px var(--accent) }
+.offer .offer-pitch { margin-top: 8px; font-size: 15px; font-weight: 600; line-height: 1.4; color: #fff }
+.bundle-tag .offer-pitch { display: block; margin-bottom: 4px; font-weight: 600; line-height: 1.4; color: #fff }
+.is-best .offer-tag, .is-best .bundle-tag, .is-best .offer-list li { color: #cdd6e6 }
+.is-best .offer-list li::before { color: #7be0ae }
+.is-best .gar-sum { color: #8fe6bb }
+.is-best .offer-all summary { border-color: #ffffff3d; background: #ffffff14 }
+.is-best .offer-all summary::after { border-color: #fff }
+.plan-bundle .bundle-radio:checked + label.bundle-option.is-best { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--accent) }
+.bundle-radio:checked + .bundle-option.is-best + .bundle-list { margin-top: 12px }
+@media (max-width: 900px) {
+  .offer.is-best { margin-block: 6px; padding: 30px 20px 22px }
+}
+@media (max-width: 650px) {
+  .offer.is-best h3 { font-size: 21px }
+  .offer.is-best .offer-price { font-size: 42px }
+}
+.matrix tbody tr:not(:has([colspan])) td:nth-child(3), .matrix thead th:nth-child(3) { background: #0c14250d }
+
+/* What the client gets for each payment: the first year, then every year (owner, 30 December) */
+.offer-all .offer-year { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 16px 0 0; max-width: none; padding: 0 0 6px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 700; line-height: 1.3; color: var(--ink); text-align: left }
+.offer-year b { font-weight: 700; white-space: nowrap }
+.offer-all .offer-list { margin-top: 9px }
+.bundle-list .offer-year { margin-inline: 14px }
+.is-best .offer-year { border-color: #ffffff3d }
+.offers-late { box-sizing: border-box; margin: 22px auto 0; max-width: 760px; padding: 14px 18px; border-radius: 14px; background: #eef1f7; color: #3a4557; font-size: 14px; line-height: 1.5; text-align: left }
+.offers-late b { display: block; margin-bottom: 3px; color: var(--ink) }
+.plan-bundle .offers-late { margin-top: 14px; font-size: 13px }

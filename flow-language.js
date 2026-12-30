@@ -115,6 +115,9 @@ Prepare your ID, proof of address and a short description of your business. We r
   // offers: written by scripts/build_offers.py
   for (const line of `Choose your offer|Choisissez votre offre|Elija su oferta|选择您的方案
 Recommended|Recommandée|Recomendada|推荐
+Accounting from the first year, audit and tax return from the second.|Comptabilité dès la première année, audit et déclaration d’impôt dès la deuxième.|Contabilidad desde el primer año; auditoría y declaración de impuestos desde el segundo.|第一年起记账，第二年起审计和报税。
+Start at USD 1,490 and add the accounting later?|Commencer à 1 490 USD et ajouter la comptabilité plus tard ?|¿Empezar con 1 490 USD y añadir la contabilidad más tarde?|先选 1,490 美元方案，以后再加记账？
+You can. But the first audit covers the whole period since the company was created, so we then have to catch up on the accounting: USD 1,000 for each year. With the USD 2,490 offer from the start, it is already up to date.|C’est possible. Mais le premier audit porte sur toute la période depuis la création : nous devons alors rattraper la comptabilité, pour 1 000 USD par année à rattraper. Avec l’offre à 2 490 USD dès le début, elle est déjà à jour.|Es posible. Pero la primera auditoría abarca todo el período desde la constitución: entonces hay que poner al día la contabilidad, por 1 000 USD por cada año atrasado. Con la oferta de 2 490 USD desde el principio, ya está al día.|可以。但首次审计涵盖公司成立以来的整个期间，届时需要补做之前的账目，每补一年 1,000 美元。如果一开始就选择 2,490 美元方案，账目始终是最新的。
 One payment a year. Your offer renews automatically every year at the same price, and you can stop the renewal at any time.|Un seul paiement par an. Votre offre se renouvelle automatiquement chaque année, au même prix, et vous pouvez arrêter le renouvellement à tout moment.|Un solo pago al año. Su oferta se renueva automáticamente cada año, al mismo precio, y puede detener la renovación cuando quiera.|每年只付款一次。方案每年按相同价格自动续期，您可随时停止续期。
 Fixed prices. Not included: the company’s taxes, any additional government fees or penalties, licences and bank fees.|Prix fixes. Non inclus : les impôts de la société, les frais ou pénalités supplémentaires du gouvernement, les licences et les frais bancaires.|Precios fijos. No incluido: los impuestos de la empresa, las tasas o sanciones adicionales del gobierno, las licencias y las comisiones bancarias.|价格固定。不包含：公司税款、政府额外收费或罚款、牌照费用和银行费用。
 USD|USD|USD|美元
@@ -128,18 +131,19 @@ The company and the bank account application|La société et la demande de compt
 Up to 30 transactions a month|Jusqu’à 30 opérations par mois|Hasta 30 movimientos al mes|每月最多 30 笔交易
 Up to 100 transactions a month|Jusqu’à 100 opérations par mois|Hasta 100 movimientos al mes|每月最多 100 笔交易
 1,490|1 490|1 490|1,490
-Company creation and official fees|Création de la société et frais officiels|Constitución de la empresa y tasas oficiales|公司注册及政府费用
-Certificate of Incorporation and Articles of Association|Certificat d’immatriculation et statuts|Certificado de constitución y estatutos|公司注册证明书及章程
-Business Registration, every year|Business Registration, chaque année|Business Registration, cada año|商业登记，每年办理
+First year|Première année|Primer año|第一年
+Company formation and government fees|Création de la société et frais officiels|Constitución de la empresa y tasas oficiales|公司注册及政府费用
+Certificate of Incorporation, Articles and Business Registration|Certificat d’immatriculation, statuts et Business Registration|Certificado de constitución, estatutos y Business Registration|公司注册证明书、章程及商业登记证
 Registered address in Hong Kong|Adresse de la société à Hong Kong|Domicilio de la empresa en Hong Kong|香港注册地址
-Company secretary|Secrétaire de société|Secretaría societaria|公司秘书
-Annual return and official renewal fees|Déclaration annuelle et frais officiels de renouvellement|Declaración anual y tasas oficiales de renovación|周年申报及政府续期费用
-Online bank account application|Demande de compte bancaire en ligne|Solicitud de cuenta bancaria en línea|线上银行账户申请
-Dashboard and documents|Espace client et documents|Espacio de cliente y documentos|客户空间与文件
-Dedicated WhatsApp support|Assistance WhatsApp dédiée|Asistencia dedicada por WhatsApp|WhatsApp 专人协助
+Company secretary|Secrétaire de société|Secretario societario|公司秘书
+Help with your online bank account application|Aide à la demande de compte bancaire en ligne|Ayuda con la solicitud de cuenta bancaria en línea|协助申请线上银行账户
+Client dashboard and WhatsApp support|Espace client et assistance WhatsApp|Espacio de cliente y asistencia por WhatsApp|客户空间与 WhatsApp 协助
+Every following year|Chaque année ensuite|Cada año siguiente|之后每年
+Company renewal and government fees|Renouvellement de la société et frais officiels|Renovación de la empresa y tasas oficiales|公司续期及政府费用
+Annual return|Déclaration annuelle de la société|Declaración anual de la empresa|周年申报表
 2,490|2 490|2 490|2,490
 Accounting, up to 30 transactions a month|Comptabilité, jusqu’à 30 opérations par mois|Contabilidad, hasta 30 movimientos al mes|记账，每月最多 30 笔交易
-Annual accounts and independent audit|Comptes annuels et audit indépendant|Cuentas anuales y auditoría independiente|年度账目及独立审计
+Annual accounts and independent audit (the first one about 18 months after creation)|Comptes annuels et audit indépendant (le premier environ 18 mois après la création)|Cuentas anuales y auditoría independiente (la primera unos 18 meses después de la constitución)|年度账目及独立审计（首次约在公司成立 18 个月后）
 Profits tax return|Déclaration d’impôt de la société|Declaración de impuestos de la empresa|利得税报税表
 0% offshore tax claim (the tax office must accept it)|Demande du 0 % d’impôt offshore (l’administration fiscale doit l’accepter)|Solicitud del 0 % de impuesto offshore (la administración fiscal debe aceptarlo)|0% 离岸税务豁免申请（须经税务局批准）
 4,990|4 990|4 990|4,990
