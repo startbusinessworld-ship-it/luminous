@@ -86,8 +86,10 @@ test('the pages show the three offers at the price charged, with the work of eac
   const amounts = html => html.replace(/<[^>]*>/g,' ').replace(/(\d)[,.\s\u00a0\u202f](?=\d{3})/g,'$1').match(/\d{3,}/g).map(Number);
   const lists = html => html.match(/<ul class="offer-list">[\s\S]*?<\/ul>/g).map(list => list.match(/<li[^>]*>.*?<\/li>/g));
   const repeated = (found, path) => { // each offer writes again everything it includes
-    assert.deepEqual(found.map(l => l.length), [9,13,14], path);
-    for (const item of found[0]) for (const list of found.slice(1)) assert(list.includes(item), path+item);
+    // two lists for each offer: the first year, then every following year, with the audit only in the second one
+    assert.deepEqual(found.map(l => l.length), [6,5,7,9,7,10], path);
+    for (const i of [0,1]) for (const item of found[i]) for (const n of [2,4]) assert(found[i+n].includes(item), path+item);
+    assert.match(found[3].join(), /18/, path); assert.doesNotMatch(found[2].join(), /18/, path);
   };
   for (const path of ['hong-kong.html','fr/hong-kong.html','es/hong-kong.html','zh/hong-kong.html','pricing.html','fr/pricing.html','es/pricing.html','zh/pricing.html']) {
     const html = read(path), lang = html.match(/<html lang="([^"]+)"/)[1];

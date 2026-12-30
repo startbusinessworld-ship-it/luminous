@@ -23,7 +23,9 @@ T = {
     names=['Company', 'Company + accounting and audit', 'Company + accounting and audit, high volume'], short=['Company', 'With accounting and audit', 'High volume'], choose='Choose this offer', legend='Choose your offer', best='Recommended', usd='USD', year='a year',
     tags=['The company and the bank account application', 'Up to 30 transactions a month', 'Up to 100 transactions a month'],
     acct='Accounting, up to {} transactions a month', zero='0% offshore tax claim (the tax office must accept it)',
-    included='See everything included', no='Not included: accounting, audit and tax return.', how='See how we do it, step by step', scope=['In all three offers', 'With accounting and audit', 'High volume only'],
+    pitch='Accounting from the first year, audit and tax return from the second.',
+    first='First year', then='Every following year', y1=['Company formation and government fees', 'Certificate of Incorporation, Articles and Business Registration', '@Registered address in Hong Kong', 'Company secretary', 'Help with your online bank account application', 'Client dashboard and WhatsApp support'],
+    y2=['Company renewal and government fees', 'Annual return', '@Registered address in Hong Kong', 'Company secretary', 'Client dashboard and WhatsApp support'], audit1='Annual accounts and independent audit (the first one about 18 months after creation)', included='See everything included', no='Not included: accounting, audit and tax return.', how='See how we do it, step by step', scope=['In all three offers', 'With accounting and audit', 'High volume only'],
     title='Choose your offer', intro='One payment a year, everything handled by our team.',
     yearly='One payment a year. Your offer renews automatically every year at the same price, and you can stop the renewal at any time.',
     compare='Compare the offers', free='Not included',
@@ -44,13 +46,15 @@ T = {
     page=dict(h='Create your company in Hong Kong', p='Three offers, one payment a year. The official creation fees are included.', step='Choose an offer', stepp='Choose your offer, describe your activity and enter your email.',
         desc='Set up your Hong Kong company remotely. Compare three yearly offers: company and bank account, or everything with accounting, audit and tax return, from USD {}.', ld='{} offer · 1 year'),
     faq=[(('How much does it cost to set up a company?',), None, 'The “Company” offer costs USD {0} a year: we create your company, help you open your bank account and renew the company every year. The offer with accounting and audit costs USD {1} a year: it adds the accounting, the annual audit and the tax return, up to 30 transactions a month. The high volume offer costs USD {2} a year, for up to 100 transactions a month. Taxes and any additional government fees are extra.'),
-         (('What does the second year cover?',), 'What happens the following years?', 'Your offer renews automatically every year at the same price. We file the annual return, renew the Business Registration and keep your address and company secretary. With the two offers that include them, the accounting, the audit and the tax return continue too. You can stop the renewal at any time in your client space.'),
-         (('Is accounting included?',), None, 'Yes, in the offer “Company + accounting and audit” (up to 30 transactions a month) and in the high volume offer (up to 100). You drop your bank statements and invoices in your dashboard, and we do the accounting, the annual audit and the tax return. The first audit usually comes about 18 months after the company is created: it is included if your offer is active at that time. The “Company” offer has no accounting.')]),
+         (('What does the second year cover?',), 'What happens the following years?', 'Your offer renews automatically every year at the same price. We file the annual return, renew the Business Registration and keep your address and company secretary. With the two offers that include accounting, it continues, and we also do the audit and the tax return: the first ones come about 18 months after the company is created. You can stop the renewal at any time in your client space.'),
+         (('Is accounting included?',), None, 'Yes, in the offer “Company + accounting and audit” (up to 30 transactions a month) and in the high volume offer (up to 100). You drop your bank statements and invoices in your dashboard, and we do the accounting, the annual audit and the tax return. The first audit usually comes about 18 months after the company is created: it is included if your offer is active at that time. The “Company” offer has no accounting. If you add it later, we catch up on the accounting since the company was created, for USD {3} for each year.')]),
 'fr': dict(
     names=['Société', 'Société + comptabilité et audit', 'Société + comptabilité et audit, forte activité'], short=['Société', 'Avec comptabilité et audit', 'Forte activité'], choose='Choisir cette offre', legend='Choisissez votre offre', best='Recommandée', usd='USD', year='par an',
     tags=['La société et la demande de compte bancaire', 'Jusqu’à 30 opérations par mois', 'Jusqu’à 100 opérations par mois'],
     acct='Comptabilité, jusqu’à {} opérations par mois', zero='Demande du 0 % d’impôt offshore (l’administration fiscale doit l’accepter)',
-    included='Voir tout ce qui est inclus', no='Non inclus : comptabilité, audit et déclaration d’impôt.', how='Voir comment nous faisons, étape par étape', scope=['Dans les trois offres', 'Avec comptabilité et audit', 'Forte activité seulement'],
+    pitch='Comptabilité dès la première année, audit et déclaration d’impôt dès la deuxième.',
+    first='Première année', then='Chaque année ensuite', y1=['Création de la société et frais officiels', 'Certificat d’immatriculation, statuts et Business Registration', '@Adresse de la société à Hong Kong', 'Secrétaire de société', 'Aide à la demande de compte bancaire en ligne', 'Espace client et assistance WhatsApp'],
+    y2=['Renouvellement de la société et frais officiels', 'Déclaration annuelle de la société', '@Adresse de la société à Hong Kong', 'Secrétaire de société', 'Espace client et assistance WhatsApp'], audit1='Comptes annuels et audit indépendant (le premier environ 18 mois après la création)', included='Voir tout ce qui est inclus', no='Non inclus : comptabilité, audit et déclaration d’impôt.', how='Voir comment nous faisons, étape par étape', scope=['Dans les trois offres', 'Avec comptabilité et audit', 'Forte activité seulement'],
     title='Choisissez votre offre', intro='Un seul paiement par an, notre équipe s’occupe de tout.',
     yearly='Un seul paiement par an. Votre offre se renouvelle automatiquement chaque année, au même prix, et vous pouvez arrêter le renouvellement à tout moment.',
     compare='Comparer les offres', free='Non inclus',
@@ -71,13 +75,15 @@ T = {
     page=dict(h='Création de société à Hong Kong', p='Trois offres, un seul paiement par an. Les frais officiels de création sont inclus.', step='Choisissez votre offre', stepp='Choisissez votre offre, décrivez votre activité et renseignez votre e-mail.',
         desc='Créez votre société à Hong Kong à distance. Comparez trois offres annuelles : société et compte bancaire, ou tout compris avec comptabilité, audit et impôts, dès {} USD.', ld='Offre {} · 1 an'),
     faq=[(('Combien coûte la création d’une société ?',), None, 'L’offre « Société » coûte {0} USD par an : nous créons votre société, nous vous aidons à ouvrir votre compte bancaire et nous renouvelons la société chaque année. L’offre avec comptabilité et audit coûte {1} USD par an : elle ajoute la comptabilité, l’audit annuel et la déclaration d’impôt, jusqu’à 30 opérations par mois. L’offre forte activité coûte {2} USD par an, jusqu’à 100 opérations par mois. Les impôts et les frais supplémentaires du gouvernement sont en plus.'),
-         (('Que comprend la deuxième année ?',), 'Que se passe-t-il les années suivantes ?', 'Votre offre se renouvelle automatiquement chaque année, au même prix. Nous déposons la déclaration annuelle, nous renouvelons le Business Registration et nous gardons votre adresse et votre secrétaire de société. Avec les deux offres qui les comprennent, la comptabilité, l’audit et la déclaration d’impôt continuent aussi. Vous pouvez arrêter le renouvellement à tout moment dans votre espace client.'),
-         (('La comptabilité est-elle incluse ?',), None, 'Oui, dans l’offre « Société + comptabilité et audit » (jusqu’à 30 opérations par mois) et dans l’offre forte activité (jusqu’à 100). Vous déposez vos relevés bancaires et vos factures dans votre espace client, et nous faisons la comptabilité, l’audit annuel et la déclaration d’impôt. Le premier audit arrive en général environ 18 mois après la création : il est inclus si votre offre est active à ce moment-là. L’offre « Société » ne comprend pas la comptabilité.')]),
+         (('Que comprend la deuxième année ?',), 'Que se passe-t-il les années suivantes ?', 'Votre offre se renouvelle automatiquement chaque année, au même prix. Nous déposons la déclaration annuelle, nous renouvelons le Business Registration et nous gardons votre adresse et votre secrétaire de société. Avec les deux offres qui comprennent la comptabilité, elle continue, et nous faisons aussi l’audit et la déclaration d’impôt : les premiers arrivent environ 18 mois après la création. Vous pouvez arrêter le renouvellement à tout moment dans votre espace client.'),
+         (('La comptabilité est-elle incluse ?',), None, 'Oui, dans l’offre « Société + comptabilité et audit » (jusqu’à 30 opérations par mois) et dans l’offre forte activité (jusqu’à 100). Vous déposez vos relevés bancaires et vos factures dans votre espace client, et nous faisons la comptabilité, l’audit annuel et la déclaration d’impôt. Le premier audit arrive en général environ 18 mois après la création : il est inclus si votre offre est active à ce moment-là. L’offre « Société » ne comprend pas la comptabilité. Si vous l’ajoutez plus tard, nous rattrapons la comptabilité depuis la création, pour {3} USD par année à rattraper.')]),
 'es': dict(
     names=['Empresa', 'Empresa + contabilidad y auditoría', 'Empresa + contabilidad y auditoría, mucha actividad'], short=['Empresa', 'Con contabilidad y auditoría', 'Mucha actividad'], choose='Elegir esta oferta', legend='Elija su oferta', best='Recomendada', usd='USD', year='al año',
     tags=['La empresa y la solicitud de cuenta bancaria', 'Hasta 30 movimientos al mes', 'Hasta 100 movimientos al mes'],
     acct='Contabilidad, hasta {} movimientos al mes', zero='Solicitud del 0 % de impuesto offshore (la administración fiscal debe aceptarlo)',
-    included='Ver todo lo que está incluido', no='No incluido: contabilidad, auditoría y declaración de impuestos.', how='Ver cómo lo hacemos, paso a paso', scope=['En las tres ofertas', 'Con contabilidad y auditoría', 'Solo mucha actividad'],
+    pitch='Contabilidad desde el primer año; auditoría y declaración de impuestos desde el segundo.',
+    first='Primer año', then='Cada año siguiente', y1=['Constitución de la empresa y tasas oficiales', 'Certificado de constitución, estatutos y Business Registration', '@Domicilio de la empresa en Hong Kong', 'Secretario societario', 'Ayuda con la solicitud de cuenta bancaria en línea', 'Espacio de cliente y asistencia por WhatsApp'],
+    y2=['Renovación de la empresa y tasas oficiales', 'Declaración anual de la empresa', '@Domicilio de la empresa en Hong Kong', 'Secretario societario', 'Espacio de cliente y asistencia por WhatsApp'], audit1='Cuentas anuales y auditoría independiente (la primera unos 18 meses después de la constitución)', included='Ver todo lo que está incluido', no='No incluido: contabilidad, auditoría y declaración de impuestos.', how='Ver cómo lo hacemos, paso a paso', scope=['En las tres ofertas', 'Con contabilidad y auditoría', 'Solo mucha actividad'],
     title='Elija su oferta', intro='Un solo pago al año, nuestro equipo se ocupa de todo.',
     yearly='Un solo pago al año. Su oferta se renueva automáticamente cada año, al mismo precio, y puede detener la renovación cuando quiera.',
     compare='Comparar las ofertas', free='No incluido',
@@ -98,13 +104,15 @@ T = {
     page=dict(h='Constitución de empresas en Hong Kong', p='Tres ofertas, un solo pago al año. Las tasas oficiales de constitución están incluidas.', step='Elija su oferta', stepp='Elija su oferta, describa su actividad e indique su correo electrónico.',
         desc='Constituya su empresa en Hong Kong a distancia. Compare tres ofertas anuales: empresa y cuenta bancaria, o todo incluido con contabilidad, auditoría e impuestos, desde {} USD.', ld='Oferta {} · 1 año'),
     faq=[(('¿Cuánto cuesta constituir una empresa?',), None, 'La oferta «Empresa» cuesta {0} USD al año: creamos su empresa, le ayudamos a abrir su cuenta bancaria y renovamos la empresa cada año. La oferta con contabilidad y auditoría cuesta {1} USD al año: añade la contabilidad, la auditoría anual y la declaración de impuestos, hasta 30 movimientos al mes. La oferta para mucha actividad cuesta {2} USD al año, hasta 100 movimientos al mes. Los impuestos y las tasas adicionales del gobierno van aparte.'),
-         (('¿Qué incluye el segundo año?',), '¿Qué pasa los años siguientes?', 'Su oferta se renueva automáticamente cada año, al mismo precio. Presentamos la declaración anual, renovamos el Business Registration y mantenemos su domicilio y su secretario societario. Con las dos ofertas que las incluyen, la contabilidad, la auditoría y la declaración de impuestos también continúan. Puede detener la renovación cuando quiera en su espacio de cliente.'),
-         (('¿Está incluida la contabilidad?',), None, 'Sí, en la oferta «Empresa + contabilidad y auditoría» (hasta 30 movimientos al mes) y en la oferta para mucha actividad (hasta 100). Usted sube sus extractos bancarios y sus facturas a su espacio de cliente, y nosotros hacemos la contabilidad, la auditoría anual y la declaración de impuestos. La primera auditoría suele llegar unos 18 meses después de la constitución: está incluida si su oferta está activa en ese momento. La oferta «Empresa» no incluye contabilidad.')]),
+         (('¿Qué incluye el segundo año?',), '¿Qué pasa los años siguientes?', 'Su oferta se renueva automáticamente cada año, al mismo precio. Presentamos la declaración anual, renovamos el Business Registration y mantenemos su domicilio y su secretario societario. Con las dos ofertas que incluyen la contabilidad, esta continúa, y hacemos también la auditoría y la declaración de impuestos: las primeras llegan unos 18 meses después de la constitución. Puede detener la renovación cuando quiera en su espacio de cliente.'),
+         (('¿Está incluida la contabilidad?',), None, 'Sí, en la oferta «Empresa + contabilidad y auditoría» (hasta 30 movimientos al mes) y en la oferta para mucha actividad (hasta 100). Usted sube sus extractos bancarios y sus facturas a su espacio de cliente, y nosotros hacemos la contabilidad, la auditoría anual y la declaración de impuestos. La primera auditoría suele llegar unos 18 meses después de la constitución: está incluida si su oferta está activa en ese momento. La oferta «Empresa» no incluye contabilidad. Si la añade más tarde, ponemos al día la contabilidad desde la constitución, por {3} USD por cada año atrasado.')]),
 'zh': dict(
     names=['公司', '公司 + 记账和审计', '公司 + 记账和审计（业务量大）'], short=['公司', '含记账和审计', '业务量大'], choose='选择此方案', legend='选择您的方案', best='推荐', usd='美元', year='每年',
     tags=['公司与银行账户申请', '每月最多 30 笔交易', '每月最多 100 笔交易'],
     acct='记账，每月最多 {} 笔交易', zero='0% 离岸税务豁免申请（须经税务局批准）',
-    included='查看全部包含内容', no='不包含：记账、审计和报税。', how='查看我们的具体工作步骤', scope=['三种方案均包含', '含记账和审计的方案', '仅限业务量大的方案'],
+    pitch='第一年起记账，第二年起审计和报税。',
+    first='第一年', then='之后每年', y1=['公司注册及政府费用', '公司注册证明书、章程及商业登记证', '@香港注册地址', '公司秘书', '协助申请线上银行账户', '客户空间与 WhatsApp 协助'],
+    y2=['公司续期及政府费用', '周年申报表', '@香港注册地址', '公司秘书', '客户空间与 WhatsApp 协助'], audit1='年度账目及独立审计（首次约在公司成立 18 个月后）', included='查看全部包含内容', no='不包含：记账、审计和报税。', how='查看我们的具体工作步骤', scope=['三种方案均包含', '含记账和审计的方案', '仅限业务量大的方案'],
     title='选择您的方案', intro='每年只付款一次，其余由我们的团队办理。',
     yearly='每年只付款一次。方案每年按相同价格自动续期，您可随时停止续期。',
     compare='比较方案', free='不包含',
@@ -125,10 +133,17 @@ T = {
     page=dict(h='香港有限公司注册', p='三种方案，每年只付款一次，已含政府注册费用。', step='选择方案', stepp='选择方案，填写业务说明和电子邮箱。',
         desc='远程注册香港公司。比较三种年度方案：公司与银行账户，或包含记账、审计和报税的方案，每年 {} 美元起。', ld='{} · 一年'),
     faq=[(('注册公司需要多少钱？',), None, '“公司”方案每年 {0} 美元：我们为您注册公司、协助开立银行账户，并每年办理续期。含记账和审计的方案每年 {1} 美元，另含记账、年度审计和报税，每月最多 30 笔交易。业务量大的方案每年 {2} 美元，每月最多 100 笔交易。税款和政府额外收费另计。'),
-         (('第二年包含哪些服务？',), '之后每年如何办理？', '方案每年按相同价格自动续期。我们提交周年申报表、续办商业登记，并持续提供注册地址和公司秘书。选择含记账和审计的方案，记账、审计和报税也会继续。您可随时在客户空间停止续期。'),
-         (('包含会计服务吗？',), None, '“公司 + 记账和审计”方案（每月最多 30 笔交易）和业务量大的方案（最多 100 笔）已包含。您只需在客户空间上传银行对账单和发票，我们负责记账、年度审计和报税。首次审计通常在公司成立约 18 个月后进行，届时方案仍有效即已包含。“公司”方案不含记账。')]),
+         (('第二年包含哪些服务？',), '之后每年如何办理？', '方案每年按相同价格自动续期。我们提交周年申报表、续办商业登记，并持续提供注册地址和公司秘书。选择含记账和审计的方案，记账会继续，我们还负责审计和报税：首次约在公司成立 18 个月后。您可随时在客户空间停止续期。'),
+         (('包含会计服务吗？',), None, '“公司 + 记账和审计”方案（每月最多 30 笔交易）和业务量大的方案（最多 100 笔）已包含。您只需在客户空间上传银行对账单和发票，我们负责记账、年度审计和报税。首次审计通常在公司成立约 18 个月后进行，届时方案仍有效即已包含。“公司”方案不含记账。如以后再加，我们会补做公司成立以来的账目，每补一年 {3} 美元。')]),
 }
 amount = G.amount
+CATCH_UP = 1000  # USD for each year of accounting to catch up, when a client of the first offer adds the accounting later (owner, 30 December). Also written in client-companies.js.
+LATE = {'en': ('Start at USD {0} and add the accounting later?', 'You can. But the first audit covers the whole period since the company was created, so we then have to catch up on the accounting: USD {2} for each year. With the USD {1} offer from the start, it is already up to date.'),
+    'fr': ('Commencer à {0} USD et ajouter la comptabilité plus tard ?', 'C’est possible. Mais le premier audit porte sur toute la période depuis la création : nous devons alors rattraper la comptabilité, pour {2} USD par année à rattraper. Avec l’offre à {1} USD dès le début, elle est déjà à jour.'),
+    'es': ('¿Empezar con {0} USD y añadir la contabilidad más tarde?', 'Es posible. Pero la primera auditoría abarca todo el período desde la constitución: entonces hay que poner al día la contabilidad, por {2} USD por cada año atrasado. Con la oferta de {1} USD desde el principio, ya está al día.'),
+    'zh': ('先选 {0} 美元方案，以后再加记账？', '可以。但首次审计涵盖公司成立以来的整个期间，届时需要补做之前的账目，每补一年 {2} 美元。如果一开始就选择 {1} 美元方案，账目始终是最新的。')}
+late = lambda lg: [x.format(amount(lg, price(1)), amount(lg, price(2)), amount(lg, CATCH_UP)) for x in LATE[lg]]
+late_note = lambda lg: '<p class="offers-late"><b>{}</b> <span>{}</span></p>'.format(*late(lg))
 price = lambda n: PRICES[PLANS[n - 1]]
 link = lambda lg, n: f'/start?service=formation&amp;plan={PLANS[n - 1]}&amp;lang={lg}'
 
@@ -136,17 +151,16 @@ link = lambda lg, n: f'/start?service=formation&amp;plan={PLANS[n - 1]}&amp;lang
 li = lambda x: f'<li class="luminos-office-benefit">{x[1:]}</li>' if x[0] == '@' else f'<li>{x}</li>'
 
 def includes(lg, n):
-    """The complete list of an offer, written again each time (owner)."""
-    t, m = T[lg], T[lg]['m']
-    out = [('@' if i == 3 else '') + r[0] for i, r in enumerate(m['rows'])] + [r[0] for r in m['rows2']]
-    if n > 1: out += [t['acct'].format(LIMIT[n])] + [r[0] for r in m['rows3'][2:4]] + [t['zero']]
-    if n > 2: out.append(m['rows3'][5][0])
-    return out
+    """The complete list of an offer, written again each time: what the client gets the first year, then every year they pay again (owner)."""
+    t = T[lg]; books = [t['acct'].format(LIMIT[n])] if n > 1 else []; tax = [t['audit1'], t['m']['rows3'][3][0], t['zero']] if n > 1 else []
+    return [(t['first'], t['y1'], books), (t['then'], t['y2'], books + tax + ([t['m']['rows3'][5][0]] if n > 2 else []))]
 
 def listing(lg, n):
     """Closed: the client clicks to unfold everything the offer includes (owner, 30 December)."""
     t = T[lg]
-    return f'<details class="offer-all"><summary>{t["included"]}</summary><ul class="offer-list">' + ''.join(li(x) if i < 9 else f'<li><b>{x}</b></li>' for i, x in enumerate(includes(lg, n))) + '</ul>' + (f'<span class="offer-no">{t["no"]}</span>' if n == 1 else '') + '</details>'
+    return f'<details class="offer-all"><summary>{t["included"]}</summary>' + ''.join(
+        f'<p class="offer-year"><span>{name}</span> <b><span>{amount(lg, price(n))}</span> <span>{t["usd"]}</span></b></p><ul class="offer-list">' + ''.join(li(x) for x in base) + ''.join(f'<li><b>{x}</b></li>' for x in more) + '</ul>'
+        for name, base, more in includes(lg, n)) + (f'<span class="offer-no">{t["no"]}</span>' if n == 1 else '') + '</details>'
 
 def work(lg):
     """How Luminos does it, by theme, once for the three offers."""
@@ -158,20 +172,20 @@ def rows(lg, checked):
     t = T[lg]; out = f'<legend>{t["legend"]}</legend>\n'
     for n in (1, 2, 3):
         out += f'''  <input class="bundle-radio" type="radio" name="duration" id="plan-{n}" value="{PLANS[n - 1]}" data-price="{price(n)}"{' checked' if n == checked else ''}>
-  <label class="bundle-option" for="plan-{n}">
+  <label class="bundle-option{' is-best' if n == BEST else ''}" for="plan-{n}">
     {f'<span class="best-choice">{t["best"]}</span>' if n == BEST else ''}<span class="bundle-name">{t["names"][n - 1]}</span>
     <strong class="bundle-price"><span>{amount(lg, price(n))}</span> <small><span>{t["usd"]}</span> <span>{t["year"]}</span></small></strong>
-    <span class="bundle-tag">{t["tags"][n - 1]}</span>
+    <span class="bundle-tag">{f'<b class="offer-pitch">{t["pitch"]}</b>' if n == BEST else ''}<span>{t["tags"][n - 1]}</span></span>
   </label>
   <div class="bundle-list" data-for="{n}">{listing(lg, n)}</div>
 '''
-    return out + f'  <span class="comparison-note">{t["yearly"]}</span>\n'
+    return out + f'  {late_note(lg)}\n  <span class="comparison-note">{t["yearly"]}</span>\n'
 
 def cards(lg, more=''):
     """Hong Kong and pricing pages: one card for each offer, with its button and everything it includes."""
     t = T[lg]
     out = ''.join(f'''  <article class="offer{' is-best' if n == BEST else ''}" id="plan-{n}">{f'<span class="best-choice">{t["best"]}</span>' if n == BEST else ''}
-    <h3>{t["names"][n - 1]}</h3><p class="offer-tag">{t["tags"][n - 1]}</p>
+    <h3>{t["names"][n - 1]}</h3>{f'<p class="offer-pitch">{t["pitch"]}</p>' if n == BEST else ''}<p class="offer-tag">{t["tags"][n - 1]}</p>
     <p class="offer-price">{amount(lg, price(n))} <small>{t["usd"]} {t["year"]}</small></p>
     <a class="bundle-cta" href="{link(lg, n)}" aria-label="{t["choose"]}{": " if lg != "fr" else " : "}{t["names"][n - 1]}">{t["choose"]}</a>{G.mark(G.under(lg, price(n)))}
     {listing(lg, n)}
@@ -179,7 +193,7 @@ def cards(lg, more=''):
 ''' for n in (1, 2, 3))
     return f'''<!-- cards --><div class="offers">
 {out}</div>
-<p class="offers-note">{t["yearly"]}</p>
+{late_note(lg)}<p class="offers-note">{t["yearly"]}</p>
 <details class="offers-how"><summary>{t["how"]}</summary><div class="bundle-work">{work(lg)}</div></details>
 {more}<!-- /cards -->'''
 
@@ -215,7 +229,7 @@ spaces = lambda q: re.sub(r'(\\)?[ \u00a0\u202f]', '[ \u00a0\u202f]', re.escape(
 
 def questions(s, lg):
     """The three questions about prices, on the page and in its structured data."""
-    prices = [amount(lg, price(n)) for n in (1, 2, 3)]; new = {}
+    prices = [amount(lg, price(n)) for n in (1, 2, 3)] + [amount(lg, CATCH_UP)]; new = {}
     for olds, name, answer in T[lg]['faq']:
         for q in olds + ((name,) if name else ()): new[plain(q)] = (name or q, answer.format(*prices))
     for q, (name, answer) in new.items():
@@ -245,7 +259,7 @@ def hong_kong(lg):
     p = offers(p, cards(lg))
     p = re.sub(r'(<p class="pricing-note">)[^<]*(<a [^>]*>)[^<]*', lambda m: f'{m[1]}{t["extra"]} {m[2]}{t["ask"]}', p)
     p = re.sub(r'(<a class="text-link" href="[^"]*pricing"[^>]*>)[^<]*', lambda m: m[1] + t['compare'], p)
-    f.write_text(questions(s[:a] + p + s[b:], lg).replace('plan-rates.css?v=offers-2', 'plan-rates.css?v=offers-3'))
+    f.write_text(questions(s[:a] + p + s[b:], lg).replace('plan-rates.css?v=offers-3', 'plan-rates.css?v=offers-4'))
 
 def pricing(lg):
     t, g = T[lg], T[lg]['page']; f = G.file(lg, 'pricing'); s = f.read_text(); desc = g['desc'].format(amount(lg, price(1)))
@@ -254,7 +268,7 @@ def pricing(lg):
     s = offers(s, cards(lg, f'<a class="compare" href="#comparison">{t["compare"]}</a>\n'))
     s = swap(s, '<section class="matrix"', '</section>', matrix(lg))
     a = s.index('class="steps"'); s = s[:a] + re.sub(r'<h3>[^<]*</h3><p>[^<]*</p>', lambda m: f'<h3>{g["step"]}</h3><p>{g["stepp"]}</p>', s[a:], count=1)
-    s = s.replace('plan-rates.css?v=offers-2', 'plan-rates.css?v=offers-3').replace('formation-pricing.js?v=offers-2', 'formation-pricing.js?v=offers-3')
+    s = s.replace('plan-rates.css?v=offers-3', 'plan-rates.css?v=offers-4').replace('formation-pricing.js?v=offers-2', 'formation-pricing.js?v=offers-3')
     f.write_text(questions(s, lg))
 
 def purchase():
@@ -263,12 +277,12 @@ def purchase():
     s = swap(s, '<fieldset class="plan-bundle">', '</fieldset>', f'<fieldset class="plan-bundle">{rows("en", 1)}</fieldset>')
     if '<!-- offers -->' not in s: s = swap(s, '<details class="included-details">', '<p id="plan-total"', '<!-- offers --><!-- /offers -->\n<p id="plan-total"')
     s = swap(s, '<!-- offers -->', '<!-- /offers -->', f'<!-- offers --><p class="offer-extra">{T["en"]["extra"]}</p><!-- /offers -->')
-    s = re.sub(r'(plan-rates\.css|flow-language\.js)\?v=offers-2', r'\1?v=offers-3', s)
+    s = re.sub(r'(plan-rates\.css|flow-language\.js)\?v=offers-3', r'\1?v=offers-4', s)
     f.write_text(s)
     # The words of the page, in the order of the languages
     def words(lg):
-        t = T[lg]; out = [t['legend'], t['best'], t['yearly'], t['extra'], t['title'], t['usd'], t['year'], t['included'], t['no'], *t['names'], *t['tags']]
-        for n in (1, 2, 3): out += [amount(lg, price(n))] + [x.lstrip('@') for x in includes(lg, n)]
+        t = T[lg]; out = [t['legend'], t['best'], t['pitch'], *late(lg), t['yearly'], t['extra'], t['title'], t['usd'], t['year'], t['included'], t['no'], *t['names'], *t['tags']]
+        for n in (1, 2, 3): out += [amount(lg, price(n))] + [x.lstrip('@') for name, base, more in includes(lg, n) for x in [name] + base + more]
         return out
     lines = '\n'.join(dict.fromkeys('|'.join(x) for x in zip(*(words(lg) for lg in G.LANGS))))
     assert all(line.count('|') == 3 for line in lines.split('\n')) and '`' not in lines
