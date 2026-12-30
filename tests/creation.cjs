@@ -50,7 +50,7 @@ const pay = (id, more) => ({stripe_session_id: id, email: 'a@x.io', plan: 'forma
   // Signed in with Google, nothing paid: nothing opens, nothing is saved, even when calling the server directly.
   reset({});
   let r = await call();
-  assert.deepEqual([r.body.creation.state, r.body.creation.prices], ['locked', {1: 1490, 2: 2490}]);
+  assert.deepEqual([r.body.creation.state, r.body.creation.prices], ['locked', {'formation-1': 1490, 'formation-complete': 2490, 'formation-growth': 4990}]);
   assert.deepEqual([(await call({do: 'start'})).code, (await send()).code, (tables.dossiers || []).length], [409, 409, 0]);
   // Started before, never paid: still to pay, and what was sent is kept.
   reset({dossiers: [{id: D, user_id: U, status: 'pending', order_date: iso(now)}], documents: [{id: 'x', user_id: U, dossier_id: D, type: 'passport', uploaded_at: iso(now)}]});
@@ -83,19 +83,21 @@ const pay = (id, more) => ({stripe_session_id: id, email: 'a@x.io', plan: 'forma
 
   // Paying from the client space.
   reset({});
-  assert.equal((await call({do: 'pay_creation', years: 3})).code, 400);
-  r = await call({do: 'pay_creation', years: 2, lang: 'fr', ref: 'ANA'});
+  assert.equal((await call({do: 'pay_creation', plan: 'formation-2'})).code, 400);
+  r = await call({do: 'pay_creation', plan: 'formation-complete', lang: 'fr', ref: 'ANA'});
   assert.equal(r.body.url, 'https://checkout.stripe.com/x');
   const {params} = sessions[0];
-  assert.deepEqual([params.line_items[0].price_data.unit_amount, params.metadata.plan, params.metadata.user_id, params.metadata.referral_code, params.metadata.dossier_id], [249000, 'formation-2', U, 'ANA', undefined]);
+  assert.deepEqual([params.line_items[0].price_data.unit_amount, params.metadata.plan, params.metadata.user_id, params.metadata.referral_code, params.metadata.dossier_id], [249000, 'formation-complete', U, 'ANA', undefined]);
+  // One payment a year, taken again by itself, recognised by lib/yearly.js.
+  assert.deepEqual([params.mode, params.line_items[0].price_data.recurring, params.subscription_data.metadata], ['subscription', {interval: 'year'}, {kind: 'yearly', plan: 'formation-complete', bookkeeping: 'yearly-30', referral_code: 'ANA'}]);
   paidSession = {id: 'cs_live_p', payment_status: 'paid', livemode: true, amount_total: 249000, currency: 'usd', customer_email: 'a@x.io', metadata: params.metadata};
   r = await call({do: 'confirm', session_id: 'cs_live_p'});
   assert.deepEqual([r.body.creation.state, tables.dossiers.length, r.body.creation.id], ['open', 1, tables.dossiers[0].id]);
   await call({do: 'confirm', session_id: 'cs_live_p'}); // the webhook after the return page
   assert.equal(tables.dossiers.length, 1);
-  assert.equal((await call({do: 'pay_creation', years: 1})).code, 409); // already open
+  assert.equal((await call({do: 'pay_creation', plan: 'formation-1'})).code, 409); // already open
   await send();
-  await call({do: 'pay_creation', years: 2, lang: 'fr', ref: 'ANA'});
+  await call({do: 'pay_creation', plan: 'formation-complete', lang: 'fr', ref: 'ANA'});
   assert.notEqual(sessions[1].options.idempotencyKey, sessions[0].options.idempotencyKey); // next company, new payment page
   // Someone else's payment is never confirmed here.
   paidSession = {...paidSession, id: 'cs_live_q', metadata: {...params.metadata, user_id: OTHER}};
@@ -105,8 +107,8 @@ const pay = (id, more) => ({stripe_session_id: id, email: 'a@x.io', plan: 'forma
   reset({dossiers: [{id: D, user_id: U, status: 'docs_submitted', company_name: 'Late Ltd', order_date: iso(now)}]});
   r = await call();
   assert.deepEqual([r.body.creation.state, r.body.creation.waiting], ['locked', {id: D, name: 'Late Ltd'}]);
-  assert.equal((await call({do: 'pay_creation', years: 1, company: E})).code, 409);
-  await call({do: 'pay_creation', years: 1, company: D});
+  assert.equal((await call({do: 'pay_creation', plan: 'formation-1', company: E})).code, 409);
+  await call({do: 'pay_creation', plan: 'formation-1', company: D});
   paidSession = {id: 'cs_live_w', payment_status: 'paid', livemode: true, amount_total: 149000, currency: 'usd', customer_email: 'a@x.io', metadata: sessions[0].params.metadata};
   r = await call({do: 'confirm', session_id: 'cs_live_w'});
   assert.deepEqual([r.body.creation.state, r.body.creation.waiting, tables.dossiers.length, tables.dossiers[0].status, tables.dossiers[0].amount_paid], ['locked', null, 1, 'docs_submitted', 149000]);

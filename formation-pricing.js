@@ -43,7 +43,7 @@
   const group = document.querySelector('.plan-bundle');
   if (!group) return;
   function selectLinkedPlan() {
-    if (!/^#plan-[12]$/.test(location.hash)) return;
+    if (!/^#plan-[123]$/.test(location.hash)) return;
     const input = group.querySelector(location.hash);
     if (input) input.checked = true;
   }

@@ -1,3 +1,4 @@
+const {ORDERS} = require('../lib/plans');
 const recordPayment = require('../lib/project-payment');
 
 module.exports = async function confirmPayment(req, res) {
@@ -9,7 +10,7 @@ module.exports = async function confirmPayment(req, res) {
   try {
     const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
     const session = await stripe.checkout.sessions.retrieve(id);
-    if (!['formation-1', 'formation-2', 'renewal'].includes(session.metadata?.plan)) return res.status(400).end();
+    if (!ORDERS.includes(session.metadata?.plan)) return res.status(400).end();
     if (session.payment_status !== 'paid') return check ? res.json({paid:false}) : res.redirect(303, '/resume?pending=1#session=' + id);
     await recordPayment(session, {notify:false});
     const email = session.customer_details?.email || session.customer_email;

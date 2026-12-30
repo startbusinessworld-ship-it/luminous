@@ -501,28 +501,32 @@ ${content}
 
   // Renewal reminder, sent 3 months and 1 month before a company's date.
   const RENEWAL = {
-    en: {eyebrow: 'Annual renewal', loc: 'en-GB', co: 'Your company', subject: (c, d) => `${c}: renewal due ${d}`, title: 'Time to renew your company', on: 'by', around: 'around',
+    en: {autoTitle: 'Your company renews automatically', autoBody: (c, d) => `The renewal of ${c} is planned ${d}. Your offer renews by itself with the card you used, so you have nothing to pay by hand. We only need your documents:`, autoSteps: ['Open the “Renewal” tab in your client space.', 'Send your documents, as you did when you set up the company.', 'We handle the filing in Hong Kong.'], autoButton: 'Send my documents',
+      eyebrow: 'Annual renewal', loc: 'en-GB', co: 'Your company', subject: (c, d) => `${c}: renewal due ${d}`, title: 'Time to renew your company', on: 'by', around: 'around',
       body: (c, d) => `${c} must be renewed ${d}. You can do it now, online, in a few minutes:`, steps: ['Open the “Renewal” tab in your client space.', 'Send your documents, as you did when you set up the company.', 'Pay online. We handle the filing in Hong Kong.'],
       china: (c, d) => `${c} must be renewed ${d}. Write to us on WhatsApp and we will guide you.`, button: 'Renew my company', ask: 'Write to us on WhatsApp', login: e => `Sign in, or create your account, with this email address: ${e}`, footer: 'You are receiving this email because Luminos looks after your company.'},
-    fr: {eyebrow: 'Renouvellement annuel', loc: 'fr-FR', co: 'Votre société', subject: (c, d) => `${c} : à renouveler ${d}`, title: 'C’est le moment de renouveler votre société', on: 'avant le', around: 'vers le',
+    fr: {autoTitle: 'Votre société se renouvelle automatiquement', autoBody: (c, d) => `Le renouvellement de ${c} est prévu ${d}. Votre offre se renouvelle toute seule avec la carte utilisée à l’achat : vous n’avez rien à payer vous-même. Il nous faut seulement vos documents :`, autoSteps: ['Ouvrez l’onglet « Renouvellement » de votre espace client.', 'Envoyez vos documents, comme pour la création de votre société.', 'Nous nous occupons du dépôt à Hong Kong.'], autoButton: 'Envoyer mes documents',
+      eyebrow: 'Renouvellement annuel', loc: 'fr-FR', co: 'Votre société', subject: (c, d) => `${c} : à renouveler ${d}`, title: 'C’est le moment de renouveler votre société', on: 'avant le', around: 'vers le',
       body: (c, d) => `${c} est à renouveler ${d}. Vous pouvez le faire dès maintenant, en ligne, en quelques minutes :`, steps: ['Ouvrez l’onglet « Renouvellement » de votre espace client.', 'Envoyez vos documents, comme pour la création de votre société.', 'Payez en ligne. Nous nous occupons du dépôt à Hong Kong.'],
       china: (c, d) => `${c} est à renouveler ${d}. Écrivez-nous sur WhatsApp et nous vous guidons.`, button: 'Renouveler ma société', ask: 'Écrire sur WhatsApp', login: e => `Connectez-vous, ou créez votre compte, avec cette adresse : ${e}`, footer: 'Vous recevez cet email parce que Luminos s’occupe de votre société.'},
-    es: {eyebrow: 'Renovación anual', loc: 'es-ES', co: 'Tu empresa', subject: (c, d) => `${c}: renovación ${d}`, title: 'Es momento de renovar tu empresa', on: 'antes del', around: 'hacia el',
+    es: {autoTitle: 'Tu empresa se renueva automáticamente', autoBody: (c, d) => `La renovación de ${c} está prevista ${d}. Tu oferta se renueva sola con la tarjeta que usaste, así que no tienes que pagar nada a mano. Solo necesitamos tus documentos:`, autoSteps: ['Abre la pestaña «Renovación» de tu espacio de cliente.', 'Envía tus documentos, como al crear la empresa.', 'Nosotros nos ocupamos del trámite en Hong Kong.'], autoButton: 'Enviar mis documentos',
+      eyebrow: 'Renovación anual', loc: 'es-ES', co: 'Tu empresa', subject: (c, d) => `${c}: renovación ${d}`, title: 'Es momento de renovar tu empresa', on: 'antes del', around: 'hacia el',
       body: (c, d) => `${c} debe renovarse ${d}. Puedes hacerlo ya, en línea, en unos minutos:`, steps: ['Abre la pestaña «Renovación» de tu espacio de cliente.', 'Envía tus documentos, como al crear la empresa.', 'Paga en línea. Nosotros nos ocupamos del trámite en Hong Kong.'],
       china: (c, d) => `${c} debe renovarse ${d}. Escríbenos por WhatsApp y te guiamos.`, button: 'Renovar mi empresa', ask: 'Escribir por WhatsApp', login: e => `Inicia sesión, o crea tu cuenta, con esta dirección: ${e}`, footer: 'Recibes este email porque Luminos se ocupa de tu empresa.'},
-    zh: {eyebrow: '年度续期', loc: 'zh-CN', co: '您的公司', subject: (c, d) => `${c}：请于${d}续期`, title: '您的公司需要续期了', on: '', around: '',
+    zh: {autoTitle: '您的公司将自动续期', autoBody: (c, d) => `${c}将于${d}续期。您的方案会使用购买时的银行卡自动续期，无需手动付款。我们只需要您的文件：`, autoSteps: ['打开客户空间中的“续期”页面。', '像注册公司时一样上传文件。', '我们负责在香港递交。'], autoButton: '上传我的文件',
+      eyebrow: '年度续期', loc: 'zh-CN', co: '您的公司', subject: (c, d) => `${c}：请于${d}续期`, title: '您的公司需要续期了', on: '', around: '',
       body: (c, d) => `${c}需于${d}续期。现在即可在线办理，只需几分钟：`, steps: ['打开客户空间中的“续期”页面。', '像注册公司时一样上传文件。', '在线付款，我们负责在香港递交。'],
       china: (c, d) => `${c}需于${d}续期。请通过 WhatsApp 联系我们办理。`, button: '为公司续期', ask: '通过 WhatsApp 联系我们', login: e => `请使用此邮箱登录或注册账户：${e}`, footer: '您收到此邮件是因为 Luminos 正在为您的公司提供服务。'}
   };
-  function renewalEmail({lang, name, company, due, estimated, china, address}) {
+  function renewalEmail({lang, name, company, due, estimated, china, address, auto}) {
     const l = pickLang(lang), r = RENEWAL[l], c = company || r.co;
     const date = new Date(due).toLocaleDateString(r.loc, {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
     const when = l === 'zh' ? date + (estimated ? '左右' : '前') : (estimated ? r.around : r.on) + ' ' + date;
-    const subject = r.subject(c, when), body = (china ? r.china : r.body)(c, when), steps = china ? [] : r.steps;
-    const url = china ? `https://wa.me/${WHATSAPP}` : SITE + '/dashboard?tab=renewal', label = china ? r.ask : r.button, login = address && !china ? r.login(address) : '';
+    const subject = r.subject(c, when), body = (china ? r.china : auto ? r.autoBody : r.body)(c, when), steps = china ? [] : auto ? r.autoSteps : r.steps;
+    const url = china ? `https://wa.me/${WHATSAPP}` : SITE + '/dashboard?tab=renewal', label = china ? r.ask : auto ? r.autoButton : r.button, login = address && !china ? r.login(address) : '';
     const content = para(T[l].hi(firstName(name))) + para(body) + numbered(steps) + button(label, url, china ? GREEN : RED, china ? 'whatsapp.png' : '')
       + (login ? `<p style="margin:0;text-align:center;font-family:${FONT};font-size:14px;color:${MUTED}">${esc(login)}</p>` : '');
-    const html = layout({lang: l, subject, preview: body, image: china ? 'guangzhou.jpg' : 'hong-kong.jpg', width: 600, eyebrow: r.eyebrow, title: r.title, content, footer: r.footer});
+    const html = layout({lang: l, subject, preview: body, image: china ? 'guangzhou.jpg' : 'hong-kong.jpg', width: 600, eyebrow: r.eyebrow, title: auto && !china ? r.autoTitle : r.title, content, footer: r.footer});
     const text = [T[l].hi(firstName(name)), '', body, ...steps.map((s, i) => `${i + 1}. ${s}`), '', `${label}: ${url}`, login, '', 'Luminos · WhatsApp +852 6645 5426 · luminoscorp.com', '', r.footer].join('\n');
     return {subject, html, text};
   }

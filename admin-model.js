@@ -127,6 +127,11 @@
       if (lost) x.unsure = true; // a recent renewal payment could be for any of them
       const crm = only || !x.id ? c.crm : null;
       const own = paid.filter(p => only || (x.id && linked(p, x.dossier))).map(p => time(p.recorded_at));
+      // The offer of the last year paid: it says what the next one costs and includes (lib/plans.js).
+      const years = [x.formation, ...paid.filter(p => only || (x.id && linked(p, x.dossier)))].filter(Boolean).sort((a, b) => time(b.recorded_at) - time(a.recorded_at));
+      x.bookkeeping = years[0]?.accounting || 'none';
+      // The yearly payment of the offers of December 30, 2026. The old monthly accounting is another subscription.
+      x.subscription = years.find(p => p.stripe_subscription_id && p.accounting !== 'monthly')?.stripe_subscription_id || null;
       if (!own.length && x.dossier?.product_type === 'renewal') own.push(time(x.dossier.order_date));
       setRenewal(x, {explicit: time(x.dossier?.renewal_date || crm?.renewal_date), incorporated: time(x.dossier?.incorporation_date || crm?.incorporation_date), renewals: own});
     }
@@ -288,9 +293,9 @@
   }
 
   const money = (n, currency = 'USD') => new Intl.NumberFormat(api.locale || 'fr-FR', {style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0}).format(n || 0);
-  // What a referral line was paid for: a Stripe invoice (in_…) is a month of accounting, else the plan of the order.
-  const referralService = (r, payments) => /^in_/.test(r.stripe_session_id || '') ? 'Comptabilité' : planLabel((payments || []).find(p => p.stripe_session_id && p.stripe_session_id === r.stripe_session_id)?.plan) || '';
-  const planLabel = plan => ({'formation-1': 'Création HK 1 an', 'formation-2': 'Création HK 2 ans', renewal: 'Renouvellement'})[plan] || plan;
+  // What a referral line was paid for: the plan of the order. A Stripe invoice (in_…) without one is a month of accounting.
+  const referralService = (r, payments) => { const plan = (payments || []).find(p => p.stripe_session_id && p.stripe_session_id === r.stripe_session_id)?.plan; return plan ? planLabel(plan) : /^in_/.test(r.stripe_session_id || '') ? 'Comptabilité' : ''; };
+  const planLabel = plan => ({'formation-1': 'Création HK 1 an', 'formation-2': 'Création HK 2 ans', 'formation-complete': 'Création HK, offre Complète', 'formation-growth': 'Création HK, offre Croissance', renewal: 'Renouvellement'})[plan] || plan;
 
   // Every renewal email due now, with its company and what was already sent.
   function renewalEmails(clients, rows, now = Date.now()) {
