@@ -30,23 +30,30 @@ async function request(path, body) {
   return {sessions,...response};
 }
 
-test('formation keeps the chosen duration, amount and optional monthly accounting',async()=>{
-  for (const [years,amount] of [[1,149000],[2,249000]]) {
-    for (const bookkeeping of ['none','monthly']) {
-      const plan = 'formation-'+years;
-      const result = await request('api/project-checkout.js',{plan,bookkeeping,email:'example@example.org',activity:'Online store'});
-      assert.equal(result.code,200);
-      const [session] = result.sessions;
-      assert.equal(session.line_items[0].price_data.unit_amount,amount);
-      assert.equal(session.line_items[0].price_data.currency,'usd');
-      assert.equal(session.metadata.years,String(years));
-      assert.equal(session.metadata.plan,plan);
-      assert.equal(session.metadata.product_type,'creation');
-      assert.equal(session.mode,bookkeeping==='monthly'?'subscription':'payment');
-      if (bookkeeping==='monthly') assert.equal(session.line_items[1].price_data.unit_amount,9900);
-      else assert.equal(session.line_items.length,1);
-    }
+const {PLANS} = require('../lib/plans');
+const OFFERS = Object.entries(PLANS), PRICES = OFFERS.map(([,p]) => p.amount / 100);
+
+test('each offer is one yearly payment that renews by itself at the same price',async()=>{
+  for (const [plan,{amount,bookkeeping}] of OFFERS) {
+    const result = await request('api/project-checkout.js',{plan,bookkeeping:'none',email:'example@example.org',activity:'Online store'});
+    assert.equal(result.code,200);
+    const [session] = result.sessions;
+    assert.equal(session.mode,'subscription');
+    assert.equal(session.line_items.length,1);
+    assert.equal(session.line_items[0].price_data.unit_amount,amount);
+    assert.equal(session.line_items[0].price_data.currency,'usd');
+    assert.equal(session.line_items[0].price_data.recurring.interval,'year');
+    assert.match(session.custom_text.submit.message,/automatically every year at the same price/);
+    assert.equal(session.metadata.plan,plan);
+    assert.equal(session.metadata.product_type,'creation');
+    assert.equal(session.metadata.bookkeeping,bookkeeping);
+    assert.equal(session.subscription_data.metadata.kind,'yearly');
   }
+  // A page left open since before: the monthly accounting is refused, not dropped in silence.
+  const monthly = await request('api/project-checkout.js',{plan:'formation-1',bookkeeping:'monthly',email:'example@example.org',activity:'Online store'});
+  assert.deepEqual([monthly.code,monthly.sessions.length],[400,0]);
+  const old = await request('api/project-checkout.js',{plan:'formation-2',email:'example@example.org',activity:'Online store'});
+  assert.equal(old.sessions.length,0); // two years: no longer sold
 });
 
 test('renewal never starts a Stripe session or forwards application details',async()=>{
@@ -75,49 +82,27 @@ test('the homepage introduces formation without a price in the hero or page desc
   }
 });
 
-test('the two-year plan compares the total with twice the one-year price',()=>{
-  const oneYear = 1490, twoYears = 2490;
-  assert.equal(require('../lib/companies').PRICE, oneYear * 100); // "2 ×" is true only while a renewal costs the same
-  const reference = oneYear * 2, savings = reference - twoYears;
-  const amounts = html => html.replace(/<[^>]*>/g,' ').replace(/(\d)[,.\s](?=\d{3})/g,'$1').match(/\d{3,}/g).map(Number);
+test('the pages show the three offers at the price charged, with the work of each one',()=>{
+  const amounts = html => html.replace(/<[^>]*>/g,' ').replace(/(\d)[,.\s\u00a0\u202f](?=\d{3})/g,'$1').match(/\d{3,}/g).map(Number);
   for (const path of ['hong-kong.html','fr/hong-kong.html','es/hong-kong.html','zh/hong-kong.html','pricing.html','fr/pricing.html','es/pricing.html','zh/pricing.html','formation.html']) {
-    const html = read(path);
+    const html = read(path), funnel = path==='formation.html', lang=html.match(/<html lang="([^"]+)"/)[1];
     const plans = html.match(/<fieldset class="plan-bundle">[\s\S]*?<\/fieldset>/)[0];
-    for (const n of [1,2]) assert(plans.includes('formation-'+n),path);
-    const comparison=plans.match(/<span class="plan-discount"><s>([^<]+)<\/s><b>([^<]+)<\/b><\/span>/);
-    assert(comparison,path);
-    assert.deepEqual(amounts(comparison[1]),[reference],path);
-    assert.deepEqual(amounts(comparison[2]),[savings],path);
-    const base=plans.replace(comparison[0],'');
-    assert.deepEqual([...new Set(amounts(base))],[oneYear,twoYears],path);
-    assert.doesNotMatch(base,/<(?:s|del)\b|separate-price/i,path);
-    assert.doesNotMatch(plans,/renewal|renouvellement|renovación|年审|续期/i,path);
-    const note = plans.match(/<span class="comparison-note">([^<]+)<\/span>/)[1];
-    assert.match(note,/2 ×/);
-    assert.deepEqual(amounts(note),[oneYear],path);
-    const next=plans.slice(comparison.index+comparison[0].length);
-    assert.equal(amounts(next)[0],twoYears,path);
-    const lang=html.match(/<html lang="([^"]+)"/)[1];
-    const label=({en:'Best choice', fr:'Meilleur choix', es:'Mejor opción', zh:'最佳选择'})[lang];
-    const options=plans.match(/<label\b[\s\S]*?<\/label>/g);
-    assert.equal(options.length,2,path);
-    const radios=plans.match(/<input [^>]+type="radio"[^>]+>/g);
-    assert.equal(radios.length,2,path);
-    for (const [i,n] of [1,2].entries()) {
-      assert(radios[i].includes('name="duration" id="plan-'+n+'" value="formation-'+n+'"'),path);
-      assert.equal(radios[i].includes(' checked'),n===(path==='formation.html'?1:2),path);
-      assert(options[i].includes('for="plan-'+n+'"'),path);
-      assert.deepEqual(amounts(options[i].match(/<strong class="bundle-price">.*?<\/strong>/)[0]),[i?twoYears:oneYear],path);
-      if(path!=='formation.html') {
-        const panel=plans.split('data-years="'+n+'"')[1].split('</div>')[0];
-        assert(panel.includes('href="/start?service=formation&amp;plan=formation-'+n+'&amp;lang='+lang+'"'),path);
-        assert.equal((panel.match(/class="bundle-cta"/g)||[]).length,1,path);
-      }
+    const radios=plans.match(/<input [^>]+type="radio"[^>]+>/g), options=plans.match(/<label\b[\s\S]*?<\/label>/g);
+    assert.deepEqual([radios.length,options.length],[3,3],path);
+    for (const [i,[plan]] of OFFERS.entries()) {
+      assert(radios[i].includes('value="'+plan+'" data-price="'+PRICES[i]+'"'),path);
+      assert.equal(radios[i].includes(' checked'),i===(funnel?0:1),path);
+      assert.deepEqual(amounts(options[i].match(/<strong class="bundle-price">.*?<\/strong>/)[0]),[PRICES[i]],path);
+      assert.equal(options[i].includes('best-choice'),i===1,path);
+      if (funnel) continue;
+      const panel=plans.split('data-years="'+(i+1)+'"')[1].split('data-years=')[0];
+      assert(panel.includes('href="/start?service=formation&amp;plan='+plan+'&amp;lang='+lang+'"'),path);
+      assert((panel.match(/<li/g)||[]).length>=5,path+' '+plan);
+      assert(amounts(panel).includes(PRICES[i]),path); // the guarantee refunds what was paid
     }
-    assert.doesNotMatch(options[0],/best-choice|plan-discount/,path);
-    assert.equal(options[1].match(/<span class="best-choice">([^<]+)<\/span>/)[1],label,path);
-    assert.doesNotMatch(plans.replace(/<[^>]+>/g,' '),/\d\s*%/,path);
-    assert(html.includes('href="/plan-rates.css?v=bundle-rows"'),path);
+    assert.match(plans.match(/<span class="comparison-note">([^<]+)<\/span>/)[1],/automatically|automatiquement|automáticamente|自动/,path);
+    // Neither the monthly subscription, nor the two-year plan, nor official fees.
+    assert.doesNotMatch(plans,/formation-2|HKD|HK\$|\b99\s*(?:USD|\$|美元)|USD\s*99\b/,path);
   }
 });
 

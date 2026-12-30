@@ -9,6 +9,7 @@ puts the blocks between <!-- guarantee --> marks in the Hong Kong, China, pricin
 The homepage takes its block from build_home.py, which imports this file. Safe to run again.
 """
 import math, re
+from offer_prices import PRICES
 from pathlib import Path
 R = Path(__file__).resolve().parents[1]; HOST = 'https://www.luminoscorp.com'
 V = 1
@@ -125,8 +126,8 @@ def footer(s, lg):
     return re.sub(r'(<a href="/privacy">[^<]*</a>)', lambda m: m.group(1) + mark(f' · <a href="{P(lg, "/guarantee")}">{C[lg]["foot"]}</a>'), s, count=1)
 
 def unders(s, lg):
-    s, n = re.subn(r'(<a class="bundle-cta"[^>]*plan=formation-([12])[^>]*>.*?</a>)', lambda m: m.group(1) + mark(under(lg, 1490 if m.group(2) == '1' else 2490)), s, flags=re.S)
-    assert n == 2, n; return s
+    s, n = re.subn(r'(<a class="bundle-cta"[^>]*plan=(formation-\w+)[^>]*>.*?</a>)', lambda m: m.group(1) + mark(under(lg, PRICES[m.group(2)])), s, flags=re.S)
+    assert n == len(PRICES), n; return s
 
 def file(lg, name): return R / (P(lg, '/' + name).lstrip('/') + '.html')
 
@@ -171,7 +172,7 @@ def main():
     s = once(s, '</head>', ASSETS + '</head>')
     s = once(s, '<fieldset class="plan-bundle">', mark(small('en')) + '<fieldset class="plan-bundle">')
     button = '<button class="btn next-plan" type="button" data-plan="formation-1">Continue to checkout →</button>'
-    s = once(s, button, button + mark(f'<p class="gar-sum" id="guarantee-sum">{SHIELD}<span>No company created? USD 1,490 refunded.</span></p>'))
+    s = once(s, button, button + mark(f'<p class="gar-sum" id="guarantee-sum">{SHIELD}<span>No company created? USD {PRICES["formation-1"]:,} refunded.</span></p>'))
     f.write_text(s)
 
 if __name__ == '__main__': main()

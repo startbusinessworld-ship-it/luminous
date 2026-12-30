@@ -2,6 +2,7 @@ import Stripe from 'stripe';
 import sendAccountingInvoice from '../lib/accounting-invoice-email.js';
 import recordPayment from '../lib/project-payment.js';
 import referral from '../lib/referral.js';
+import yearly from '../lib/yearly.js';
 import paymentLinkReferral from '../lib/payment-link-referral.js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -35,12 +36,15 @@ export default async function handler(req, res) {
     catch { return res.status(503).json({received:false}); }
     try { await referral.recordAccountingReferral(stripe,event.data.object); }
     catch (error) { console.error('Accounting referral not recorded', event.data.object.id, error?.message); return res.status(503).json({received:false}); }
+    // A new year of an offer, paid automatically.
+    try { await yearly.recordRenewal(stripe,event.data.object); }
+    catch (error) { console.error('Yearly renewal not recorded', event.data.object.id, error?.message); return res.status(503).json({received:false}); }
     return res.json({received:true});
   }
   const session = event.data.object;
   const checkoutPaid = ['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type)
     && session.payment_status === 'paid';
-  if (checkoutPaid && ['formation-1', 'formation-2', 'renewal'].includes(session.metadata?.plan)) {
+  if (checkoutPaid && require('../lib/plans').ORDERS.includes(session.metadata?.plan)) {
     try {
       await recordPayment(session);
     } catch {

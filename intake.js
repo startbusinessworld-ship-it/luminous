@@ -1,8 +1,9 @@
 (() => {
+  const PLANS = ['formation-1','formation-complete','formation-growth']; // lib/plans.js
   const key = 'luminos-project-v1';
   const params = new URLSearchParams(location.search);
   const selected = params.get('plan');
-  const chosen = ['formation-1','formation-2'].includes(selected) ? selected : null;
+  const chosen = PLANS.includes(selected) ? selected : null;
   let draft = {};
   try { draft = JSON.parse(sessionStorage.getItem(key)) || {}; } catch {}
   const saved = window.luminosProgress.read();
@@ -82,7 +83,6 @@
   const duration = box.querySelector('fieldset');
   if (duration && draft.email && draft.activity) remember('formation');
   if (duration) {
-    const books = document.getElementById('books');
     const initial = chosen || draft.plan;
     const requested = [...duration.querySelectorAll('input[name="duration"]')].find(el => el.value === initial);
     if (requested) requested.checked = true;
@@ -103,7 +103,6 @@
     document.getElementById('choose-plan').onclick = () => {
       draft.office = offices.find(input=>input.checked).value;
       try { sessionStorage.setItem(key,JSON.stringify(draft)); } catch {}
-      box.querySelector('.service-grid > div:nth-child(2) p').textContent = draft.office === 'own' ? 'Your own address' : 'Included';
       box.querySelectorAll('.luminos-office-benefit').forEach(note => {
         note.hidden = draft.office === 'own';
       });
@@ -111,23 +110,18 @@
     };
     document.getElementById('change-address').onclick = () => setStep(false);
     const syncPlan = () => {
-      const plan = duration.querySelector(':checked').value;
-      document.getElementById('second-year-included').hidden = plan !== 'formation-2';
+      const choice = duration.querySelector(':checked'), plan = choice.value, price = Number(choice.dataset.price).toLocaleString('en-US');
+      box.querySelectorAll('[data-offer]').forEach(work => { work.hidden = work.dataset.offer !== plan; });
       box.querySelector('.next-plan').dataset.plan = plan;
       if (!box.hidden) {
-        draft.plan = plan; draft.accounting = books.checked;
+        draft.plan = plan;
         if (draft.email) remember('formation#plans');
       }
-      const monthly = books.checked ? 99 : 0;
-      const total = (plan === 'formation-2' ? 2490 : 1490) + monthly;
-      document.querySelector('#guarantee-sum span').textContent = 'No company created? USD ' + (plan === 'formation-2' ? '2,490' : '1,490') + ' refunded.';
-      document.getElementById('books-scope').hidden = monthly === 0;
-      document.getElementById('plan-total').textContent = 'Due today: USD ' + total.toLocaleString('en-US') + (monthly ? ' (includes month 1). Then USD ' + monthly + '/month until cancelled.' : '');
+      document.querySelector('#guarantee-sum span').textContent = 'No company created? USD ' + price + ' refunded.';
+      document.getElementById('plan-total').textContent = 'Due today: USD ' + price;
     };
-    books.addEventListener('change', syncPlan);
     duration.addEventListener('change', syncPlan);
     if (location.hash === '#plans' && draft.office) {
-      books.checked = draft.accounting === true;
       document.getElementById('choose-plan').click();
     }
     syncPlan();
@@ -137,17 +131,16 @@
     if (button.dataset.plan === 'renewal') { location.assign('/renewal'); return; }
     if (!draft.activity || !draft.email) {
       const plan = button.dataset.plan;
-      location.assign(['formation-1','formation-2'].includes(plan) ? '/start?service=formation&plan=' + plan + '&lang=' + document.documentElement.lang : '/start');
+      location.assign(PLANS.includes(plan) ? '/start?service=formation&plan=' + plan + '&lang=' + document.documentElement.lang : '/start');
       return;
     }
     if (duration) {
       draft.plan = button.dataset.plan;
-      draft.accounting = document.getElementById('books').checked;
       try { sessionStorage.setItem(key, JSON.stringify(draft)); } catch {}
     }
     buttons.forEach(b => b.disabled=true); status.textContent='Opening secure checkout…';
     try {
-      const response = await fetch('/api/project-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:button.dataset.plan,lang:document.documentElement.lang,source:window.luminosChannel?.via,ref:(()=>{try{const code=localStorage.getItem('lum_ref'),at=Number(localStorage.getItem('lum_ref_ts')||0);return code&&Date.now()-at<30*864e5?code:undefined}catch{return undefined}})(),email:draft.email,activity:draft.activity,office:draft.office,bookkeeping:document.getElementById('books')?.checked ? 'monthly' : 'none'})});
+      const response = await fetch('/api/project-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan:button.dataset.plan,lang:document.documentElement.lang,source:window.luminosChannel?.via,ref:(()=>{try{const code=localStorage.getItem('lum_ref'),at=Number(localStorage.getItem('lum_ref_ts')||0);return code&&Date.now()-at<30*864e5?code:undefined}catch{return undefined}})(),email:draft.email,activity:draft.activity,office:draft.office})});
       if (!response.ok) throw Error();
       const {url}=await response.json();
       if (new URL(url).origin !== 'https://checkout.stripe.com') throw Error();
