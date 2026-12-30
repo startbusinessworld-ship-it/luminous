@@ -1,0 +1,70 @@
+/* Free guide by e-mail (scripts/build_free_guide.py, free-guide.js): block of the home, Hong Kong and article pages, and /free-guide */
+@font-face{font-family:"DM Sans";src:url(/fonts/dm-sans-stripe.woff2) format("woff2");font-weight:400 800;font-display:swap}
+.fg,.fg *{box-sizing:border-box}
+.fg{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:center;overflow:hidden;border-radius:24px;background:#fff1f4;color:#101827;font-family:"DM Sans",system-ui,sans-serif;text-align:left}
+.fg-txt{padding:clamp(26px,4.4vw,60px) 0 clamp(26px,4.4vw,60px) clamp(20px,4.6vw,64px)}
+.fg .fg-k{margin:0 0 12px;color:#b3122f;font-size:15px;font-weight:650;line-height:1.3}
+.fg :is(h1,h2){max-width:none;margin:0;color:#101827;font-family:inherit;font-size:clamp(29px,3.5vw,48px);font-weight:600;line-height:1.08;letter-spacing:-.035em;text-align:left;text-wrap:balance}
+.fg:lang(zh) :is(h1,h2){letter-spacing:0;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
+.fg .fg-p{max-width:32em;margin:14px 0 0;color:#46536a;font-size:clamp(16px,1.35vw,19px);line-height:1.45}
+.fg-form{position:relative;max-width:520px;margin:24px 0 0;padding:0;border:0;background:none;box-shadow:none}
+.fg-row{display:flex;gap:6px;padding:5px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px #e6c9d0,0 12px 30px -16px #7a1a3070}
+.fg-row:focus-within{outline:3px solid #d91e43;outline-offset:2px}
+/* 16px: below that the iPhone zooms into the page when the field is tapped */
+.fg .fg-row input{flex:1;min-width:0;width:auto;height:50px;margin:0;padding:0 13px;border:0;border-radius:8px;background:none;color:#101827;font-family:inherit;font-size:16px;font-weight:400;line-height:1.2;outline:0;box-shadow:none}
+.fg-row input::placeholder{color:#5c6779;opacity:1}
+.fg .fg-row button{flex:none;width:auto;height:50px;margin:0;padding:0 22px;border:0;border-radius:8px;background:#d91e43;color:#fff;font-family:inherit;font-size:16px;font-weight:600;line-height:1;cursor:pointer}
+.fg-row button:hover{background:#b9163a}.fg-row button:disabled{opacity:.65;cursor:default}
+.fg .fg-note{max-width:none;margin:10px 0 0;color:#59667b;font-size:13px;line-height:1.45;text-align:left}
+.fg-note a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.fg .fg-note.is-error{color:#b3122f;font-size:14.5px;font-weight:600}
+.fg-trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.fg-done{max-width:520px;margin:24px 0 0;padding:18px 20px;border-radius:14px;background:#fff;outline:0}
+.fg-done strong{display:block;font-size:21px;font-weight:600;letter-spacing:-.02em}
+.fg .fg-done p{margin:6px 0 0;color:#46536a;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+.fg-done a{display:inline-flex;align-items:center;min-height:48px;margin-top:12px;padding:0 20px;border-radius:8px;background:#d91e43;color:#fff;font-weight:600;text-decoration:none}
+/* Three pages of the guide, the cover in front */
+.fg-pic{position:relative;align-self:stretch;min-height:clamp(330px,34vw,450px)}
+.fg-pic img{position:absolute;top:50%;left:46%;width:min(46%,220px);height:auto;max-width:none;border-radius:12px;box-shadow:0 18px 44px -10px #2b0b1559,0 0 0 1px #1018270f;transform:translate(-50%,-50%)}
+.fg-pic img:nth-child(1){transform:translate(12%,-43%) rotate(9deg)}
+.fg-pic img:nth-child(2){transform:translate(-112%,-44%) rotate(-8deg)}
+.fg-aside{display:block;box-sizing:border-box;max-width:1120px;margin:clamp(36px,6vw,72px) auto;padding:0 20px}
+
+/* /free-guide */
+.fg-page{margin:0;background:#fff;color:#101827;font:17px/1.5 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.fg-page>header{display:flex;align-items:center;justify-content:space-between;padding:12px clamp(16px,4vw,48px)}
+.fg-page>header a{display:flex;align-items:center;gap:10px;min-height:44px;color:inherit;text-decoration:none}.fg-page>header a:first-child{font-size:24px;font-weight:600;letter-spacing:-.04em}
+.fg-top{overflow:hidden;background:#0c1425}
+.fg-top .fg{max-width:1240px;min-height:min(640px,calc(100svh - 68px));margin:0 auto;overflow:visible;border-radius:0;background:none;color:#fff}
+.fg-top .fg-k{color:#ffb8ce}.fg-top .fg h1{color:#fff;font-size:clamp(33px,4.4vw,60px)}.fg-top .fg-p{color:#c6cedc}.fg-top .fg-note{color:#aeb8c9}.fg-top .fg-note.is-error{color:#ffc2cd}
+.fg-top .fg-row{box-shadow:none}.fg-top .fg-done{color:#101827}
+.fg-top .fg-pic img{left:50%;width:min(44%,250px);box-shadow:0 24px 60px #0009}
+.fg-in{max-width:1240px;margin:0 auto;padding:clamp(40px,6vw,80px) clamp(20px,4.6vw,64px)}
+.fg-in h2{margin:0 0 26px;font-size:clamp(28px,3vw,40px);font-weight:600;line-height:1.1;letter-spacing:-.035em}
+.fg-in ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 32px;margin:0;padding:0;list-style:none}
+.fg-in li{padding-top:16px;border-top:2px solid #d91e43}
+.fg-in h3{margin:0 0 6px;font-size:20px;font-weight:600;line-height:1.2;letter-spacing:-.02em}.fg-in p{margin:0;color:#46536a}
+.fg-page>footer{display:flex;flex-wrap:wrap;gap:4px 22px;padding:22px clamp(20px,4.6vw,64px) 110px;color:#59667b;font-size:15px}.fg-page>footer>*{display:flex;align-items:center;min-height:40px}.fg-page>footer a{color:inherit}
+@media(max-width:980px){.fg-in ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  .fg{grid-template-columns:minmax(0,1fr);gap:0}
+  .fg-pic{order:-1;min-height:0;height:clamp(190px,30svh,270px);overflow:hidden}
+  .fg-pic img,.fg-top .fg-pic img{top:26px;left:50%;width:min(40%,158px);transform:translate(-50%,0)}
+  .fg-pic img:nth-child(1){transform:translate(6%,16px) rotate(9deg)}.fg-pic img:nth-child(2){transform:translate(-106%,16px) rotate(-8deg)}
+  .fg-txt{padding:22px 20px 26px}
+  .fg-top .fg{min-height:0}.fg-top .fg-txt{padding-bottom:40px}
+  .fg-aside{padding:0 14px}
+}
+@media(max-width:480px){.fg-row{flex-direction:column;gap:5px}.fg .fg-row input{flex:none;width:100%}.fg .fg-row button{width:100%}.fg-in ul{grid-template-columns:minmax(0,1fr)}}
+/* Home and Hong Kong pages on a phone: the whole block on one screen, above the floating buttons (light-pages.css) */
+@media(max-width:650px){
+  main>.fg-section.fg-section.fg-section.fg-section{padding-top:calc(var(--air)*.5 + 24px)}
+  .fg-section .fg{border-radius:20px}
+  .fg-section .fg-pic{height:clamp(84px,calc(100svh - 560px),250px)}
+  .fg-section .fg-pic img{top:18px}
+  .fg-section .fg-txt{padding:16px 18px 18px}
+  .fg-section .fg .fg-k{margin-bottom:6px}.fg-section .fg .fg-p{margin-top:8px}.fg-section .fg-form{margin-top:14px}
+  .fg-section .fg .fg-row :is(input,button){height:46px}
+}
+@media(max-width:480px){.fg:lang(zh) h1{font-size:30px}}
+@media(min-width:761px) and (max-width:1160px){.fg-pic img,.fg-top .fg-pic img{left:46%;width:36%}}
