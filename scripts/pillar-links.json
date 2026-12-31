@@ -255,7 +255,8 @@
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-corporate-tax-rates\">Hong Kong corporate tax</a> (8.25% and 16.5% rates, offshore claim, no VAT, calendar, audit, FSIE).</p>"
  ],
  "limited-by-shares-member-liability-hong-kong": [
-  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a> (requirements, steps, documents, fees, bank account and tax).</p>"
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/hong-kong-company-formation\">Hong Kong company formation</a> (requirements, steps, documents, fees, bank account and tax).</p>",
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/types-of-companies-hong-kong\">Types of companies in Hong Kong</a> (comparison, liability, fees, how to choose).</p>"
  ],
  "mainland-china-business-licence-fields-guide": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/company-formation-china\">how to set up a company in China</a> (structures, Negative List, capital, licence, seals, taxes, annual report).</p>"
@@ -414,5 +415,8 @@
  ],
  "business-registration-certificate-business-licence": [
   "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/sfc-licence-hong-kong\">SFC licence in Hong Kong</a> (who needs one, 13 activities, fees, capital, crypto).</p>"
+ ],
+ "hong-kong-subsidiary-or-branch-contracts": [
+  "<p class=\"pillar-link\">The complete guide: <a href=\"/articles/types-of-companies-hong-kong\">Types of companies in Hong Kong</a> (comparison, liability, fees, how to choose).</p>"
  ]
 }
