@@ -94,4 +94,17 @@ const refused = {...data, documents: [{id: 'f1', user_id: 'u1', type: 'passport'
 assert.ok(!M.todos(M.buildClients(refused, payments), refused, now).some(t => ['review', 'dossier'].includes(t.type)));
 for (const s of M.ACTIVE) assert.ok(M.GUIDE[s], 'guide for ' + s);
 
+// Clients: latest payment first, whatever the stage; each company of a client shows its own payment; no payment comes last.
+{
+  const at = n => iso(now - n * DAY);
+  const list = M.buildClients({profiles: [{id: 'two', email: 'two@p.com'}], dossiers: [
+    {id: 'da', user_id: 'two', company_name: 'A', status: 'documents_received', stripe_session_id: 's1', amount_paid: 149000, order_date: at(40)},
+    {id: 'db', user_id: 'two', company_name: 'B', status: 'payment_confirmed', stripe_session_id: 's2', amount_paid: 249000, order_date: at(5)}],
+    crmClients: [{email: 'done@p.com', stage: 'completed', created_at: at(300)}, {email: 'manual@p.com', stage: 'payment_confirmed', created_at: at(1)}]},
+    [{stripe_session_id: 's1', dossier_id: 'da', email: 'two@p.com', amount_paid: 149000, plan: 'formation-1', recorded_at: at(40)}, {stripe_session_id: 's2', dossier_id: 'db', email: 'two@p.com', amount_paid: 249000, recorded_at: at(5)},
+      {stripe_session_id: 's3', email: 'done@p.com', amount_paid: 149000, recorded_at: at(2)}, {stripe_session_id: 's4', email: 'old@p.com', amount_paid: 149000, recorded_at: at(200)}]);
+  const rows = M.pipelineItems(list).sort(M.byPayment);
+  assert.deepEqual(rows.map(c => c.key[0] + ':' + (M.lastPayment(c)?.amount ?? '-')), ['d:1490', 't:2490', 't:1490', 'o:1490', 'm:-']);
+}
+
 console.log('PASS: admin model (clients merge, stages, renewals, to-do, period stats, countries) and admin app syntax.');

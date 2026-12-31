@@ -61,7 +61,7 @@
   const icon = (name, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${I[name] || ''}</svg>`;
 
   const S = {raw: null, payments: null, visits: null, funnel: null, acquisition: null, world: null, clients: [], todos: [], period: 30, metric: 'revenue',
-    me: localStorage.getItem('lum_admin_name') || '', pipe: {service: '', who: '', q: ''}, list: {filter: 'active', q: '', sort: 'activity', country: ''}, affTab: 'payouts', sales: {service: '', who: '', q: ''}, clientTab: 'suivi', queue: '', shown: 10, skipped: new Set(), oneByOne: true, view: {ventes: 'list', dossiers: 'list'}, stage: {ventes: '', dossiers: ''}, acc: null, accFilter: 'all'};
+    me: localStorage.getItem('lum_admin_name') || '', pipe: {service: '', who: '', q: ''}, list: {filter: 'active', q: '', sort: 'paid', country: ''}, affTab: 'payouts', sales: {service: '', who: '', q: ''}, clientTab: 'suivi', queue: '', shown: 10, skipped: new Set(), oneByOne: true, view: {ventes: 'list', dossiers: 'list'}, stage: {ventes: '', dossiers: ''}, acc: null, accFilter: 'all'};
 
   // ---------- Server ----------
   async function getJSON(url) {
@@ -133,21 +133,21 @@
   $('#me-change').addEventListener('click', askName);
 
   // ---------- Navigation ----------
-  // Five entries for the daily work; what only the owner needs sits below, and employees do not see it.
+  // The owner lands on the dashboard (charts, countries), employees on their work list; what only the owner needs is hidden from them.
   const queue = k => S.todos.filter(t => M.queueOf(t) === k && (isAdmin() || !['payout', 'referral'].includes(t.type)));
   const ROUTES = [
+    {id: 'dashboard', label: 'Tableau de bord', icon: 'chart', admin: true},
     {id: 'aujourdhui', label: "Aujourd'hui", icon: 'todo', count: () => queue('files').length + queue('requests').length},
     {id: 'prospects', label: 'Prospects', icon: 'sales'},
     {id: 'clients', label: 'Clients', icon: 'users'},
     {id: 'renouvellements', label: 'Renouvellements', icon: 'renew'},
     {id: 'comptabilite', label: 'Comptabilité', icon: 'calc'},
     {sep: 'Direction', admin: true},
-    {id: 'chiffres', label: 'Chiffres', icon: 'chart', admin: true},
     {id: 'affilies', label: 'Affiliés', icon: 'link', admin: true, count: () => S.raw.payoutRequests.filter(r => r.status === 'pending').length + S.raw.referrals.filter(r => r.status === 'pending').length},
     {id: 'equipe', label: 'Réglages', icon: 'gear', admin: true}
   ];
   // Addresses from before the reorganisation (bookmarks, links in emails) still open the right page.
-  const MOVED = {accueil: 'aujourdhui', 'a-faire': 'aujourdhui', documents: 'aujourdhui', ventes: 'prospects', dossiers: 'clients', statistiques: 'chiffres', activite: 'chiffres'};
+  const MOVED = {accueil: 'dashboard', 'a-faire': 'aujourdhui', documents: 'aujourdhui', ventes: 'prospects', dossiers: 'clients', statistiques: 'dashboard', chiffres: 'dashboard', activite: 'dashboard'};
   function renderNav(current) {
     $('#nav').innerHTML = ROUTES.filter(r => !r.admin || isAdmin()).map(r => r.sep ? `<div class="sep"></div><div class="label">${esc(r.sep)}</div>` : (() => {
       const n = r.count ? r.count() : 0;
@@ -159,7 +159,7 @@
 
   function render() {
     if (!S.raw) return;
-    const [asked, ...rest] = (location.hash.replace(/^#\/?/, '') || 'aujourdhui').split('/');
+    const [asked, ...rest] = (location.hash.replace(/^#\/?/, '') || (isAdmin() ? 'dashboard' : 'aujourdhui')).split('/');
     if (asked === 'documents') S.queue = 'files';
     let route = MOVED[asked] || asked;
     if (ROUTES.some(r => r.id === route && r.admin) && !isAdmin()) route = 'aujourdhui';
@@ -167,7 +167,7 @@
     renderNav(route !== 'client' ? route : opened && isProspect(opened) ? 'prospects' : 'clients');
     const page = $('#page');
     const banner = S.raw.missing.length ? `<div class="banner"><b>Une étape reste à faire :</b> lancer le script <code>SUPABASE-ADMIN-CRM.sql</code> dans Supabase (SQL Editor). Sans lui, les notes, tâches, fiches CRM et le programme d'affiliation volontaire ne sont pas enregistrés.</div>` : '';
-    const views = {aujourdhui: viewToday, chiffres: () => asked === 'activite' || rest[0] === 'journal' ? viewActivity() : rest[0] === 'details' ? viewStats() : viewNumbers(), prospects: viewSales, clients: () => asked === 'dossiers' || rest[0] !== 'tous' ? viewPipeline() : viewClients(), client: () => viewClient(decodeURIComponent(rest.join('/'))), renouvellements: viewRenewals, comptabilite: () => viewAccounting(rest[0]), affilies: viewAffiliates, equipe: viewTeam};
+    const views = {aujourdhui: viewToday, dashboard: () => asked === 'activite' || rest[0] === 'journal' ? viewActivity() : viewStats(), prospects: viewSales, clients: () => asked === 'dossiers' || rest[0] !== 'tous' ? viewPipeline() : viewClients(), client: () => viewClient(decodeURIComponent(rest.join('/'))), renouvellements: viewRenewals, comptabilite: () => viewAccounting(rest[0]), affilies: viewAffiliates, equipe: viewTeam};
     page.innerHTML = banner + (views[route] || viewToday)();
     after.splice(0).forEach(f => f());
   }
@@ -193,8 +193,9 @@
   }
   // ---------- Numbers (owner only) ----------
   const pageTabs = (list, on) => `<div class="tabs" role="navigation">${list.map(([href, label, n]) => `<a href="#/${href}" ${href === on ? 'aria-current="page"' : ''}>${label}${n !== undefined ? ` <span class="faint">${num(n)}</span>` : ''}</a>`).join('')}</div>`;
-  const numberTabs = on => pageTabs([['chiffres', 'Résumé'], ['chiffres/details', 'Statistiques détaillées'], ['chiffres/journal', 'Journal']], on);
-  function viewNumbers() {
+  const numberTabs = on => pageTabs([['dashboard', 'Tableau de bord'], ['dashboard/journal', 'Journal']], on);
+  // Services over 30 days, and what is going on now: first and last blocks of the dashboard.
+  function summary() {
     const end = Date.now(), from = end - 30 * DAY, before = from - 30 * DAY;
     const sv = M.serviceStats(S.payments || S.raw.payments, S.raw.enquiries, from, end);
     const svPrev = M.serviceStats(S.payments || S.raw.payments, S.raw.enquiries, before, from);
@@ -208,24 +209,18 @@
     const waAll = (S.raw.enquiries || []).filter(q => q.topic === 'WhatsApp').length;
     const waTile = `<a class="svc svc-wa" href="#/clients/tous" data-wa-clients><span class="svc-h"><span class="svc-i">💬</span>${esc('Contacts via WhatsApp')}</span><span class="svc-v">${num(sv.whatsapp.count)} <small>${esc('reçus')}</small> ${delta(sv.whatsapp.count, svPrev.whatsapp.count)}</span><span class="svc-s">${num(waAll)} ${esc('au total, e-mail et numéro enregistrés')}</span></a>`;
     const open = M.salesClients(S.clients), value = open.filter(c => M.salesStage(c) !== 'new').reduce((n, c) => n + M.dealValue(c).amount, 0);
-    const recentPay = (S.payments || S.raw.payments || []).slice().sort((a, b) => M.time(b.recorded_at) - M.time(a.recorded_at)).slice(0, 8);
     const active = S.clients.filter(c => M.ACTIVE.has(c.stage) && !c.archived), slow = active.filter(c => c.stageChangedAt && end - c.stageChangedAt > 10 * DAY).length;
     after.push(() => {
       $('[data-wa-clients]')?.addEventListener('click', () => { S.list.filter = 'whatsapp'; S.list.q = ''; });
       $$('[data-svc]').forEach(b => b.addEventListener('click', () => { const lead = ['china', 'china_visa'].includes(b.dataset.svc); S[lead ? 'sales' : 'pipe'].service = b.dataset.svc; location.hash = lead ? '#/prospects' : '#/clients'; }));
       homeAccounting();
     });
-    return `<div class="ph"><div><h1>Chiffres</h1><p>L'argent et l'activité, réservés à la direction.</p></div></div>${numberTabs('chiffres')}
-      <h2 class="sec-t" style="margin-top:0">30 derniers jours</h2>
-      <div class="svcs">${tiles}${waTile}</div>
-      <div class="grid g-main">
-        <section class="card"><div class="hd"><h2>Derniers paiements</h2></div><div>${recentPay.length ? `<table class="t"><tbody>${recentPay.map(p => { const c = S.byKey.get(M.norm(p.email)); return `<tr class="click" data-go="#/client/${enc(M.norm(p.email))}"><td>${flag(p.country)}<b>${esc(c?.name || p.email)}</b><div class="small muted">${esc(fmtDate(M.time(p.recorded_at)))}${p.plan ? ' · ' + esc(M.planLabel(p.plan)) : ''}</div></td><td class="num"><b>${p.amount_paid ? money(p.amount_paid / 100) : '—'}</b></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Aucun paiement.</div>'}</div></section>
-        <section class="card"><div class="hd"><h2>En ce moment</h2></div><div class="bd now">
+    return {services: `<h2 class="sec-t" style="margin-top:0">30 derniers jours</h2><div class="svcs">${tiles}${waTile}</div>`,
+      now: `<section class="card" style="margin-top:16px"><div class="hd"><h2>En ce moment</h2></div><div class="bd now">
           <a href="#/prospects"><b>${num(open.length)}</b><span>prospects suivis</span>${value ? `<small>${money(value)}</small>` : ''}</a>
           <a href="#/clients"><b>${num(active.length)}</b><span>dossiers en cours</span>${slow ? '<small class="warn">' + num(slow) + ' sans mouvement depuis 10 jours</small>' : ''}</a>
           <a href="#/comptabilite" id="home-acc"><b>…</b><span>relevés bancaires manquants</span></a>
-        </div></section>
-      </div>`;
+        </div></section>`};
   }
   async function homeAccounting() {
     try { S.acc ||= await getJSON('/api/admin?r=accounting'); } catch { $('#home-acc')?.remove(); return; }
@@ -235,7 +230,7 @@
   }
 
   function viewStats() {
-    const st = stats();
+    const st = stats(), sum = summary();
     const unit = S.period <= 31 ? 'day' : S.period <= 120 ? 'week' : 'month';
     const metric = METRICS.find(m => m.key === S.metric) || METRICS[0];
     const series = key => {
@@ -269,9 +264,10 @@
     const recentPay = (S.payments || S.raw.payments).slice().sort((a, b) => M.time(b.recorded_at) - M.time(a.recorded_at)).slice(0, 6);
     const funnel = [['Visites', st.totals.visits, !S.visits], ['Contacts', st.totals.leads], ['Comptes créés', st.totals.accounts], ['Paiements', st.totals.orders]];
 
-    return `<div class="ph"><div><h1>Statistiques</h1><p>${esc(periodLabel())} comparés à la période précédente.</p></div>
+    return `<div class="ph"><div><h1>Tableau de bord</h1><p>${esc(periodLabel())} comparés à la période précédente.</p></div>
       <div class="seg" role="group" aria-label="Période">${[[7, '7 jours'], [30, '30 jours'], [90, '90 jours'], [365, '12 mois']].map(([d, l]) => `<button type="button" data-period="${d}" aria-pressed="${S.period === d}">${l}</button>`).join('')}</div></div>
-      ${numberTabs('chiffres/details')}${S.payments ? '' : '<div class="banner">Les paiements Stripe sont momentanément indisponibles : le chiffre d\'affaires affiché ne compte que les commandes enregistrées sur le site.</div>'}
+      ${numberTabs('dashboard')}${S.payments ? '' : '<div class="banner">Les paiements Stripe sont momentanément indisponibles : le chiffre d\'affaires affiché ne compte que les commandes enregistrées sur le site.</div>'}
+      ${sum.services}
       <div class="kpis">${kpis}</div>
       <section class="card"><div class="hd"><h2>${esc(metric.label)}</h2><div class="legend"><span><i style="background:var(--red)"></i>${esc(periodLabel())}</span><span><i style="background:#b9c0cc"></i>Période précédente</span></div></div>
         <div class="bd"><div class="bigv">${metric.key === 'visits' && !S.visits ? '—' : metric.fmt(st.totals[metric.key])}</div><div class="chart" id="main-chart"></div></div></section>
@@ -280,12 +276,13 @@
         <section class="card"><div class="hd"><h2>Visites du site</h2><span class="small muted">${S.visits ? 'Comptées depuis le ' + esc(fmtDate(Date.parse(S.visits.from))) : ''}</span></div><div class="bd">${S.visits ? `<div class="bigv">${num(st.totals.visits)}</div><div class="chart" id="visits-chart"></div>` : '<div class="empty">Statistiques Cloudflare indisponibles.</div>'}
           <h3 style="font-size:14px;margin:18px 0 8px">Entonnoir</h3><div class="funnel">${funnel.map(([l, v, off], i) => `<div class="st"><span class="small muted">${l}</span><b>${off ? '—' : num(v)}</b><span class="pc">${i && funnel[0][1] && !funnel[0][2] ? pct(v / funnel[0][1]) + ' des visites' : '&nbsp;'}</span></div>`).join('')}</div></div></section>
       </div>
+      ${sum.now}
       ${stepsCard(st)}
       <div class="grid g3" style="margin-top:16px">
         <section class="card"><div class="hd"><h2>Dossiers en cours</h2><a class="btn sm" href="#/clients">Voir</a></div><div class="bd bars">${stagesCount.map(x => `<div class="b"><span>${esc(x.s.short)}</span><div class="track"><div class="fill" style="width:${x.n / maxStage * 100}%;background:${x.s.color}"></div></div><span class="num">${x.n}</span></div>`).join('')}<p class="small muted" style="margin:10px 0 0">${active.length} dossiers actifs au total.</p></div></section>
         <section class="card"><div class="hd"><h2>Sources des clients</h2><span class="small muted">28 derniers jours</span></div><div class="bd" id="acq"><div class="muted small">Chargement…</div></div></section>
         <section class="card"><div class="hd"><h2>Derniers paiements</h2></div><div>${recentPay.length ? `<table class="t"><tbody>${recentPay.map(p => { const c = S.byKey.get(M.norm(p.email)); return `<tr class="click" data-go="#/client/${enc(M.norm(p.email))}"><td>${flag(p.country)}<b>${esc(c?.name || p.email)}</b><div class="small muted">${esc(fmtDate(M.time(p.recorded_at)))}${p.plan ? ' · ' + esc(M.planLabel(p.plan)) : ''}</div></td><td class="num"><b>${p.amount_paid ? money(p.amount_paid / 100) : '—'}</b></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Aucun paiement.</div>'}
-          ${services.length ? `<div class="bd small muted">Nouveaux clients payants sur la période : ${services.map(s => esc(s.label) + ' ' + s.n).join(' · ')}</div>` : ''}</div></section>
+          ${services.length ? `<div class="small muted" style="padding:10px 16px 14px">Nouveaux clients payants sur la période : ${services.map(s => esc(s.label) + ' ' + s.n).join(' · ')}</div>` : ''}</div></section>
       </div>`;
   }
   // Hong Kong purchase: at which screen visitors stop.
@@ -565,7 +562,7 @@
   // ---------- Pipeline ----------
   function viewPipeline() {
     const f = S.pipe;
-    const list = M.pipelineItems(S.clients).filter(c => !c.archived && !['lost', 'lead'].includes(c.stage) && (c.stage !== 'completed' || (c.stageChangedAt && Date.now() - c.stageChangedAt < 60 * DAY))
+    const list = M.pipelineItems(S.clients).filter(c => !c.archived && !['lost', 'lead'].includes(c.stage)
       && (!f.service || c.service === f.service) && (!f.who || c.assigned === f.who) && M.matches(c, f.q));
     after.push(() => {
       bindList('dossiers');
@@ -583,18 +580,25 @@
       });
     });
     const cols = M.STAGES.filter(s => !['lost', 'lead'].includes(s.key));
-    return `<div class="ph"><div><h1>Clients</h1><p>Ceux qui ont payé, étape par étape. Ouvre une ligne pour savoir quoi faire.</p></div>
+    const recent = c => c.stage !== 'completed' || (c.stageChangedAt && Date.now() - c.stageChangedAt < 60 * DAY); // the board keeps finished files 60 days, the list keeps them all
+    return `<div class="ph"><div><h1>Clients</h1><p>Le dernier client qui a payé est en haut. Ouvre une ligne pour savoir quoi faire.</p></div>
       <div class="row">${viewSwitch('dossiers')}<input class="input" id="pipe-q" placeholder="Filtrer…" value="${esc(f.q)}" style="width:180px">
       <select class="input" id="pipe-service" style="width:auto"><option value="">Tous les services</option>${Object.entries(M.SERVICES).map(([k, l]) => `<option value="${k}" ${f.service === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
       <select class="input" id="pipe-who" style="width:auto"><option value="">Toute l'équipe</option>${S.team.map(n => `<option ${f.who === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div></div>
-      ${clientTabs('clients')}${S.view.dossiers === 'list' ? filesList(list, cols) : `<div class="board">${cols.map(s => { const items = list.filter(c => c.stage === s.key).sort((a, b) => (a.stageChangedAt || 0) - (b.stageChangedAt || 0)); return `<div class="col" data-stage="${s.key}"><h3><span class="dot" style="background:${s.color}"></span>${esc(s.label)}<span class="n">${items.length}</span></h3>${items.map(tile).join('') || '<div class="small faint" style="padding:8px">—</div>'}</div>`; }).join('')}</div>`}`;
+      ${clientTabs('clients')}${S.view.dossiers === 'list' ? filesList(list, cols) : `<div class="board">${cols.map(s => { const items = list.filter(c => c.stage === s.key && recent(c)).sort(M.byPayment); return `<div class="col" data-stage="${s.key}"><h3><span class="dot" style="background:${s.color}"></span>${esc(s.label)}<span class="n">${items.length}</span></h3>${items.map(tile).join('') || '<div class="small faint" style="padding:8px">—</div>'}</div>`; }).join('')}</div>`}`;
   }
-  const clientTabs = on => pageTabs([['clients', 'En cours', S.clients.filter(c => M.ACTIVE.has(c.stage) && !c.archived).length], ['clients/tous', 'Tous les contacts', S.clients.filter(c => !c.archived).length]], on);
+  const clientTabs = on => pageTabs([['clients', 'Clients payés', S.clients.filter(c => !c.archived && !['lost', 'lead'].includes(c.stage)).length], ['clients/tous', 'Tous les contacts', S.clients.filter(c => !c.archived).length]], on);
   function filesList(list, cols) {
-    const f = S.stage.dossiers, items = list.filter(c => !f ? c.stage !== 'completed' : c.stage === f).sort((a, b) => M.STAGE_INDEX[b.stage] - M.STAGE_INDEX[a.stage] || (b.stageChangedAt || 0) - (a.stageChangedAt || 0));
-    return stageBar('dossiers', cols.map(s => ({...s, label: s.short, n: list.filter(c => c.stage === s.key).length})), list.filter(c => c.stage !== 'completed').length) + `<section class="card people">${items.slice(0, S.shown).map(c => {
+    const f = S.stage.dossiers, items = list.filter(c => !f || c.stage === f).sort(M.byPayment);
+    return stageBar('dossiers', cols.map(s => ({...s, label: s.short, n: list.filter(c => c.stage === s.key).length})), list.length) + `<section class="card people">${items.slice(0, S.shown).map(c => {
       const days = c.stageChangedAt ? Math.floor((Date.now() - c.stageChangedAt) / DAY) : null, late = M.ACTIVE.has(c.stage) && days > 10;
-      return `<div class="p" data-go="#/client/${enc(c.key)}"><div class="tx"><b>${flag(c.country)}${esc(c.company || c.name || c.email)}</b><div class="s">${esc(c.company ? c.name || c.email : c.email)}</div></div><div class="stg">${stageBadge(c.stage)}<div class="small muted">${esc((M.GUIDE[c.stage] || {}).next || '')}</div></div><div class="when small ${late ? 'late' : 'muted'}">${days !== null ? dshort(days) : ''}</div><div class="act">${waWrite(c, 'WhatsApp', '')}</div></div>`; }).join('') || '<div class="empty">Aucun dossier à cette étape.</div>'}${moreBtn(items.length)}</section>`;
+      return `<div class="p" data-go="#/client/${enc(c.key)}"><div class="tx"><b>${flag(c.country)}${esc(c.company || c.name || c.email)}</b><div class="s">${esc(c.company ? c.name || c.email : c.email)}</div></div><div class="stg">${stageBadge(c.stage)}<div class="small muted">${esc((M.GUIDE[c.stage] || {}).next || '')}</div>${late ? `<div class="small late">Bloqué depuis ${days} j</div>` : ''}</div><div class="paid">${paidInfo(c, 'Payé le ')}</div><div class="act">${waWrite(c, 'WhatsApp', '')}</div></div>`; }).join('') || '<div class="empty">Aucun dossier à cette étape.</div>'}${moreBtn(items.length)}</section>`;
+  }
+  // Date, amount and offer of the last payment.
+  function paidInfo(c, before = '') {
+    const p = M.lastPayment(c);
+    if (!p) return '<span class="small faint">Aucun paiement trouvé</span>';
+    return `<b>${p.at ? before + esc(fmtDate(p.at)) : '—'}</b><div class="small muted"><span>${money(p.amount)}</span>${p.plan ? ` · <span>${esc(M.planLabel(p.plan))}</span>` : ''}</div>${p.refunded ? '<span class="badge amber">Remboursé</span>' : ''}`;
   }
   const tileKey = c => c.key + '|' + (c.dossier?.id || '');
   function tile(c) {
@@ -616,7 +620,7 @@
     const l = S.list;
     const base = S.clients.filter(c => l.filter === 'archived' ? c.archived : !c.archived);
     const fn = (LIST_FILTERS.find(f => f[0] === l.filter) || LIST_FILTERS[5])[2];
-    const sorters = {activity: (a, b) => (b.lastActivity || 0) - (a.lastActivity || 0), revenue: (a, b) => b.revenue - a.revenue, name: (a, b) => (a.name || a.email).localeCompare(b.name || b.email), created: (a, b) => (b.createdAt || 0) - (a.createdAt || 0)};
+    const sorters = {paid: M.byPayment, activity: (a, b) => (b.lastActivity || 0) - (a.lastActivity || 0), revenue: (a, b) => b.revenue - a.revenue, name: (a, b) => (a.name || a.email).localeCompare(b.name || b.email), created: (a, b) => (b.createdAt || 0) - (a.createdAt || 0)};
     const ckey = c => { const v = String(c.country || '').trim(); return /^[a-z]{2}$/i.test(v) ? v.toUpperCase() : v; };
     const counts = new Map(); base.filter(fn).forEach(c => { const k = ckey(c) || '-'; counts.set(k, (counts.get(k) || 0) + 1); });
     const clabel = k => k === '-' ? T('Pays inconnu') : (/^[A-Z]{2}$/.test(k) ? countryName(k) : k);
@@ -632,9 +636,9 @@
     });
     return `<div class="ph"><div><h1>Clients</h1><p>${S.clients.length} contacts : comptes du site, paiements Stripe, formulaires et clients ajoutés à la main.</p></div>${isAdmin() ? '<button class="btn" id="export" type="button">Exporter (CSV)</button>' : ''}</div>
       ${clientTabs('clients/tous')}<div class="row" style="margin-bottom:12px;justify-content:space-between"><div class="chips">${[...LIST_FILTERS, ['archived', 'Archivés', c => c.archived]].map(([k, label, f]) => `<button class="chip" type="button" data-filter="${k}" aria-pressed="${l.filter === k}">${label}<span class="n">${S.clients.filter(c => (k === 'archived' ? c.archived : !c.archived) && f(c)).length}</span></button>`).join('')}</div>
-      <div class="row"><select class="input" id="list-country" style="width:auto;max-width:220px" aria-label="Pays"><option value="">🌍 Tous les pays</option>${countries.map(([k, n]) => `<option value="${esc(k)}" ${l.country === k ? 'selected' : ''}>${/^[A-Z]{2}$/.test(k) ? flag(k) : ''}${esc(clabel(k))} (${n})</option>`).join('')}</select><input class="input" id="list-q" placeholder="Nom, email, société, téléphone…" value="${esc(l.q)}" style="width:240px"><select class="input" id="list-sort" style="width:auto">${[['activity', 'Activité récente'], ['created', 'Plus récents'], ['revenue', 'Chiffre d\'affaires'], ['name', 'Nom']].map(([k, t]) => `<option value="${k}" ${l.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
-      <div class="card tablewrap"><table class="t"><thead><tr><th>Client</th><th class="hide-sm">Société</th><th>Étape</th><th class="hide-sm">Service</th><th class="hide-sm">Affilié par</th><th class="num">CA</th><th class="hide-sm">Dernière activité</th></tr></thead><tbody>
-      ${list.slice(0, 500).map(c => `<tr class="click" data-go="#/client/${enc(c.key)}"><td>${flag(c.country)}<b>${esc(c.name || '—')}</b><div class="small muted">${esc(c.email)}${c.phone ? ' · ' + esc(c.phone) : ''}</div>${c.referredBy ? `<div class="show-sm">${refBadge(c.referredBy)}</div>` : ''}</td><td class="hide-sm">${esc(c.company || '—')}</td><td>${stageBadge(c.stage)}${c.docsToReview ? ' <span class="badge red">docs</span>' : ''}</td><td class="hide-sm">${esc(M.SERVICES[c.service] || '—')}</td><td class="hide-sm">${c.referredBy ? `<span class="badge blue" data-no-i18n>${esc(c.referredBy.name)}</span>` : '<span class="small faint">Non</span>'}</td><td class="num">${c.revenue ? money(c.revenue) : '—'}</td><td class="hide-sm small muted">${esc(ago(c.lastActivity))}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">Aucun client dans cette vue.</td></tr>'}
+      <div class="row"><select class="input" id="list-country" style="width:auto;max-width:220px" aria-label="Pays"><option value="">🌍 Tous les pays</option>${countries.map(([k, n]) => `<option value="${esc(k)}" ${l.country === k ? 'selected' : ''}>${/^[A-Z]{2}$/.test(k) ? flag(k) : ''}${esc(clabel(k))} (${n})</option>`).join('')}</select><input class="input" id="list-q" placeholder="Nom, email, société, téléphone…" value="${esc(l.q)}" style="width:240px"><select class="input" id="list-sort" style="width:auto">${[['paid', 'Dernier paiement'], ['activity', 'Activité récente'], ['created', 'Plus récents'], ['revenue', 'Chiffre d\'affaires'], ['name', 'Nom']].map(([k, t]) => `<option value="${k}" ${l.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+      <div class="card tablewrap"><table class="t"><thead><tr><th>Client</th><th class="hide-sm">Société</th><th>Étape</th><th class="hide-sm">Service</th><th class="hide-sm">Affilié par</th><th>Dernier paiement</th><th class="num">CA</th><th class="hide-sm">Dernière activité</th></tr></thead><tbody>
+      ${list.slice(0, 500).map(c => `<tr class="click" data-go="#/client/${enc(c.key)}"><td>${flag(c.country)}<b>${esc(c.name || '—')}</b><div class="small muted">${esc(c.email)}${c.phone ? ' · ' + esc(c.phone) : ''}</div>${c.referredBy ? `<div class="show-sm">${refBadge(c.referredBy)}</div>` : ''}</td><td class="hide-sm">${esc(c.company || '—')}</td><td>${stageBadge(c.stage)}${c.docsToReview ? ' <span class="badge red">docs</span>' : ''}</td><td class="hide-sm">${esc(M.SERVICES[c.service] || '—')}</td><td class="hide-sm">${c.referredBy ? `<span class="badge blue" data-no-i18n>${esc(c.referredBy.name)}</span>` : '<span class="small faint">Non</span>'}</td><td>${c.isPaid ? paidInfo(c) : '—'}</td><td class="num">${c.revenue ? money(c.revenue) : '—'}</td><td class="hide-sm small muted">${esc(ago(c.lastActivity))}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">Aucun client dans cette vue.</td></tr>'}
       </tbody></table></div>${list.length > 500 ? '<p class="small muted">500 premiers résultats affichés. Affine la recherche.</p>' : ''}`;
   }
   function stageBadge(key) { const s = M.STAGES[M.STAGE_INDEX[key]] || M.STAGES[0]; return `<span class="badge"><span class="dot" style="background:${s.color}"></span>${esc(s.short)}</span>`; }
@@ -648,7 +652,7 @@
   }
   function exportCSV(list) {
     if (!isAdmin()) return;
-    const cols = [['Nom', c => c.name], ['Email', c => c.email], ['Téléphone', c => c.phone], ['Pays', c => c.country], ['Société', c => c.company], ['Service', c => T(M.SERVICES[c.service] || '')], ['Affilié par', c => c.referredBy?.name], ['Étape', c => T(M.stageLabel(c.stage))], ['CA (USD)', c => c.revenue], ['Premier paiement', c => c.firstPaidAt ? M.isoDay(c.firstPaidAt) : ''], ['Renouvellement', c => c.renewalAt ? M.isoDay(c.renewalAt) : ''], ['Responsable', c => c.assigned]];
+    const cols = [['Nom', c => c.name], ['Email', c => c.email], ['Téléphone', c => c.phone], ['Pays', c => c.country], ['Société', c => c.company], ['Service', c => T(M.SERVICES[c.service] || '')], ['Affilié par', c => c.referredBy?.name], ['Étape', c => T(M.stageLabel(c.stage))], ['CA (USD)', c => c.revenue], ['Dernier paiement', c => c.lastPaidAt ? M.isoDay(c.lastPaidAt) : ''], ['Premier paiement', c => c.firstPaidAt ? M.isoDay(c.firstPaidAt) : ''], ['Renouvellement', c => c.renewalAt ? M.isoDay(c.renewalAt) : ''], ['Responsable', c => c.assigned]];
     csvFile('clients-luminos-' + M.isoDay(Date.now()), cols, list);
   }
   // Text that a spreadsheet would run as a formula is neutralised; numbers stay numbers.
@@ -1147,7 +1151,7 @@
   function viewActivity() {
     const list = S.raw.notifications;
     after.push(() => $('#read-all')?.addEventListener('click', () => act('notifications_read', {}, 'Tout est marqué comme lu')));
-    return `<div class="ph"><div><h1>Journal</h1><p>Inscriptions, documents envoyés, dossiers soumis, parrainages et demandes de paiement.</p></div>${list.some(n => !n.read) ? '<button class="btn" id="read-all" type="button">Tout marquer comme lu</button>' : ''}</div>${numberTabs('chiffres/journal')}
+    return `<div class="ph"><div><h1>Journal</h1><p>Inscriptions, documents envoyés, dossiers soumis, parrainages et demandes de paiement.</p></div>${list.some(n => !n.read) ? '<button class="btn" id="read-all" type="button">Tout marquer comme lu</button>' : ''}</div>${numberTabs('dashboard/journal')}
       <section class="card"><ul class="tl" style="padding:4px 16px">${list.map(n => { const c = n.user_id && S.clients.find(x => x.profile?.id === n.user_id); return `<li><div class="ic">${n.read ? '•' : '🔴'}</div><div><div><b>${esc(n.title || n.type || '')}</b> ${esc(n.message || '')}</div><div class="when">${esc(fmtDT(M.time(n.created_at)))}${c ? ` · <a href="#/client/${enc(c.key)}">Ouvrir la fiche</a>` : ''}</div></div></li>`; }).join('') || '<li><div></div><div class="muted">Aucune activité.</div></li>'}</ul></section>`;
   }
 
