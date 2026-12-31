@@ -89,7 +89,6 @@
     const payments = c.payments.filter(p => !p.refunded), refunded = c.payments.filter(p => p.refunded); // given back = no company to renew
     const byDate = (a, b) => (time(a.order_date) || 0) - (time(b.order_date) || 0);
     const real = c.dossiers.filter(d => !isDraft(d)).sort(byDate);
-    const linked = (p, d) => p.dossier_id === d.id || (d.stripe_session_id && p.stripe_session_id === d.stripe_session_id);
     const free = payments.filter(p => !c.dossiers.some(d => linked(p, d)));
     let formations = free.filter(p => /^formation/.test(p.plan || ''));
     if (!formations.length && !real.length && c.service === 'hong_kong' && payments[0] && !['renewal', 'accounting'].includes(payments[0].plan)) formations = [payments[0]];
@@ -314,6 +313,18 @@
       return own.length < 2 ? [c] : own.map(x => Object.assign(Object.create(c), {dossier: x.dossier, stage: x.stage, company: x.name, service: x.service, stageChangedAt: time(x.dossier.updated_at) || c.stageChangedAt}));
     });
   }
+
+  const linked = (p, d) => p.dossier_id === d.id || (d.stripe_session_id && p.stripe_session_id === d.stripe_session_id);
+  // The payment shown for a client, or for one of their companies when they have several: {at, amount, plan, refunded}, null when unknown.
+  function lastPayment(c) {
+    const d = c.dossier, own = c.companies.filter(x => x.dossier).length > 1 && d ? c.payments.filter(p => linked(p, d)) : c.payments;
+    const p = own[own.length - 1];
+    if (p) return {at: time(p.recorded_at), amount: (Number(p.amount_paid) || 0) / 100, plan: p.plan || '', refunded: !!p.refunded};
+    if (d && Number(d.amount_paid) > 0) return {at: time(d.order_date) || time(d.created_at), amount: Number(d.amount_paid) / 100, plan: '', refunded: false};
+    return null;
+  }
+  // Latest payment first; people with no known payment come last, newest contact first.
+  const byPayment = (a, b) => (lastPayment(b)?.at || 0) - (lastPayment(a)?.at || 0) || (b.createdAt || 0) - (a.createdAt || 0);
 
   // Every client who opens the Affiliate tab has a link. Affiliates are the ones who use it: a click, a referral, a gain or a Stripe account.
   function activeAffiliates(data) {
@@ -581,7 +592,7 @@
     return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
   }
 
-  const api = {GUIDE, queueOf, locale: 'fr-FR', SALES, salesStage, dealValue, salesClients, nextTask, CREATION_DOCS, readyToFile, missingItems, activeAffiliates, funnelStats, serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, creationStatus, clientLang, renewalRow, pipelineItems, todos, followupTodo, oldLead, periodStats, bucket, change, money, planLabel, referralService, stageLabel, matches, normalizeStage, startOfDay};
+  const api = {GUIDE, queueOf, locale: 'fr-FR', SALES, salesStage, dealValue, salesClients, nextTask, CREATION_DOCS, readyToFile, missingItems, activeAffiliates, funnelStats, serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, creationStatus, clientLang, renewalRow, pipelineItems, lastPayment, byPayment, todos, followupTodo, oldLead, periodStats, bucket, change, money, planLabel, referralService, stageLabel, matches, normalizeStage, startOfDay};
   root.LuminosAdminModel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

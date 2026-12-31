@@ -61,7 +61,7 @@
   const icon = (name, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${I[name] || ''}</svg>`;
 
   const S = {raw: null, payments: null, visits: null, funnel: null, acquisition: null, world: null, clients: [], todos: [], period: 30, metric: 'revenue',
-    me: localStorage.getItem('lum_admin_name') || '', pipe: {service: '', who: '', q: ''}, list: {filter: 'active', q: '', sort: 'activity', country: ''}, affTab: 'payouts', sales: {service: '', who: '', q: ''}, clientTab: 'suivi', queue: '', shown: 10, skipped: new Set(), oneByOne: true, view: {ventes: 'list', dossiers: 'list'}, stage: {ventes: '', dossiers: ''}, acc: null, accFilter: 'all'};
+    me: localStorage.getItem('lum_admin_name') || '', pipe: {service: '', who: '', q: ''}, list: {filter: 'active', q: '', sort: 'paid', country: ''}, affTab: 'payouts', sales: {service: '', who: '', q: ''}, clientTab: 'suivi', queue: '', shown: 10, skipped: new Set(), oneByOne: true, view: {ventes: 'list', dossiers: 'list'}, stage: {ventes: '', dossiers: ''}, acc: null, accFilter: 'all'};
 
   // ---------- Server ----------
   async function getJSON(url) {
@@ -565,7 +565,7 @@
   // ---------- Pipeline ----------
   function viewPipeline() {
     const f = S.pipe;
-    const list = M.pipelineItems(S.clients).filter(c => !c.archived && !['lost', 'lead'].includes(c.stage) && (c.stage !== 'completed' || (c.stageChangedAt && Date.now() - c.stageChangedAt < 60 * DAY))
+    const list = M.pipelineItems(S.clients).filter(c => !c.archived && !['lost', 'lead'].includes(c.stage)
       && (!f.service || c.service === f.service) && (!f.who || c.assigned === f.who) && M.matches(c, f.q));
     after.push(() => {
       bindList('dossiers');
@@ -583,18 +583,25 @@
       });
     });
     const cols = M.STAGES.filter(s => !['lost', 'lead'].includes(s.key));
-    return `<div class="ph"><div><h1>Clients</h1><p>Ceux qui ont payé, étape par étape. Ouvre une ligne pour savoir quoi faire.</p></div>
+    const recent = c => c.stage !== 'completed' || (c.stageChangedAt && Date.now() - c.stageChangedAt < 60 * DAY); // the board keeps finished files 60 days, the list keeps them all
+    return `<div class="ph"><div><h1>Clients</h1><p>Le dernier client qui a payé est en haut. Ouvre une ligne pour savoir quoi faire.</p></div>
       <div class="row">${viewSwitch('dossiers')}<input class="input" id="pipe-q" placeholder="Filtrer…" value="${esc(f.q)}" style="width:180px">
       <select class="input" id="pipe-service" style="width:auto"><option value="">Tous les services</option>${Object.entries(M.SERVICES).map(([k, l]) => `<option value="${k}" ${f.service === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
       <select class="input" id="pipe-who" style="width:auto"><option value="">Toute l'équipe</option>${S.team.map(n => `<option ${f.who === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div></div>
-      ${clientTabs('clients')}${S.view.dossiers === 'list' ? filesList(list, cols) : `<div class="board">${cols.map(s => { const items = list.filter(c => c.stage === s.key).sort((a, b) => (a.stageChangedAt || 0) - (b.stageChangedAt || 0)); return `<div class="col" data-stage="${s.key}"><h3><span class="dot" style="background:${s.color}"></span>${esc(s.label)}<span class="n">${items.length}</span></h3>${items.map(tile).join('') || '<div class="small faint" style="padding:8px">—</div>'}</div>`; }).join('')}</div>`}`;
+      ${clientTabs('clients')}${S.view.dossiers === 'list' ? filesList(list, cols) : `<div class="board">${cols.map(s => { const items = list.filter(c => c.stage === s.key && recent(c)).sort(M.byPayment); return `<div class="col" data-stage="${s.key}"><h3><span class="dot" style="background:${s.color}"></span>${esc(s.label)}<span class="n">${items.length}</span></h3>${items.map(tile).join('') || '<div class="small faint" style="padding:8px">—</div>'}</div>`; }).join('')}</div>`}`;
   }
-  const clientTabs = on => pageTabs([['clients', 'En cours', S.clients.filter(c => M.ACTIVE.has(c.stage) && !c.archived).length], ['clients/tous', 'Tous les contacts', S.clients.filter(c => !c.archived).length]], on);
+  const clientTabs = on => pageTabs([['clients', 'Clients payés', S.clients.filter(c => !c.archived && !['lost', 'lead'].includes(c.stage)).length], ['clients/tous', 'Tous les contacts', S.clients.filter(c => !c.archived).length]], on);
   function filesList(list, cols) {
-    const f = S.stage.dossiers, items = list.filter(c => !f ? c.stage !== 'completed' : c.stage === f).sort((a, b) => M.STAGE_INDEX[b.stage] - M.STAGE_INDEX[a.stage] || (b.stageChangedAt || 0) - (a.stageChangedAt || 0));
-    return stageBar('dossiers', cols.map(s => ({...s, label: s.short, n: list.filter(c => c.stage === s.key).length})), list.filter(c => c.stage !== 'completed').length) + `<section class="card people">${items.slice(0, S.shown).map(c => {
+    const f = S.stage.dossiers, items = list.filter(c => !f || c.stage === f).sort(M.byPayment);
+    return stageBar('dossiers', cols.map(s => ({...s, label: s.short, n: list.filter(c => c.stage === s.key).length})), list.length) + `<section class="card people">${items.slice(0, S.shown).map(c => {
       const days = c.stageChangedAt ? Math.floor((Date.now() - c.stageChangedAt) / DAY) : null, late = M.ACTIVE.has(c.stage) && days > 10;
-      return `<div class="p" data-go="#/client/${enc(c.key)}"><div class="tx"><b>${flag(c.country)}${esc(c.company || c.name || c.email)}</b><div class="s">${esc(c.company ? c.name || c.email : c.email)}</div></div><div class="stg">${stageBadge(c.stage)}<div class="small muted">${esc((M.GUIDE[c.stage] || {}).next || '')}</div></div><div class="when small ${late ? 'late' : 'muted'}">${days !== null ? dshort(days) : ''}</div><div class="act">${waWrite(c, 'WhatsApp', '')}</div></div>`; }).join('') || '<div class="empty">Aucun dossier à cette étape.</div>'}${moreBtn(items.length)}</section>`;
+      return `<div class="p" data-go="#/client/${enc(c.key)}"><div class="tx"><b>${flag(c.country)}${esc(c.company || c.name || c.email)}</b><div class="s">${esc(c.company ? c.name || c.email : c.email)}</div></div><div class="stg">${stageBadge(c.stage)}<div class="small muted">${esc((M.GUIDE[c.stage] || {}).next || '')}</div>${late ? `<div class="small late">Bloqué depuis ${days} j</div>` : ''}</div><div class="paid">${paidInfo(c, 'Payé le ')}</div><div class="act">${waWrite(c, 'WhatsApp', '')}</div></div>`; }).join('') || '<div class="empty">Aucun dossier à cette étape.</div>'}${moreBtn(items.length)}</section>`;
+  }
+  // Date, amount and offer of the last payment.
+  function paidInfo(c, before = '') {
+    const p = M.lastPayment(c);
+    if (!p) return '<span class="small faint">Aucun paiement trouvé</span>';
+    return `<b>${p.at ? before + esc(fmtDate(p.at)) : '—'}</b><div class="small muted"><span>${money(p.amount)}</span>${p.plan ? ` · <span>${esc(M.planLabel(p.plan))}</span>` : ''}</div>${p.refunded ? '<span class="badge amber">Remboursé</span>' : ''}`;
   }
   const tileKey = c => c.key + '|' + (c.dossier?.id || '');
   function tile(c) {
@@ -616,7 +623,7 @@
     const l = S.list;
     const base = S.clients.filter(c => l.filter === 'archived' ? c.archived : !c.archived);
     const fn = (LIST_FILTERS.find(f => f[0] === l.filter) || LIST_FILTERS[5])[2];
-    const sorters = {activity: (a, b) => (b.lastActivity || 0) - (a.lastActivity || 0), revenue: (a, b) => b.revenue - a.revenue, name: (a, b) => (a.name || a.email).localeCompare(b.name || b.email), created: (a, b) => (b.createdAt || 0) - (a.createdAt || 0)};
+    const sorters = {paid: M.byPayment, activity: (a, b) => (b.lastActivity || 0) - (a.lastActivity || 0), revenue: (a, b) => b.revenue - a.revenue, name: (a, b) => (a.name || a.email).localeCompare(b.name || b.email), created: (a, b) => (b.createdAt || 0) - (a.createdAt || 0)};
     const ckey = c => { const v = String(c.country || '').trim(); return /^[a-z]{2}$/i.test(v) ? v.toUpperCase() : v; };
     const counts = new Map(); base.filter(fn).forEach(c => { const k = ckey(c) || '-'; counts.set(k, (counts.get(k) || 0) + 1); });
     const clabel = k => k === '-' ? T('Pays inconnu') : (/^[A-Z]{2}$/.test(k) ? countryName(k) : k);
@@ -632,9 +639,9 @@
     });
     return `<div class="ph"><div><h1>Clients</h1><p>${S.clients.length} contacts : comptes du site, paiements Stripe, formulaires et clients ajoutés à la main.</p></div>${isAdmin() ? '<button class="btn" id="export" type="button">Exporter (CSV)</button>' : ''}</div>
       ${clientTabs('clients/tous')}<div class="row" style="margin-bottom:12px;justify-content:space-between"><div class="chips">${[...LIST_FILTERS, ['archived', 'Archivés', c => c.archived]].map(([k, label, f]) => `<button class="chip" type="button" data-filter="${k}" aria-pressed="${l.filter === k}">${label}<span class="n">${S.clients.filter(c => (k === 'archived' ? c.archived : !c.archived) && f(c)).length}</span></button>`).join('')}</div>
-      <div class="row"><select class="input" id="list-country" style="width:auto;max-width:220px" aria-label="Pays"><option value="">🌍 Tous les pays</option>${countries.map(([k, n]) => `<option value="${esc(k)}" ${l.country === k ? 'selected' : ''}>${/^[A-Z]{2}$/.test(k) ? flag(k) : ''}${esc(clabel(k))} (${n})</option>`).join('')}</select><input class="input" id="list-q" placeholder="Nom, email, société, téléphone…" value="${esc(l.q)}" style="width:240px"><select class="input" id="list-sort" style="width:auto">${[['activity', 'Activité récente'], ['created', 'Plus récents'], ['revenue', 'Chiffre d\'affaires'], ['name', 'Nom']].map(([k, t]) => `<option value="${k}" ${l.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
-      <div class="card tablewrap"><table class="t"><thead><tr><th>Client</th><th class="hide-sm">Société</th><th>Étape</th><th class="hide-sm">Service</th><th class="hide-sm">Affilié par</th><th class="num">CA</th><th class="hide-sm">Dernière activité</th></tr></thead><tbody>
-      ${list.slice(0, 500).map(c => `<tr class="click" data-go="#/client/${enc(c.key)}"><td>${flag(c.country)}<b>${esc(c.name || '—')}</b><div class="small muted">${esc(c.email)}${c.phone ? ' · ' + esc(c.phone) : ''}</div>${c.referredBy ? `<div class="show-sm">${refBadge(c.referredBy)}</div>` : ''}</td><td class="hide-sm">${esc(c.company || '—')}</td><td>${stageBadge(c.stage)}${c.docsToReview ? ' <span class="badge red">docs</span>' : ''}</td><td class="hide-sm">${esc(M.SERVICES[c.service] || '—')}</td><td class="hide-sm">${c.referredBy ? `<span class="badge blue" data-no-i18n>${esc(c.referredBy.name)}</span>` : '<span class="small faint">Non</span>'}</td><td class="num">${c.revenue ? money(c.revenue) : '—'}</td><td class="hide-sm small muted">${esc(ago(c.lastActivity))}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">Aucun client dans cette vue.</td></tr>'}
+      <div class="row"><select class="input" id="list-country" style="width:auto;max-width:220px" aria-label="Pays"><option value="">🌍 Tous les pays</option>${countries.map(([k, n]) => `<option value="${esc(k)}" ${l.country === k ? 'selected' : ''}>${/^[A-Z]{2}$/.test(k) ? flag(k) : ''}${esc(clabel(k))} (${n})</option>`).join('')}</select><input class="input" id="list-q" placeholder="Nom, email, société, téléphone…" value="${esc(l.q)}" style="width:240px"><select class="input" id="list-sort" style="width:auto">${[['paid', 'Dernier paiement'], ['activity', 'Activité récente'], ['created', 'Plus récents'], ['revenue', 'Chiffre d\'affaires'], ['name', 'Nom']].map(([k, t]) => `<option value="${k}" ${l.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+      <div class="card tablewrap"><table class="t"><thead><tr><th>Client</th><th class="hide-sm">Société</th><th>Étape</th><th class="hide-sm">Service</th><th class="hide-sm">Affilié par</th><th>Dernier paiement</th><th class="num">CA</th><th class="hide-sm">Dernière activité</th></tr></thead><tbody>
+      ${list.slice(0, 500).map(c => `<tr class="click" data-go="#/client/${enc(c.key)}"><td>${flag(c.country)}<b>${esc(c.name || '—')}</b><div class="small muted">${esc(c.email)}${c.phone ? ' · ' + esc(c.phone) : ''}</div>${c.referredBy ? `<div class="show-sm">${refBadge(c.referredBy)}</div>` : ''}</td><td class="hide-sm">${esc(c.company || '—')}</td><td>${stageBadge(c.stage)}${c.docsToReview ? ' <span class="badge red">docs</span>' : ''}</td><td class="hide-sm">${esc(M.SERVICES[c.service] || '—')}</td><td class="hide-sm">${c.referredBy ? `<span class="badge blue" data-no-i18n>${esc(c.referredBy.name)}</span>` : '<span class="small faint">Non</span>'}</td><td>${c.isPaid ? paidInfo(c) : '—'}</td><td class="num">${c.revenue ? money(c.revenue) : '—'}</td><td class="hide-sm small muted">${esc(ago(c.lastActivity))}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">Aucun client dans cette vue.</td></tr>'}
       </tbody></table></div>${list.length > 500 ? '<p class="small muted">500 premiers résultats affichés. Affine la recherche.</p>' : ''}`;
   }
   function stageBadge(key) { const s = M.STAGES[M.STAGE_INDEX[key]] || M.STAGES[0]; return `<span class="badge"><span class="dot" style="background:${s.color}"></span>${esc(s.short)}</span>`; }
@@ -648,7 +655,7 @@
   }
   function exportCSV(list) {
     if (!isAdmin()) return;
-    const cols = [['Nom', c => c.name], ['Email', c => c.email], ['Téléphone', c => c.phone], ['Pays', c => c.country], ['Société', c => c.company], ['Service', c => T(M.SERVICES[c.service] || '')], ['Affilié par', c => c.referredBy?.name], ['Étape', c => T(M.stageLabel(c.stage))], ['CA (USD)', c => c.revenue], ['Premier paiement', c => c.firstPaidAt ? M.isoDay(c.firstPaidAt) : ''], ['Renouvellement', c => c.renewalAt ? M.isoDay(c.renewalAt) : ''], ['Responsable', c => c.assigned]];
+    const cols = [['Nom', c => c.name], ['Email', c => c.email], ['Téléphone', c => c.phone], ['Pays', c => c.country], ['Société', c => c.company], ['Service', c => T(M.SERVICES[c.service] || '')], ['Affilié par', c => c.referredBy?.name], ['Étape', c => T(M.stageLabel(c.stage))], ['CA (USD)', c => c.revenue], ['Dernier paiement', c => c.lastPaidAt ? M.isoDay(c.lastPaidAt) : ''], ['Premier paiement', c => c.firstPaidAt ? M.isoDay(c.firstPaidAt) : ''], ['Renouvellement', c => c.renewalAt ? M.isoDay(c.renewalAt) : ''], ['Responsable', c => c.assigned]];
     csvFile('clients-luminos-' + M.isoDay(Date.now()), cols, list);
   }
   // Text that a spreadsheet would run as a formula is neutralised; numbers stay numbers.
