@@ -346,6 +346,21 @@
       && !c.notes.some(n => n.author !== 'Relance auto' && now - time(n.created_at) < 14 * DAY);
   }
 
+  // Someone of the team wrote, called or met this person since then: no need to ask for it again.
+  const contacted = (c, since) => c.notes.some(n => ['call', 'whatsapp', 'email', 'meeting'].includes(n.kind) && !AUTO_AUTHORS.includes(n.author) && time(n.created_at) > since);
+  // Which list of "Today" a to-do goes to.
+  const QUEUE = {review: 'files', document: 'files', dossier: 'files', activation: 'files', unassigned: 'files', enquiry: 'requests', lead: 'requests', followup: 'followups', stuck: 'blocked', renewal: 'blocked', payout: 'tasks', referral: 'tasks'};
+  const queueOf = t => t.type === 'task' ? (t.priority === 1 && t.client?.isPaid ? 'files' : 'tasks') : QUEUE[t.type] || 'tasks';
+  // What the team has to do at each stage of a Hong Kong company. `wait`: the ball is with the client.
+  const GUIDE = {
+    payment_confirmed: {title: 'Demande au client d\'envoyer son dossier', text: 'Il a payé. Il doit maintenant remplir son dossier dans son espace. Il manque encore :', next: 'Attend le dossier du client', done: 'Dossier reçu', wait: true},
+    docs_submitted: {title: 'Vérifie le dossier du client', text: 'Relis les noms de société et l\'activité. Quand les 3 documents sont validés, le dossier avance tout seul.', next: 'Vérifier les documents', done: 'Tout est validé'},
+    docs_verified: {title: 'Lance le dépôt de la société', text: 'Vérifie que le premier nom choisi est libre, puis dépose la demande au registre de Hong Kong.', next: 'Lancer le dépôt', done: 'Dépôt lancé'},
+    filing: {title: 'Attends le certificat du registre', text: 'Rien à faire tant que le registre n\'a pas répondu. Quand le certificat arrive, passe à l\'étape suivante.', next: 'Attend le registre', done: 'Certificat reçu'},
+    certificate_issued: {title: 'Envoie les documents officiels au client', text: 'Dépose le certificat, les statuts et le Business Registration dans l\'onglet « Société et documents ». Ensuite, aide-le pour la banque.', next: 'Envoyer les documents officiels', done: 'Documents envoyés, passer à la banque'},
+    bank_opened: {title: 'Aide le client à finir sa demande de compte', text: 'Quand il a tout reçu et n\'a plus besoin de toi, termine le dossier.', next: 'Aider pour la banque', done: 'Terminer le dossier'}
+  };
+
   // Automatic + manual to-do items, most urgent first.
   function todos(clients, data, now = Date.now()) {
     const out = [];
@@ -363,9 +378,10 @@
       const reminded = time(data.clientEmailSettings?.since) && c.lastPaidAt >= time(data.clientEmailSettings.since) && !(c.followup?.stopped_at && c.followup.stop_reason === 'team');
       if (c.isPaid && !c.profile && c.lastPaidAt && now - c.lastPaidAt > (reminded ? 8 * DAY : DAY) && now - c.lastPaidAt < 45 * DAY && !c.payments.every(p => p.historical) && !c.crm)
         push({type: 'activation', priority: 1, client: c, at: c.firstPaidAt, title: reminded ? "A payé, 3 e-mails envoyés, espace toujours pas activé : l'appeler" : "A payé mais n'a pas encore activé son espace client : le relancer"});
-      if (submitted && !docs.length)
+      // A refused document is with the client: nothing for the team until it comes back (or 10 days pass).
+      if (submitted && !docs.length && !c.currentDocs.some(d => d.status === 'rejected'))
         push({type: 'dossier', priority: 1, client: c, at: c.stageChangedAt, title: 'Dossier soumis : vérifier les noms de société et lancer la suite'});
-      else if (ACTIVE.has(c.stage) && c.stageChangedAt && now - c.stageChangedAt > 10 * DAY)
+      else if (ACTIVE.has(c.stage) && c.stageChangedAt && now - c.stageChangedAt > 10 * DAY && !contacted(c, now - 7 * DAY))
         push({type: 'stuck', priority: 2, client: c, at: c.stageChangedAt, title: 'Dossier sans avancée depuis ' + Math.floor((now - c.stageChangedAt) / DAY) + ' jours (' + stageLabel(c.stage) + ')'});
       // Prospect follow-ups by WhatsApp (D+1, D+3, D+7) and the review request once the file is complete.
       const fu = followupTodo(c, data.followupSettings, now);
@@ -565,7 +581,7 @@
     return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
   }
 
-  const api = {locale: 'fr-FR', SALES, salesStage, dealValue, salesClients, nextTask, CREATION_DOCS, readyToFile, missingItems, activeAffiliates, funnelStats, serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, creationStatus, clientLang, renewalRow, pipelineItems, todos, followupTodo, oldLead, periodStats, bucket, change, money, planLabel, referralService, stageLabel, matches, normalizeStage, startOfDay};
+  const api = {GUIDE, queueOf, locale: 'fr-FR', SALES, salesStage, dealValue, salesClients, nextTask, CREATION_DOCS, readyToFile, missingItems, activeAffiliates, funnelStats, serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, creationStatus, clientLang, renewalRow, pipelineItems, todos, followupTodo, oldLead, periodStats, bucket, change, money, planLabel, referralService, stageLabel, matches, normalizeStage, startOfDay};
   root.LuminosAdminModel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
