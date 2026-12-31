@@ -84,4 +84,14 @@ assert.deepEqual([funnel.other, funnel.worst, step('paid').stopped, step('plan')
   assert.deepEqual(['order', 'signup', 'account', 'wa', 'refused', 'none', 'aff'].map(k => ref(k)?.name || null), ['TWO', 'AFF', 'AFF', 'TWO', 'TWO', null, null]);
   assert.deepEqual([ref('order').referral.commission, ref('account').referral, ref('order').client.key], [150, null, 'two@x.com']);
 }
+// "Today": each to-do goes to one list; writing to a stuck client takes it off for a week; a refused document waits for the client.
+assert.equal(M.queueOf(todo.find(t => t.type === 'review')), 'files');
+assert.equal(M.queueOf(todo.find(t => t.type === 'enquiry')), 'requests');
+assert.equal(M.queueOf(todo.find(t => t.type === 'stuck')), 'blocked');
+const noted = (author) => M.todos(M.buildClients({...data, notes: [{email: 'china@example.com', kind: 'whatsapp', author, created_at: iso(now - DAY)}]}, payments), data, now).some(t => t.type === 'stuck');
+assert.equal(noted('Lina'), false); assert.equal(noted('Relance auto'), true, 'an automatic message does not count');
+const refused = {...data, documents: [{id: 'f1', user_id: 'u1', type: 'passport', status: 'rejected', uploaded_at: iso(now - DAY)}]};
+assert.ok(!M.todos(M.buildClients(refused, payments), refused, now).some(t => ['review', 'dossier'].includes(t.type)));
+for (const s of M.ACTIVE) assert.ok(M.GUIDE[s], 'guide for ' + s);
+
 console.log('PASS: admin model (clients merge, stages, renewals, to-do, period stats, countries) and admin app syntax.');
