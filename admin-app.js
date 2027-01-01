@@ -16,6 +16,9 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const enc = encodeURIComponent;
   const fmtDate = t => t ? new Date(t).toLocaleDateString(LOC, {day: 'numeric', month: 'short', year: 'numeric'}) : '—';
+  // Date and time of a payment, in the reader's own time zone. Exactly midnight UTC = an order of which only the day is known.
+  const paidTime = t => t && t % 864e5 ? new Date(t).toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'}) : '';
+  const fmtPaid = t => fmtDate(t) + (paidTime(t) && ', ' + paidTime(t));
   const fmtShort = t => new Date(t).toLocaleDateString(LOC, {day: 'numeric', month: 'short'});
   const fmtDT = t => t ? new Date(t).toLocaleString(LOC, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '—';
   const num = n => n === null || n === undefined ? '—' : Math.round(n).toLocaleString(LOC);
@@ -272,7 +275,7 @@
         <section class="card"><div class="hd"><h2>${esc(metric.label)}</h2><div class="legend"><span><i style="background:var(--red)"></i>${esc(periodLabel())}</span><span><i style="background:#b9c0cc"></i>${month ? esc(monthLabel(M.isoDay(st.prevFrom).slice(0, 7))) : 'Période précédente'}</span></div></div>
         <div class="bd"><div class="bigv">${blank[metric.key] ? '—' : metric.fmt(st.totals[metric.key])}</div><div class="chart" id="main-chart"></div></div></section></div>
       <div>${todoCard()}
-        <section class="card"><div class="hd"><h2>${month ? 'Paiements du mois' : 'Derniers paiements'}</h2></div><div>${recentPay.length ? `<table class="t"><tbody>${recentPay.map(p => { const c = S.byKey.get(M.norm(p.email)); return `<tr class="click" data-go="#/client/${enc(M.norm(p.email))}"><td>${flag(p.country)}<b>${esc(c?.name || p.email)}</b><div class="small muted">${esc(fmtDate(M.time(p.recorded_at)))}${p.plan ? ' · ' + esc(M.planLabel(p.plan)) : ''}</div></td><td class="num"><b>${p.amount_paid ? money(p.amount_paid / 100) : '—'}</b></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Aucun paiement.</div>'}
+        <section class="card"><div class="hd"><h2>${month ? 'Paiements du mois' : 'Derniers paiements'}</h2></div><div>${recentPay.length ? `<table class="t"><tbody>${recentPay.map(p => { const c = S.byKey.get(M.norm(p.email)); return `<tr class="click" data-go="#/client/${enc(M.norm(p.email))}"><td>${flag(p.country)}<b>${esc(c?.name || p.email)}</b><div class="small muted">${esc(fmtPaid(M.time(p.recorded_at)))}${p.plan ? ' · ' + esc(M.planLabel(p.plan)) : ''}</div></td><td class="num"><b>${p.amount_paid ? money(p.amount_paid / 100) : '—'}</b></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Aucun paiement.</div>'}
           ${services.length ? `<div class="bd small muted">Nouveaux clients payants sur la période : ${services.map(s => esc(s.label) + ' ' + s.n).join(' · ')}</div>` : ''}</div></section></div></div>
       <h2 class="sec-t">Ventes et demandes, 30 derniers jours</h2><div class="svcs">${serviceTiles()}</div>
       <h2 class="sec-t">D'où viennent les visiteurs</h2>
@@ -459,7 +462,7 @@
     const settings = S.raw.followupSettings || {};
     const msg = FU.whatsappText(step, {lang: c.enquiries[0]?.lang || c.followup?.lang || (step === 'old' && FU.phoneLang(c.phone)), name: c.name, service: c.service, reviewUrl: settings.reviewUrl});
     const n = String(c.phone || '').replace(/[^\d]/g, '');
-    return `<button class="btn sm red" type="button" data-fu-send="${esc(step)}" data-email="${esc(c.email)}" data-wa="${esc('https://wa.me/' + n + '?text=' + encodeURIComponent(msg))}" title="${esc(msg)}">Envoyer sur WhatsApp</button>` + (step === 'review' ? '' : `<button class="btn sm ghost" type="button" data-fu-stop="1" data-email="${esc(c.email)}">Stop relances</button>`) + `<a class="btn sm" href="#/client/${enc(c.key)}">Ouvrir</a>`;
+    return `<button class="btn sm wa" type="button" data-fu-send="${esc(step)}" data-email="${esc(c.email)}" data-wa="${esc('https://wa.me/' + n + '?text=' + encodeURIComponent(msg))}" title="${esc(msg)}">Envoyer sur WhatsApp</button>` + (step === 'review' ? '' : `<button class="btn sm ghost" type="button" data-fu-stop="1" data-email="${esc(c.email)}">Stop relances</button>`) + `<a class="btn sm" href="#/client/${enc(c.key)}">Ouvrir</a>`;
   }
   function followupStatus(c) {
     const settings = S.raw.followupSettings;
@@ -474,7 +477,7 @@
     const btn = f.unsubscribed_at ? '' : `<button class="btn sm ghost" type="button" data-fu-stop="${f.stopped_at ? '0' : '1'}" data-email="${esc(c.email)}">${f.stopped_at ? 'Réactiver' : 'Arrêter les relances'}</button>`;
     return `<section class="card"><div class="hd"><h2>Relances automatiques</h2>${state}</div><div class="bd"><div class="small">${sent.length ? sent.map(esc).join('<br>') : '<span class="muted">Aucune relance envoyée pour l\'instant.</span>'}</div><div class="row" style="margin-top:8px">${c.phone && M.oldLead(c, settings, Date.now(), 'whatsapp_sent') ? followupButtons(c, 'old') : btn}</div></div></section>`;
   }
-  const waLink = (phone, label) => { const n = String(phone).replace(/[^\d]/g, ''); return n.length >= 8 ? `<a class="btn sm" href="https://wa.me/${n}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : ''; };
+  const waLink = (phone, label) => { const n = String(phone).replace(/[^\d]/g, ''); return n.length >= 8 ? `<a class="btn sm wa" href="https://wa.me/${n}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : ''; };
   function viewTodo() {
     const groups = [['Urgent', S.todos.filter(t => t.priority === 1)], ['À faire', S.todos.filter(t => t.priority === 2)], ['Tâches planifiées', S.todos.filter(t => t.priority === 3)]];
     return `<div class="ph"><div><h1>À faire</h1><p>Tout ce qui attend l'équipe : documents à vérifier, clients à relancer, renouvellements, commissions et tâches.</p></div><button class="btn primary" type="button" data-new-task="">+ Nouvelle tâche</button></div>
@@ -555,7 +558,7 @@
   function paidInfo(c, before = '') {
     const p = M.lastPayment(c);
     if (!p) return '<span class="small faint">Aucun paiement trouvé</span>';
-    return `<b>${p.at ? before + esc(fmtDate(p.at)) : '—'}</b><div class="small muted"><span>${money(p.amount)}</span>${p.plan ? ` · <span>${esc(M.planLabel(p.plan))}</span>` : ''}</div>${p.refunded ? '<span class="badge amber">Remboursé</span>' : ''}`;
+    return `<b>${p.at ? before + esc(fmtPaid(p.at)) : '—'}</b><div class="small muted"><span>${money(p.amount)}</span>${p.plan ? ` · <span>${esc(M.planLabel(p.plan))}</span>` : ''}</div>${p.refunded ? '<span class="badge amber">Remboursé</span>' : ''}`;
   }
   const tileKey = c => c.key + '|' + (c.dossier?.id || '');
   function tile(c) {
@@ -682,7 +685,7 @@
           ${c.enquiries.length ? `<section class="card"><div class="hd"><h2>Demandes reçues</h2></div><div class="bd">${c.enquiries.map(q => `<div class="doc"><div class="tx"><b>${esc(M.SERVICES[q.service] || q.service)}</b>${q.topic ? ' · ' + esc(q.topic) : ''}<div class="s">${esc(fmtDT(M.time(q.created_at)))}${q.page ? ' · ' + esc(q.page) : ''}</div>${q.message ? `<p class="small" style="margin:6px 0 0;white-space:pre-wrap">${esc(q.message)}</p>` : ''}</div></div>`).join('')}</div></section>` : ''}
         </div></div>`
       : k === 'societe' ? `${several ? companySection(c) : ''}${several ? '' : `<div class="grid g2">${companyCards(c, c.companies[0])}</div>`}${c.profile ? `<div style="margin-top:16px">${creationCard(c)}</div>` : ''}`
-      : `<div class="grid g2"><section class="card"><div class="hd"><h2>Paiements et factures</h2></div><div class="bd">${c.payments.length ? c.payments.slice().reverse().map(p => `<div class="doc"><div class="tx"><b>${money((p.amount_paid || 0) / 100)}</b> · ${esc(M.planLabel(p.plan) || 'Commande')}<div class="s">${esc(fmtDate(M.time(p.recorded_at)))}${p.country ? ' · ' + flag(p.country) : ''}</div></div></div>`).join('') : '<div class="muted small">Aucun paiement.</div>'}<div id="invoices" class="small" style="margin-top:8px"></div></div></section><section class="card" id="client-acc"><div class="hd"><h2>Comptabilité</h2></div><div class="bd muted small">${c.profile ? 'Chargement…' : 'Le client n\'a pas encore d\'espace sur le site.'}</div></section></div>`;
+      : `<div class="grid g2"><section class="card"><div class="hd"><h2>Paiements et factures</h2></div><div class="bd">${c.payments.length ? c.payments.slice().reverse().map(p => `<div class="doc"><div class="tx"><b>${money((p.amount_paid || 0) / 100)}</b> · ${esc(M.planLabel(p.plan) || 'Commande')}<div class="s">${esc(fmtPaid(M.time(p.recorded_at)))}${p.country ? ' · ' + flag(p.country) : ''}</div></div></div>`).join('') : '<div class="muted small">Aucun paiement.</div>'}<div id="invoices" class="small" style="margin-top:8px"></div></div></section><section class="card" id="client-acc"><div class="hd"><h2>Comptabilité</h2></div><div class="bd muted small">${c.profile ? 'Chargement…' : 'Le client n\'a pas encore d\'espace sur le site.'}</div></section></div>`;
     return `<div class="client-hd"><a class="btn ghost sm" href="#/${prospect ? 'ventes' : 'clients'}">← ${prospect ? 'Ventes' : 'Clients'}</a></div>
       <div class="client-hd"><div class="avatar">${esc((c.name || c.email).slice(0, 1))}</div><div style="flex:1;min-width:200px"><h1>${esc(c.name || c.email)}</h1><div class="muted">${flag(c.country)}${[c.company, M.SERVICES[c.service], c.country && countryName(c.country)].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join(' · ') || esc(c.email)}</div>${c.referredBy ? `<div style="margin-top:5px">${refBadge(c.referredBy)}</div>` : ''}</div>
         <div class="row">${c.phone ? waLink(c.phone, 'WhatsApp') : ''}<button class="btn sm" id="client-email" type="button">E-mail</button><button class="btn sm" id="client-task" type="button">+ Tâche</button>${c.profile ? '<button class="btn sm" id="add-company" type="button">+ Société</button>' : ''}<button class="btn sm primary" id="edit-client" type="button">Modifier</button></div></div>
@@ -902,7 +905,7 @@
     const block = (title, items) => items.length ? `<section class="card" style="margin-bottom:16px"><div class="hd"><h2>${title} <span class="faint">${items.length}</span></h2></div><div class="tablewrap"><table class="t" style="margin-top:8px"><tbody>${items.map(row).join('')}</tbody></table></div></section>` : '';
     return `<div class="ph"><div><h1>Renouvellements</h1><p>Date de renouvellement annuel de chaque société. « Estimé » = calculé depuis la date de paiement : renseigne la vraie date d'immatriculation dans la fiche pour l'affiner.</p></div></div>
       ${renewalEmailCard()}
-      ${paid.length ? `<section class="card" style="margin-bottom:16px"><div class="hd"><h2>Renouvellements payés <span class="faint">${paid.length}</span></h2><span class="small muted">${money(paid.reduce((n, p) => n + (Number(p.amount_paid) || 0) / 100, 0))}</span></div><div class="tablewrap"><table class="t" style="margin-top:8px"><tbody>${paid.map(p => { const c = S.byKey.get(M.norm(p.email)); return `<tr class="click" data-go="#/client/${enc(M.norm(p.email))}"><td>${flag(p.country)}<b>${esc(c?.name || p.email)}</b><div class="small muted">${esc(p.company_name || c?.company || p.email)}</div></td><td class="small muted">${esc(fmtDate(M.time(p.recorded_at)))}</td><td class="num"><b>${money((p.amount_paid || 0) / 100)}</b></td></tr>`; }).join('')}</tbody></table></div></section>` : ''}
+      ${paid.length ? `<section class="card" style="margin-bottom:16px"><div class="hd"><h2>Renouvellements payés <span class="faint">${paid.length}</span></h2><span class="small muted">${money(paid.reduce((n, p) => n + (Number(p.amount_paid) || 0) / 100, 0))}</span></div><div class="tablewrap"><table class="t" style="margin-top:8px"><tbody>${paid.map(p => { const c = S.byKey.get(M.norm(p.email)); return `<tr class="click" data-go="#/client/${enc(M.norm(p.email))}"><td>${flag(p.country)}<b>${esc(c?.name || p.email)}</b><div class="small muted">${esc(p.company_name || c?.company || p.email)}</div></td><td class="small muted">${esc(fmtPaid(M.time(p.recorded_at)))}</td><td class="num"><b>${money((p.amount_paid || 0) / 100)}</b></td></tr>`; }).join('')}</tbody></table></div></section>` : ''}
       ${buckets.map(([title, f]) => block(title, list.filter(f))).join('') + block('Date à renseigner', unknown) || '<div class="card empty">Aucune date de renouvellement connue.</div>'}`;
   }
   // Emails to clients 3 months and 1 month before the date. Off by default; the list shows who would get one.
@@ -1162,6 +1165,7 @@
   const outLink = (url, label) => `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
   const allPayments = () => (S.payments || S.raw.payments || []).slice().sort((a, b) => M.time(b.recorded_at) - M.time(a.recorded_at));
   const payer = p => { const c = S.byKey.get(M.norm(p.email)); return `${flag(p.country || c?.country)}<b data-no-i18n>${esc(c?.name || p.email)}</b>${c?.name ? `<div class="small muted" data-no-i18n>${esc(p.email)}</div>` : ''}`; };
+  const paidCell = p => { const t = M.time(p.recorded_at); return `${esc(fmtDate(t))}<div class="small muted">${esc(paidTime(t))}</div>`; };
   const payerLink = p => '#/client/' + enc(M.norm(p.email));
   const amountOf = p => p.amount_paid ? money(p.amount_paid / 100) : DEFAULT;
 
@@ -1174,7 +1178,7 @@
     after.push(() => $('#pay-month').addEventListener('change', e => { S.payMonth = e.target.value; render(); }));
     return pageHead('Paiements', 'Du dernier client qui a payé au plus ancien.', `<select class="input auto" id="pay-month" aria-label="Mois"><option value="">Tous les mois</option>${months.map(k => `<option value="${k}" ${k === S.payMonth ? 'selected' : ''}>${esc(monthLabel(k))}</option>`).join('')}</select>`)
       + facts([['30 derniers jours', money(sum(recent)), `${recent.length} paiements`], [S.payMonth ? 'Mois choisi' : 'Depuis le début', money(sum(shown)), `${shown.length} paiements`], ['Panier moyen', paid.length ? money(Math.round(sum(paid) / paid.length)) : DEFAULT]])
-      + gridTable(['Date', 'Client', '#Montant', 'Achat'], shown.map(p => [[esc(fmtDate(M.time(p.recorded_at))), payer(p), `<b>${amountOf(p)}</b>`, `<span>${esc(p.plan ? M.planLabel(p.plan) : 'Commande')}</span>${p.refunded ? ' ' + badge('amber', 'Remboursé') : ''}`], payerLink(p)]), 'Aucun paiement.');
+      + gridTable(['Date', 'Client', '#Montant', 'Achat'], shown.map(p => [[paidCell(p), payer(p), `<b>${amountOf(p)}</b>`, `<span>${esc(p.plan ? M.planLabel(p.plan) : 'Commande')}</span>${p.refunded ? ' ' + badge('amber', 'Remboursé') : ''}`], payerLink(p)]), 'Aucun paiement.');
   }
   const viewServices = () => pageHead('Par service', 'Ventes et demandes des 30 derniers jours. Clique sur un service pour voir les personnes.') + `<div class="svcs">${serviceTiles()}</div>`;
   function viewSteps() {
@@ -1322,7 +1326,7 @@
       dialog({title: 'Factures', body: `<p class="muted" style="margin:0" data-no-i18n>${esc(email)}</p><div id="inv-list">Chargement…</div>`});
       loadPaymentInvoices($('#inv-list'), '/api/admin-payments?invoices=1&email=' + enc(email), null, LANG);
     })));
-    return pageHead('Factures', 'Une facture est faite toute seule pour chaque paiement sur le site.') + gridTable(['Date', 'Client', '#Montant', 'Achat', ''], list.map(p => [[esc(fmtDate(M.time(p.recorded_at))), payer(p), `<b>${amountOf(p)}</b>`, `<span>${esc(p.plan ? M.planLabel(p.plan) : 'Commande')}</span>${p.refunded ? ' ' + badge('amber', 'Remboursé') : ''}`, `<button class="btn sm" type="button" data-invoice="${esc(p.email)}">Voir la facture</button>`]]), 'Aucun paiement.');
+    return pageHead('Factures', 'Une facture est faite toute seule pour chaque paiement sur le site.') + gridTable(['Date', 'Client', '#Montant', 'Achat', ''], list.map(p => [[paidCell(p), payer(p), `<b>${amountOf(p)}</b>`, `<span>${esc(p.plan ? M.planLabel(p.plan) : 'Commande')}</span>${p.refunded ? ' ' + badge('amber', 'Remboursé') : ''}`, `<button class="btn sm" type="button" data-invoice="${esc(p.email)}">Voir la facture</button>`]]), 'Aucun paiement.');
   }
   const QUOTE = {draft: ['', 'Brouillon'], sent: ['amber', 'Envoyé'], accepted: ['green', 'Accepté'], refused: ['red', 'Refusé']};
   const quoteMoney = (q, loc = LOC) => new Intl.NumberFormat(loc, {style: 'currency', currency: q.currency, currencyDisplay: 'code', maximumFractionDigits: q.amount % 1 ? 2 : 0}).format(q.amount);
