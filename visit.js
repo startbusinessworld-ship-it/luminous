@@ -9,7 +9,10 @@
     if (now - last < 30 * 60 * 1000) return;
     var ref = '';
     try { var r = new URL(document.referrer); if (r.hostname !== location.hostname) ref = r.hostname; } catch (e) {}
-    var utm = new URLSearchParams(location.search).get('utm_source') || '';
+    var query = new URLSearchParams(location.search), utm = query.get('utm_source') || '';
+    // A click on a Google ad: told apart from the free results of Google. The click id itself is not kept.
+    if (query.has('gclid') || query.has('gbraid') || query.has('wbraid') || (utm === 'google' && /^(cpc|ppc|paid)$/.test(query.get('utm_medium') || ''))) utm = 'google_ads';
+    if (/^(facebook|instagram|fb|ig)$/.test(utm) && /^(cpc|paid|paid_social)$/.test(query.get('utm_medium') || '')) utm = 'meta_ads';
     navigator.sendBeacon('/api/track', new Blob([JSON.stringify({visit: 1, path: location.pathname, ref: ref, utm: utm})], {type: 'application/json'}));
   } catch (e) {}
 })();
@@ -33,7 +36,7 @@
     var path = location.pathname.replace(/\.html$/, '').replace(/^\/(fr|es|zh)(?=\/)/, '');
     if (path === '/hong-kong' || path === '/pricing') send('page');
     if (path !== '/start' && path !== '/formation') return;
-    var screens = [['activity-step', 'activity'], ['email-step', 'email'], ['choice-step', 'country'], ['address-step', 'address'], ['plan-title', 'plan']]
+    var screens = [['email-step', 'email'], ['choice-step', 'country'], ['address-step', 'address'], ['plan-title', 'plan']]
       .map(function (s) { return [document.getElementById(s[0]), s[1]]; }).filter(function (s) { return s[0]; });
     var look = function () { screens.forEach(function (s) { if (!s[0].closest('[hidden]')) send(s[1]); }); };
     // After "load", so that a visitor sent straight to a later screen is not counted on the first one.
@@ -47,7 +50,8 @@
     // Renewals, China and visas leave this purchase on purpose: not an abandon.
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('#choice-step a.option');
-      if (a && a.getAttribute('href').indexOf('/formation') !== 0) send('other');
+      // source.js may have rewritten the link as a full address: compare the path, not the attribute.
+      if (a && !/^\/formation(\.html)?$/.test(a.pathname)) send('other');
     }, true);
   } catch (e) {}
 })();

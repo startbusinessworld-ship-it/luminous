@@ -4,12 +4,12 @@
   function read() {
     try {
       const saved = JSON.parse(localStorage.getItem(key));
-      if (saved && routes.includes(saved.route) && saved.activity && Date.now() - saved.updated < 30 * 86400000) return saved;
+      if (saved && routes.includes(saved.route) && saved.email && Date.now() - saved.updated < 30 * 86400000) return saved;
     } catch {}
     return null;
   }
   function save(draft, route) {
-    if (!draft.activity || !routes.includes(route)) return;
+    if (!draft.email || !routes.includes(route)) return;
     try { localStorage.setItem(key, JSON.stringify({...draft,route,updated:Date.now()})); } catch {}
   }
   window.luminosProgress = {read, save, clear(email) {
@@ -27,8 +27,8 @@
     if (!saved) {
       try {
         const previous = JSON.parse(sessionStorage.getItem(key));
-        if (previous?.activity) {
-          save(previous, previous.plan ? 'formation#plans' : previous.email ? 'start#choice' : 'start#email');
+        if (previous?.email) {
+          save(previous, previous.plan ? 'formation#plans' : 'start#choice');
           saved = read();
         }
       } catch {}

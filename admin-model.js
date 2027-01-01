@@ -89,7 +89,6 @@
     const payments = c.payments.filter(p => !p.refunded), refunded = c.payments.filter(p => p.refunded); // given back = no company to renew
     const byDate = (a, b) => (time(a.order_date) || 0) - (time(b.order_date) || 0);
     const real = c.dossiers.filter(d => !isDraft(d)).sort(byDate);
-    const linked = (p, d) => p.dossier_id === d.id || (d.stripe_session_id && p.stripe_session_id === d.stripe_session_id);
     const free = payments.filter(p => !c.dossiers.some(d => linked(p, d)));
     let formations = free.filter(p => /^formation/.test(p.plan || ''));
     if (!formations.length && !real.length && c.service === 'hong_kong' && payments[0] && !['renewal', 'accounting'].includes(payments[0].plan)) formations = [payments[0]];
@@ -315,6 +314,18 @@
     });
   }
 
+  const linked = (p, d) => p.dossier_id === d.id || (d.stripe_session_id && p.stripe_session_id === d.stripe_session_id);
+  // The payment shown for a client, or for one of their companies when they have several: {at, amount, plan, refunded}, null when unknown.
+  function lastPayment(c) {
+    const d = c.dossier, own = c.companies.filter(x => x.dossier).length > 1 && d ? c.payments.filter(p => linked(p, d)) : c.payments;
+    const p = own[own.length - 1];
+    if (p) return {at: time(p.recorded_at), amount: (Number(p.amount_paid) || 0) / 100, plan: p.plan || '', refunded: !!p.refunded};
+    if (d && Number(d.amount_paid) > 0) return {at: time(d.order_date) || time(d.created_at), amount: Number(d.amount_paid) / 100, plan: '', refunded: false};
+    return null;
+  }
+  // Latest payment first; people with no known payment come last, newest contact first.
+  const byPayment = (a, b) => (lastPayment(b)?.at || 0) - (lastPayment(a)?.at || 0) || (b.createdAt || 0) - (a.createdAt || 0);
+
   // Every client who opens the Affiliate tab has a link. Affiliates are the ones who use it: a click, a referral, a gain or a Stripe account.
   function activeAffiliates(data) {
     const used = new Set((data.referrals || []).map(r => r.affiliate_id)), stripe = new Set((data.payoutInfo || []).filter(p => p.stripe_account_id).map(p => p.user_id));
@@ -346,6 +357,21 @@
       && !c.notes.some(n => n.author !== 'Relance auto' && now - time(n.created_at) < 14 * DAY);
   }
 
+  // Someone of the team wrote, called or met this person since then: no need to ask for it again.
+  const contacted = (c, since) => c.notes.some(n => ['call', 'whatsapp', 'email', 'meeting'].includes(n.kind) && !AUTO_AUTHORS.includes(n.author) && time(n.created_at) > since);
+  // Which list of "Today" a to-do goes to.
+  const QUEUE = {review: 'files', document: 'files', dossier: 'files', activation: 'files', unassigned: 'files', enquiry: 'requests', lead: 'requests', followup: 'followups', stuck: 'blocked', renewal: 'blocked', payout: 'tasks', referral: 'tasks'};
+  const queueOf = t => t.type === 'task' ? (t.priority === 1 && t.client?.isPaid ? 'files' : 'tasks') : QUEUE[t.type] || 'tasks';
+  // What the team has to do at each stage of a Hong Kong company. `wait`: the ball is with the client.
+  const GUIDE = {
+    payment_confirmed: {title: 'Demande au client d\'envoyer son dossier', text: 'Il a payé. Il doit maintenant remplir son dossier dans son espace. Il manque encore :', next: 'Attend le dossier du client', done: 'Dossier reçu', wait: true},
+    docs_submitted: {title: 'Vérifie le dossier du client', text: 'Relis les noms de société et l\'activité. Quand les 3 documents sont validés, le dossier avance tout seul.', next: 'Vérifier les documents', done: 'Tout est validé'},
+    docs_verified: {title: 'Lance le dépôt de la société', text: 'Vérifie que le premier nom choisi est libre, puis dépose la demande au registre de Hong Kong.', next: 'Lancer le dépôt', done: 'Dépôt lancé'},
+    filing: {title: 'Attends le certificat du registre', text: 'Rien à faire tant que le registre n\'a pas répondu. Quand le certificat arrive, passe à l\'étape suivante.', next: 'Attend le registre', done: 'Certificat reçu'},
+    certificate_issued: {title: 'Envoie les documents officiels au client', text: 'Dépose le certificat, les statuts et le Business Registration dans l\'onglet « Société et documents ». Ensuite, aide-le pour la banque.', next: 'Envoyer les documents officiels', done: 'Documents envoyés, passer à la banque'},
+    bank_opened: {title: 'Aide le client à finir sa demande de compte', text: 'Quand il a tout reçu et n\'a plus besoin de toi, termine le dossier.', next: 'Aider pour la banque', done: 'Terminer le dossier'}
+  };
+
   // Automatic + manual to-do items, most urgent first.
   function todos(clients, data, now = Date.now()) {
     const out = [];
@@ -363,9 +389,10 @@
       const reminded = time(data.clientEmailSettings?.since) && c.lastPaidAt >= time(data.clientEmailSettings.since) && !(c.followup?.stopped_at && c.followup.stop_reason === 'team');
       if (c.isPaid && !c.profile && c.lastPaidAt && now - c.lastPaidAt > (reminded ? 8 * DAY : DAY) && now - c.lastPaidAt < 45 * DAY && !c.payments.every(p => p.historical) && !c.crm)
         push({type: 'activation', priority: 1, client: c, at: c.firstPaidAt, title: reminded ? "A payé, 3 e-mails envoyés, espace toujours pas activé : l'appeler" : "A payé mais n'a pas encore activé son espace client : le relancer"});
-      if (submitted && !docs.length)
+      // A refused document is with the client: nothing for the team until it comes back (or 10 days pass).
+      if (submitted && !docs.length && !c.currentDocs.some(d => d.status === 'rejected'))
         push({type: 'dossier', priority: 1, client: c, at: c.stageChangedAt, title: 'Dossier soumis : vérifier les noms de société et lancer la suite'});
-      else if (ACTIVE.has(c.stage) && c.stageChangedAt && now - c.stageChangedAt > 10 * DAY)
+      else if (ACTIVE.has(c.stage) && c.stageChangedAt && now - c.stageChangedAt > 10 * DAY && !contacted(c, now - 7 * DAY))
         push({type: 'stuck', priority: 2, client: c, at: c.stageChangedAt, title: 'Dossier sans avancée depuis ' + Math.floor((now - c.stageChangedAt) / DAY) + ' jours (' + stageLabel(c.stage) + ')'});
       // Prospect follow-ups by WhatsApp (D+1, D+3, D+7) and the review request once the file is complete.
       const fu = followupTodo(c, data.followupSettings, now);
@@ -477,8 +504,22 @@
     return (payments || []).filter(p => !p.stripe_session_id || (seen.has(p.stripe_session_id) ? false : seen.add(p.stripe_session_id)));
   }
 
+  // days = a number of days up to today, or a calendar month 'YYYY-MM'. The running month stops today and is compared with the same days of the month before.
+  function periodRange(days, now = Date.now()) {
+    const tomorrow = startOfDay(now) + DAY;
+    if (typeof days === 'number') { const from = tomorrow - days * DAY; return {from, end: tomorrow, prevFrom: from - days * DAY, prevEnd: from, days, partial: false}; }
+    const [y, m] = days.split('-').map(Number), from = Date.UTC(y, m - 1, 1), full = Date.UTC(y, m, 1), prevFrom = Date.UTC(y, m - 2, 1);
+    const end = Math.min(full, tomorrow), partial = end < full;
+    return {from, end, prevFrom, prevEnd: partial ? Math.min(from, prevFrom + (end - from)) : from, days: Math.round((end - from) / DAY), partial};
+  }
+  // Months to choose from, newest first: from the first payment to now.
+  function monthList(payments, now = Date.now()) {
+    const first = Math.min(now, ...(payments || []).map(p => time(p.recorded_at)).filter(Boolean)), out = [];
+    for (let d = new Date(now), y = d.getUTCFullYear(), m = d.getUTCMonth(); Date.UTC(y, m + 1, 1) > first; m ? m-- : (m = 11, y--)) out.push(y + '-' + String(m + 1).padStart(2, '0'));
+    return out;
+  }
   function periodStats(input, days, now = Date.now()) {
-    const end = startOfDay(now) + DAY, from = end - days * DAY, prevFrom = from - days * DAY;
+    const range = periodRange(days, now), {from, end, prevFrom, prevEnd} = range;
     const pay = unique(input.payments).map(p => ({t: time(p.recorded_at), amount: (Number(p.amount_paid) || 0) / 100}));
     const visits = Object.entries(input.visits || {}).map(([d, n]) => ({t: Date.parse(d + 'T00:00:00Z'), n}));
     const leads = (input.leads || []).map(l => ({t: time(l.created_at)}));
@@ -489,19 +530,19 @@
       revenue: series(pay, i => i.amount, a, b), orders: series(pay, () => 1, a, b),
       visits: series(visits, i => i.n, a, b), leads: series(leads, () => 1, a, b), accounts: series(accounts, () => 1, a, b)
     });
-    const cur = build(from, end), prev = build(prevFrom, from);
+    const cur = build(from, end), prev = build(prevFrom, prevEnd);
     const totals = {}, previous = {};
     for (const k of Object.keys(cur)) { totals[k] = sum(cur[k]); previous[k] = sum(prev[k]); }
     totals.conversion = totals.visits ? totals.orders / totals.visits : null;
     previous.conversion = previous.visits ? previous.orders / previous.visits : null;
     totals.aov = totals.orders ? totals.revenue / totals.orders : null;
     previous.aov = previous.orders ? previous.revenue / previous.orders : null;
-    return {from, end, days, cur, prev, totals, previous, visitsFrom: input.visitsFrom ? Date.parse(input.visitsFrom + 'T00:00:00Z') : null};
+    return {...range, cur, prev, totals, previous, visitsFrom: input.visitsFrom ? Date.parse(input.visitsFrom + 'T00:00:00Z') : null};
   }
 
   // Hong Kong purchase, step by step: visits that saw each step and visits that went no further.
   // rows = [{day, step, seen, stopped}] from lib/admin-funnel.js.
-  const FUNNEL = [['page', 'Page Hong Kong ou tarifs'], ['activity', 'Question sur l\'activité'], ['email', 'Adresse e-mail'], ['country', 'Choix du pays'],
+  const FUNNEL = [['page', 'Page Hong Kong ou tarifs'], ['activity', 'Question sur l\'activité (retirée)'], ['email', 'Adresse e-mail'], ['country', 'Choix du pays'],
     ['address', 'Adresse du siège'], ['plan', 'Choix de la formule'], ['payment', 'Page de paiement Stripe'], ['paid', 'Paiement réussi']];
   function funnelStats(rows, from, end) {
     const sum = {};
@@ -511,13 +552,13 @@
       const s = sum[r.step] || (sum[r.step] = {seen: 0, stopped: 0});
       s.seen += r.seen; s.stopped += r.stopped;
     }
-    const steps = FUNNEL.map(([key, label]) => {
+    const steps = FUNNEL.filter(([key]) => key !== 'activity' || sum.activity).map(([key, label]) => {
       const {seen, stopped} = sum[key] || {seen: 0, stopped: 0};
       return {key, label, seen, stopped: key === 'paid' ? 0 : stopped, rate: key !== 'paid' && seen ? stopped / seen : null};
     });
     // The screen that loses the most visitors once the form is started; too few visits say nothing.
     const worst = steps.filter(s => s.key !== 'page' && s.seen >= 20 && s.stopped).sort((a, b) => b.rate - a.rate)[0];
-    return {steps, other: sum.other?.seen || 0, worst: worst ? worst.key : null};
+    return {steps, other: sum.other?.stopped || 0, worst: worst ? worst.key : null};
   }
 
   function change(cur, prev) {
@@ -565,7 +606,7 @@
     return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
   }
 
-  const api = {locale: 'fr-FR', SALES, salesStage, dealValue, salesClients, nextTask, CREATION_DOCS, readyToFile, missingItems, activeAffiliates, funnelStats, serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, creationStatus, clientLang, renewalRow, pipelineItems, todos, followupTodo, oldLead, periodStats, bucket, change, money, planLabel, referralService, stageLabel, matches, normalizeStage, startOfDay};
+  const api = {GUIDE, queueOf, locale: 'fr-FR', SALES, salesStage, dealValue, salesClients, nextTask, CREATION_DOCS, readyToFile, missingItems, activeAffiliates, funnelStats, serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, creationStatus, clientLang, renewalRow, pipelineItems, periodRange, monthList, lastPayment, byPayment, todos, followupTodo, oldLead, periodStats, bucket, change, money, planLabel, referralService, stageLabel, matches, normalizeStage, startOfDay};
   root.LuminosAdminModel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

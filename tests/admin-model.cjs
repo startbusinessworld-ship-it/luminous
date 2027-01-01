@@ -84,4 +84,39 @@ assert.deepEqual([funnel.other, funnel.worst, step('paid').stopped, step('plan')
   assert.deepEqual(['order', 'signup', 'account', 'wa', 'refused', 'none', 'aff'].map(k => ref(k)?.name || null), ['TWO', 'AFF', 'AFF', 'TWO', 'TWO', null, null]);
   assert.deepEqual([ref('order').referral.commission, ref('account').referral, ref('order').client.key], [150, null, 'two@x.com']);
 }
+// "Today": each to-do goes to one list; writing to a stuck client takes it off for a week; a refused document waits for the client.
+assert.equal(M.queueOf(todo.find(t => t.type === 'review')), 'files');
+assert.equal(M.queueOf(todo.find(t => t.type === 'enquiry')), 'requests');
+assert.equal(M.queueOf(todo.find(t => t.type === 'stuck')), 'blocked');
+const noted = (author) => M.todos(M.buildClients({...data, notes: [{email: 'china@example.com', kind: 'whatsapp', author, created_at: iso(now - DAY)}]}, payments), data, now).some(t => t.type === 'stuck');
+assert.equal(noted('Lina'), false); assert.equal(noted('Relance auto'), true, 'an automatic message does not count');
+const refused = {...data, documents: [{id: 'f1', user_id: 'u1', type: 'passport', status: 'rejected', uploaded_at: iso(now - DAY)}]};
+assert.ok(!M.todos(M.buildClients(refused, payments), refused, now).some(t => ['review', 'dossier'].includes(t.type)));
+for (const s of M.ACTIVE) assert.ok(M.GUIDE[s], 'guide for ' + s);
+
+// Clients: latest payment first, whatever the stage; each company of a client shows its own payment; no payment comes last.
+{
+  const at = n => iso(now - n * DAY);
+  const list = M.buildClients({profiles: [{id: 'two', email: 'two@p.com'}], dossiers: [
+    {id: 'da', user_id: 'two', company_name: 'A', status: 'documents_received', stripe_session_id: 's1', amount_paid: 149000, order_date: at(40)},
+    {id: 'db', user_id: 'two', company_name: 'B', status: 'payment_confirmed', stripe_session_id: 's2', amount_paid: 249000, order_date: at(5)}],
+    crmClients: [{email: 'done@p.com', stage: 'completed', created_at: at(300)}, {email: 'manual@p.com', stage: 'payment_confirmed', created_at: at(1)}]},
+    [{stripe_session_id: 's1', dossier_id: 'da', email: 'two@p.com', amount_paid: 149000, plan: 'formation-1', recorded_at: at(40)}, {stripe_session_id: 's2', dossier_id: 'db', email: 'two@p.com', amount_paid: 249000, recorded_at: at(5)},
+      {stripe_session_id: 's3', email: 'done@p.com', amount_paid: 149000, recorded_at: at(2)}, {stripe_session_id: 's4', email: 'old@p.com', amount_paid: 149000, recorded_at: at(200)}]);
+  const rows = M.pipelineItems(list).sort(M.byPayment);
+  assert.deepEqual(rows.map(c => c.key[0] + ':' + (M.lastPayment(c)?.amount ?? '-')), ['d:1490', 't:2490', 't:1490', 'o:1490', 'm:-']);
+}
+
+// Statistics by calendar month: a finished month against the whole month before, the running month against the same days.
+{
+  const day = (d, amount = 100000) => ({stripe_session_id: d, email: d + '@m.com', amount_paid: amount, recorded_at: d + 'T12:00:00Z'});
+  const pays = [day('2026-11-02'), day('2026-11-30'), day('2026-12-01'), day('2026-12-31'), day('2027-01-02')], at = Date.parse('2027-01-03T09:00:00Z');
+  const dec = M.periodStats({payments: pays}, '2026-12', at), jan = M.periodStats({payments: pays}, '2027-01', at), last30 = M.periodStats({payments: pays}, 30, at);
+  assert.deepEqual([dec.days, dec.totals.orders, dec.previous.orders, dec.partial], [31, 2, 2, false]);
+  assert.deepEqual([jan.days, jan.totals.orders, jan.previous.orders, jan.partial], [3, 1, 1, true]);
+  assert.deepEqual([last30.days, last30.totals.orders, last30.previous.orders], [30, 2, 2]);
+  assert.deepEqual(M.monthList(pays, at), ['2027-01', '2026-12', '2026-11']);
+  assert.deepEqual(M.periodRange('2026-03', Date.parse('2026-03-30T00:00:00Z')).prevEnd, Date.parse('2026-03-01T00:00:00Z'));
+}
+
 console.log('PASS: admin model (clients merge, stages, renewals, to-do, period stats, countries) and admin app syntax.');
