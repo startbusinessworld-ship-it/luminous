@@ -15,78 +15,76 @@
     try { sessionStorage.setItem(key,JSON.stringify(draft)); } catch {}
     window.luminosProgress.save(draft,route);
   }
-  const forms = ['activity-step', 'email-step', 'choice-step'].map(id => document.getElementById(id));
+  const forms = ['email-step', 'choice-step'].map(id => document.getElementById(id));
   if (forms[0]) {
-    const activity = document.getElementById('activity'), email = document.getElementById('email');
-    activity.value = draft.activity || '';
+    const email = document.getElementById('email');
     // Address typed over the opening film (newsletter.js)
     let typed = '';
     try { typed = sessionStorage.getItem('luminos-start-email') || ''; } catch {}
     email.value = typed || draft.email || '';
     const reminder = document.getElementById('reminder');
     reminder.checked = draft.reminder === true;
-    let current = 0;
     function show(index) {
-      current = index;
-      remember(['start','start#email','start#choice'][index]);
+      remember(['start','start#choice'][index]);
       forms.forEach((form, i) => form.hidden = i !== index);
       document.getElementById('progress').textContent = 'Step ' + (index + 1);
-      forms[index].querySelector('textarea,input,a').focus();
+      forms[index].querySelector('input,a').focus();
     }
-    forms.slice(0,2).forEach((form,index) => form.addEventListener('submit', async event => {
+    // The activity is asked after the payment, in the client space (dashboard.html).
+    forms[0].addEventListener('submit', async event => {
       event.preventDefault();
-      if (!activity.value.trim()) { activity.value=''; show(0); activity.reportValidity(); return; }
-      draft = {activity:activity.value.trim(),email:email.value.trim(),reminder:reminder.checked, ...(chosen ? {plan:chosen} : {})};
+      const form = forms[0], direct = params.get('service') === 'formation';
+      draft = {...(draft.activity ? {activity:draft.activity} : {}),direct,email:email.value.trim(),reminder:reminder.checked, ...(chosen ? {plan:chosen} : {})};
       try { sessionStorage.setItem(key,JSON.stringify(draft)); } catch { document.getElementById('progress').textContent='Please allow session storage to continue.'; return; }
-      if (index === 1) try { sessionStorage.removeItem('luminos-start-email'); } catch {}
-      if (index === 1 && !['localhost','127.0.0.1'].includes(location.hostname)) {
-        const submit = form.querySelector('button'), back = form.querySelector('.back');
+      try { sessionStorage.removeItem('luminos-start-email'); } catch {}
+      if (!['localhost','127.0.0.1'].includes(location.hostname)) {
+        const submit = form.querySelector('button');
         if (submit.disabled) return;
-        submit.disabled = back.disabled = true;
+        submit.disabled = true;
         email.readOnly = true;
         const progress = document.getElementById('progress');
         progress.textContent = 'Saving your email…';
         try {
-          const response = await fetch('/api/project-lead', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:draft.email,activity:draft.activity,reminder:draft.reminder})});
+          const response = await fetch('/api/project-lead', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:draft.email,reminder:draft.reminder})});
           if (!response.ok || (await response.json()).saved !== true) throw Error();
         } catch {
           progress.textContent = 'Your email could not be saved. Please try again.';
           return;
         } finally {
-          submit.disabled = back.disabled = email.readOnly = false;
+          submit.disabled = email.readOnly = false;
         }
       }
-      if (index === 1 && params.get('service') === 'formation') {
+      if (direct) {
         remember('formation');
         const path = chosen ? '/formation?plan=' + chosen + '&lang=' + document.documentElement.lang : '/formation';
         location.assign(window.luminosChannel?.path(path) || path);
         return;
       }
-      show(index+1);
-    }));
-    document.querySelectorAll('.back').forEach(button => button.onclick = () => show(current-1));
+      show(1);
+    });
+    document.querySelectorAll('.back').forEach(button => button.onclick = () => show(0));
     const resumeKey = new URLSearchParams(location.hash.slice(1)).get('resume');
     if (resumeKey) {
       history.replaceState(null,'',location.pathname);
       fetch('/api/project-lead?action=resume',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:resumeKey})})
         .then(response=>{if(!response.ok) throw Error();return response.json();})
-        .then(saved=>{draft={...saved,reminder:true};sessionStorage.setItem(key,JSON.stringify(draft));activity.value=draft.activity;email.value=draft.email;reminder.checked=true;show(2);})
+        .then(saved=>{draft={...saved,reminder:true};sessionStorage.setItem(key,JSON.stringify(draft));email.value=draft.email;reminder.checked=true;show(1);})
         .catch(()=>{document.getElementById('progress').textContent='Enter your details to continue.';});
     }
-    activity.addEventListener('input',()=>{draft.activity=activity.value.trim();remember('start');});
-    if (location.hash === '#email' && draft.activity) show(1);
-    if (location.hash === '#choice' && draft.email && draft.activity) show(2);
+    if (location.hash === '#choice' && draft.email) show(1);
     return;
   }
   const box = document.querySelector('.offer-box');
   if (!box) return;
   const duration = box.querySelector('fieldset');
-  if (duration && draft.email && draft.activity) remember('formation');
+  if (duration && draft.email) remember('formation');
   if (duration) {
     const initial = chosen || draft.plan;
     const requested = [...duration.querySelectorAll('input[name="duration"]')].find(el => el.value === initial);
     if (requested) requested.checked = true;
     const addressStep = document.getElementById('address-step');
+    // Visitors who had already picked Hong Kong did not see the country choice.
+    if (draft.direct) document.querySelectorAll('.eyebrow').forEach((label,i) => { label.textContent = 'Step ' + (i + 2); });
     const setStep = plan => {
       if (draft.email) remember(plan ? 'formation#plans' : 'formation');
       addressStep.hidden = plan;
@@ -128,7 +126,7 @@
   const buttons = [...box.querySelectorAll('button[data-plan]')], status = box.querySelector('[role=status]');
   buttons.forEach(button => button.onclick = async () => {
     if (button.dataset.plan === 'renewal') { location.assign('/renewal'); return; }
-    if (!draft.activity || !draft.email) {
+    if (!draft.email) {
       const plan = button.dataset.plan;
       location.assign(PLANS.includes(plan) ? '/start?service=formation&plan=' + plan + '&lang=' + document.documentElement.lang : '/start');
       return;

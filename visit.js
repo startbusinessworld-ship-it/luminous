@@ -33,7 +33,7 @@
     var path = location.pathname.replace(/\.html$/, '').replace(/^\/(fr|es|zh)(?=\/)/, '');
     if (path === '/hong-kong' || path === '/pricing') send('page');
     if (path !== '/start' && path !== '/formation') return;
-    var screens = [['activity-step', 'activity'], ['email-step', 'email'], ['choice-step', 'country'], ['address-step', 'address'], ['plan-title', 'plan']]
+    var screens = [['email-step', 'email'], ['choice-step', 'country'], ['address-step', 'address'], ['plan-title', 'plan']]
       .map(function (s) { return [document.getElementById(s[0]), s[1]]; }).filter(function (s) { return s[0]; });
     var look = function () { screens.forEach(function (s) { if (!s[0].closest('[hidden]')) send(s[1]); }); };
     // After "load", so that a visitor sent straight to a later screen is not counted on the first one.

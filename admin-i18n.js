@@ -458,7 +458,7 @@
     'Visiteurs par pays': ['Visitors by country', '各国访客'], 'Pays': ['Country', '国家'], 'Visites': ['Visits', '访问'], 'Paiements': ['Payments', '付款'],
     "Achat Hong Kong : où les visiteurs s'arrêtent": ['Hong Kong purchase: where visitors stop', '香港公司购买：访客在哪一步离开'],
     'Écran': ['Screen', '页面'], 'Arrêtées ici': ['Stopped here', '在此离开'], 'Abandon': ['Drop-off', '流失率'],
-    'Page Hong Kong ou tarifs': ['Hong Kong or pricing page', '香港页面或价格页'], "Question sur l'activité": ['Business activity question', '业务问题'], 'Adresse e-mail': ['Email address', '邮箱地址'],
+    'Page Hong Kong ou tarifs': ['Hong Kong or pricing page', '香港页面或价格页'], "Question sur l'activité (retirée)": ['Business activity question (removed)', '业务问题（已取消）'], 'Adresse e-mail': ['Email address', '邮箱地址'],
     'Choix du pays': ['Country choice', '选择国家'], 'Adresse du siège': ['Registered address', '注册地址'], 'Choix de la formule': ['Plan choice', '选择方案'],
     'Page de paiement Stripe': ['Stripe payment page', 'Stripe 付款页'], 'Paiement réussi': ['Payment completed', '付款成功'],
     'Comptage indisponible.': ['Counter unavailable.', '统计暂不可用。'], 'Aucune visite comptée sur la période.': ['No visits counted in this period.', '该时段没有统计到访问。'],

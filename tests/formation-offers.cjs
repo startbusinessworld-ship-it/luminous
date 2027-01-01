@@ -49,6 +49,10 @@ test('each offer is one yearly payment that renews by itself at the same price',
     assert.equal(session.metadata.bookkeeping,bookkeeping);
     assert.equal(session.subscription_data.metadata.kind,'yearly');
   }
+  // The activity is asked after the payment: the site no longer sends it.
+  const short = await request('api/project-checkout.js',{plan:'formation-1',email:'example@example.org'});
+  assert.equal(short.code, 200);
+  assert.equal(short.sessions[0].metadata.activity, 'Website');
   // A page left open since before: the monthly accounting is refused, not dropped in silence.
   const monthly = await request('api/project-checkout.js',{plan:'formation-1',bookkeeping:'monthly',email:'example@example.org',activity:'Online store'});
   assert.deepEqual([monthly.code,monthly.sessions.length],[400,0]);
