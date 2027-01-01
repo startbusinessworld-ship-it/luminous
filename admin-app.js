@@ -40,6 +40,9 @@
   const flag = code => code && /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map(c => 127397 + c.charCodeAt(0))) + '\u00a0' : '';
 
   const I = {
+    gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 14h.01M15 14h.01M2 13v3M22 13v3"/>',
+    mega: '<path d="M3 11v3a1 1 0 0 0 1 1h3l9 5V5L7 10H4a1 1 0 0 0-1 1z"/><path d="M19.5 9.5a4 4 0 0 1 0 6"/>',
     home: '<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     todo: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
     board: '<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
@@ -60,7 +63,7 @@
   const icon = (name, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${I[name] || ''}</svg>`;
 
   const S = {raw: null, payments: null, visits: null, funnel: null, acquisition: null, world: null, clients: [], todos: [], period: 30, metric: 'revenue',
-    me: localStorage.getItem('lum_admin_name') || '', pipe: {service: '', who: '', q: ''}, list: {filter: 'paid', q: '', sort: 'paid', country: ''}, docsFilter: 'received', affTab: 'payouts', sales: {service: '', who: '', q: ''}, clientTab: 'suivi', acc: null, accFilter: 'all'};
+    me: localStorage.getItem('lum_admin_name') || '', pipe: {service: '', who: '', q: ''}, marketing: null, articles: null, payMonth: '', blog: {q: '', lang: '', max: 60}, list: {filter: 'all', q: '', sort: 'paid', country: ''}, docsFilter: 'received', affTab: 'payouts', sales: {service: '', who: '', q: ''}, clientTab: 'suivi', acc: null, accFilter: 'all'};
 
   // ---------- Server ----------
   async function getJSON(url) {
@@ -132,26 +135,27 @@
   $('#me-change').addEventListener('click', askName);
 
   // ---------- Navigation ----------
-  const ROUTES = [
-    {id: 'accueil', label: 'Accueil', icon: 'home'},
-    {id: 'a-faire', label: 'À faire', icon: 'todo', count: () => S.todos.filter(t => t.priority === 1).length},
-    {id: 'ventes', label: 'Ventes', icon: 'sales', count: () => M.salesClients(S.clients).filter(c => M.salesStage(c) === 'new').length, grey: true},
-    {id: 'dossiers', label: 'Dossiers', icon: 'board', count: () => S.clients.filter(c => M.ACTIVE.has(c.stage) && !c.archived).length, grey: true},
-    {id: 'clients', label: 'Clients', icon: 'users'},
-    {id: 'documents', label: 'Documents', icon: 'doc', count: () => S.clients.reduce((n, c) => n + c.docsToReview, 0)},
-    {id: 'renouvellements', label: 'Renouvellements', icon: 'renew', count: () => renewalCompanies().filter(x => x.renewalAt && x.renewalAt - Date.now() < 60 * DAY && x.renewalAt - Date.now() > -90 * DAY).length, grey: true},
-    {id: 'comptabilite', label: 'Comptabilité', icon: 'calc'},
-    {id: 'statistiques', label: 'Statistiques', icon: 'chart'},
-    {sep: 'Partenaires'},
-    {id: 'affilies', label: 'Affiliés', icon: 'link', count: () => S.raw.payoutRequests.filter(r => r.status === 'pending').length + S.raw.referrals.filter(r => r.status === 'pending').length},
-    {id: 'activite', label: 'Activité', icon: 'bell', count: () => S.raw.notifications.filter(n => !n.read).length, grey: true},
-    {id: 'equipe', label: 'Équipe et accès', icon: 'users', admin: true}
+  // The nine tabs the owner asked for (January 2027, same order as their Wix). [id, label, icon, sub-tabs]; a sub-tab: {id, label, count, admin}.
+  const TABS = [
+    ['accueil', 'Accueil', 'home'],
+    ['agents', 'Agents IA', 'bot', [{id: 'agents', label: 'Mes agents'}, {id: 'agents-journal', label: 'Ce qu\'ils ont fait'}]],
+    ['paiements', 'Ventes', 'sales', [{id: 'paiements', label: 'Paiements'}, {id: 'par-service', label: 'Par service'}, {id: 'parcours', label: 'Parcours d\'achat'},
+      {id: 'renouvellements', label: 'Renouvellements', count: () => renewalCompanies().filter(x => x.renewalAt && x.renewalAt - Date.now() < 60 * DAY && x.renewalAt - Date.now() > -90 * DAY).length}]],
+    ['clients', 'Clients et prospects', 'users', [{id: 'clients', label: 'Tous'}, {id: 'a-faire', label: 'À faire', count: () => S.todos.filter(t => t.priority === 1).length}, {id: 'prospects', label: 'Prospects', count: () => M.salesClients(S.clients).filter(c => M.salesStage(c) === 'new').length},
+      {id: 'dossiers', label: 'Dossiers', count: () => S.clients.filter(c => M.ACTIVE.has(c.stage) && !c.archived).length}, {id: 'documents', label: 'Documents', count: () => S.clients.reduce((n, c) => n + c.docsToReview, 0)}, {id: 'comptabilite', label: 'Comptabilité'}], () => S.todos.filter(t => t.priority === 1).length],
+    ['blog', 'Blog', 'doc', [{id: 'blog', label: 'Articles'}, {id: 'blog-calendrier', label: 'Calendrier'}]],
+    ['marketing', 'Marketing', 'mega', [{id: 'marketing', label: 'Vue d\'ensemble'}, {id: 'google-ads', label: 'Annonces Google'}, {id: 'seo', label: 'SEO (Google)'}, {id: 'geo', label: 'GEO (ChatGPT, Gemini)'}, {id: 'meta-ads', label: 'Facebook et Instagram Ads'}, {id: 'emails', label: 'E-mail marketing'}, {id: 'whatsapp', label: 'Messages WhatsApp'}, {id: 'gbp', label: 'Google Business Profile'}]],
+    ['affilies', 'Affiliation', 'link', null, () => S.raw.payoutRequests.filter(r => r.status === 'pending').length + S.raw.referrals.filter(r => r.status === 'pending').length],
+    ['factures', 'Facturation et devis', 'pay', [{id: 'factures', label: 'Factures'}, {id: 'devis', label: 'Devis'}]],
+    ['parametres', 'Paramètres', 'gear', [{id: 'equipe', label: 'Équipe et accès', admin: true}, {id: 'activite', label: 'Journal d\'activité', count: () => S.raw.notifications.filter(n => !n.read).length}]]
   ];
+  // Draws the menu, and returns the same sub-tabs as a strip for phones, where the menu is folded.
   function renderNav(current) {
-    $('#nav').innerHTML = ROUTES.filter(r => !r.admin || isAdmin()).map(r => r.sep ? `<div class="sep"></div><div class="label">${esc(r.sep)}</div>` : (() => {
-      const n = r.count ? r.count() : 0;
-      return `<a class="nav ${current === r.id ? 'on' : ''}" href="#/${r.id}">${icon(r.icon)}${esc(r.label)}${n ? `<span class="count ${r.grey ? 'grey' : ''}">${n}</span>` : ''}</a>`;
-    })()).join('');
+    const subs = t => (t[3] || []).filter(x => !x.admin || isAdmin()), open = TABS.find(t => t[0] === current || subs(t).some(x => x.id === current));
+    const link = (x, cls = '') => { const n = x.count ? x.count() : 0; return `<a ${cls} href="#/${x.id}" ${x.id === current ? 'aria-current="page"' : ''}><span>${esc(x.label)}</span>${n ? `<span class="count grey">${n}</span>` : ''}</a>`; };
+    $('#nav').innerHTML = TABS.map(t => { const list = subs(t), on = t === open, n = t[4] ? t[4]() : 0; return `<a class="nav ${on ? 'on' : ''}" href="#/${list[0]?.id || t[0]}">${icon(t[2])}${esc(t[1])}${n ? `<span class="count">${n}</span>` : ''}</a>${on && list.length ? `<div class="subnav">${list.map(x => link(x)).join('')}</div>` : ''}`; }).join('');
+    const list = open ? subs(open) : [];
+    return list.length ? `<nav class="substrip" aria-label="${esc(open[1])}">${list.map(x => link(x)).join('')}</nav>` : '';
   }
   $('#menu').addEventListener('click', () => $('#side').classList.toggle('open'));
   window.addEventListener('hashchange', () => { S.clientTab = 'suivi'; $('#side').classList.remove('open'); render(); window.scrollTo(0, 0); });
@@ -159,13 +163,15 @@
   function render() {
     if (!S.raw) return;
     const [asked, ...rest] = (location.hash.replace(/^#\/?/, '') || 'accueil').split('/');
-    // Addresses of the version online from 31 December 2026 to 1 January 2027.
-    const route = asked === 'dashboard' && rest[0] === 'journal' ? 'activite' : ({aujourdhui: 'a-faire', prospects: 'ventes', dashboard: 'statistiques', chiffres: 'statistiques'})[asked] || asked;
-    renderNav(route === 'client' ? 'clients' : route);
+    // Older addresses, still in bookmarks and links.
+    const route = asked === 'dashboard' && rest[0] === 'journal' ? 'activite' : ({aujourdhui: 'a-faire', ventes: 'prospects', dashboard: 'accueil', chiffres: 'accueil', statistiques: 'accueil', parametres: isAdmin() ? 'equipe' : 'activite'})[asked] || asked;
+    const strip = renderNav(route === 'client' ? 'clients' : route);
     const page = $('#page');
     const banner = S.raw.missing.length ? `<div class="banner"><b>Une étape reste à faire :</b> lancer le script <code>SUPABASE-ADMIN-CRM.sql</code> dans Supabase (SQL Editor). Sans lui, les notes, tâches, fiches CRM et le programme d'affiliation volontaire ne sont pas enregistrés.</div>` : '';
-    const views = {accueil: viewHome, statistiques: viewStats, ventes: viewSales, 'a-faire': viewTodo, dossiers: viewPipeline, clients: viewClients, client: () => viewClient(decodeURIComponent(rest.join('/'))), documents: viewDocuments, renouvellements: viewRenewals, comptabilite: () => viewAccounting(rest[0]), affilies: viewAffiliates, activite: viewActivity, equipe: () => isAdmin() ? viewTeam() : viewHome()};
-    page.innerHTML = banner + (views[route] || viewHome)();
+    const views = {accueil: viewHome, prospects: viewSales, 'a-faire': viewTodo, dossiers: viewPipeline, clients: viewClients, client: () => viewClient(decodeURIComponent(rest.join('/'))), documents: viewDocuments, renouvellements: viewRenewals, comptabilite: () => viewAccounting(rest[0]), affilies: viewAffiliates, activite: viewActivity, equipe: () => isAdmin() ? viewTeam() : viewActivity(),
+      agents: viewAgents, 'agents-journal': viewAgentLog, paiements: viewPayments, 'par-service': viewServices, parcours: viewSteps, blog: viewBlog, 'blog-calendrier': viewBlogPlan, marketing: viewMarketing, seo: viewSEO, 'google-ads': viewGoogleAds, 'meta-ads': viewMetaAds, geo: viewGEO, emails: viewEmails, whatsapp: viewWhatsApp, gbp: viewGBP, factures: viewInvoices, devis: viewQuotes};
+    page.innerHTML = banner + strip + (views[route] || viewHome)();
+    $('.substrip [aria-current]')?.scrollIntoView({block: 'nearest', inline: 'center'});
     after.splice(0).forEach(f => f());
   }
   const after = [];
@@ -188,10 +194,9 @@
     const cls = Math.abs(d) < 0.005 ? 'flat' : d > 0 ? 'up' : 'down';
     return `<span class="delta ${cls}">${d > 0 ? '↑' : d < 0 ? '↓' : ''} ${Math.abs(Math.round(d * 100))} %</span>`;
   }
-  // ---------- Home: what to do today ----------
-  function viewHome() {
+  // ---------- Services, last 30 days ----------
+  function serviceTiles() {
     const end = Date.now(), from = end - 30 * DAY, before = from - 30 * DAY;
-    const urgent = S.todos.filter(t => t.priority === 1), later = S.todos.filter(t => t.priority === 2);
     const sv = M.serviceStats(S.payments || S.raw.payments, S.raw.enquiries, from, end);
     const svPrev = M.serviceStats(S.payments || S.raw.payments, S.raw.enquiries, before, from);
     const inProgress = k => S.clients.filter(c => !c.archived && c.service === k && (M.ACTIVE.has(c.stage) || c.stage === 'lead' && c.enquiries.length)).length;
@@ -203,41 +208,28 @@
     ].map(([k, flagIcon, label, n, prev, amount, verb]) => `<button class="svc" type="button" data-svc="${k}"><span class="svc-h"><span class="svc-i">${flagIcon}</span>${esc(label)}</span><span class="svc-v">${num(n)} <small>${esc(verb)}</small> ${delta(n, prev)}</span><span class="svc-s">${amount ? esc(amount) + ' · ' : ''}${inProgress(k)} en cours</span></button>`).join('');
     const waAll = (S.raw.enquiries || []).filter(q => q.topic === 'WhatsApp').length;
     const waTile = `<a class="svc svc-wa" href="#/clients" data-wa-clients><span class="svc-h"><span class="svc-i">💬</span>${esc('Contacts via WhatsApp')}</span><span class="svc-v">${num(sv.whatsapp.count)} <small>${esc('reçus')}</small> ${delta(sv.whatsapp.count, svPrev.whatsapp.count)}</span><span class="svc-s">${num(waAll)} ${esc('au total, e-mail et numéro enregistrés')}</span></a>`;
-    const open = M.salesClients(S.clients), value = open.filter(c => M.salesStage(c) !== 'new').reduce((n, c) => n + M.dealValue(c).amount, 0);
-    const recentPay = (S.payments || S.raw.payments || []).slice().sort((a, b) => M.time(b.recorded_at) - M.time(a.recorded_at)).slice(0, 5);
-    const active = S.clients.filter(c => M.ACTIVE.has(c.stage) && !c.archived), slow = active.filter(c => c.stageChangedAt && end - c.stageChangedAt > 10 * DAY).length;
     after.push(() => {
       $('[data-wa-clients]')?.addEventListener('click', () => { S.list.filter = 'whatsapp'; S.list.q = ''; });
       $$('[data-svc]').forEach(b => b.addEventListener('click', () => { const lead = ['china', 'china_visa'].includes(b.dataset.svc); S[lead ? 'sales' : 'pipe'].service = b.dataset.svc; location.hash = lead ? '#/ventes' : '#/dossiers'; }));
-      homeAccounting();
     });
-    return `<div class="ph"><div><h1>Bonjour${S.me ? ' ' + esc(S.me) : ''} 👋</h1><p>${urgent.length ? 'Voici ce qui attend l\'équipe aujourd\'hui.' : 'Rien d\'urgent aujourd\'hui.'}</p></div><button class="btn" type="button" data-new-task="">+ Nouvelle tâche</button></div>
-      <div class="grid g-main" style="margin-bottom:16px">
-        <section class="card"><div class="hd"><h2>À faire aujourd'hui <span class="faint">${urgent.length}</span></h2><a class="btn sm" href="#/a-faire">Tout voir</a></div>
-          <div>${urgent.length ? urgent.slice(0, 8).map(todoRow).join('') : '<div class="empty">Rien d\'urgent. Bravo 🎉</div>'}</div>
-          ${later.length || urgent.length > 8 ? `<div class="bd small"><a href="#/a-faire">${urgent.length > 8 ? num(urgent.length - 8 + later.length) : num(later.length)} autres actions</a></div>` : ''}</section>
-        <div class="grid" style="align-content:start">
-          <section class="card"><div class="hd"><h2>En ce moment</h2></div><div class="bd now">
-            <a href="#/ventes"><b>${num(open.length)}</b><span>prospects suivis</span>${value ? `<small>${money(value)}</small>` : ''}</a>
-            <a href="#/dossiers"><b>${num(active.length)}</b><span>dossiers en cours</span>${slow ? '<small class="warn">' + num(slow) + ' sans mouvement depuis 10 jours</small>' : ''}</a>
-            <a href="#/comptabilite" id="home-acc"><b>…</b><span>relevés bancaires manquants</span></a>
-          </div></section>
-          <section class="card"><div class="hd"><h2>Derniers paiements</h2></div><div>${recentPay.length ? `<table class="t"><tbody>${recentPay.map(p => { const c = S.byKey.get(M.norm(p.email)); return `<tr class="click" data-go="#/client/${enc(M.norm(p.email))}"><td>${flag(p.country)}<b>${esc(c?.name || p.email)}</b><div class="small muted">${esc(fmtDate(M.time(p.recorded_at)))}${p.plan ? ' · ' + esc(M.planLabel(p.plan)) : ''}</div></td><td class="num"><b>${p.amount_paid ? money(p.amount_paid / 100) : '—'}</b></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Aucun paiement.</div>'}</div></section>
-        </div>
-      </div>
-      <h2 class="sec-t">30 derniers jours</h2>
-      <div class="svcs">${tiles}${waTile}</div>`;
+    return tiles + waTile;
+  }
+  // Today's work, in short: each line opens the people concerned.
+  function todoCard() {
+    const n = k => S.todos.filter(t => M.queueOf(t) === k).length, rows = [['files', 'doc', 'dossiers à traiter'], ['requests', 'phone', 'demandes à répondre'], ['followups', 'phone', 'relances WhatsApp'], ['blocked', 'alert', 'clients à débloquer'], ['tasks', 'check', 'tâches et commissions']];
+    after.push(() => { $$('[data-list]').forEach(a => a.addEventListener('click', () => { S.list = {...S.list, filter: a.dataset.list, q: '', country: ''}; })); homeAccounting(); });
+    return `<section class="card"><div class="hd"><h2>À faire aujourd'hui</h2><a class="btn sm" href="#/a-faire">Tout voir</a></div><div class="work">${rows.map(([k, ic, label]) => `<a href="#/${k === 'tasks' ? 'a-faire' : 'clients'}" ${k === 'tasks' ? '' : `data-list="${k}"`}>${icon(ic)}<b>${num(n(k))}</b><span>${label}</span><i aria-hidden="true">›</i></a>`).join('')}<a href="#/comptabilite" id="home-acc">${icon('calc')}<b>…</b><span>relevés bancaires manquants</span><i aria-hidden="true">›</i></a></div></section>`;
   }
   async function homeAccounting() {
     try { S.acc ||= await getJSON('/api/admin?r=accounting'); } catch { $('#home-acc')?.remove(); return; }
     const box = $('#home-acc'); if (!box) return;
-    const m = accMissing(S.acc.clients), check = S.acc.clients.filter(a => accFollowed(a) && (a.unsure || a.failed)).length;
-    box.innerHTML = `<b>${num(m.length)}</b><span>relevés bancaires manquants</span>${check ? '<small class="warn">' + num(check) + ' clients à vérifier</small>' : ''}`;
+    box.querySelector('b').textContent = num(accMissing(S.acc.clients).length);
   }
 
   // Contacts were first recorded in December 2026: a month before that is unknown, not zero.
   const beforeFirst = (rows, st) => !(rows || []).some(x => M.time(x.created_at) < st.end);
-  function viewStats() {
+  // Home: every statistic and the sales, with today's work beside them.
+  function viewHome() {
     const st = stats(), month = typeof S.period === 'string', noVisits = !S.visits || (st.visitsFrom && st.end <= st.visitsFrom);
     const blank = {visits: noVisits, leads: beforeFirst(S.raw.leads, st)};
     const unit = month || S.period <= 31 ? 'day' : S.period <= 120 ? 'week' : 'month';
@@ -257,9 +249,7 @@
     }).join('');
     after.push(() => {
       $$('.kpi').forEach(b => b.addEventListener('click', () => { S.metric = b.dataset.metric; render(); }));
-      $$('[data-period]').forEach(b => b.addEventListener('click', () => { S.period = Number(b.dataset.period); render(); }));
-      $('#month').addEventListener('change', e => { S.period = e.target.value || 30; render(); });
-      $$('[data-month]').forEach(b => b.addEventListener('click', () => { S.period = b.dataset.month; render(); }));
+      bindPeriod();
       const [cur, prev] = series(metric.key);
       lineChart($('#main-chart'), {cur, prev, fmt: metric.fmt, unit});
       const [vcur] = series('visits');
@@ -273,28 +263,37 @@
     const maxStage = Math.max(1, ...stagesCount.map(x => x.n));
     const services = Object.entries(M.SERVICES).map(([k, label]) => ({label, n: S.clients.filter(c => c.isPaid && c.service === k && c.firstPaidAt >= st.from && c.firstPaidAt < st.end).length})).filter(x => x.n);
     const recentPay = (S.payments || S.raw.payments).filter(p => !month || (M.time(p.recorded_at) >= st.from && M.time(p.recorded_at) < st.end)).sort((a, b) => M.time(b.recorded_at) - M.time(a.recorded_at)).slice(0, month ? 40 : 6);
-    const months = M.monthList(S.payments || S.raw.payments), at = months.indexOf(S.period);
-    const step = (key, sign, label) => `<button type="button" aria-label="${label}" ${key ? `data-month="${key}"` : 'disabled'}>${sign}</button>`;
     const funnel = [['Visites', st.totals.visits, noVisits], ['Contacts', st.totals.leads, blank.leads], ['Comptes créés', st.totals.accounts], ['Paiements', st.totals.orders]];
 
-    return `<div class="ph"><div><h1>Statistiques</h1><p>${esc(!month ? periodLabel() + ' comparés à la période précédente.' : st.partial ? `${periodLabel()} jusqu'à aujourd'hui, comparé aux mêmes jours de ${statMonth(st.prevFrom)}.` : `${periodLabel()} comparé à ${statMonth(st.prevFrom)}.`)}</p></div>
-      <div class="row"><div class="seg months">${step(month ? months[at + 1] : months[0], '‹', 'Mois précédent')}<select id="month" aria-label="Mois" class="${month ? 'on' : ''}"><option value="">Par mois…</option>${months.map(k => `<option value="${k}" ${k === S.period ? 'selected' : ''}>${esc(monthLabel(k))}</option>`).join('')}</select>${step(month && at > 0 ? months[at - 1] : '', '›', 'Mois suivant')}</div><div class="seg" role="group" aria-label="Période">${[[7, '7 jours'], [30, '30 jours'], [90, '90 jours'], [365, '12 mois']].map(([d, l]) => `<button type="button" data-period="${d}" aria-pressed="${S.period === d}">${l}</button>`).join('')}</div></div></div>
+    return `<div class="ph"><div><h1>Bonjour${S.me ? ' ' + esc(S.me) : ''} 👋</h1><p>${esc(!month ? periodLabel() + ' comparés à la période précédente.' : st.partial ? `${periodLabel()} jusqu'à aujourd'hui, comparé aux mêmes jours de ${statMonth(st.prevFrom)}.` : `${periodLabel()} comparé à ${statMonth(st.prevFrom)}.`)}</p></div>
+      ${periodPicker()}</div>
       ${S.payments ? '' : '<div class="banner">Les paiements Stripe sont momentanément indisponibles : le chiffre d\'affaires affiché ne compte que les commandes enregistrées sur le site.</div>'}
-      <div class="kpis">${kpis}</div>
-      <section class="card"><div class="hd"><h2>${esc(metric.label)}</h2><div class="legend"><span><i style="background:var(--red)"></i>${esc(periodLabel())}</span><span><i style="background:#b9c0cc"></i>${month ? esc(monthLabel(M.isoDay(st.prevFrom).slice(0, 7))) : 'Période précédente'}</span></div></div>
-        <div class="bd"><div class="bigv">${blank[metric.key] ? '—' : metric.fmt(st.totals[metric.key])}</div><div class="chart" id="main-chart"></div></div></section>
-      <div class="grid g2" style="margin-top:16px">
-        <section class="card"><div class="hd"><h2>Visiteurs par pays</h2><span class="small muted">${esc(periodLabel())}</span></div><div class="bd globe-wrap"><div class="globe" id="globe"></div><div id="globe-table"></div></div></section>
-        <section class="card"><div class="hd"><h2>Visites du site</h2><span class="small muted">${S.visits ? 'Comptées depuis le ' + esc(fmtDate(Date.parse(S.visits.from))) : ''}</span></div><div class="bd">${S.visits ? `<div class="bigv">${num(st.totals.visits)}</div><div class="chart" id="visits-chart"></div>` : '<div class="empty">Statistiques Cloudflare indisponibles.</div>'}
-          <h3 style="font-size:14px;margin:18px 0 8px">Entonnoir</h3><div class="funnel">${funnel.map(([l, v, off], i) => `<div class="st"><span class="small muted">${l}</span><b>${off ? '—' : num(v)}</b><span class="pc">${i && funnel[0][1] && !funnel[0][2] ? pct(v / funnel[0][1]) + ' des visites' : '&nbsp;'}</span></div>`).join('')}</div></div></section>
-      </div>
-      ${stepsCard(st)}
-      <div class="grid g3" style="margin-top:16px">
-        <section class="card"><div class="hd"><h2>Dossiers en cours</h2><a class="btn sm" href="#/dossiers">Pipeline</a></div><div class="bd bars">${stagesCount.map(x => `<div class="b"><span>${esc(x.s.short)}</span><div class="track"><div class="fill" style="width:${x.n / maxStage * 100}%;background:${x.s.color}"></div></div><span class="num">${x.n}</span></div>`).join('')}<p class="small muted" style="margin:10px 0 0">${active.length} dossiers actifs au total.</p></div></section>
-        <section class="card"><div class="hd"><h2>Sources des clients</h2><span class="small muted">28 derniers jours</span></div><div class="bd" id="acq"><div class="muted small">Chargement…</div></div></section>
+      <div class="home"><div><section class="card strip"><div class="kpis">${kpis}</div></section>
+        <section class="card"><div class="hd"><h2>${esc(metric.label)}</h2><div class="legend"><span><i style="background:var(--red)"></i>${esc(periodLabel())}</span><span><i style="background:#b9c0cc"></i>${month ? esc(monthLabel(M.isoDay(st.prevFrom).slice(0, 7))) : 'Période précédente'}</span></div></div>
+        <div class="bd"><div class="bigv">${blank[metric.key] ? '—' : metric.fmt(st.totals[metric.key])}</div><div class="chart" id="main-chart"></div></div></section></div>
+      <div>${todoCard()}
         <section class="card"><div class="hd"><h2>${month ? 'Paiements du mois' : 'Derniers paiements'}</h2></div><div>${recentPay.length ? `<table class="t"><tbody>${recentPay.map(p => { const c = S.byKey.get(M.norm(p.email)); return `<tr class="click" data-go="#/client/${enc(M.norm(p.email))}"><td>${flag(p.country)}<b>${esc(c?.name || p.email)}</b><div class="small muted">${esc(fmtDate(M.time(p.recorded_at)))}${p.plan ? ' · ' + esc(M.planLabel(p.plan)) : ''}</div></td><td class="num"><b>${p.amount_paid ? money(p.amount_paid / 100) : '—'}</b></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Aucun paiement.</div>'}
-          ${services.length ? `<div class="bd small muted">Nouveaux clients payants sur la période : ${services.map(s => esc(s.label) + ' ' + s.n).join(' · ')}</div>` : ''}</div></section>
-      </div>`;
+          ${services.length ? `<div class="bd small muted">Nouveaux clients payants sur la période : ${services.map(s => esc(s.label) + ' ' + s.n).join(' · ')}</div>` : ''}</div></section></div></div>
+      <h2 class="sec-t">Ventes et demandes, 30 derniers jours</h2><div class="svcs">${serviceTiles()}</div>
+      <h2 class="sec-t">D'où viennent les visiteurs</h2>
+      <div class="grid g2"><section class="card"><div class="hd"><h2>Visiteurs par pays</h2><span class="small muted">${esc(periodLabel())}</span></div><div class="bd globe-wrap"><div class="globe" id="globe"></div><div id="globe-table"></div></div></section>
+        <section class="card"><div class="hd"><h2>Visites du site</h2><span class="small muted">${S.visits ? 'Comptées depuis le ' + esc(fmtDate(Date.parse(S.visits.from))) : ''}</span></div><div class="bd">${S.visits ? `<div class="bigv">${num(st.totals.visits)}</div><div class="chart" id="visits-chart"></div>` : '<div class="empty">Statistiques Cloudflare indisponibles.</div>'}
+          <h3 style="font-size:14px;margin:18px 0 8px">Entonnoir</h3><div class="funnel">${funnel.map(([l, v, off], i) => `<div class="st"><span class="small muted">${l}</span><b>${off ? '—' : num(v)}</b><span class="pc">${i && funnel[0][1] && !funnel[0][2] ? pct(v / funnel[0][1]) + ' des visites' : '&nbsp;'}</span></div>`).join('')}</div></div></section></div>
+      <div class="grid g2" style="margin-top:16px"><section class="card"><div class="hd"><h2>Sources des clients</h2><span class="small muted">28 derniers jours</span></div><div class="bd" id="acq"><div class="muted small">Chargement…</div></div></section>
+        <section class="card"><div class="hd"><h2>Dossiers en cours</h2><a class="btn sm" href="#/dossiers">Voir</a></div><div class="bd bars">${stagesCount.map(x => `<div class="b"><span>${esc(x.s.short)}</span><div class="track"><div class="fill" style="width:${x.n / maxStage * 100}%;background:${x.s.color}"></div></div><span class="num">${x.n}</span></div>`).join('')}<p class="small muted" style="margin:10px 0 0">${active.length} dossiers actifs au total.</p></div></section></div>
+      ${stepsCard(st)}`;
+  }
+  // Month or number of days, shared by every page with statistics.
+  function bindPeriod() {
+    $$('[data-period]').forEach(b => b.addEventListener('click', () => { S.period = Number(b.dataset.period); render(); }));
+    $('#month').addEventListener('change', e => { S.period = e.target.value || 30; render(); });
+    $$('[data-month]').forEach(b => b.addEventListener('click', () => { S.period = b.dataset.month; render(); }));
+  }
+  function periodPicker() {
+    const month = typeof S.period === 'string';
+    const months = M.monthList(S.payments || S.raw.payments), at = months.indexOf(S.period);
+    const step = (key, sign, label) => `<button type="button" aria-label="${label}" ${key ? `data-month="${key}"` : 'disabled'}>${sign}</button>`;
+    return `<div class="row"><div class="seg months">${step(month ? months[at + 1] : months[0], '‹', 'Mois précédent')}<select id="month" aria-label="Mois" class="${month ? 'on' : ''}"><option value="">Par mois…</option>${months.map(k => `<option value="${k}" ${k === S.period ? 'selected' : ''}>${esc(monthLabel(k))}</option>`).join('')}</select>${step(month && at > 0 ? months[at - 1] : '', '›', 'Mois suivant')}</div><div class="seg" role="group" aria-label="Période">${[[7, '7 jours'], [30, '30 jours'], [90, '90 jours'], [365, '12 mois']].map(([d, l]) => `<button type="button" data-period="${d}" aria-pressed="${S.period === d}">${l}</button>`).join('')}</div></div>`;
   }
   // Hong Kong purchase: at which screen visitors stop.
   function stepsCard(st) {
@@ -510,7 +509,7 @@
       });
     });
     const kpi = (l, v, sub) => `<div class="kpi still"><span class="l">${l}</span><div class="v">${v}</div><div class="small muted">${sub}</div></div>`;
-    return `<div class="ph"><div><h1>Ventes</h1><p>Chaque prospect, du premier message au paiement. Dès qu'il paie, il passe tout seul dans « Dossiers ».</p></div>
+    return `<div class="ph"><div><h1>Prospects</h1><p>Chaque prospect, du premier message au paiement. Dès qu'il paie, il passe tout seul dans « Dossiers ».</p></div>
       <div class="row"><input class="input" id="sales-q" placeholder="Filtrer…" value="${esc(f.q)}" style="width:180px">
       <select class="input" id="sales-service" style="width:auto"><option value="">Tous les services</option>${Object.entries(M.SERVICES).map(([k, l]) => `<option value="${k}" ${f.service === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
       <select class="input" id="sales-who" style="width:auto"><option value="">Toute l'équipe</option>${S.team.map(n => `<option ${f.who === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div></div>
@@ -569,11 +568,17 @@
   }
 
   // ---------- Clients ----------
-  const LIST_FILTERS = [['paid', 'Clients payants', c => c.isPaid], ['active', 'En cours', c => M.ACTIVE.has(c.stage)], ['leads', 'Prospects', c => c.stage === 'lead'], ['completed', 'Terminés', c => c.stage === 'completed'], ['lost', 'Perdus', c => c.stage === 'lost'], ['all', 'Tous', () => true], ['old', 'Anciens prospects', c => M.oldLead(c, S.raw.followupSettings)], ['whatsapp', 'Via WhatsApp', c => c.enquiries.some(q => q.topic === 'WhatsApp')]];
+  const inQueue = k => { const set = new Set(S.todos.filter(t => t.client && M.queueOf(t) === k).map(t => t.client)); return c => set.has(c); };
+  // The first ones are buttons, the others are in the "Autres listes" menu. Each gives the test for one client.
+  const LIST_FILTERS = [['all', 'Tous', () => () => true], ['leads', 'Prospects', () => c => c.stage === 'lead'], ['paid', 'Ont payé', () => c => c.isPaid], ['active', 'En cours', () => c => M.ACTIVE.has(c.stage)], ['files', 'Dossiers à traiter', () => inQueue('files')], ['requests', 'Demandes à répondre', () => inQueue('requests')], ['followups', 'À relancer', () => inQueue('followups')], ['blocked', 'Bloqués', () => inQueue('blocked')], ['completed', 'Terminés', () => c => c.stage === 'completed'],
+    ['whatsapp', 'Via WhatsApp', () => c => c.enquiries.some(q => q.topic === 'WhatsApp')], ['old', 'Anciens prospects', () => c => M.oldLead(c, S.raw.followupSettings)], ['lost', 'Perdus', () => c => c.stage === 'lost'], ['archived', 'Archivés', () => c => c.archived]], CHIPS = 9;
+  const nextStep = c => c.stage === 'completed' || c.stage === 'lost' ? 'Rien à faire' : M.GUIDE[c.stage]?.title || 'Attendre sa réponse';
   function viewClients() {
     const l = S.list;
     const base = S.clients.filter(c => l.filter === 'archived' ? c.archived : !c.archived);
-    const fn = (LIST_FILTERS.find(f => f[0] === l.filter) || LIST_FILTERS[5])[2];
+    const fn = (LIST_FILTERS.find(f => f[0] === l.filter) || LIST_FILTERS[0])[2]();
+    const counted = LIST_FILTERS.map(([k, label, f]) => { const t = f(); return [k, label, S.clients.filter(c => (k === 'archived' ? c.archived : !c.archived) && t(c)).length]; }), first = new Map();
+    for (const t of S.todos) if (t.client && (!first.has(t.client) || t.priority < first.get(t.client).priority)) first.set(t.client, t);
     const sorters = {paid: M.byPayment, activity: (a, b) => (b.lastActivity || 0) - (a.lastActivity || 0), revenue: (a, b) => b.revenue - a.revenue, name: (a, b) => (a.name || a.email).localeCompare(b.name || b.email), created: (a, b) => (b.createdAt || 0) - (a.createdAt || 0)};
     const ckey = c => { const v = String(c.country || '').trim(); return /^[a-z]{2}$/i.test(v) ? v.toUpperCase() : v; };
     const counts = new Map(); base.filter(fn).forEach(c => { const k = ckey(c) || '-'; counts.set(k, (counts.get(k) || 0) + 1); });
@@ -584,17 +589,17 @@
     after.push(() => {
       $('#list-q').addEventListener('input', e => { S.list.q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#list-q'); i.focus(); i.setSelectionRange(pos, pos); });
       $$('[data-filter]').forEach(b => b.addEventListener('click', () => { S.list.filter = b.dataset.filter; render(); }));
+      $('#list-more').addEventListener('change', e => { S.list.filter = e.target.value || 'all'; render(); });
       $('#list-sort').addEventListener('change', e => { S.list.sort = e.target.value; render(); });
       $('#list-country').addEventListener('change', e => { S.list.country = e.target.value; render(); });
       $('#export')?.addEventListener('click', () => exportCSV(list));
     });
     return `<div class="ph"><div><h1>Clients</h1><p>${S.clients.length} contacts : comptes du site, paiements Stripe, formulaires et clients ajoutés à la main.</p></div>${isAdmin() ? '<button class="btn" id="export" type="button">Exporter (CSV)</button>' : ''}</div>
-      <div class="row" style="margin-bottom:12px;justify-content:space-between"><div class="chips">${[...LIST_FILTERS, ['archived', 'Archivés', c => c.archived]].map(([k, label, f]) => `<button class="chip" type="button" data-filter="${k}" aria-pressed="${l.filter === k}">${label}<span class="n">${S.clients.filter(c => (k === 'archived' ? c.archived : !c.archived) && f(c)).length}</span></button>`).join('')}</div>
-      <div class="row"><select class="input" id="list-country" style="width:auto;max-width:220px" aria-label="Pays"><option value="">🌍 Tous les pays</option>${countries.map(([k, n]) => `<option value="${esc(k)}" ${l.country === k ? 'selected' : ''}>${/^[A-Z]{2}$/.test(k) ? flag(k) : ''}${esc(clabel(k))} (${n})</option>`).join('')}</select><input class="input" id="list-q" placeholder="Nom, email, société, téléphone…" value="${esc(l.q)}" style="width:240px"><select class="input" id="list-sort" style="width:auto">${[['paid', 'Dernier paiement'], ['activity', 'Activité récente'], ['created', 'Plus récents'], ['revenue', 'Chiffre d\'affaires'], ['name', 'Nom']].map(([k, t]) => `<option value="${k}" ${l.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
-      <div class="card tablewrap"><table class="t"><thead><tr><th>Client</th><th class="hide-sm">Société</th><th>Étape</th><th class="hide-sm">Service</th><th class="hide-sm">Affilié par</th><th class="hide-sm">Dernier paiement</th><th class="num">CA</th><th class="hide-sm">Dernière activité</th></tr></thead><tbody>
-      ${list.slice(0, 500).map(c => `<tr class="click" data-go="#/client/${enc(c.key)}"><td>${flag(c.country)}<b>${esc(c.name || '—')}</b><div class="small muted">${esc(c.email)}${c.phone ? ' · ' + esc(c.phone) : ''}</div>${c.isPaid ? `<div class="show-sm">${paidInfo(c, 'Payé le ')}</div>` : ''}${c.referredBy ? `<div class="show-sm">${refBadge(c.referredBy)}</div>` : ''}</td><td class="hide-sm">${esc(c.company || '—')}</td><td>${stageBadge(c.stage)}${c.docsToReview ? ' <span class="badge red">docs</span>' : ''}</td><td class="hide-sm">${esc(M.SERVICES[c.service] || '—')}</td><td class="hide-sm">${c.referredBy ? `<span class="badge blue" data-no-i18n>${esc(c.referredBy.name)}</span>` : '<span class="small faint">Non</span>'}</td><td class="hide-sm">${c.isPaid ? paidInfo(c) : '—'}</td><td class="num">${c.revenue ? money(c.revenue) : '—'}</td><td class="hide-sm small muted">${esc(ago(c.lastActivity))}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">Aucun client dans cette vue.</td></tr>'}
-      </tbody></table></div>${list.length > 500 ? '<p class="small muted">500 premiers résultats affichés. Affine la recherche.</p>' : ''}`;
+      <div class="chips" style="margin-bottom:10px">${counted.slice(0, CHIPS).map(([k, label, n]) => `<button class="chip" type="button" data-filter="${k}" aria-pressed="${l.filter === k}">${label}<span class="n">${n}</span></button>`).join('')}</div>
+      <div class="row" style="margin-bottom:14px"><select class="input auto" id="list-more" aria-label="Autres listes"><option value="">Autres listes</option>${counted.slice(CHIPS).map(([k, label, n]) => `<option value="${k}" ${l.filter === k ? 'selected' : ''}>${label} (${n})</option>`).join('')}</select><select class="input" id="list-country" style="width:auto;max-width:220px" aria-label="Pays"><option value="">🌍 Tous les pays</option>${countries.map(([k, n]) => `<option value="${esc(k)}" ${l.country === k ? 'selected' : ''}>${/^[A-Z]{2}$/.test(k) ? flag(k) : ''}${esc(clabel(k))} (${n})</option>`).join('')}</select><input class="input" id="list-q" placeholder="Nom, email, société, téléphone…" value="${esc(l.q)}" style="width:240px"><select class="input" id="list-sort" style="width:auto">${[['paid', 'Dernier paiement'], ['activity', 'Activité récente'], ['created', 'Plus récents'], ['revenue', 'Chiffre d\'affaires'], ['name', 'Nom']].map(([k, t]) => `<option value="${k}" ${l.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <section class="card people">${list.slice(0, 200).map(c => `<div class="person" data-go="#/client/${enc(c.key)}"><div class="p-a">${flag(c.country)}<b data-no-i18n>${esc(c.name || c.email)}</b><div class="s" data-no-i18n>${esc([c.company, c.name ? c.email : '', c.phone].filter(Boolean).join(' · '))}</div>${c.referredBy ? refBadge(c.referredBy) : ''}</div><div class="p-b">${c.stage === 'lead' ? salesBadge(c) : stageBadge(c.stage)}</div><div class="p-c"><small>À faire</small><span>${esc(first.get(c)?.title || nextStep(c))}</span></div><div class="p-d">${c.isPaid ? paidInfo(c, 'Payé le ') + (c.payments.length > 1 ? `<div class="small muted">${c.payments.length} paiements : ${money(c.revenue)}</div>` : '') : `<span class="small muted">${c.createdAt ? 'Contact ' + esc(ago(c.createdAt)) : ''}</span>`}</div><div class="p-e">${c.phone ? waLink(c.phone, 'WhatsApp') : ''}</div></div>`).join('') || '<div class="empty">Personne dans cette liste.</div>'}</section>${list.length > 200 ? '<p class="small muted">200 premiers résultats affichés. Affine la recherche.</p>' : ''}`;
   }
+  const salesBadge = c => { const s = M.SALES.find(x => x.key === M.salesStage(c)) || M.SALES[0]; return `<span class="badge"><span class="dot" style="background:${s.color}"></span>${esc(s.label)}</span>`; };
   function stageBadge(key) { const s = M.STAGES[M.STAGE_INDEX[key]] || M.STAGES[0]; return `<span class="badge"><span class="dot" style="background:${s.color}"></span>${esc(s.short)}</span>`; }
   function refBadge(r) { return `<span class="badge blue">Affilié par <span data-no-i18n>${esc(r.name)}</span></span>`; }
   const REFERRAL_STATUS = {registered: ['Inscrit', ''], pending: ['Commande payée, à valider', 'amber'], approved: ['Validée', 'green'], paid: ['Payée', 'green'], rejected: ['Refusée', '']};
@@ -1144,6 +1149,221 @@
     after.push(() => $('#read-all')?.addEventListener('click', () => act('notifications_read', {}, 'Tout est marqué comme lu')));
     return `<div class="ph"><div><h1>Activité</h1><p>Inscriptions, documents envoyés, dossiers soumis, parrainages et demandes de paiement.</p></div>${list.some(n => !n.read) ? '<button class="btn" id="read-all" type="button">Tout marquer comme lu</button>' : ''}</div>
       <section class="card"><ul class="tl" style="padding:4px 16px">${list.map(n => { const c = n.user_id && S.clients.find(x => x.profile?.id === n.user_id); return `<li><div class="ic">${n.read ? '•' : '🔴'}</div><div><div><b>${esc(n.title || n.type || '')}</b> ${esc(n.message || '')}</div><div class="when">${esc(fmtDT(M.time(n.created_at)))}${c ? ` · <a href="#/client/${enc(c.key)}">Ouvrir la fiche</a>` : ''}</div></div></li>`; }).join('') || '<li><div></div><div class="muted">Aucune activité.</div></li>'}</ul></section>`;
+  }
+
+  // ---------- Pages of the nine tabs (January 2027) ----------
+  const DEFAULT = '—';
+  const badge = (cls, label) => `<span class="badge ${cls}">${esc(label)}</span>`;
+  const pageHead = (title, text, right = '') => `<div class="ph"><div><h1>${esc(title)}</h1><p>${esc(text)}</p></div>${right}</div>`;
+  const facts = list => `<div class="facts">${list.map(([label, value, note]) => `<div class="card"><span>${esc(label)}</span><b>${esc(value)}</b>${note ? `<small>${esc(note)}</small>` : ''}</div>`).join('')}</div>`;
+  // cols: "#" = number, "|" = bar. rows: [cells (already escaped), address to open]
+  const colClass = c => c[0] === '#' ? ' class="num"' : c[0] === '|' ? ' class="bar"' : '';
+  const gridTable = (cols, rows, empty) => `<section class="card tablewrap wide-t${/^(Date|Numéro)$/.test(cols[0]) ? ' dated' : ''}">${rows.length ? `<table class="t"><thead><tr>${cols.map(c => `<th${colClass(c)}>${esc(c.replace(/^[#|]/, ''))}</th>`).join('')}</tr></thead><tbody>${rows.map(([cells, go]) => `<tr${go ? ` class="click" data-go="${go}"` : ''}>${cells.map((c, i) => `<td${colClass(cols[i])}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<div class="empty">${esc(empty)}</div>`}</section>`;
+  const outLink = (url, label) => `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
+  const allPayments = () => (S.payments || S.raw.payments || []).slice().sort((a, b) => M.time(b.recorded_at) - M.time(a.recorded_at));
+  const payer = p => { const c = S.byKey.get(M.norm(p.email)); return `${flag(p.country || c?.country)}<b data-no-i18n>${esc(c?.name || p.email)}</b>${c?.name ? `<div class="small muted" data-no-i18n>${esc(p.email)}</div>` : ''}`; };
+  const payerLink = p => '#/client/' + enc(M.norm(p.email));
+  const amountOf = p => p.amount_paid ? money(p.amount_paid / 100) : DEFAULT;
+
+  // ----- Sales
+  function viewPayments() {
+    const list = allPayments(), months = [...new Set(list.map(p => M.isoDay(M.time(p.recorded_at)).slice(0, 7)))];
+    if (S.payMonth && !months.includes(S.payMonth)) S.payMonth = '';
+    const shown = S.payMonth ? list.filter(p => M.isoDay(M.time(p.recorded_at)).startsWith(S.payMonth)) : list, sum = a => a.reduce((n, p) => n + (Number(p.amount_paid) || 0) / 100, 0), paid = shown.filter(p => p.amount_paid);
+    const recent = list.filter(p => M.time(p.recorded_at) >= Date.now() - 30 * DAY);
+    after.push(() => $('#pay-month').addEventListener('change', e => { S.payMonth = e.target.value; render(); }));
+    return pageHead('Paiements', 'Du dernier client qui a payé au plus ancien.', `<select class="input auto" id="pay-month" aria-label="Mois"><option value="">Tous les mois</option>${months.map(k => `<option value="${k}" ${k === S.payMonth ? 'selected' : ''}>${esc(monthLabel(k))}</option>`).join('')}</select>`)
+      + facts([['30 derniers jours', money(sum(recent)), `${recent.length} paiements`], [S.payMonth ? 'Mois choisi' : 'Depuis le début', money(sum(shown)), `${shown.length} paiements`], ['Panier moyen', paid.length ? money(Math.round(sum(paid) / paid.length)) : DEFAULT]])
+      + gridTable(['Date', 'Client', '#Montant', 'Achat'], shown.map(p => [[esc(fmtDate(M.time(p.recorded_at))), payer(p), `<b>${amountOf(p)}</b>`, `<span>${esc(p.plan ? M.planLabel(p.plan) : 'Commande')}</span>${p.refunded ? ' ' + badge('amber', 'Remboursé') : ''}`], payerLink(p)]), 'Aucun paiement.');
+  }
+  const viewServices = () => pageHead('Par service', 'Ventes et demandes des 30 derniers jours. Clique sur un service pour voir les personnes.') + `<div class="svcs">${serviceTiles()}</div>`;
+  function viewSteps() {
+    const st = stats(); after.push(bindPeriod);
+    return `<div class="ph"><div><h1>Parcours d'achat</h1><p>À quel écran les visiteurs s'arrêtent avant de payer.</p></div>${periodPicker()}</div>${stepsCard(st)}`;
+  }
+
+  // ----- AI agents: what already works by itself, with its real state
+  function viewAgents() {
+    const now = Date.now(), month = now - 30 * DAY, recent = agentLog().filter(x => x.at >= month), count = k => recent.filter(x => x.agent === k).length;
+    const fu = S.raw.followupSettings, rn = S.raw.renewalSettings, ce = S.raw.clientEmailSettings, sent = n => `${n} ces 30 derniers jours`, set = (href, label) => isAdmin() || href !== '#/equipe' ? `<a class="btn sm" href="${href}">${esc(label)}</a>` : '';
+    const list = [
+      ['Relances des prospects', 'Écrit un e-mail 1, 3 et 7 jours après une demande. S\'arrête dès que la personne paie.', fu?.since ? 'on' : 'off', sent(count('Relances des prospects')), set('#/equipe', 'Régler')],
+      ['Renouvellements', 'Prévient le client par e-mail 3 mois puis 1 mois avant la date.', rn?.since ? 'on' : 'off', sent(count('Renouvellements')), set('#/renouvellements', 'Régler')],
+      ['Suivi des clients', 'Écrit au client à chaque étape : paiement reçu, documents validés, société créée.', ce?.since ? 'on' : 'off', ce?.since ? sent(count('Suivi des clients')) : 'Éteint : l\'admin peut l\'allumer.', set('#/equipe', 'Régler')],
+      ['Dossiers', 'Dès que les 3 documents sont validés, fait avancer le dossier et crée la tâche du dépôt.', 'on', sent(count('Dossiers')), set('#/dossiers', 'Voir')],
+      ['Comptabilité', 'Lit les relevés et les factures déposés par les clients, et signale ce qui manque.', 'on', 'À chaque document déposé', set('#/comptabilite', 'Voir')],
+      ['Moteurs de recherche', 'Annonce les pages nouvelles ou modifiées à Bing, que ChatGPT et Copilot utilisent.', 'on', 'À chaque mise en ligne du site', ''],
+      ['Réponses WhatsApp', 'Répondrait aux premières questions et passerait la main quand la personne veut payer.', 'new', 'Il faut d\'abord relier WhatsApp Business.', ''],
+      ['Articles de blog', 'Préparerait un article par semaine, relu par l\'équipe avant la mise en ligne.', 'new', 'Pas encore créé.', '']
+    ];
+    const state = {on: ['green', 'Actif'], off: ['amber', 'Éteint'], new: ['', 'À créer']};
+    return pageHead('Agents IA', 'Le travail que le site fait tout seul, à ta place.', '<a class="btn" href="#/agents-journal">Ce qu\'ils ont fait</a>')
+      + `<div class="agents">${list.map(([t, text, k, note, btn]) => `<section class="card"><div class="a-h"><h2>${esc(t)}</h2>${badge(...state[k])}</div><p>${esc(text)}</p><div class="a-f"><small>${esc(note)}</small>${btn}</div></section>`).join('')}</div>`;
+  }
+  const FU_STEP = {d1: 'Relance J+1', d3: 'Relance J+3', d7: 'Relance J+7', old: 'Ancien prospect relancé'};
+  // Everything the automatic jobs did, from their own records.
+  function agentLog() {
+    const out = [], add = (at, agent, text, email) => { at = M.time(at); if (at) out.push({at, agent, text, email}); };
+    for (const f of S.raw.followups) {
+      for (const [k, at] of Object.entries(f.email_sent || {})) add(at, 'Relances des prospects', FU_STEP[k] || 'Relance', f.email);
+      add(f.review_email_at, 'Relances des prospects', 'Demande d\'avis', f.email);
+    }
+    for (const r of S.raw.renewals) for (const [k, at] of Object.entries(r.emails || {})) add(at, 'Renouvellements', k === 'm3' ? 'Renouvellement dans 3 mois' : 'Renouvellement dans 1 mois', r.email);
+    for (const e of S.raw.clientEmails) add(e.sent_at, 'Suivi des clients', ({stage: 'Étape du dossier', reject: 'Document à renvoyer', official: 'Document officiel prêt', paid: 'Espace client à ouvrir', accounting: 'Relevé bancaire demandé'})[e.kind] || 'E-mail au client', e.email);
+    for (const n of S.raw.notes) if (n.author === 'Site' && /^Étape : /.test(n.body || '')) add(n.created_at, 'Dossiers', 'Dossier avancé à l\'étape suivante', n.email);
+    return out.sort((a, b) => b.at - a.at);
+  }
+  function viewAgentLog() {
+    const list = agentLog();
+    return pageHead('Ce qu\'ils ont fait', 'Chaque action automatique, la plus récente en haut.')
+      + gridTable(['Date', 'Agent', 'Action', 'Pour'], list.slice(0, 200).map(x => [[esc(fmtDT(x.at)), `<b>${esc(x.agent)}</b>`, esc(x.text), `<span data-no-i18n>${esc(S.byKey.get(M.norm(x.email))?.name || x.email)}</span>`], '#/client/' + enc(M.norm(x.email))]), 'Aucune action pour le moment.');
+  }
+
+  // ----- Blog
+  const pagePath = v => '/' + String(v || '').replace(/^https?:\/\/[^/]+/, '').split(/[?#\s]/)[0].replace(/^\/+|\/+$/g, '').replace(/\.html$/, '');
+  // The list comes from the site itself (sitemap and blog pages), so a new article shows up by itself.
+  async function loadArticles() {
+    if (S.articles) return S.articles;
+    const read = async url => { try { const r = await fetch(url); return r.ok ? await r.text() : ''; } catch { return ''; } };
+    const [map, ...blogs] = await Promise.all(['/sitemap.xml', '/blog', '/fr/blog', '/es/blog', '/zh/blog'].map(read)), known = new Map();
+    for (const html of blogs) for (const a of new DOMParser().parseFromString(html, 'text/html').querySelectorAll('a[href*="/articles/"],a[href*="/guides/"]')) {
+      const title = (a.querySelector('h2,h3,small + span') || a).textContent.replace(/\s+/g, ' ').trim(), path = pagePath(a.getAttribute('href'));
+      if (title && !known.has(path)) known.set(path, {title, lang: a.hreflang});
+    }
+    const paths = [...new Set([...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => pagePath(m[1])).filter(p => /\/(articles|guides)\/./.test(p)))];
+    if (!paths.length) throw Error('articles');
+    return S.articles = paths.map(path => {
+      const slug = path.split('/').pop().replace(/-/g, ' '), k = known.get(path);
+      const lang = path.match(/^\/(fr|es|zh)\//)?.[1] || k?.lang?.slice(0, 2) || (/\b(societe|compte|pour|les|des|une|avec|sans|entreprise|facture|frais|virement|paiement|ou)\b/.test(slug) ? 'fr' : 'en');
+      return {path, lang, title: k?.title || slug[0].toUpperCase() + slug.slice(1)};
+    });
+  }
+  const loadMarketing = async () => S.marketing ||= await getJSON('/api/admin?r=marketing');
+  // Page drawn once its figures have arrived.
+  const later = (id, load, draw) => { after.push(async () => { let html; try { html = draw(await load()); } catch (e) { html = `<div class="card empty">${esc('Chiffres indisponibles pour le moment.')}</div>`; } const box = $('#' + id); if (box) { box.innerHTML = html; box.dispatchEvent(new Event('drawn')); } }); return `<div id="${id}" class="later"><div class="card empty">Chargement…</div></div>`; };
+  const LANG_NAME = {fr: 'FR', en: 'EN', es: 'ES', zh: '中文'};
+  function viewBlog() {
+    const draw = () => {
+      const v = S.marketing?.visits, from = Date.now() - 30 * DAY, asked = {}, q = S.blog.q.toLowerCase();
+      for (const e of S.raw.enquiries) if (M.time(e.created_at) >= from) { const p = pagePath(e.page); asked[p] = (asked[p] || 0) + 1; }
+      const all = S.articles.map(a => ({...a, visits: v?.pages[a.path] || 0, asks: asked[a.path] || 0})).sort((a, b) => b.visits - a.visits || b.asks - a.asks || a.title.localeCompare(b.title));
+      const list = all.filter(a => (!S.blog.lang || a.lang === S.blog.lang) && (!q || (a.title + ' ' + a.path).toLowerCase().includes(q))), shown = list.slice(0, S.blog.max);
+      return facts([['Articles et guides en ligne', num(all.length)], ['Visites arrivées par le blog', v ? num(all.reduce((n, a) => n + a.visits, 0)) : DEFAULT, '30 derniers jours'], ['Demandes venues du blog', num(all.reduce((n, a) => n + a.asks, 0)), '30 derniers jours']])
+        + gridTable(['Article', 'Langue', '#Visites', '#Demandes', ''], shown.map(a => [[`<b data-no-i18n>${esc(a.title)}</b>`, LANG_NAME[a.lang] || a.lang, v ? num(a.visits) : DEFAULT, num(a.asks), `<a class="btn sm" href="${esc(a.path)}" target="_blank" rel="noopener">Ouvrir ↗</a>`]]), 'Aucun article trouvé.')
+        + (list.length > shown.length ? `<button class="btn" type="button" id="blog-more">Voir la suite (${list.length - shown.length})</button>` : '');
+    };
+    const html = pageHead('Blog', 'Tous les articles et guides du site, les plus visités en haut.', `<div class="row"><input class="input" id="blog-q" type="search" placeholder="Chercher un article…" aria-label="Chercher un article…" value="${esc(S.blog.q)}"><select class="input auto" id="blog-lang" aria-label="Langue"><option value="">Toutes les langues</option>${Object.entries(LANG_NAME).map(([k, l]) => `<option value="${k}" ${S.blog.lang === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`)
+      + later('blog-list', () => Promise.all([loadArticles(), loadMarketing().catch(() => null)]), draw);
+    after.push(() => {
+      const box = $('#blog-list'), again = () => { if (S.articles) { box.innerHTML = draw(); more(); } }, more = () => $('#blog-more')?.addEventListener('click', () => { S.blog.max += 100; again(); });
+      box.addEventListener('drawn', more);
+      $('#blog-q').addEventListener('input', e => { S.blog.q = e.target.value; again(); });
+      $('#blog-lang').addEventListener('change', e => { S.blog.lang = e.target.value; again(); });
+    });
+    return html;
+  }
+  const ARTICLE = 'Article : '; // an article to write is a task whose title starts like this, so it also shows in "À faire"
+  function viewBlogPlan() {
+    const list = S.raw.tasks.filter(t => (t.title || '').startsWith(ARTICLE)), open = list.filter(t => !t.done_at).sort((a, b) => (M.time(a.due_date) || Infinity) - (M.time(b.due_date) || Infinity)), done = list.filter(t => t.done_at).slice(0, 20);
+    const row = t => [[t.due_date ? esc(fmtDate(M.time(t.due_date))) : 'Sans date', `<b data-no-i18n>${esc(t.title.slice(ARTICLE.length))}</b>`, `<span data-no-i18n>${esc(t.assigned_to || DEFAULT)}</span>`, t.done_at ? badge('green', 'Écrit') : M.time(t.due_date) && M.time(t.due_date) < Date.now() - DAY ? badge('amber', 'En retard') : badge('', 'À écrire'), t.done_at ? '' : `<button class="btn sm" type="button" data-task-done="${t.id}">Fait ✓</button>`]];
+    after.push(() => $('#add-article').addEventListener('click', () => dialog({title: 'Nouvel article à écrire', body: '<label class="field">Sujet<input class="input" name="subject" required maxlength="250"></label><div class="grid g2"><label class="field">Date prévue<input class="input" name="due" type="date"></label><label class="field">Pour<input class="input" name="who" maxlength="80"></label></div>',
+      onOk: f => act('add_task', {title: ARTICLE + f.subject.value.trim(), due_date: f.due.value || null, assigned_to: f.who.value.trim()}, 'Article ajouté')})));
+    return pageHead('Calendrier', 'Les prochains articles à écrire. Ils apparaissent aussi dans « À faire ».', '<button class="btn primary" type="button" id="add-article">+ Ajouter un article</button>') + gridTable(['Date', 'Article', 'Pour', 'État', ''], [...open, ...done].map(row), 'Aucun article prévu. Ajoute le premier.');
+  }
+
+  // ----- Marketing
+  const CHANNELS = [['seo', 'SEO (Google)', ['google', 'bing']], ['google-ads', 'Annonces Google', ['google_ads']], ['meta-ads', 'Facebook et Instagram Ads', ['meta_ads']], ['geo', 'GEO (ChatGPT, Gemini)', []], ['social', 'Réseaux sociaux (gratuit)', ['instagram', 'facebook', 'youtube', 'tiktok', 'linkedin']], ['emails', 'E-mail marketing', ['email']], ['whatsapp', 'Messages WhatsApp', []], ['gbp', 'Google Business Profile', []], ['partner', 'Affiliés', ['partner']], ['direct', 'Direct ou inconnu', ['unknown']]];
+  const OWN = new Set(['seo', 'google-ads', 'meta-ads', 'geo', 'emails', 'whatsapp', 'gbp']);
+  const loadChannels = async () => { const [m, a] = await Promise.all([loadMarketing(), S.acquisition || getJSON('/api/admin-payments?acquisition=1').catch(() => null)]); if (a) S.acquisition = a; return m; };
+  const soldBy = keys => S.acquisition && keys.length ? keys.reduce((n, k) => n + (S.acquisition.bySource[k]?.paid || 0), 0) : null;
+  const shownNum = n => n === null || n === undefined ? DEFAULT : num(n);
+  function viewMarketing() {
+    return pageHead('Marketing', 'D\'où viennent les visiteurs et les ventes, canal par canal.') + later('mk', loadChannels, m => {
+      const rows = CHANNELS.map(([k, label, keys]) => ({k, label, visits: m.visits ? m.visits.channels[k] || 0 : null, sold: soldBy(keys)})).sort((a, b) => (b.visits || 0) - (a.visits || 0)), max = Math.max(1, ...rows.map(r => r.visits || 0));
+      return facts([['Visites', shownNum(m.visits?.total), '30 derniers jours'], ['Ventes dont on connaît l\'origine', S.acquisition ? num(rows.reduce((n, r) => n + (r.k === 'direct' ? 0 : r.sold || 0), 0)) : DEFAULT, '28 derniers jours'], ['Adresses dans la liste', shownNum(m.list?.active)]])
+        + gridTable(['Canal', '|', '#Visites', '#Ventes'], rows.map(r => [[`<b>${esc(r.label)}</b>`, `<div class="track"><div class="fill" style="width:${(r.visits || 0) / max * 100}%"></div></div>`, shownNum(r.visits), shownNum(r.sold)], OWN.has(r.k) ? '#/' + r.k : ''])) + sinceNote(m);
+    });
+  }
+  const sinceNote = m => m.visits?.since && M.time(m.visits.since) > Date.now() - 30 * DAY ? `<p class="small muted">Visites comptées depuis le ${esc(fmtDate(M.time(m.visits.since)))}.</p>` : '';
+  const landing = (m, k, empty) => { const rows = m.visits?.landing[k] || []; return `<h2 class="sec-t">Pages où ils arrivent</h2>` + gridTable(['Page', '#Visites'], rows.map(([p, n]) => [[`<a href="${esc(p)}" target="_blank" rel="noopener" data-no-i18n>${esc(p === '/' ? 'luminoscorp.com' : p)}</a>`, num(n)]]), empty); };
+  // What the site cannot know: the spending lives in the advertiser's own account.
+  const notLinked = text => `<div class="note"><b>Pas encore relié</b><span>${esc(text)}</span></div>`;
+  const channelPage = (k, title, text, url, label, note, empty, extra = () => '') => () => {
+    const keys = CHANNELS.find(c => c[0] === k)[2];
+    return pageHead(title, text, outLink(url, label)) + (note ? notLinked(note) : '') + later('mk', loadChannels, m => facts([['Visites', shownNum(m.visits ? m.visits.channels[k] || 0 : null), '30 derniers jours'], ...(keys.length ? [['Ventes', shownNum(soldBy(keys)), '28 derniers jours']] : [])]) + extra(m) + landing(m, k, empty) + sinceNote(m));
+  };
+  const viewSEO = channelPage('seo', 'SEO (Google)', 'Les visiteurs qui viennent des résultats gratuits de Google et Bing.', 'https://search.google.com/search-console', 'Search Console', 'Les mots cherchés et la place du site sur Google se lisent dans Search Console.', 'Aucune visite pour le moment.');
+  const viewGoogleAds = channelPage('google-ads', 'Annonces Google', 'Les visiteurs qui ont cliqué sur une annonce.', 'https://ads.google.com', 'Google Ads', 'Les dépenses et les clics se lisent dans Google Ads. Les visites venues des annonces sont comptées à part depuis le 1er janvier 2027.', 'Aucune visite venue d\'une annonce pour le moment.');
+  const viewMetaAds = channelPage('meta-ads', 'Facebook et Instagram Ads', 'Les visiteurs qui ont cliqué sur une publicité.', 'https://adsmanager.facebook.com', 'Gestionnaire de publicités', 'Les dépenses se lisent dans le Gestionnaire de publicités. Une publicité est reconnue si son lien finit par ?utm_source=meta_ads.', 'Aucune visite venue d\'une publicité pour le moment.');
+  const viewGBP = channelPage('gbp', 'Google Business Profile', 'La fiche Luminos sur Google et Google Maps.', 'https://business.google.com', 'Google Business Profile', 'Les vues de la fiche et les avis se lisent chez Google. Pour compter ses visites ici, mets ce lien dans la fiche : www.luminoscorp.com/?utm_source=gbp', 'Aucune visite venue de la fiche pour le moment.');
+  const viewGEO = channelPage('geo', 'GEO (ChatGPT, Gemini)', 'Les visiteurs envoyés par une intelligence artificielle qui a cité Luminos.', 'https://chatgpt.com', 'ChatGPT', '', 'Aucune visite pour le moment.',
+    m => gridTable(['Assistant', '#Visites'], Object.entries(m.visits?.assistants || {}).sort((a, b) => b[1] - a[1]).map(([name, n]) => [[`<b data-no-i18n>${esc(name)}</b>`, num(n)]]), 'Aucune visite pour le moment.'));
+  function viewEmails() {
+    const month = Date.now() - 30 * DAY, names = {d1: 'Un jour après la demande', d3: 'Trois jours après', d7: 'Sept jours après', old: 'Anciens prospects'}, on = S.raw.followupSettings?.since;
+    const sent = k => S.raw.followups.map(f => M.time(f.email_sent?.[k])).filter(Boolean);
+    const rows = Object.entries(names).map(([k, label]) => [[`<b>${esc(label)}</b>`, k === 'old' ? badge(S.raw.followupSettings?.old ? 'green' : '', S.raw.followupSettings?.old ? 'Actif' : 'Éteint') : badge(on ? 'green' : 'amber', on ? 'Actif' : 'Éteint'), num(sent(k).filter(t => t >= month).length), num(sent(k).length)]]);
+    return pageHead('E-mail marketing', 'La liste d\'adresses du site et les e-mails automatiques aux prospects.', isAdmin() ? '<a class="btn" href="#/equipe">Régler</a>' : '')
+      + later('mk', loadMarketing, m => facts([['Adresses dans la liste', shownNum(m.list?.active)], ['Nouvelles adresses', shownNum(m.list?.fresh), '30 derniers jours'], ['Désabonnés', shownNum(m.list?.left)]]))
+      + '<h2 class="sec-t">E-mails automatiques aux prospects</h2>' + gridTable(['E-mail', 'État', '#30 derniers jours', '#Depuis le début'], rows);
+  }
+  function viewWhatsApp() {
+    const list = S.todos.filter(t => t.type === 'followup'), month = Date.now() - 30 * DAY;
+    const sent = S.raw.followups.flatMap(f => Object.values(f.whatsapp_sent || {})).map(M.time).filter(t => t >= month).length, asked = S.raw.enquiries.filter(q => q.topic === 'WhatsApp' && M.time(q.created_at) >= month).length;
+    return pageHead('Messages WhatsApp', 'Un clic ouvre WhatsApp avec le message déjà écrit dans la langue de la personne.')
+      + facts([['À envoyer', num(list.length)], ['Envoyés', num(sent), '30 derniers jours'], ['Contacts reçus par WhatsApp', num(asked), '30 derniers jours']])
+      + `<h2 class="sec-t">À envoyer</h2><section class="card">${list.slice(0, 40).map(todoRow).join('') || '<div class="empty">Aucune relance à envoyer.</div>'}</section>${list.length > 40 ? '<p class="small muted">Les 40 premières sont affichées : les suivantes arrivent quand tu envoies.</p>' : ''}`;
+  }
+
+  // ----- Invoices and quotes
+  function viewInvoices() {
+    const list = allPayments();
+    after.push(() => $$('[data-invoice]').forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation(); const email = b.dataset.invoice;
+      dialog({title: 'Factures', body: `<p class="muted" style="margin:0" data-no-i18n>${esc(email)}</p><div id="inv-list">Chargement…</div>`});
+      loadPaymentInvoices($('#inv-list'), '/api/admin-payments?invoices=1&email=' + enc(email), null, LANG);
+    })));
+    return pageHead('Factures', 'Une facture est faite toute seule pour chaque paiement sur le site.') + gridTable(['Date', 'Client', '#Montant', 'Achat', ''], list.map(p => [[esc(fmtDate(M.time(p.recorded_at))), payer(p), `<b>${amountOf(p)}</b>`, `<span>${esc(p.plan ? M.planLabel(p.plan) : 'Commande')}</span>${p.refunded ? ' ' + badge('amber', 'Remboursé') : ''}`, `<button class="btn sm" type="button" data-invoice="${esc(p.email)}">Voir la facture</button>`]]), 'Aucun paiement.');
+  }
+  const QUOTE = {draft: ['', 'Brouillon'], sent: ['amber', 'Envoyé'], accepted: ['green', 'Accepté'], refused: ['red', 'Refusé']};
+  const quoteMoney = (q, loc = LOC) => new Intl.NumberFormat(loc, {style: 'currency', currency: q.currency, currencyDisplay: 'code', maximumFractionDigits: q.amount % 1 ? 2 : 0}).format(q.amount);
+  function viewQuotes() {
+    const list = S.raw.quotes;
+    after.push(() => {
+      $('#add-quote')?.addEventListener('click', () => quoteForm());
+      $$('[data-quote-state]').forEach(s => s.addEventListener('change', () => act('quote_status', {number: s.dataset.quoteState, status: s.value}, 'Devis mis à jour').catch(() => render())));
+      $$('[data-quote-edit]').forEach(b => b.addEventListener('click', () => quoteForm(list.find(q => q.number === b.dataset.quoteEdit))));
+      $$('[data-quote-print]').forEach(b => b.addEventListener('click', () => printQuote(list.find(q => q.number === b.dataset.quotePrint))));
+      $$('[data-quote-del]').forEach(b => b.addEventListener('click', async () => { if (await confirmBox('Supprimer ce devis ?', b.dataset.quoteDel, 'Supprimer', true)) act('delete_quote', {number: b.dataset.quoteDel}, 'Devis supprimé').catch(() => {}); }));
+    });
+    if (!list) return pageHead('Devis', 'Pour la Chine, les visas et les demandes sur mesure.') + '<div class="card empty">Chiffres indisponibles pour le moment.</div>';
+    const open = list.filter(q => q.status === 'sent');
+    return pageHead('Devis', 'Pour la Chine, les visas et les demandes sur mesure.', '<button class="btn primary" type="button" id="add-quote">+ Nouveau devis</button>')
+      + (list.length ? facts([['En attente de réponse', num(open.length)], ['Acceptés', num(list.filter(q => q.status === 'accepted').length)], ['Devis créés', num(list.length)]]) : '')
+      + gridTable(['Numéro', 'Date', 'Client', 'Service', '#Montant', 'État', ''], list.map(q => [[`<span data-no-i18n>${esc(q.number)}</span>`, esc(fmtDate(M.time(q.created_at))), `<a href="#/client/${enc(q.email)}" data-no-i18n><b>${esc(q.name || q.email)}</b></a>`, `<span data-no-i18n>${esc(q.service)}</span>`, `<b>${esc(quoteMoney(q))}</b>`,
+        `<select class="input" data-quote-state="${esc(q.number)}" aria-label="État">${Object.entries(QUOTE).map(([k, [, l]]) => `<option value="${k}" ${k === q.status ? 'selected' : ''}>${l}</option>`).join('')}</select>`,
+        `<div class="row nowrap"><button class="btn sm" type="button" data-quote-print="${esc(q.number)}">PDF</button><button class="btn sm" type="button" data-quote-edit="${esc(q.number)}">Modifier</button><button class="btn sm ghost" type="button" data-quote-del="${esc(q.number)}" aria-label="Supprimer">✕</button></div>`]]), 'Aucun devis. Crée le premier.');
+  }
+  function quoteForm(q = {}) {
+    const opt = (list, v) => list.map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${l}</option>`).join('');
+    dialog({title: q.number ? 'Modifier le devis' : 'Nouveau devis', body: `<label class="field">E-mail du client<input class="input" name="email" type="email" required maxlength="254" list="quote-clients" value="${esc(q.email)}"></label><datalist id="quote-clients" data-no-i18n>${S.clients.slice(0, 800).map(c => `<option value="${esc(c.email)}">${esc(c.name || '')}</option>`).join('')}</datalist>
+      <label class="field">Nom du client<input class="input" name="client" maxlength="150" value="${esc(q.name)}"></label><label class="field">Service<input class="input" name="service" required maxlength="150" placeholder="Création de société en Chine" value="${esc(q.service)}"></label>
+      <label class="field">Ce qui est compris<textarea class="input" name="details" rows="5" maxlength="3000" placeholder="Une ligne par élément">${esc(q.details)}</textarea></label>
+      <div class="grid g2"><label class="field">Montant<input class="input" name="amount" type="number" min="0.01" step="0.01" required value="${q.amount || ''}"></label><label class="field">Monnaie<select class="input" name="currency">${opt([['USD', 'USD'], ['EUR', 'EUR'], ['HKD', 'HKD'], ['CNY', 'CNY']], q.currency)}</select></label>
+      <label class="field">Valable jusqu'au<input class="input" name="valid" type="date" value="${esc(q.valid)}"></label><label class="field">Langue du devis<select class="input" name="lang" data-no-i18n>${opt([['fr', 'Français'], ['en', 'English'], ['es', 'Español'], ['zh', '中文']], q.lang)}</select></label></div>`,
+      onOk: f => act('save_quote', {number: q.number, email: f.email.value, name: f.client.value, service: f.service.value, details: f.details.value, amount: f.amount.value, currency: f.currency.value, valid: f.valid.value || null, lang: f.lang.value}, 'Devis enregistré')});
+    const mail = $('.dialog [name=email]'), name = $('.dialog [name=client]');
+    mail.addEventListener('change', () => { const c = S.byKey.get(M.norm(mail.value)); if (c?.name && !name.value) name.value = c.name; });
+  }
+  // The quote as a page to print or save as PDF, in the client's language.
+  function printQuote(q) {
+    const [title, to, service, what, total, valid, on, loc] = {fr: ['Devis', 'Pour', 'Service', 'Ce qui est compris', 'Total', 'Valable jusqu\'au', 'Date', 'fr-FR'], en: ['Quote', 'For', 'Service', 'What is included', 'Total', 'Valid until', 'Date', 'en-GB'], es: ['Presupuesto', 'Para', 'Servicio', 'Qué incluye', 'Total', 'Válido hasta', 'Fecha', 'es-ES'], zh: ['报价单', '客户', '服务', '包含内容', '总计', '有效期至', '日期', 'zh-CN']}[q.lang] || [];
+    const d = v => new Date(v).toLocaleDateString(loc, {day: 'numeric', month: 'long', year: 'numeric'}), w = window.open('', '_blank');
+    if (!w) { toast('Autorise les fenêtres pour ce site, puis réessaie.', true); return; }
+    w.document.write(`<!doctype html><html lang="${esc(q.lang)}"><head><meta charset="utf-8"><title>${esc(title + ' ' + q.number)}</title><style>body{font:15px/1.55 'DM Sans',Arial,'PingFang SC','Microsoft YaHei',sans-serif;color:#161e2b;max-width:720px;margin:48px auto;padding:0 24px}header{display:flex;justify-content:space-between;gap:24px;border-bottom:3px solid #cd1238;padding-bottom:18px}h1{margin:0;font-size:30px}header div:last-child{text-align:right}small,dt{color:#5d6675}h2{font-size:15px;margin:28px 0 6px}p{margin:0}ul{margin:0;padding-left:20px}.total{display:flex;justify-content:space-between;border-top:1px solid #d9dde4;margin-top:32px;padding-top:16px;font-size:22px;font-weight:700}button{margin-top:36px;padding:10px 18px;font:inherit;font-weight:600}@media print{button{display:none}body{margin:0 auto}}</style></head><body>
+      <header><div><h1>Luminos</h1><small>Hong Kong WinChine Limited<br>Unit 04–05, 16/F, The Broadway<br>54–62 Lockhart Road, Wan Chai, Hong Kong<br>www.luminoscorp.com</small></div><div><b>${esc(title)}</b><br>${esc(q.number)}<br><small>${esc(on)} : ${esc(d(q.created_at))}${q.valid ? `<br>${esc(valid)} ${esc(d(q.valid))}` : ''}</small></div></header>
+      <h2>${esc(to)}</h2><p>${esc(q.name || '')}${q.name ? '<br>' : ''}${esc(q.email)}</p><h2>${esc(service)}</h2><p>${esc(q.service)}</p>${q.details ? `<h2>${esc(what)}</h2><ul>${q.details.split('\n').map(x => x.trim()).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      <div class="total"><span>${esc(total)}</span><span>${esc(quoteMoney(q, loc))}</span></div><button onclick="print()">PDF</button></body></html>`);
+    w.document.close(); setTimeout(() => w.print(), 400);
   }
 
   // ---------- Dialogs ----------

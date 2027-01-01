@@ -2,6 +2,7 @@
 // GET  /api/admin?r=data            → everything the admin screens need (no file contents)
 // GET  /api/admin?r=file&t=..&id=.. → one document's file (data URL)
 // GET  /api/admin?r=accounting       → clients' accounts (&user=.. one client, &file=.. short-lived link)
+// GET  /api/admin?r=marketing        → visits per channel and per page, size of the e-mail list
 // POST /api/admin {action,...}      → CRM changes, document review, affiliate commissions and Stripe payouts
 const {session, signIn} = require('../lib/admin-session');
 // Actions an employee (staff) session may not use.
@@ -16,6 +17,7 @@ module.exports = async function admin(req, res) {
   if (!who) return res.status(401).json({error: 'session'});
   try {
     if (req.method === 'GET' && req.query?.r === 'data') return res.json({...await crm.load(), role: who.role});
+    if (req.method === 'GET' && req.query?.r === 'marketing') return res.json(await require('../lib/admin-marketing')());
     if (req.method === 'GET' && req.query?.r === 'file') {
       const file = await crm.file(req.query.t, req.query.id);
       return file ? res.json(file) : res.status(404).end();
