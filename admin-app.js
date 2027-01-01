@@ -195,7 +195,10 @@
   const pageTabs = (list, on) => `<div class="tabs" role="navigation">${list.map(([href, label, n]) => `<a href="#/${href}" ${href === on ? 'aria-current="page"' : ''}>${label}${n !== undefined ? ` <span class="faint">${num(n)}</span>` : ''}</a>`).join('')}</div>`;
   const numberTabs = on => pageTabs([['dashboard', 'Tableau de bord'], ['dashboard/journal', 'Journal']], on);
   // Services over 30 days, and what is going on now: first and last blocks of the dashboard.
+  // Contacts and requests were first recorded in December 2026: a month before that is unknown, not zero.
+  const beforeFirst = (rows, st) => !(rows || []).some(x => M.time(x.created_at) < st.end);
   function summary(st) {
+    const unknown = beforeFirst(S.raw.enquiries, st);
     const now = Date.now(), {from, end} = st;
     const sv = M.serviceStats(S.payments || S.raw.payments, S.raw.enquiries, from, end);
     const svPrev = M.serviceStats(S.payments || S.raw.payments, S.raw.enquiries, st.prevFrom, st.prevEnd);
@@ -205,9 +208,9 @@
       ['renewal', '🔁', 'Renouvellements HK', sv.renewal.count, svPrev.renewal.count, sv.renewal.revenue ? money(sv.renewal.revenue) : '', 'payés'],
       ['china', '🇨🇳', 'Demandes société Chine', sv.china.count, svPrev.china.count, '', 'reçues'],
       ['china_visa', '🛂', 'Demandes de visa Chine', sv.china_visa.count, svPrev.china_visa.count, '', 'reçues']
-    ].map(([k, flagIcon, label, n, prev, amount, verb]) => `<button class="svc" type="button" data-svc="${k}"><span class="svc-h"><span class="svc-i">${flagIcon}</span>${esc(label)}</span><span class="svc-v">${num(n)} <small>${esc(verb)}</small> ${delta(n, prev)}</span><span class="svc-s">${amount ? esc(amount) + ' · ' : ''}${inProgress(k)} en cours</span></button>`).join('');
+    ].map(([k, flagIcon, label, n, prev, amount, verb]) => `<button class="svc" type="button" data-svc="${k}"><span class="svc-h"><span class="svc-i">${flagIcon}</span>${esc(label)}</span><span class="svc-v">${unknown && verb === 'reçues' ? '—' : `${num(n)} <small>${esc(verb)}</small> ${delta(n, prev)}`}</span><span class="svc-s">${amount ? esc(amount) + ' · ' : ''}${inProgress(k)} en cours</span></button>`).join('');
     const waAll = (S.raw.enquiries || []).filter(q => q.topic === 'WhatsApp').length;
-    const waTile = `<a class="svc svc-wa" href="#/clients/tous" data-wa-clients><span class="svc-h"><span class="svc-i">💬</span>${esc('Contacts via WhatsApp')}</span><span class="svc-v">${num(sv.whatsapp.count)} <small>${esc('reçus')}</small> ${delta(sv.whatsapp.count, svPrev.whatsapp.count)}</span><span class="svc-s">${num(waAll)} ${esc('au total, e-mail et numéro enregistrés')}</span></a>`;
+    const waTile = `<a class="svc svc-wa" href="#/clients/tous" data-wa-clients><span class="svc-h"><span class="svc-i">💬</span>${esc('Contacts via WhatsApp')}</span><span class="svc-v">${unknown ? '—' : `${num(sv.whatsapp.count)} <small>${esc('reçus')}</small> ${delta(sv.whatsapp.count, svPrev.whatsapp.count)}`}</span><span class="svc-s">${num(waAll)} ${esc('au total, e-mail et numéro enregistrés')}</span></a>`;
     const open = M.salesClients(S.clients), value = open.filter(c => M.salesStage(c) !== 'new').reduce((n, c) => n + M.dealValue(c).amount, 0);
     const active = S.clients.filter(c => M.ACTIVE.has(c.stage) && !c.archived), slow = active.filter(c => c.stageChangedAt && now - c.stageChangedAt > 10 * DAY).length;
     after.push(() => {
@@ -231,6 +234,7 @@
 
   function viewStats() {
     const st = stats(), sum = summary(st), month = typeof S.period === 'string', noVisits = !S.visits || (st.visitsFrom && st.end <= st.visitsFrom);
+    const blank = {visits: noVisits, leads: beforeFirst(S.raw.leads, st)};
     const unit = month || S.period <= 31 ? 'day' : S.period <= 120 ? 'week' : 'month';
     const metric = METRICS.find(m => m.key === S.metric) || METRICS[0];
     const series = key => {
@@ -244,7 +248,7 @@
     };
     const kpis = METRICS.map(m => {
       const [cur] = series(m.key);
-      return `<button class="kpi" type="button" data-metric="${m.key}" aria-pressed="${m.key === metric.key}"><span class="l">${esc(m.label)}</span><div class="v">${m.key === 'visits' && noVisits ? '—' : m.fmt(st.totals[m.key])} ${delta(st.totals[m.key], st.previous[m.key])}</div>${spark(cur.map(p => p.v))}</button>`;
+      return `<button class="kpi" type="button" data-metric="${m.key}" aria-pressed="${m.key === metric.key}"><span class="l">${esc(m.label)}</span><div class="v">${blank[m.key] ? '—' : `${m.fmt(st.totals[m.key])} ${delta(st.totals[m.key], st.previous[m.key])}`}</div>${spark(cur.map(p => p.v))}</button>`;
     }).join('');
     after.push(() => {
       $$('.kpi').forEach(b => b.addEventListener('click', () => { S.metric = b.dataset.metric; render(); }));
@@ -266,7 +270,7 @@
     const recentPay = (S.payments || S.raw.payments).filter(p => !month || (M.time(p.recorded_at) >= st.from && M.time(p.recorded_at) < st.end)).sort((a, b) => M.time(b.recorded_at) - M.time(a.recorded_at)).slice(0, month ? 40 : 6);
     const months = M.monthList(S.payments || S.raw.payments), at = months.indexOf(S.period);
     const step = (key, sign, label) => `<button type="button" aria-label="${label}" ${key ? `data-month="${key}"` : 'disabled'}>${sign}</button>`;
-    const funnel = [['Visites', st.totals.visits, noVisits], ['Contacts', st.totals.leads], ['Comptes créés', st.totals.accounts], ['Paiements', st.totals.orders]];
+    const funnel = [['Visites', st.totals.visits, noVisits], ['Contacts', st.totals.leads, blank.leads], ['Comptes créés', st.totals.accounts], ['Paiements', st.totals.orders]];
 
     return `<div class="ph"><div><h1>Tableau de bord</h1><p>${esc(!month ? periodLabel() + ' comparés à la période précédente.' : st.partial ? `${periodLabel()} jusqu'à aujourd'hui, comparé aux mêmes jours de ${statMonth(st.prevFrom)}.` : `${periodLabel()} comparé à ${statMonth(st.prevFrom)}.`)}</p></div>
       <div class="row"><div class="seg months">${step(month ? months[at + 1] : months[0], '‹', 'Mois précédent')}<select id="month" aria-label="Mois" class="${month ? 'on' : ''}"><option value="">Par mois…</option>${months.map(k => `<option value="${k}" ${k === S.period ? 'selected' : ''}>${esc(monthLabel(k))}</option>`).join('')}</select>${step(month && at > 0 ? months[at - 1] : '', '›', 'Mois suivant')}</div><div class="seg" role="group" aria-label="Période">${[[7, '7 jours'], [30, '30 jours'], [90, '90 jours'], [365, '12 mois']].map(([d, l]) => `<button type="button" data-period="${d}" aria-pressed="${S.period === d}">${l}</button>`).join('')}</div></div></div>
@@ -274,7 +278,7 @@
       ${sum.services}
       <div class="kpis">${kpis}</div>
       <section class="card"><div class="hd"><h2>${esc(metric.label)}</h2><div class="legend"><span><i style="background:var(--red)"></i>${esc(periodLabel())}</span><span><i style="background:#b9c0cc"></i>${month ? esc(monthLabel(M.isoDay(st.prevFrom).slice(0, 7))) : 'Période précédente'}</span></div></div>
-        <div class="bd"><div class="bigv">${metric.key === 'visits' && noVisits ? '—' : metric.fmt(st.totals[metric.key])}</div><div class="chart" id="main-chart"></div></div></section>
+        <div class="bd"><div class="bigv">${blank[metric.key] ? '—' : metric.fmt(st.totals[metric.key])}</div><div class="chart" id="main-chart"></div></div></section>
       <div class="grid g2" style="margin-top:16px">
         <section class="card"><div class="hd"><h2>Visiteurs par pays</h2><span class="small muted">${esc(periodLabel())}</span></div><div class="bd globe-wrap"><div class="globe" id="globe"></div><div id="globe-table"></div></div></section>
         <section class="card"><div class="hd"><h2>Visites du site</h2><span class="small muted">${S.visits ? 'Comptées depuis le ' + esc(fmtDate(Date.parse(S.visits.from))) : ''}</span></div><div class="bd">${S.visits ? `<div class="bigv">${num(st.totals.visits)}</div><div class="chart" id="visits-chart"></div>` : '<div class="empty">Statistiques Cloudflare indisponibles.</div>'}
