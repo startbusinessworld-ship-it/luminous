@@ -107,4 +107,16 @@ for (const s of M.ACTIVE) assert.ok(M.GUIDE[s], 'guide for ' + s);
   assert.deepEqual(rows.map(c => c.key[0] + ':' + (M.lastPayment(c)?.amount ?? '-')), ['d:1490', 't:2490', 't:1490', 'o:1490', 'm:-']);
 }
 
+// Statistics by calendar month: a finished month against the whole month before, the running month against the same days.
+{
+  const day = (d, amount = 100000) => ({stripe_session_id: d, email: d + '@m.com', amount_paid: amount, recorded_at: d + 'T12:00:00Z'});
+  const pays = [day('2026-11-02'), day('2026-11-30'), day('2026-12-01'), day('2026-12-31'), day('2027-01-02')], at = Date.parse('2027-01-03T09:00:00Z');
+  const dec = M.periodStats({payments: pays}, '2026-12', at), jan = M.periodStats({payments: pays}, '2027-01', at), last30 = M.periodStats({payments: pays}, 30, at);
+  assert.deepEqual([dec.days, dec.totals.orders, dec.previous.orders, dec.partial], [31, 2, 2, false]);
+  assert.deepEqual([jan.days, jan.totals.orders, jan.previous.orders, jan.partial], [3, 1, 1, true]);
+  assert.deepEqual([last30.days, last30.totals.orders, last30.previous.orders], [30, 2, 2]);
+  assert.deepEqual(M.monthList(pays, at), ['2027-01', '2026-12', '2026-11']);
+  assert.deepEqual(M.periodRange('2026-03', Date.parse('2026-03-30T00:00:00Z')).prevEnd, Date.parse('2026-03-01T00:00:00Z'));
+}
+
 console.log('PASS: admin model (clients merge, stages, renewals, to-do, period stats, countries) and admin app syntax.');
