@@ -9,7 +9,10 @@
     if (now - last < 30 * 60 * 1000) return;
     var ref = '';
     try { var r = new URL(document.referrer); if (r.hostname !== location.hostname) ref = r.hostname; } catch (e) {}
-    var utm = new URLSearchParams(location.search).get('utm_source') || '';
+    var query = new URLSearchParams(location.search), utm = query.get('utm_source') || '';
+    // A click on a Google ad: told apart from the free results of Google. The click id itself is not kept.
+    if (query.has('gclid') || query.has('gbraid') || query.has('wbraid') || (utm === 'google' && /^(cpc|ppc|paid)$/.test(query.get('utm_medium') || ''))) utm = 'google_ads';
+    if (/^(facebook|instagram|fb|ig)$/.test(utm) && /^(cpc|paid|paid_social)$/.test(query.get('utm_medium') || '')) utm = 'meta_ads';
     navigator.sendBeacon('/api/track', new Blob([JSON.stringify({visit: 1, path: location.pathname, ref: ref, utm: utm})], {type: 'application/json'}));
   } catch (e) {}
 })();
