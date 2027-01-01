@@ -877,7 +877,7 @@
       });
       $('#staff-off')?.addEventListener('click', async () => { if (await confirmBox('Couper l\'accès employé ?', 'Les employés connectés seront déconnectés et ne pourront plus se connecter.', 'Couper l\'accès', true)) act('set_staff_password', {password: null}, 'Accès employé coupé').catch(() => {}); });
     });
-    const can = [['Voir les clients, dossiers, documents et statistiques', 1, 1], ['Ajouter des notes et des tâches, changer les étapes', 1, 1], ['Valider ou refuser les documents', 1, 1], ['Exporter les contacts (CSV)', 1, 0], ['Valider les commissions et payer les affiliés', 1, 0], ['Gérer l\'accès employé', 1, 0], ['Changer le mot de passe admin', 1, 0]];
+    const can = [['Voir les clients, dossiers, documents et statistiques', 1, 1], ['Ajouter des notes et des tâches, changer les étapes', 1, 1], ['Valider ou refuser les documents', 1, 1], ['Exporter les contacts (CSV)', 1, 0], ['Modifier et valider les commissions, payer les affiliés', 1, 0], ['Gérer l\'accès employé', 1, 0], ['Changer le mot de passe admin', 1, 0]];
     return `<div class="ph"><div><h1>Réglages</h1><p>Deux accès au dashboard : le tien (admin) et un accès employé.</p></div></div>
       <div class="grid g2">
         <section class="card"><div class="hd"><h2>Ce que chaque accès peut faire</h2></div><div class="bd"><table class="t"><thead><tr><th></th><th>Admin</th><th>Employé</th></tr></thead><tbody>
@@ -1121,6 +1121,37 @@
   }
 
   // ---------- Affiliates ----------
+  const RATES = {'formation-1': 'Création HK', 'formation-complete': 'Création HK, compta et audit', 'formation-growth': 'Création HK, compta et audit, forte activité', renewal: 'Renouvellement', 'formation-2': 'Création HK 2 ans (ancienne offre)', accounting: 'Comptabilité mensuelle'};
+  const rateText = (k, v) => k === 'accounting' ? num(v) + ' %' : money(v);
+  // Amounts for everybody (id ''), for one affiliate, or for one to find by email or code (id 'new').
+  function ratesForm(id) {
+    const all = S.raw.affiliateRates, aff = S.raw.affiliates.find(a => a.id === id), mine = aff && all.affiliates[aff.id] || {};
+    const profiles = new Map(S.raw.profiles.map(p => [p.id, p])), p = profiles.get(aff?.user_id);
+    const choices = id === 'new' ? S.raw.affiliates.filter(a => !('joined_at' in a) || a.joined_at) : [];
+    dialog({title: id ? 'Montants de cet affilié' : 'Montants de tous les affiliés',
+      body: `${aff ? `<p style="margin:0"><b data-no-i18n>${esc(p?.full_name || p?.email || aff.referral_code)}</b> <code>${esc(aff.referral_code)}</code></p>` : ''}
+        ${id === 'new' ? `<label class="field">Affilié (e-mail ou code)<input class="input" name="who" required list="aff-list" autocomplete="off"></label><datalist id="aff-list">${choices.map(a => `<option value="${esc(profiles.get(a.user_id)?.email || a.referral_code)}">${esc(a.referral_code)}</option>`).join('')}</datalist>` : ''}
+        <p class="small muted" style="margin:0">${id ? 'Laisse une case vide pour garder le montant standard, affiché en gris.' : 'Les affiliés qui ont des montants personnalisés gardent les leurs.'}</p>
+        <div class="grid g2 rates" style="gap:10px;align-items:end">${Object.entries(RATES).map(([k, l]) => `<label class="field"><span><span>${l}</span> <span>${k === 'accounting' ? '(% de chaque paiement)' : '(USD)'}</span></span><input class="input" name="${k}" type="number" inputmode="decimal" min="0" max="${all.max[k]}" step="0.01" ${id ? `placeholder="${all.standard[k]}" value="${mine[k] ?? ''}"` : `required value="${all.standard[k]}"`}></label>`).join('')}</div>
+        <p class="small muted" style="margin:0">0 : aucune commission. Le nouveau montant vaut pour les prochains paiements.</p>`,
+      onOk: f => {
+        let target = aff;
+        if (id === 'new') {
+          const q = f.who.value.trim().toLowerCase();
+          target = choices.find(a => a.referral_code.toLowerCase() === q || M.norm(profiles.get(a.user_id)?.email) === q);
+          if (!target) { toast('Aucun affilié avec cet e-mail ou ce code', true); throw new Error('affiliate'); }
+        }
+        return act('affiliate_rates', {affiliate_id: target?.id || null, rates: Object.fromEntries(Object.keys(RATES).map(k => [k, f[k].value]))}, 'Montants enregistrés');
+      }});
+  }
+  function refAmountForm(id) {
+    const r = S.raw.referrals.find(x => x.id === id); if (!r) return;
+    dialog({title: 'Modifier cette commission',
+      body: `<p style="margin:0"><b data-no-i18n>${esc(r.referred_email || '—')}</b>${r.amount_paid ? ` · <span>Commande ${money(r.amount_paid / 100)}</span>` : ''}</p>
+        <label class="field">Commission (USD)<input class="input" name="amount" type="number" inputmode="decimal" min="0.01" ${r.amount_paid ? `max="${r.amount_paid / 100}"` : ''} step="0.01" required value="${r.commission ?? ''}"></label>
+        <p class="small muted" style="margin:0">Seule cette commission change. Il reste ensuite à la valider.</p>`,
+      onOk: f => act('referral_amount', {id, amount: f.amount.value}, 'Commission modifiée')});
+  }
   function viewAffiliates() {
     const raw = S.raw, profiles = new Map(raw.profiles.map(p => [p.id, p]));
     const joined = M.activeAffiliates(raw);
@@ -1136,14 +1167,23 @@
       body = `<table class="t"><thead><tr><th>Affilié</th><th>Demandé le</th><th class="num">Montant</th><th>Stripe</th><th>Statut</th><th></th></tr></thead><tbody>${reqs.map(r => { const a = affById.get(r.affiliate_id), i = info.get(r.user_id); return `<tr><td><b>${esc(who(a) || profiles.get(r.user_id)?.email)}</b><div class="small muted">${esc(a?.referral_code || '')}</div></td><td>${esc(fmtDate(M.time(r.created_at)))}</td><td class="num"><b>${money(r.amount)}</b></td><td>${i?.stripe_onboarded ? '<span class="badge green">Connecté</span>' : i?.stripe_account_id ? '<span class="badge amber">Incomplet</span>' : '<span class="badge red">Non connecté</span>'}</td><td>${r.status === 'paid' ? '<span class="badge green">Payé ' + esc(fmtDate(M.time(r.processed_at))) + '</span>' : r.status === 'rejected' ? '<span class="badge">Refusé</span>' : '<span class="badge amber">En attente</span>'}</td><td class="num">${r.status === 'pending' ? (isAdmin() ? `<button class="btn sm red" data-pay="${r.id}">Payer via Stripe</button> <button class="btn sm ghost" data-reject-payout="${r.id}">Refuser</button>` : '<span class="small faint">Réservé à l\'admin</span>') : r.stripe_transfer_id ? `<span class="small faint">${esc(r.stripe_transfer_id)}</span>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">Aucune demande de paiement.</td></tr>'}</tbody></table>`;
     } else if (tab === 'commissions') {
       const refs = raw.referrals.slice().sort((a, b) => M.time(b.created_at) - M.time(a.created_at));
-      body = `<table class="t"><thead><tr><th>Client parrainé</th><th>Affilié</th><th>Date</th><th class="num">Commission</th><th>Statut</th><th></th></tr></thead><tbody>${refs.map(r => { const [l, cls] = REFERRAL_STATUS[r.status] || [r.status, '']; return `<tr><td><b>${esc(r.referred_email || '—')}</b>${(s => s ? `<div class="small muted"><span>${esc(s)}</span>${r.amount_paid ? ' · ' + money(r.amount_paid / 100) : ''}</div>` : r.amount_paid ? `<div class="small muted">Commande ${money(r.amount_paid / 100)}</div>` : '')(M.referralService(r, S.payments || raw.payments))}</td><td>${esc(who(affById.get(r.affiliate_id)))}</td><td>${esc(fmtDate(M.time(r.created_at)))}</td><td class="num">${money(r.commission)}</td><td><span class="badge ${cls}">${esc(l)}</span></td><td class="num">${['pending', 'registered'].includes(r.status) && isAdmin() ? `<button class="btn sm" data-ref="${r.id}" data-status="approved">Valider</button> <button class="btn sm ghost" data-ref="${r.id}" data-status="rejected">Refuser</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">Aucun parrainage.</td></tr>'}</tbody></table>`;
+      body = `<table class="t"><thead><tr><th>Client parrainé</th><th>Affilié</th><th>Date</th><th class="num">Commission</th><th>Statut</th><th></th></tr></thead><tbody>${refs.map(r => { const [l, cls] = REFERRAL_STATUS[r.status] || [r.status, '']; return `<tr><td><b>${esc(r.referred_email || '—')}</b>${(s => s ? `<div class="small muted"><span>${esc(s)}</span>${r.amount_paid ? ' · ' + money(r.amount_paid / 100) : ''}</div>` : r.amount_paid ? `<div class="small muted">Commande ${money(r.amount_paid / 100)}</div>` : '')(M.referralService(r, S.payments || raw.payments))}</td><td>${esc(who(affById.get(r.affiliate_id)))}</td><td>${esc(fmtDate(M.time(r.created_at)))}</td><td class="num">${money(r.commission)}</td><td><span class="badge ${cls}">${esc(l)}</span></td><td class="num">${r.status === 'pending' && isAdmin() ? `<button class="btn sm ghost" data-ref-amount="${r.id}">Modifier</button> ` : ''}${['pending', 'registered'].includes(r.status) && isAdmin() ? `<button class="btn sm" data-ref="${r.id}" data-status="approved">Valider</button> <button class="btn sm ghost" data-ref="${r.id}" data-status="rejected">Refuser</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">Aucun parrainage.</td></tr>'}</tbody></table>`;
+    } else if (tab === 'rates') {
+      const all = raw.affiliateRates, own = a => all.affiliates[a.id];
+      const cells = (r, mine) => Object.keys(RATES).map(k => `<td class="num">${mine && k in mine ? `<b>${rateText(k, mine[k])}</b>` : `<span class="${mine ? 'muted' : ''}">${rateText(k, r[k])}</span>`}</td>`).join('');
+      const edit = id => `<td class="num">${isAdmin() ? `<button class="btn sm" type="button" data-rates="${id}">Modifier</button>` : ''}</td>`;
+      const rows = all ? raw.affiliates.filter(a => own(a) || joined.includes(a)).sort((a, b) => !!own(b) - !!own(a) || who(a).localeCompare(who(b))) : [];
+      body = all ? `<table class="t rates"><thead><tr><th>Affilié</th><th></th>${Object.values(RATES).map(l => `<th class="num">${l}</th>`).join('')}</tr></thead><tbody>
+        <tr><td><b>Tous les affiliés</b><div class="small muted">Montant standard</div></td>${edit('')}${cells(all.standard)}</tr>
+        ${rows.map(a => `<tr><td><b data-no-i18n>${esc(who(a))}</b><div class="small muted">${own(a) ? '<span class="badge blue">Montants personnalisés</span>' : 'Comme tous les affiliés'}</div></td>${edit(a.id)}${cells(all.standard, own(a) || {})}</tr>`).join('')}</tbody></table>` : '<div class="empty">Impossible de lire les montants. Recharge la page.</div>';
     } else {
       body = `<table class="t"><thead><tr><th>Affilié</th><th>Code</th><th class="num">Clics</th><th class="num">Parrainages</th><th class="num">Gagné</th><th class="num">À payer</th><th class="num">Payé</th><th>Stripe</th></tr></thead><tbody>${joined.sort((a, b) => (b.total_earned || 0) - (a.total_earned || 0) || (b.clicks || 0) - (a.clicks || 0)).map(a => { const i = info.get(a.user_id), p = profiles.get(a.user_id); return `<tr ${p ? `class="click" data-go="#/client/${enc(M.norm(p.email))}"` : ''}><td><b>${esc(who(a))}</b><div class="small muted">${esc(p?.email || '')} · depuis ${esc(fmtDate(M.time(a.joined_at || a.created_at)))}</div></td><td><code>${esc(a.referral_code)}</code></td><td class="num">${num(a.clicks || 0)}</td><td class="num">${raw.referrals.filter(r => r.affiliate_id === a.id).length}</td><td class="num">${money(a.total_earned)}</td><td class="num"><b>${money(a.pending_payout)}</b></td><td class="num">${money(a.paid_out)}</td><td>${i?.stripe_onboarded ? '<span class="badge green">OK</span>' : i?.stripe_account_id ? '<span class="badge amber">Incomplet</span>' : '<span class="badge">—</span>'}</td></tr>`; }).join('') || '<tr><td colspan="8" class="empty">Aucun affilié actif pour le moment.</td></tr>'}</tbody></table>`;
     }
     return `<div class="ph"><div><h1>Affiliés</h1><p>Seules les personnes dont le lien a servi apparaissent ici : un clic, un parrainage ou un compte Stripe connecté.</p></div></div>
       <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="kpi"><span class="l">Affiliés actifs</span><div class="v">${joined.length}</div></div><div class="kpi"><span class="l">Commissions gagnées</span><div class="v">${money(tot('total_earned'))}</div></div><div class="kpi"><span class="l">À payer</span><div class="v">${money(tot('pending_payout'))}</div></div><div class="kpi"><span class="l">Déjà payé</span><div class="v">${money(tot('paid_out'))}</div></div></div>
-      <div class="seg" role="group" style="margin-bottom:12px">${[['payouts', 'Demandes de paiement'], ['commissions', 'Commissions'], ['list', 'Affiliés']].map(([k, l]) => `<button type="button" data-afftab="${k}" aria-pressed="${tab === k}">${l}</button>`).join('')}</div>
+      <div class="seg" role="group" style="margin-bottom:12px">${[['payouts', 'Demandes de paiement'], ['commissions', 'Commissions'], ['rates', 'Montants'], ['list', 'Affiliés']].map(([k, l]) => `<button type="button" data-afftab="${k}" aria-pressed="${tab === k}">${l}</button>`).join('')}</div>
       <section class="card tablewrap">${body}</section>
+      ${tab === 'rates' && raw.affiliateRates ? `<div class="row" style="justify-content:space-between;margin-top:12px"><p class="small muted" style="margin:0;flex:1 1 320px">Un changement vaut pour les prochains paiements. Les commissions déjà enregistrées gardent leur montant : celles qui attendent ta validation se modifient une par une dans l'onglet « Commissions ».</p>${isAdmin() ? '<button class="btn" type="button" data-rates="new">Montants d\'un autre affilié</button>' : ''}</div>` : ''}
       <p class="small muted">Fonctionnement : le lien <code>luminoscorp.com/?ref=CODE</code> est retenu 30 jours. Quand la personne paie, une commission « à valider » apparaît ici. Une fois validée, elle s'ajoute au solde de l'affilié, qui demande son paiement depuis son espace. Le virement part via Stripe Connect quand tu cliques sur « Payer via Stripe ».</p>`;
   }
 
@@ -1286,7 +1326,7 @@
 
   // ---------- Delegated actions ----------
   document.addEventListener('click', async e => {
-    const t = e.target.closest('[data-go],[data-docs-all],[data-doc],[data-view-doc],[data-ref],[data-pay],[data-reject-payout],[data-task-done],[data-del-task],[data-del-note],[data-upload],[data-del-official],[data-new-task],[data-fu-send],[data-wa-log],[data-fu-stop],[data-cancel-email]');
+    const t = e.target.closest('[data-go],[data-docs-all],[data-doc],[data-view-doc],[data-ref],[data-ref-amount],[data-rates],[data-pay],[data-reject-payout],[data-task-done],[data-del-task],[data-del-note],[data-upload],[data-del-official],[data-new-task],[data-fu-send],[data-wa-log],[data-fu-stop],[data-cancel-email]');
     if (!t || t.closest('.overlay') && !t.closest('.dialog')) return;
     const d = t.dataset;
     if (d.go !== undefined) { if (e.target.closest('a,button,input,select')) return; location.hash = d.go; return; }
@@ -1295,6 +1335,8 @@
     if (d.docsAll) return approve(d.docsAll.split(','));
     if (d.doc) return d.status === 'rejected' ? refuseForm(d.doc, d.email) : approve([d.doc]);
     if (d.cancelEmail) return act('cancel_email', {id: d.cancelEmail}, 'E-mail annulé').catch(() => {});
+    if (d.rates !== undefined) return ratesForm(d.rates);
+    if (d.refAmount) return refAmountForm(d.refAmount);
     if (d.ref) return act('referral_status', {id: d.ref, status: d.status}, d.status === 'approved' ? 'Commission validée et ajoutée au solde' : 'Commission refusée').catch(() => {});
     if (d.pay) {
       const r = S.raw.payoutRequests.find(x => x.id === d.pay);

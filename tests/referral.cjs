@@ -18,6 +18,7 @@ function query(name) {
     if (act === 'select') { out = hit(); if (sort) out.sort((a, b) => String(b[sort] || '').localeCompare(String(a[sort] || ''))); out = out.slice(0, max); }
     if (act === 'update') { out = hit(); out.forEach(r => Object.assign(r, value)); }
     if (act === 'insert') {
+      if (options.onConflict === 'key') { const old = rows.find(r => r.key === value.key); if (old) { Object.assign(old, value); return {data: [old], error: null}; } }
       const clash = value.stripe_session_id && rows.some(r => r.stripe_session_id === value.stripe_session_id) || name === 'affiliates' && rows.some(r => r.user_id === value.user_id);
       if (clash) { if (!options.ignoreDuplicates) return {data: null, error: {code: '23505'}}; out = []; }
       else { out = [{id: uuid(), created_at: new Date().toISOString(), ...value}]; rows.push(...out); }
@@ -184,6 +185,41 @@ function reset() {
   await assert.rejects(approve('in_1'), /rembours/); await assert.rejects(approve('cs_a'), /rembours/);
   await approve('in_2'); await approve('in_3');
   assert.deepEqual([line('in_1').status, line('in_2').commission, tables.affiliates[0].pending_payout], ['pending', 25, 74.5]);
+
+  // Amounts changed in /admin: for everybody, for one affiliate, for one line. Only what is paid afterwards changes.
+  reset();
+  const [ana] = tables.affiliates, std = {'formation-1': 120, 'formation-complete': 300, 'formation-growth': 500, renewal: 60, 'formation-2': 250, accounting: 40};
+  const buy = (key, code, plan = 'formation-1') => pay(order(key, key + '@x.io', plan, {referral_code: code}));
+  const paidTo = key => tables.referrals.find(r => r.stripe_session_id === key)?.commission;
+  const publicRates = async () => { const r = response(); await affiliateApi({method: 'GET', headers: {}, query: {rates: '1'}}, r); return r.body; };
+  assert.deepEqual(await publicRates(), {'formation-1': 150, 'formation-complete': 250, 'formation-growth': 250, renewal: 80});
+  await buy('cs_old', 'ANA1');
+  await actions.affiliate_rates({rates: std});
+  await actions.affiliate_rates({affiliate_id: ana.id, rates: {'formation-1': '200.5', renewal: 0, accounting: ''}});
+  for (const [key, code, plan] of [['cs_n1', 'ANA1'], ['cs_n2', 'TEAM.IAS0RSE'], ['cs_n3', 'ANA1', 'formation-growth'], ['cs_n4', 'ANA1', 'renewal']]) await buy(key, code, plan);
+  await invoice('in_n', 's1');
+  assert.deepEqual(['cs_old', 'cs_n1', 'cs_n2', 'cs_n3', 'cs_n4', 'in_n'].map(paidTo), [150, 200.5, 120, 500, undefined, 39.6]);
+  assert.deepEqual(await publicRates(), {'formation-1': 120, 'formation-complete': 300, 'formation-growth': 500, renewal: 60});
+  const space = response(); await affiliateApi({method: 'GET', headers: {authorization: 'Bearer ta'}}, space);
+  assert.deepEqual([space.body.rates['formation-1'], space.body.rates['formation-complete'], space.body.rates.renewal], [200.5, 300, 0]);
+  // Refused: a missing amount for everybody, a negative one, more than the price of the offer, an unknown affiliate. Nothing is saved.
+  for (const body of [{rates: {...std, renewal: ''}}, {rates: {...std, renewal: -1}}, {rates: {...std, 'formation-1': 1500}}, {rates: {...std, renewal: 'x'}}, {affiliate_id: uuid(), rates: {}}]) await assert.rejects(actions.affiliate_rates(body));
+  assert.equal((await publicRates())['formation-1'], 120);
+  // One line, before its approval only.
+  const one = tables.referrals.find(r => r.stripe_session_id === 'cs_n1'), change = amount => actions.referral_amount({id: one.id, amount});
+  await change('175'); await assert.rejects(change(0)); await assert.rejects(change(1490.5));
+  await actions.referral_status({id: one.id, status: 'approved'});
+  assert.deepEqual([one.commission, ana.pending_payout], [175, 175]);
+  await assert.rejects(change(300), /déjà traitée/);
+  // All boxes emptied: back to the standard amounts. A broken read is reported, never replaced by a guess.
+  await actions.affiliate_rates({affiliate_id: ana.id, rates: {}});
+  await buy('cs_n5', 'ANA1'); assert.equal(paidTo('cs_n5'), 120);
+  tables.admin_settings[0].value = '{broken'; await assert.rejects(buy('cs_n6', 'ANA1')); assert.equal(paidTo('cs_n6'), undefined);
+  tables.admin_settings.length = 0;
+  // An employee cannot change them.
+  const ctx = {module: {}, console, process: {env: {SUPABASE_SERVICE_ROLE_KEY: 'x'}}, require: p => /session/.test(p) ? {session: async () => ({role: 'staff'})} : {actions}};
+  runInNewContext(readFileSync(resolve(__dirname, '../api/admin.js'), 'utf8'), ctx);
+  for (const action of ['affiliate_rates', 'referral_amount']) { const r = response(); await ctx.module.exports({method: 'POST', headers: {'content-type': 'application/json'}, body: {action}}, r); assert.equal(r.code, 403); }
 
   // The Affiliate tab creates the link once, even from two tabs, and never changes an existing code.
   const open = t => { const r = response(); return affiliateApi({method: 'POST', headers: {authorization: 'Bearer ' + t}, body: {action: 'join'}}, r).then(() => r); };

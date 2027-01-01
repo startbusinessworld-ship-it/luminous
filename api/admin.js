@@ -5,7 +5,7 @@
 // POST /api/admin {action,...}      → CRM changes, document review, affiliate commissions and Stripe payouts
 const {session, signIn} = require('../lib/admin-session');
 // Actions an employee (staff) session may not use.
-const ADMIN_ONLY = new Set(['client_email_settings', 'followup_settings', 'renewal_settings', 'pay_payout', 'reject_payout', 'referral_status', 'set_staff_password', 'set_admin_password']);
+const ADMIN_ONLY = new Set(['client_email_settings', 'followup_settings', 'renewal_settings', 'pay_payout', 'reject_payout', 'referral_status', 'referral_amount', 'affiliate_rates', 'set_staff_password', 'set_admin_password']);
 const crm = require('../lib/admin-crm');
 
 module.exports = async function admin(req, res) {

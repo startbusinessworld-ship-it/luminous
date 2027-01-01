@@ -10,6 +10,20 @@
 
   // 'Texte français': ['English', '中文']
   const D = {
+    // Affiliate amounts
+    'Montants': ['Amounts', '金额'], 'Création HK': ['HK company', '香港公司注册'], 'Création HK 2 ans (ancienne offre)': ['HK company, 2 years (old offer)', '香港公司注册 2 年（旧方案）'],
+    'Comptabilité mensuelle': ['Monthly accounting', '每月记账'], 'Tous les affiliés': ['All affiliates', '所有推广伙伴'], 'Montant standard': ['Standard amount', '标准金额'],
+    'Montants personnalisés': ['Own amounts', '专属金额'], 'Comme tous les affiliés': ['Same as all affiliates', '与所有推广伙伴相同'], "Montants d'un autre affilié": ["Another affiliate's amounts", '设置其他推广伙伴的金额'],
+    'Impossible de lire les montants. Recharge la page.': ['The amounts could not be read. Reload the page.', '无法读取金额，请刷新页面。'],
+    "Un changement vaut pour les prochains paiements. Les commissions déjà enregistrées gardent leur montant : celles qui attendent ta validation se modifient une par une dans l'onglet « Commissions ».": ['A change applies to the next payments. Commissions already recorded keep their amount: those waiting for your approval can be changed one by one in the “Commissions” tab.', '更改仅适用于之后的付款。已记录的佣金金额不变：待审核的佣金可在“佣金”标签中逐笔修改。'],
+    'Montants de cet affilié': ["This affiliate's amounts", '该推广伙伴的金额'], 'Montants de tous les affiliés': ["All affiliates' amounts", '所有推广伙伴的金额'], 'Affilié (e-mail ou code)': ['Affiliate (e-mail or code)', '推广伙伴（邮箱或代码）'],
+    'Laisse une case vide pour garder le montant standard, affiché en gris.': ['Leave a box empty to keep the standard amount, shown in grey.', '留空则使用灰色显示的标准金额。'],
+    'Les affiliés qui ont des montants personnalisés gardent les leurs.': ['Affiliates with their own amounts keep them.', '已设置专属金额的推广伙伴不受影响。'],
+    '(% de chaque paiement)': ['(% of each payment)', '（每笔付款的百分比）'], '0 : aucune commission. Le nouveau montant vaut pour les prochains paiements.': ['0: no commission. The new amount applies to the next payments.', '0：无佣金。新金额适用于之后的付款。'],
+    'Aucun affilié avec cet e-mail ou ce code': ['No affiliate with this e-mail or code', '没有使用此邮箱或代码的推广伙伴'], 'Montants enregistrés': ['Amounts saved', '金额已保存'],
+    'Modifier cette commission': ['Change this commission', '修改这笔佣金'], 'Commission (USD)': ['Commission (USD)', '佣金（USD）'], 'Commission modifiée': ['Commission changed', '佣金已修改'],
+    'Seule cette commission change. Il reste ensuite à la valider.': ['Only this commission changes. It still has to be approved.', '仅修改这笔佣金，之后仍需审核。'],
+    'Montant invalide': ['Invalid amount', '金额无效'], 'Il manque un montant': ['An amount is missing', '缺少金额'], 'Affilié introuvable': ['Affiliate not found', '找不到该推广伙伴'], 'La commission de cet affilié est à 0': ["This affiliate's commission is 0", '该推广伙伴的佣金为 0'],
     // One list a day, guided client page (January 2027)
     "Attends les documents du client": ["Wait for the client's documents", "等待客户的文件"],
     "Il doit encore envoyer, ou renvoyer après un refus :": ["They still have to send, or send again after a refusal:", "客户仍需发送，或在被拒后重新发送："],
@@ -417,7 +431,7 @@
     'Voir les clients, dossiers, documents et statistiques': ['See clients, cases, documents and statistics', '查看客户、案件、文件和统计'],
     'Ajouter des notes et des tâches, changer les étapes': ['Add notes and tasks, change stages', '添加备注和任务、更改阶段'],
     'Valider ou refuser les documents': ['Approve or reject documents', '审核或拒绝文件'], 'Exporter les contacts (CSV)': ['Export contacts (CSV)', '导出联系人（CSV）'],
-    'Valider les commissions et payer les affiliés': ['Approve commissions and pay affiliates', '审核佣金并向推广伙伴付款'], "Gérer l'accès employé": ['Manage employee access', '管理员工权限'],
+    'Modifier et valider les commissions, payer les affiliés': ['Change and approve commissions, pay affiliates', '修改和审核佣金，并向推广伙伴付款'], "Gérer l'accès employé": ['Manage employee access', '管理员工权限'],
     'Mot de passe employé': ['Employee password', '员工密码'], 'Actif': ['Active', '已启用'], 'Pas encore créé': ['Not created yet', '尚未创建'],
     'Choisis un mot de passe et donne-le à tes employés. Ils se connectent sur la même page que toi.': ['Choose a password and give it to your employees. They sign in on the same page as you.', '设置一个密码并告诉员工，他们在同一页面登录。'],
     'Nouveau mot de passe (8 caractères minimum)': ['New password (at least 8 characters)', '新密码（至少 8 个字符）'],
