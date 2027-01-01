@@ -443,17 +443,21 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       <div class="scard" style="margin-bottom:18px;">
         <div class="scard-hd"><div class="scard-title"><span data-t="dash.aff.commission">Commission structure</span></div></div>
         <div class="scard-body">
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;" id="tier-cards">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px;margin-bottom:14px;" id="tier-cards">
             <div id="tier-1" style="background:var(--d3);border:1px solid var(--gr);border-radius:4px;padding:14px;text-align:center;">
-              <div style="font-size:1.4rem;font-weight:600;color:var(--wh);">$150</div>
+              <div data-rate="formation-1" style="font-size:1.4rem;font-weight:600;color:var(--wh);">$150</div>
               <div style="font-size:.62rem;color:var(--sv);letter-spacing:.08em;text-transform:uppercase;margin-top:4px;"><span data-t="dash.aff.tier1">HK company</span></div>
             </div>
             <div id="tier-2" style="background:var(--d3);border:1px solid var(--gr);border-radius:4px;padding:14px;text-align:center;">
-              <div style="font-size:1.4rem;font-weight:600;color:var(--wh);">$250</div>
+              <div data-rate="formation-complete" style="font-size:1.4rem;font-weight:600;color:var(--wh);">$250</div>
               <div style="font-size:.62rem;color:var(--sv);letter-spacing:.08em;text-transform:uppercase;margin-top:4px;"><span data-t="dash.aff.tier2">HK company + accounting and audit</span></div>
             </div>
+            <div id="tier-growth" hidden style="background:var(--d3);border:1px solid var(--gr);border-radius:4px;padding:14px;text-align:center;">
+              <div data-rate="formation-growth" style="font-size:1.4rem;font-weight:600;color:var(--wh);">$250</div>
+              <div style="font-size:.62rem;color:var(--sv);letter-spacing:.08em;text-transform:uppercase;margin-top:4px;"><span data-t="dash.aff.svc.formation-growth">HK company + accounting and audit, high volume</span></div>
+            </div>
             <div id="tier-3" style="background:var(--d3);border:1px solid var(--gr);border-radius:4px;padding:14px;text-align:center;">
-              <div style="font-size:1.4rem;font-weight:600;color:var(--wh);">$80</div>
+              <div data-rate="renewal" style="font-size:1.4rem;font-weight:600;color:var(--wh);">$80</div>
               <div style="font-size:.62rem;color:var(--sv);letter-spacing:.08em;text-transform:uppercase;margin-top:4px;"><span data-t="dash.aff.tier3">Annual renewal</span></div>
             </div>
           </div>
@@ -1750,6 +1754,15 @@ function renderAffiliate() {
   document.getElementById('a-pending-amt').textContent = usd(affiliate.pending_payout);
   document.getElementById('a-conv').textContent = affiliate.conversions || 0;
   document.getElementById('a-clicks').textContent = affiliate.clicks || 0;
+
+  // This affiliate's own amounts, set by the team in /admin. The high-volume offer has its card only when its amount differs.
+  const rates = affiliateState.rates || {};
+  for (const el of document.querySelectorAll('#tier-cards [data-rate]')) {
+    const plan = el.dataset.rate, value = rates[plan];
+    if (value === undefined) continue;
+    el.textContent = usd(value);
+    el.parentElement.hidden = !value || plan === 'formation-growth' && value === rates['formation-complete'];
+  }
 
   // Load referrals
   loadReferrals();

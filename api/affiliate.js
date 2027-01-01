@@ -1,11 +1,14 @@
 // Affiliate programme API for signed-in clients (Authorization: Bearer <Supabase access token>).
 // GET  → the user's affiliate status, Stripe connection and payout requests
+// GET ?rates=1 → the amounts shown on the public partner pages (no sign-in)
 // POST {action:'join'}               → first time the Affiliate tab is opened: creates the referral link, always the same one after
 // POST {action:'connect'}            → Stripe Connect onboarding link
 // POST {action:'stripe_refresh'}     → re-check the Stripe account after onboarding
 // POST {action:'request_payout'}     → ask Luminos to pay the approved balance
 // POST {action:'attach_referral', code} → after sign-up, credit the affiliate who referred this account
 const {createClient} = require('@supabase/supabase-js');
+
+const rates = require('../lib/affiliate-rates');
 
 const fail = (status, message) => Object.assign(new Error(message), {status});
 const db = () => createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY,
@@ -26,7 +29,7 @@ async function state(sb, user) {
   const requests = affiliate ? (await sb.from('payout_requests').select('id,amount,status,created_at,processed_at').eq('user_id', user.id).order('created_at', {ascending: false})).data || [] : [];
   const {referralList} = require('../lib/referral');
   const referrals = affiliate ? await referralList(sb, affiliate.id) : [];
-  return {affiliate, referrals, stripe: {connected: !!info.data?.stripe_account_id, onboarded: !!info.data?.stripe_onboarded}, requests};
+  return {affiliate, rates: affiliate && rates.ratesOf(await rates.read(sb), affiliate.id), referrals, stripe: {connected: !!info.data?.stripe_account_id, onboarded: !!info.data?.stripe_onboarded}, requests};
 }
 
 const actions = {
@@ -113,6 +116,13 @@ const actions = {
 
 module.exports = async function affiliate(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
+  if (req.method === 'GET' && req.query?.rates) {
+    try {
+      const {accounting, 'formation-2': _, ...shown} = (await rates.read(db())).standard;
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60');
+      return res.json(shown);
+    } catch (error) { console.error('Affiliate rates error', error); return res.status(500).end(); }
+  }
   const token = req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];
   if (!token) return res.status(401).end();
   try {
