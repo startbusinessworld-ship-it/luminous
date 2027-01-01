@@ -558,7 +558,7 @@
     });
     // The screen that loses the most visitors once the form is started; too few visits say nothing.
     const worst = steps.filter(s => s.key !== 'page' && s.seen >= 20 && s.stopped).sort((a, b) => b.rate - a.rate)[0];
-    return {steps, other: sum.other?.seen || 0, worst: worst ? worst.key : null};
+    return {steps, other: sum.other?.stopped || 0, worst: worst ? worst.key : null};
   }
 
   function change(cur, prev) {
