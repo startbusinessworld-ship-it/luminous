@@ -207,7 +207,7 @@ a.svc{color:inherit;text-decoration:none}
 
 /* CRM: sales, client tabs, next action, accounting months */
 .kpi.still{cursor:default}.kpi.still .l{border:0}.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.now{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 24px}.now a{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline;padding:8px;margin:0 -8px;border-radius:9px;text-decoration:none}.now a:hover{background:var(--soft)}
+.now{display:grid;gap:4px}.now a{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline;padding:8px;margin:0 -8px;border-radius:9px;text-decoration:none}.now a:hover{background:var(--soft)}
 .now b{font-size:22px;letter-spacing:-.4px;min-width:34px}.now small{grid-column:2;color:var(--muted);font-size:12.5px}.now small.warn{color:var(--amber)}
 .tile .next{display:flex;gap:6px;align-items:center;font-size:12.5px;margin-top:8px;padding-top:7px;border-top:1px solid var(--line2);color:var(--ink2)}.tile .next svg{width:14px;height:14px;flex:none}.tile .next span:first-of-type{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile .next.late{color:var(--amber)}
 .tile .tact{margin-top:8px;flex-wrap:nowrap}.tile .tact select{padding:3px 6px;font-size:12.5px;flex:1;width:auto;min-width:0}
