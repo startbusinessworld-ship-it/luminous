@@ -47,7 +47,8 @@
     // Renewals, China and visas leave this purchase on purpose: not an abandon.
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('#choice-step a.option');
-      if (a && a.getAttribute('href').indexOf('/formation') !== 0) send('other');
+      // source.js may have rewritten the link as a full address: compare the path, not the attribute.
+      if (a && !/^\/formation(\.html)?$/.test(a.pathname)) send('other');
     }, true);
   } catch (e) {}
 })();
