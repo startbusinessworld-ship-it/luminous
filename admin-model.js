@@ -542,7 +542,7 @@
 
   // Hong Kong purchase, step by step: visits that saw each step and visits that went no further.
   // rows = [{day, step, seen, stopped}] from lib/admin-funnel.js.
-  const FUNNEL = [['page', 'Page Hong Kong ou tarifs'], ['activity', 'Question sur l\'activité'], ['email', 'Adresse e-mail'], ['country', 'Choix du pays'],
+  const FUNNEL = [['page', 'Page Hong Kong ou tarifs'], ['activity', 'Question sur l\'activité (retirée)'], ['email', 'Adresse e-mail'], ['country', 'Choix du pays'],
     ['address', 'Adresse du siège'], ['plan', 'Choix de la formule'], ['payment', 'Page de paiement Stripe'], ['paid', 'Paiement réussi']];
   function funnelStats(rows, from, end) {
     const sum = {};
@@ -552,7 +552,7 @@
       const s = sum[r.step] || (sum[r.step] = {seen: 0, stopped: 0});
       s.seen += r.seen; s.stopped += r.stopped;
     }
-    const steps = FUNNEL.map(([key, label]) => {
+    const steps = FUNNEL.filter(([key]) => key !== 'activity' || sum.activity).map(([key, label]) => {
       const {seen, stopped} = sum[key] || {seen: 0, stopped: 0};
       return {key, label, seen, stopped: key === 'paid' ? 0 : stopped, rate: key !== 'paid' && seen ? stopped / seen : null};
     });

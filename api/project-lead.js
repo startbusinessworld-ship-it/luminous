@@ -42,9 +42,8 @@ module.exports = async function saveProjectLead(req, res) {
     const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {auth:{persistSession:false}});
     const {error} = await client.from('intake_leads').upsert({email}, {onConflict:'email', ignoreDuplicates:true});
     if (error) return res.status(503).json({saved:false});
-    const activity = req.body.activity;
-    if (typeof activity === 'string' && activity.trim() && activity.length <= 400) {
-      await reminders.register(client,email,activity.trim(),req.body.reminder === true);
+    if (typeof req.body.reminder === 'boolean') {
+      await reminders.register(client,email,'Website',req.body.reminder); // no activity before the payment any more
     }
     return res.status(200).json({saved:true});
   } catch {

@@ -41,9 +41,6 @@ Guides|Guides|Guías|指南
 Sign in|Se connecter|Iniciar sesión|登录
 ← Back to site|← Retour au site|← Volver al sitio|← 返回网站
 Start your project|Démarrez votre projet|Inicie su proyecto|开始您的项目
-What does your business do?|Quelle est votre activité ?|¿A qué se dedica su empresa?|您的公司从事什么业务？
-Tell us which products you sell or services you offer.|Quels produits vendez-vous ou quels services proposez-vous ?|¿Qué productos vende o qué servicios ofrece?|请介绍您销售的产品或提供的服务。
-For example, I sell home accessories online.|Par exemple, je vends des accessoires de maison en ligne.|Por ejemplo, vendo accesorios para el hogar por internet.|例如，我在网上销售家居用品。
 Continue →|Continuer →|Continuar →|继续 →
 What’s your email address?|Quelle est votre adresse e-mail ?|¿Cuál es su correo electrónico?|您的电子邮箱是什么？
 👉 We need your email address to save your answers and complete your application. You can edit your answers later.|👉 Nous avons besoin de votre adresse mail pour sauvegarder vos réponses et finaliser votre dossier. Vous pourrez modifier vos réponses plus tard.|👉 Necesitamos su dirección de correo electrónico para guardar sus respuestas y completar su solicitud. Podrá modificar sus respuestas más adelante.|👉 我们需要您的电子邮箱来保存您的回答并完成您的申请。您可以稍后修改答案。
@@ -194,7 +191,6 @@ Accounting, up to 200 transactions a month|Comptabilité, jusqu’à 200 opérat
       const source=originals.get(node)??node.nodeValue;originals.set(node,source);
       const next=source.replace(source.trim(),()=>translate(source.trim()));if(node.nodeValue!==next)node.nodeValue=next;
     }
-    const field=document.querySelector('#activity');if(field)field.placeholder=translate('For example, I sell home accessories online.');
     observer.observe(document.body,{subtree:true,childList:true});
   }
   const observer=new MutationObserver(render);

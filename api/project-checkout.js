@@ -1,7 +1,7 @@
 const {PLANS,checkout}=require('../lib/plans');
 module.exports = async function handler(req,res) {
   if (req.method !== 'POST') return res.status(405).end();
-  const {plan,email,activity}=req.body || {};
+  const {plan,email,activity='Website'}=req.body || {}; // asked after the payment, see lib/client-info.js
   if (plan==='renewal') return res.status(200).json({url:require('../renewal-contact')(req.body.lang)});
   const offer=Object.hasOwn(PLANS,plan) && PLANS[plan];
   if (!offer || typeof email !== 'string' || email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof activity !== 'string' || !activity.trim() || activity.length>400) return res.status(400).json({error:'Invalid application'});
