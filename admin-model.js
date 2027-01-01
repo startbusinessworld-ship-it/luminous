@@ -504,8 +504,22 @@
     return (payments || []).filter(p => !p.stripe_session_id || (seen.has(p.stripe_session_id) ? false : seen.add(p.stripe_session_id)));
   }
 
+  // days = a number of days up to today, or a calendar month 'YYYY-MM'. The running month stops today and is compared with the same days of the month before.
+  function periodRange(days, now = Date.now()) {
+    const tomorrow = startOfDay(now) + DAY;
+    if (typeof days === 'number') { const from = tomorrow - days * DAY; return {from, end: tomorrow, prevFrom: from - days * DAY, prevEnd: from, days, partial: false}; }
+    const [y, m] = days.split('-').map(Number), from = Date.UTC(y, m - 1, 1), full = Date.UTC(y, m, 1), prevFrom = Date.UTC(y, m - 2, 1);
+    const end = Math.min(full, tomorrow), partial = end < full;
+    return {from, end, prevFrom, prevEnd: partial ? Math.min(from, prevFrom + (end - from)) : from, days: Math.round((end - from) / DAY), partial};
+  }
+  // Months to choose from, newest first: from the first payment to now.
+  function monthList(payments, now = Date.now()) {
+    const first = Math.min(now, ...(payments || []).map(p => time(p.recorded_at)).filter(Boolean)), out = [];
+    for (let d = new Date(now), y = d.getUTCFullYear(), m = d.getUTCMonth(); Date.UTC(y, m + 1, 1) > first; m ? m-- : (m = 11, y--)) out.push(y + '-' + String(m + 1).padStart(2, '0'));
+    return out;
+  }
   function periodStats(input, days, now = Date.now()) {
-    const end = startOfDay(now) + DAY, from = end - days * DAY, prevFrom = from - days * DAY;
+    const range = periodRange(days, now), {from, end, prevFrom, prevEnd} = range;
     const pay = unique(input.payments).map(p => ({t: time(p.recorded_at), amount: (Number(p.amount_paid) || 0) / 100}));
     const visits = Object.entries(input.visits || {}).map(([d, n]) => ({t: Date.parse(d + 'T00:00:00Z'), n}));
     const leads = (input.leads || []).map(l => ({t: time(l.created_at)}));
@@ -516,14 +530,14 @@
       revenue: series(pay, i => i.amount, a, b), orders: series(pay, () => 1, a, b),
       visits: series(visits, i => i.n, a, b), leads: series(leads, () => 1, a, b), accounts: series(accounts, () => 1, a, b)
     });
-    const cur = build(from, end), prev = build(prevFrom, from);
+    const cur = build(from, end), prev = build(prevFrom, prevEnd);
     const totals = {}, previous = {};
     for (const k of Object.keys(cur)) { totals[k] = sum(cur[k]); previous[k] = sum(prev[k]); }
     totals.conversion = totals.visits ? totals.orders / totals.visits : null;
     previous.conversion = previous.visits ? previous.orders / previous.visits : null;
     totals.aov = totals.orders ? totals.revenue / totals.orders : null;
     previous.aov = previous.orders ? previous.revenue / previous.orders : null;
-    return {from, end, days, cur, prev, totals, previous, visitsFrom: input.visitsFrom ? Date.parse(input.visitsFrom + 'T00:00:00Z') : null};
+    return {...range, cur, prev, totals, previous, visitsFrom: input.visitsFrom ? Date.parse(input.visitsFrom + 'T00:00:00Z') : null};
   }
 
   // Hong Kong purchase, step by step: visits that saw each step and visits that went no further.
@@ -592,7 +606,7 @@
     return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
   }
 
-  const api = {GUIDE, queueOf, locale: 'fr-FR', SALES, salesStage, dealValue, salesClients, nextTask, CREATION_DOCS, readyToFile, missingItems, activeAffiliates, funnelStats, serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, creationStatus, clientLang, renewalRow, pipelineItems, lastPayment, byPayment, todos, followupTodo, oldLead, periodStats, bucket, change, money, planLabel, referralService, stageLabel, matches, normalizeStage, startOfDay};
+  const api = {GUIDE, queueOf, locale: 'fr-FR', SALES, salesStage, dealValue, salesClients, nextTask, CREATION_DOCS, readyToFile, missingItems, activeAffiliates, funnelStats, serviceStats, countryStats, DAY, STAGES, STAGE_INDEX, ACTIVE, SERVICES, DOC_LABELS, norm, time, isoDay, buildClients, timeline, isDraft, addMonths, renewalStatus, renewalEmail, renewalEmails, creationStatus, clientLang, renewalRow, pipelineItems, periodRange, monthList, lastPayment, byPayment, todos, followupTodo, oldLead, periodStats, bucket, change, money, planLabel, referralService, stageLabel, matches, normalizeStage, startOfDay};
   root.LuminosAdminModel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
